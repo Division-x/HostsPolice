@@ -1,0 +1,1 @@
+p2-s0-system pid=20936 session=0 user=18 elevated=True

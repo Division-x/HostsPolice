@@ -1,0 +1,1 @@
+p1-s0-ssh pid=20620 session=0 user=1005 elevated=True

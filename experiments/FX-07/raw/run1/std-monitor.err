@@ -1,0 +1,1 @@
+hostspd PoC: cannot start ETW session: EtwNativeError(IoError(Os { code: -2147024891, kind: Uncategorized, message: "Acceso denegado." }))
