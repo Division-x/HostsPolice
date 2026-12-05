@@ -1,0 +1,5 @@
+Sanitization applied to raw/ before commit (sed, see README):
+- "LocalAddress" fields replaced by "<redacted>"; any 192.168.x.y -> <LAN>; fe80:: -> <LINKLOCAL>.
+- events.jsonl / doh-events.jsonl contain only events whose QueryName is a fixture name (filter in the procedure).
+- http.log reduced to request lines (traceback paths removed).
+- passive capture: only per-shape totals are committed; the per-process breakdown and the .etl stay on the lab (hashes in README).
