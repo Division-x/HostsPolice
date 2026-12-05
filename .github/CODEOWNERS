@@ -1,21 +1,18 @@
-# PENDING CONFIGURATION: no owner handles are known yet, so every rule below is commented out
-# and NOTHING is enforced. Do not invent handles. When the owner provides real GitHub
-# identities (docs/github-setup.md, OD-04), uncomment and fill `@OWNER` and enable
-# "Require review from Code Owners" in the main ruleset.
-#
-# These paths are security-critical (docs/agent-map/security-boundaries.md):
-#
-# /AGENTS.md                  @OWNER
-# /CLAUDE.md                  @OWNER
-# /docs/requirements.md       @OWNER
-# /docs/adr/                  @OWNER
-# /docs/threat-model.md       @OWNER
-# /SECURITY.md                @OWNER
-# /Cargo.toml                 @OWNER
-# /Cargo.lock                 @OWNER
-# /rust-toolchain.toml        @OWNER
-# /deny.toml                  @OWNER
-# /.github/                   @OWNER
-# /scripts/                   @OWNER
-# /.mcp.json                  @OWNER
+# Owner of the security-critical paths (docs/agent-map/security-boundaries.md).
+# Review is requested, not enforced, until "Require review from Code Owners" is on
+# (docs/github-setup.md §3, OD-04).
+
+/AGENTS.md                  @Division-x
+/CLAUDE.md                  @Division-x
+/docs/requirements.md       @Division-x
+/docs/adr/                  @Division-x
+/docs/threat-model.md       @Division-x
+/SECURITY.md                @Division-x
+/Cargo.toml                 @Division-x
+/Cargo.lock                 @Division-x
+/rust-toolchain.toml        @Division-x
+/deny.toml                  @Division-x
+/.github/                   @Division-x
+/scripts/                   @Division-x
+/.mcp.json                  @Division-x
 # Future: classification, attribution, FFI, privileged writer, IPC and updater paths.
