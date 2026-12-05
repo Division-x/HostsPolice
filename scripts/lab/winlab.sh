@@ -47,7 +47,7 @@ case "${1:-}" in
     rc=${PIPESTATUS[0]}; set -e
     [ "$rc" = 0 ] || die "rotation not applied (exit $rc); SSH access unaffected"
     check
-    echo "winlab: running Claude sessions keep the old token: restart them with '$0 run <agent>'" ;;
+    echo "winlab: running agent sessions keep the old token: restart them with '$0 run <agent>'" ;;
   install-tunnel)
     mkdir -p ~/.config/systemd/user
     install -m 644 "$here/$unit" ~/.config/systemd/user/"$unit"

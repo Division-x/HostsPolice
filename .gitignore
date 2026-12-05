@@ -9,3 +9,6 @@
 
 # Real lab inventory (IPs, accounts, machine, keys) and unsanitized discovery: local only, never published.
 docs/lab/private/
+
+__pycache__/
+*.pyc
