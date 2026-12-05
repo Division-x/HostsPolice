@@ -20,7 +20,7 @@ confirmation-based install (F-45) and signing for stable (F-46). These are in te
   minimum version, expiry; anti-downgrade; anti-freeze). A hash published next to the package is
   not authentication.
 - Signing key kept outside CI, or in a protected environment with required reviewers. Never an
-  unprotected CI secret (rejecting [external-reference]'s practice; llm-01 §U).
+  unprotected CI secret.
 - Releases: a rehearsal workflow without secrets, the same build path as the real release, version
   consistency (tag = Cargo = MSI ProductVersion), `docs/releases/vX.Y.Z.md`, SBOM, build
   attestations, draft-then-verify-then-publish.
@@ -31,7 +31,7 @@ confirmation-based install (F-45) and signing for stable (F-46). These are in te
 Auto-install unsigned pre-v1.0 (conflicts with the invariant; OD-05).
 
 ## Evidence
-llm-01 §Q/§AC, llm-02 §Q/§AC, llm-03 §Q/§AC; reference release.yml (rehearsal pattern).
+llm-01 §Q/§AC, llm-02 §Q/§AC, llm-03 §Q/§AC.
 
 ## Consequences
 Pre-v1.0 updates may be "notify + open release page" unless the owner decides otherwise.

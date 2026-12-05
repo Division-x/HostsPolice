@@ -9,12 +9,11 @@
 - **Superseded by:** —
 
 ## Context
-Several AI agents and few humans (one known maintainer) will work concurrently. The reference
-project, [external-reference] (commit `[commit]`), uses: AGENTS.md as the
-single contract (CLAUDE.md = `@AGENTS.md`), ADRs with Conditional status and supersession, an
-agent map per component, one task per branch, protected `dev`+`main` with merge queue, CODEOWNERS
-on security paths, SHA-pinned Actions, cargo-deny, release rehearsals, and "CI is the only
-reviewer" (its ADR-012).
+Several AI agents and few humans (one known maintainer) will work concurrently. Common
+practice for such repositories: one contract file for agents (AGENTS.md, CLAUDE.md =
+`@AGENTS.md`), ADRs with Conditional status and supersession, an agent map per component, one
+task per branch, protected branches, CODEOWNERS on security paths, SHA-pinned Actions,
+cargo-deny and release rehearsals. Some projects also treat CI as the only reviewer.
 
 ## Decision
 1. `AGENTS.md` is the only rule set; agent-specific files point to it. Component detail lives in
@@ -23,7 +22,7 @@ reviewer" (its ADR-012).
    integration branch `dev` through PRs from short task branches `<ITEM-ID>-<slug>`, with
    green required CI and squash merge (one task = one commit). `main` receives only `dev`, through a merge-commit PR (no squash, so the two never diverge). No
    force-push or deletion of either. No merge queue until concurrent PR volume justifies it.
-3. **CI is necessary, not sufficient**: we reject [external-reference]'s ADR-012 premise. Critical paths
+3. **CI is necessary, not sufficient**: CI is not the only reviewer. Critical paths
    (detection/classification, attribution, privileged code, IPC, updater, workflows, deny.toml,
    AGENTS.md, ADRs, CODEOWNERS) need human approval through CODEOWNERS. One maintainer cannot
    independently approve their own PR: OD-04 (separate agent identity) decides how this is
@@ -36,17 +35,14 @@ reviewer" (its ADR-012).
 
 ## Alternatives
 - Trunk-based single `main`: the first proposal; replaced by the owner's `dev` + `main` decision.
-- Merge queue ([external-reference]): deferred; its value comes with many concurrent PRs.
+- Merge queue: deferred; its value comes with many concurrent PRs.
 - DCO `Signed-off-by`: rejected by the owner (no attribution trailers).
 - CI as the only reviewer: rejected (the typical failure here, a false `Confirmed` or a
   cross-user leak, is invisible to green CI).
 - Plane / external tracker: rejected (extra system and credentials).
 
 ## Evidence
-[external-reference] files inspected at the commit above: AGENTS.md, CLAUDE.md, CONTRIBUTING.md,
-`.github/CODEOWNERS`, `.github/workflows/ci.yml`, `deny.toml`, `docs/adr/README.md`, ADR-012,
-`docs/agent-map/`. Its server-side settings (branch protection, rulesets) cannot be verified from
-a clone. Research: llm-01 §U–§AA, llm-02 §U–§AB, llm-03 §U–§AB.
+Research: llm-01 §W–§AA, llm-02 §W–§AB, llm-03 §W–§AB.
 
 ## Consequences
 Low ceremony. Human review is a bottleneck that has to be planned for.

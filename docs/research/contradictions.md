@@ -22,7 +22,6 @@ decision. When one is resolved, record the outcome here and keep the row.
 | X-12 | Service account | LocalService + restricted SID; LocalSystem only if FX-07 forces it | Dedicated account in PLU, or SYSTEM | Least privileged; never LocalSystem by default | FX-07 | **Narrowed (build 26300.9974):** any of LocalService, NetworkService or a PLU member can consume; LocalSystem is not required ([FX-07](../../experiments/FX-07/README.md)). Choice belongs to ADR-0007/0008 |
 | X-13 | Queue / mute limits | 50 pending, 256 mutes, 1,024 svc queue | 50 pending, 200 mutes, 1,024 | 128 pending, 512 mutes, 1,024 | Post-GO, benchmark-driven | Open |
 | X-14 | ADR initial set and statuses | 15 ADRs; only Rust Accepted | 5 ADRs, all Proposed | 18 ADRs; Rust, gates and passive invariant Accepted | Our set: ADR-0001/0003 Accepted (owner requirements), rest Proposed/Conditional | Resolved in bootstrap |
-| X-15 | [external-reference] reference commit | `[commit]…` (inspected) | not inspected (no network) | `refs/heads/main`, no SHA | We cloned `[commit]` on 2026-12-04: matches llm-01 | Resolved |
 | X-16 | License recommendation | Dual MIT/Apache-2.0 | Dual or Apache-2.0 | Apache-2.0 | OD-03 (owner) | Open |
 | X-17 | Name | HostTrace provisional; 12 candidates | 12 candidates | Collisions found for HostTrace, HostsLens | OD-02; working name `hostspd` | Open |
 | X-18 | Lab nature | — | "2 VMs" | Assumes `C:\AgentLab` workspace | LAB✓: one physical laptop, no snapshots | Resolved (fact) |
