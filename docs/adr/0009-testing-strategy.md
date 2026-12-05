@@ -9,9 +9,8 @@
 - **Superseded by:** —
 
 ## Context
-[external-reference]'s integration tests return early with `eprintln!("skipped")` when their environment
-is missing, and Cargo reports them as passed (llm-01 §U, confirmed in the reference AGENTS.md:
-"without the variable they are skipped"). Windows desktop behaviour can only be validated on
+Integration tests that return early with `eprintln!("skipped")` when their environment is
+missing are reported by Cargo as passed. Windows desktop behaviour can only be validated on
 Windows desktop machines.
 
 ## Decision (proposed)
@@ -31,10 +30,10 @@ Windows desktop machines.
 7. Lab CI runners (if ever) never run code from untrusted PRs.
 
 ## Alternatives
-[external-reference]'s skip-as-pass (rejected).
+Counting skipped tests as passed (rejected).
 
 ## Evidence
-Reference AGENTS.md (commit [commit]); llm-01 §AE, llm-02 §AE, llm-03 §AE.
+llm-01 §AE, llm-02 §AE, llm-03 §AE.
 
 ## Consequences
 More visible red/not-executed states; honest coverage.

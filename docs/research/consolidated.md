@@ -131,9 +131,7 @@ service account (llm-02 AK.4 → FX-07).
 
 ## 10. Governance proposals
 
-All three propose [external-reference]-inspired governance: trunk-based `main`, ADRs with
+All three propose the same governance: trunk-based `main`, ADRs with
 Conditional/Supersede, a short AGENTS.md, CI plus human review for critical paths (rejecting
 "CI is the only reviewer"), cargo-deny, SHA-pinned Actions, release rehearsal, GitHub Issues
-instead of Plane. They were adopted proportionately in ADR-0002 and AGENTS.md, and checked
-against the reference commit `[commit]`, which we cloned on
-2026-12-04 and which matches llm-01 §U.
+instead of Plane. They were adopted proportionately in ADR-0002 and AGENTS.md.

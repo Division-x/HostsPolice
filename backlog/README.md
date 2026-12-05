@@ -29,6 +29,7 @@ everything is arranged to reach it as early as possible.
 | 14 | [FEAS-001](items/FEAS-001.md) | Feasibility decision record | all FX, OD-01 (decided), OD-08 | Draft: not NO-GO, formally INDETERMINATE (owner approval pending) |
 | 15 | [POC-01](items/POC-01.md) | End-to-end PoC monitor (tray) | FX-02, FX-04 | In review (Division-x), owner-requested |
 | 16 | [GOV-01](items/GOV-01.md) | Document stacked PRs for dependent items | — | Done |
+| 17 | [GOV-02](items/GOV-02.md) | No third-party project names in the public repository | — | In progress (Division-x) |
 
 \* FX-02 may run its hosts-only/NXDOMAIN scenarios before LAB-003. DNS-side scenarios need LAB-003.
 

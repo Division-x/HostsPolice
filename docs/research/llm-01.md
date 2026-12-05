@@ -13,7 +13,7 @@ CONDITIONAL GO
 Servicio LocalService consumidor de ETW + cliente de bandeja por sesión; depende de GATE-001
 3. Madurez de las prácticas de ingeniería propuestas
 Diseño completo, no ejecutado
-Gobernanza adaptada de [external-reference] con revisión humana en componentes críticos
+Gobernanza adaptada con revisión humana en componentes críticos
 4. Autorización para desarrollar la PoC
 GO (solo Fase 0, acotada en tiempo)
 Los experimentos E1–E8 pueden decidir GATE-001 sin construir producto
@@ -710,167 +710,8 @@ En las 4 builds, hosts y DNS con coincidencia producen secuencias y campos indis
 INDETERMINATE
 Hay señal pero solo en parte de las builds, solo con API no documentada o con varianza no explicada; o la atribución tiene fugas no resueltas. Se repite con más datos o se escala la decisión al propietario
 Ausencia de evidencia no es imposibilidad: si E2 no encuentra señal, se documenta qué se probó antes de declarar NO-GO.
-U–V. Auditoría de [external-reference] y matriz Adopt/Adapt/Reject
-[external-reference] tiene una disciplina de CI y de decisiones por encima de la media, pero su premisa central («CI es el único revisor») no es trasladable a un producto cuyo fallo típico es un falso Confirmed o una fuga entre usuarios, que ningún test verde garantiza ausentes.
-U. Auditoría
-Referencia examinada. Rama main, commit [commit] (merge de la PR #642, 2026-12-02 21:15 +0100), workspace en versión 0.20.0, 903 commits. Clon anónimo consultado el 2026-12-03 a las 20:12 UTC. No se pudo usar la API de GitHub para este repositorio desde esta sesión: ningún ajuste del servidor (branch protection, rulesets, merge queue, private vulnerability reporting, secret scanning) está verificado.
-Política declarada frente a control observado.
-Política (fuente)
-Control en el repositorio
-Estado
-dev y main protegidas, merge solo con los 4 jobs de ci.yml y por merge queue (AGENTS.md)
-ci.yml define merge_group y documenta que los nombres de job son los checks requeridos
-Declarado; configuración del servidor no verificable
-Ficheros de seguridad requieren aprobación humana (AGENTS.md)
-.github/CODEOWNERS cubre barreras del core, secretos, SSH, plugins, actualizaciones, deny.toml, workflows y el propio CODEOWNERS, con dos propietarios
-Fichero presente; obligatoriedad depende de una regla del servidor no verificable. No cubre AGENTS.md, CONTRIBUTING.md, SECURITY.md, docs/adr/ ni Cargo.toml/Cargo.lock
-«No unsafe salvo FFI justificada» (AGENTS.md)
-[workspace.lints.rust] unsafe_code = "forbid", [lints] en los 19 manifiestos; 0 apariciones de unsafe  en .rs
-Control técnico más estricto que la política
-«Un test omitido no cuenta» (AGENTS.md, CONTRIBUTING.md)
-Los tests sin servidor hacen eprintln!("... skipped") y return (p. ej. crates/[external-reference]-core/tests/agents_engines.rs:112): cargo los informa como passed
-Política sin control; el job de Windows es requerido y omite casi todas las integraciones
-Versiones fijadas (comentario en ci.yml)
-Actions por SHA con versión en comentario; Rust 1.99.1 en ci.yml, release.yml, smoke-windows.yml; --locked en todos los cargo
-Controlado en CI; no hay rust-toolchain.toml, así que local y CI pueden divergir
-Permisos mínimos
-ci.yml: contents: read; release.yml: permissions: {} y contents: write solo en jobs de tag
-Controlado
-Ensayo de release sin secretos (release.yml)
-Jobs rehearsal-* solo en release-test/**, contents: read, sin secretos, config sin artefactos de actualización
-Controlado
-Tag = versión de app = versión de crates
-Paso de release.yml que compara los tres y exige docs/releases/vX.Y.Z.md
-Controlado
-Actualizaciones firmadas (ADR-021)
-Clave minisign en el secreto TAURI_SIGNING_PRIVATE_KEY, sin contraseña y sin entorno protegido en el workflow; comprobación de latest.json antes de publicar
-Controlado, con clave de firma accesible a cualquier workflow con secretos
-Cachés seguras
-rust-cache con save-if solo en push
-Controlado (evita envenenamiento de caché desde PRs)
-Scripts de CI probados
-needs-rust.test.sh, system-packages.test.sh, check-updater-manifest.test.mjs se ejecutan en el job Linux
-Controlado
-DCO (CONTRIBUTING.md)
-196 de los últimos 200 commits sin merge llevan Signed-off-by; ningún workflow lo comprueba
-Práctica mayoritaria, sin control visible
-Commits firmados
-0 de 200 con firma criptográfica (%G? = N)
-No se practica
-ADR aceptados no se editan (docs/adr/README.md)
-ADR-021 contiene enmiendas fechadas dentro del texto; ADR-012 sigue diciendo que los push a dev no ejecutan CI y que el repositorio es privado, lo que ci.yml contradice
-Divergencia entre política y práctica
-Estados honestos de ADR
-ADR-001, 003, 007, 010 siguen «Conditional (phase 0)» en v0.20
-Buena práctica, pero condiciones sin cierre
-SBOM, attestations, escaneo de secretos, Dependabot
-No hay workflows ni ficheros para ninguno
-Ausentes en el repositorio
-Agent map
-11 ficheros, 2.427 líneas; core.md 698
-Muy completo, alto riesgo de quedarse desactualizado; no vi comprobación automática de referencias
-CLAUDE.md
-Contiene solo @AGENTS.md
-Una única fuente de verdad: correcto
-Feature e2e nunca en producción
-Solo smoke-windows.yml la activa; ningún job de release la pasa
-Por convención; no observé un bloqueo técnico en compilación
-V. Matriz Adopt / Adapt / Reject
-Práctica (fuente)
-Beneficio
-Riesgo / coste
-Aplicabilidad y adaptación
-Decisión
-Contrato para agentes en AGENTS.md + CLAUDE.md que lo importa
-Una sola fuente de reglas
-Crece sin límite
-Mantener por debajo de ~250 líneas; detalle en agent map
-Adopt
-«CI es el único revisor» (ADR-012)
-Velocidad
-Ningún humano ve la lógica de clasificación
-CI obligatorio + revisión humana en rutas críticas
-Reject
-ADR con estado, alternativas y «revisit if» (docs/adr/)
-Trazabilidad
-Ediciones in situ
-Supersede formal, sin enmiendas dentro del texto; check que impide editar ADR Accepted
-Adapt
-Estado Conditional hasta validar (ADR README)
-Honestidad
-Condiciones abiertas indefinidamente
-Condición con experimento, fecha y responsable
-Adapt
-Agent map por componente
-Localización rápida
-Desactualización
-Ficheros cortos con plantilla fija y check de enlaces
-Adapt
-CODEOWNERS sobre barreras, deps, workflows
-Revisión humana dirigida
-Lagunas
-Añadir AGENTS.md, ADR, Cargo.lock, deny.toml, SECURITY.md
-Adapt
-Actions por SHA + versión en comentario
-Supply chain
-Actualizaciones manuales
-Dependabot para Actions
-Adopt
-Permisos {} por defecto y por job
-Mínimo privilegio
-Ninguno
-Igual
-Adopt
-Ensayo de release sin secretos
-Release probada sin riesgo
-Duplicación de pasos
-Reusable workflow compartido para no duplicar
-Adapt
-Validación tag = versiones
-Coherencia
-Ninguno
-Añadir versión del MSI
-Adopt
-Tests de scripts de CI en CI
-Evita CI roto en silencio
-Bajo
-Igual
-Adopt
-Tests omitidos por variable con return
-Simplicidad
-Omitido = verde
-Prohibido: #[ignore] con razón o fallo si falta el entorno en CI
-Reject
-Property tests con semilla fija en CI y largas fuera
-Reproducible
-Ninguno
-Igual, con proptest
-Adopt
-Merge queue y dos ramas dev/main
-Escala a muchos agentes
-Coste para un mantenedor
-Trunk con main única; queue solo si hay concurrencia real
-Reject (por ahora)
-Plane + MCP para tareas
-Integración con agentes
-Otro sistema y credenciales
-GitHub Issues + Projects
-Reject
-cargo-deny con fuentes cerradas y licencias
-Supply chain
-Excepciones eternas
-Excepciones con fecha de caducidad y revisión mensual
-Adapt
-Clave de firma de updates como secreto sin contraseña
-Automatización
-Robo de la clave = updates maliciosos
-Firma fuera de CI o en entorno protegido
-Reject
-Stack Tauri, React, Tokio, SQLite, MCP, plugins
-—
-Peso
-No aplica a un tray
-Reject
+U–V. *(Secciones U–V retiradas de la versión pública.)*
+
 W–AG. Engineering governance
 CI decide si algo puede entrar; una persona decide si algo crítico debe entrar. Con un único mantenedor humano, eso solo funciona si los agentes trabajan con una identidad de GitHub distinta: así el mantenedor puede ser revisor obligatorio de sus PR.
 W. Modelo de gobernanza
@@ -1255,7 +1096,7 @@ AK. Decisiones pendientes realmente bloqueantes
 No bloqueantes, con propuesta por defecto: reconexión RDP reinicia la sesión de monitorización; configuración en TOML; nombre definitivo.
 AL. Matriz ponderada de engineering governance (0–10)
 Criterio (peso)
-G1 [external-reference] tal cual
+G1 Modelo externo sin adaptar
 G2 Propuesta adaptada
 G3 Mínima (solo fmt, clippy, test)
 Supply chain (25 %)
@@ -1291,7 +1132,7 @@ Veredicto final
 INDETERMINATE. La información disponible no permite afirmar ni negar que se pueda confirmar el origen hosts de una resolución concreta con las restricciones del proyecto.
 1.  Viabilidad del producto: INDETERMINATE. GATE-002 a 005 tienen solución de diseño con API documentadas. GATE-001 no: Microsoft no documenta ningún campo de origen, y la única vía pasiva (eventos de DNS-Client) no ha demostrado distinguir una entrada de hosts de una respuesta DNS cacheada con el mismo nombre e IP. Tampoco hay evidencia de que sea imposible: no se ha examinado el manifiesto completo ni los bits altos de QueryOptions.
 2.  Arquitectura candidata: CONDITIONAL GO. A3 (servicio LocalService, bandeja por sesión, helper elevado bajo demanda) es la única alternativa que no incumple GATE-002 ni GATE-004, con 6,95 sobre 10 en la matriz. Queda condicionada a E4, E5 y E7.
-3.  Madurez de las prácticas de ingeniería propuestas: diseño completo (G2, 7,75 sobre 10), no ejecutado. Adopta de [external-reference] la disciplina de CI, permisos y ensayo de release; rechaza CI como único revisor y los tests omitidos contados como superados.
+3.  Madurez de las prácticas de ingeniería propuestas: diseño completo (G2, 7,75 sobre 10), no ejecutado. Adopta la disciplina de CI, permisos y ensayo de release; rechaza CI como único revisor y los tests omitidos contados como superados.
 4.  Autorización para desarrollar la PoC: GO, limitada a la Fase 0 (E1–E8), un máximo de 3 semanas de trabajo y sin interfaz, instalador ni repositorio público.
 5.  Autorización para implementar el producto: NO-GO hasta que G0 dé GO con los criterios de T. Si E2 y E3 solo permiten Inferred, GATE-001 obliga a recomendar la cancelación.
 Una metodología excelente no convierte en viable un detector que no cumple su requisito eliminatorio; por eso la única inversión recomendada hoy es la que puede resolver GATE-001.
@@ -1312,4 +1153,3 @@ Consultadas el 2026-12-03. Documentación primaria de Microsoft y GitHub salvo d
 • Chromium, net/dns README (resolver integrado)
 • FireGiant, WiX Open Source Maintenance Fee
 • Terceros (evidencia experimental): winevt-kb, proveedor DNS-Client; gist sobre QueryResults del evento 3008; etw-dns
-• [external-reference], commit [commit]: AGENTS.md, CONTRIBUTING.md, SECURITY.md, CODE_OF_CONDUCT.md, CLAUDE.md, Cargo.toml, Cargo.lock, deny.toml, .github/CODEOWNERS, .github/pull_request_template.md, .github/ISSUE_TEMPLATE/, .github/workflows/ci.yml, release.yml, smoke-windows.yml, needs-rust.sh, docs/architecture.md, docs/adr/ (README, 0012, 0021, 0060), docs/agent-map/, docs/releases/, scripts/, testing/

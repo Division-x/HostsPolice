@@ -33,8 +33,6 @@
 - [R. Benchmarking](#r-metodología-de-benchmarking)
 - [S. PoC](#s-diseño-detallado-de-la-technical-proof-of-concept)
 - [T. GO / NO-GO](#t-criterios-go--no-go)
-- [U. Auditoría [external-reference]](#u-auditoría-del-repositorio-[external-reference])
-- [V. Adopt / Adapt / Reject](#v-matriz-adopt--adapt--reject)
 - [W. Governance](#w-engineering-governance-propuesta)
 - [X. AGENTS.md](#x-propuesta-de-contrato-agentsmd)
 - [Y. ADR](#y-metodología-adr)
@@ -967,144 +965,7 @@ flowchart TD
 
 La ausencia de un evento útil en una primera captura no constituye NO-GO. Comprobar instrumentación, permisos, configuración, escenarios y procedimientos.
 
-# U. Auditoría del repositorio [external-reference]
-
-- **Repositorio:** [[external-reference]]([external-reference])
-- **Referencia consultada:** `refs/heads/main`
-- **Versión observada en Cargo.toml:** `0.20.0`
-- **Fecha de consulta del informe original:** 4 de diciembre de 2026
-
-**Limitación:** se inspeccionaron archivos principales mediante referencias de GitHub, pero no se recuperó SHA exacto de HEAD ni enumeración completa de directorios. No es un snapshot inmutable de un único commit. Esta conversión no repite la auditoría.
-
-## U.1. Inventario inspeccionado
-
-| Fuente | Inspección declarada en informe original |
-|---|---|
-| [AGENTS.md]([external-reference]) | Directa |
-| [CLAUDE.md]([external-reference]) | Directa |
-| [CONTRIBUTING.md]([external-reference]) | Directa |
-| [SECURITY.md]([external-reference]) | Directa |
-| [CODE_OF_CONDUCT.md]([external-reference]) | Directa |
-| [README.md]([external-reference]) | Directa |
-| [Cargo.toml]([external-reference]) | Directa |
-| [Cargo.lock]([external-reference]) | Parcial |
-| [deny.toml]([external-reference]) | Directa |
-| [.github/CODEOWNERS]([external-reference]) | Directa |
-| [Pull request template]([external-reference]) | Directa |
-| [.github/ISSUE_TEMPLATE/]([external-reference]) | Parcial: formulario de bugs |
-| [ci.yml]([external-reference]) | Directa |
-| [release.yml]([external-reference]) | Directa |
-| [smoke-windows.yml]([external-reference]) | Directa |
-| [docs/architecture.md]([external-reference]) | Directa |
-| [docs/adr/]([external-reference]) | Índice y ADR-012 |
-| [docs/agent-map/]([external-reference]) | Referenciado; contenido no verificado directamente |
-| [docs/releases/]([external-reference]) | Release 0.20.0 |
-| [scripts/]([external-reference]) | Parcial: release notes |
-| [testing/]([external-reference]) | Parcial: documentación Docker |
-
-## U.2. Hallazgos principales
-
-### 1. AGENTS.md como contrato de ingeniería
-
-Reglas compartidas para agentes y humanos. Consultar arquitectura y ADR antes de cambios. No duplicar innecesariamente estado actual del proyecto. Separar instrucciones operativas, arquitectura y decisiones.
-
-### 2. CLAUDE.md como adaptador mínimo
-
-```text
-@AGENTS.md
-```
-
-Evita dos contratos independientes. Adoptar directamente.
-
-### 3. ADR como autoridad arquitectónica
-
-Índice distingue decisiones aceptadas y condicionadas a experimentos de riesgo. Supersesión formal. Impide que agentes seleccionen arquitecturas incompatibles durante primeras iteraciones.
-
-### 4. CI como mecanismo principal de revisión
-
-ADR-012 formaliza revisión automática con compilador, análisis estático, auditoría de dependencias y pruebas reales de integración. Adaptar: automatización necesaria, pero insuficiente para privilegios, atribución, FFI y evidencia.
-
-### 5. CODEOWNERS selectivo
-
-Identifica archivos asociados a fronteras de seguridad y asigna propietarios. Existencia de reglas observada; exigencia efectiva de aprobación no verificada.
-
-### 6. CI y concurrencia de agentes
-
-Workflows contienen ejecución sobre PR y merge groups, permisos de lectura, cancelación de ejecuciones obsoletas, timeouts y SHA pinning. Documentación describe merge queue sobre `dev`; activación y configuración no verificadas.
-
-### 7. Optimización selectiva de CI
-
-`needs-rust.sh` permite omitir comprobaciones Rust para cambios que no afectan a entradas; ante errores de identificación, ejecuta comprobaciones. Útil en grandes repositorios, pero un error de clasificación puede evitar pruebas necesarias. No justificado inicialmente.
-
-### 8. Release rehearsal
-
-Workflow de publicación diferencia ramas de ensayo y publicaciones mediante tags, condiciones de ejecución y permisos, coherencia de versión y releases en borrador. Práctica especialmente valiosa.
-
-### 9. Smoke tests sobre aplicación real
-
-Workflow Windows prueba ejecutable construido, recoge logs y capturas ante fallos y documenta escenarios no cubiertos. Adoptar validación del binario distribuible, no WebView2.
-
-### 10. Dependencias auditadas
-
-Existencia de `Cargo.lock`, dependencias centralizadas, `cargo-deny` con excepciones justificadas y job de licencias/vulnerabilidades.
-
-### 11. Divergencia documental
-
-ADR-012 conserva descripciones del flujo inicial mientras workflows y AGENTS.md reflejan evolución hacia merge queue y `dev`. Riesgo de documentación histórica: registrar formalmente qué aspectos evolucionaron y mediante qué cambios.
-
-## U.3. Controles configurados frente a declarados
-
-| Control | Evidencia |
-|---|---|
-| Workflow CI | Configuración inspeccionada |
-| Workflow release | Configuración inspeccionada |
-| CODEOWNERS | Archivo inspeccionado |
-| Cargo.lock | Archivo existente |
-| Cargo-deny | Configuración y job existentes |
-| Referencias SHA de acciones | Observadas |
-| Merge group | Configurado en CI |
-| Merge queue activa | No verificado |
-| Branch protection | Declarada, no verificada |
-| Required reviews | Declaradas, no verificadas |
-| Required status checks | Declarados, no verificados |
-| Prohibición efectiva de force push | No verificada |
-| Ejecuciones satisfactorias de toda la matriz | No verificadas |
-
-# V. Matriz Adopt / Adapt / Reject
-
-| Práctica | Fuente | Beneficio | Riesgo / coste | Decisión |
-|---|---|---|---|---|
-| Contrato común de agentes | AGENTS.md | Consistencia | Bajo | Adopt |
-| CLAUDE.md como referencia | CLAUDE.md | Evitar duplicidad | Mínimo | Adopt |
-| ADR condicionados | docs/adr | Decisiones basadas en evidencia | Bajo | Adopt |
-| Supersesión de ADR | docs/adr | Trazabilidad | Bajo | Adopt |
-| Agent map | AGENTS.md | Orientación de agentes | Obsolescencia | Adapt |
-| Núcleo independiente de UI | architecture.md | Testing y aislamiento | Bajo | Adopt |
-| Una tarea, una rama | AGENTS.md | Aislamiento | Bajo | Adopt |
-| Fetch y rebase | AGENTS.md | Reducir conflictos | Bajo | Adopt |
-| Ramas dev/main permanentes | AGENTS.md | Separar integración y releases | Medio | Adapt |
-| Merge queue | ci.yml | Validar integración concurrente | Medio | Adapt |
-| CI como único revisor | ADR-012 | Automatización | Alto en código crítico | Reject |
-| CODEOWNERS selectivo | CODEOWNERS | Proteger fronteras críticas | Medio | Adopt |
-| Cargo Workspace | Cargo.toml | Gestión compartida | Bajo si justificado | Adapt |
-| Cargo.lock versionado | Cargo.lock | Resolución fijada | Bajo | Adopt |
-| Auditoría de dependencias | deny.toml | Supply chain security | Bajo | Adopt |
-| Excepciones justificadas | deny.toml | Gestionar riesgos conocidos | Medio | Adapt |
-| SHA pinning | ci.yml | Integridad workflow | Bajo | Adopt |
-| Timeouts y cancelación | ci.yml | Control de recursos | Bajo | Adopt |
-| Cachés controladas | ci.yml | Rendimiento | Medio | Adopt |
-| Omisión selectiva de tests | needs-rust.sh | Acelerar CI | Riesgo de bypass | Reject inicialmente |
-| Release rehearsal | release.yml | Validar distribución | Medio | Adopt |
-| Release notes versionadas | docs/releases | Trazabilidad | Bajo | Adopt |
-| Draft releases | release.yml | Publicación controlada | Bajo | Adopt |
-| Integración con entornos reales | testing/docker | Pruebas representativas | Medio | Adapt a Windows |
-| Smoke tests reales | smoke-windows.yml | Validación ejecutable | Medio | Adopt |
-| Plane | CONTRIBUTING.md | Planificación | Infraestructura adicional | Reject inicialmente |
-| DCO sign-off | PR template | Procedencia contribuciones | Bajo | Adopt |
-| Stack Tauri/React | architecture.md | Multiplataforma | Innecesario | Reject |
-| Arquitectura de plugins | Cargo.toml | Extensibilidad | Complejidad innecesaria | Reject |
-
-**Adoptar la metodología de [external-reference], no replicar su infraestructura ni arquitectura tecnológica.**
+# U–V. *(Secciones U–V retiradas de la versión pública.)*
 
 # W. Engineering Governance propuesta
 
@@ -1420,7 +1281,7 @@ Phase 0: solo mapas de componentes o experimentos reales. No rellenar mapas fict
 | Adecuación mantenedor único | Alta | Media |
 | Agentes concurrentes | Alta con PR y CI | Alta con PR y CI |
 
-Propuesta: **trunk-based con `main` protegida y ramas cortas por tarea**. [external-reference] utiliza `dev` y `main`, pero no se justifica necesariamente para Phase 0.
+Propuesta: **trunk-based con `main` protegida y ramas cortas por tarea**. `dev` + `main` no se justifica necesariamente para Phase 0.
 
 ```mermaid
 gitGraph
@@ -1936,7 +1797,7 @@ Preferidos: **HostsSignal** (monitorización), **HostsProof** (procedencia verif
 | Adopción empresarial | Favorable | Favorable | Favorable | Depende |
 | Ecosistema Rust | Habitual | Habitual | Muy habitual | Menos frecuente |
 
-**Recomendación provisional: Apache License 2.0.** Facilita contribuciones, distribución y uso empresarial e incluye concesión expresa de patentes. Es la licencia utilizada por [external-reference] según el informe original. La licencia dual MIT/Apache 2.0 también es una alternativa habitual en Rust. Decisión final del propietario.
+**Recomendación provisional: Apache License 2.0.** Facilita contribuciones, distribución y uso empresarial e incluye concesión expresa de patentes. La licencia dual MIT/Apache 2.0 también es una alternativa habitual en Rust. Decisión final del propietario.
 
 Referencias: [MIT](https://opensource.org/license/mit), [Apache 2.0](https://www.apache.org/licenses/LICENSE-2.0), [GPLv3](https://www.gnu.org/licenses/gpl-3.0.html).
 
@@ -1990,7 +1851,7 @@ No hay requisitos adicionales imprescindibles para diseñar los primeros experim
 
 Valoraciones de diseño, no resultados de auditoría de madurez operativa.
 
-| Criterio | Peso | [external-reference] adaptado mínimamente | Modelo propuesto | Desarrollo informal |
+| Criterio | Peso | Modelo externo adaptado mínimamente | Modelo propuesto | Desarrollo informal |
 |---|---:|---:|---:|---:|
 | Supply chain security | 25% | 8 | 9 | 3 |
 | Testing | 25% | 9 | 9 | 4 |
@@ -2003,12 +1864,12 @@ Valoraciones de diseño, no resultados de auditoría de madurez operativa.
 ```mermaid
 xychart-beta
     title "Engineering Governance - valoración de diseño"
-    x-axis ["Propuesta", "[external-reference] adaptado", "Informal"]
+    x-axis ["Propuesta", "Externo adaptado", "Informal"]
     y-axis "Puntuación / 10" 0 --> 10
     bar [8.95, 8.45, 3.75]
 ```
 
-El modelo propuesto recibe valoración ligeramente superior por revisión humana de fronteras críticas, reducción de herramientas innecesarias y fase experimental previa a implementación. No significa que sea más maduro que [external-reference] en funcionamiento: [external-reference] dispone de controles implementados; este modelo es una propuesta. La tabla conserva los datos si el visor Mermaid no admite `xychart-beta`.
+El modelo propuesto recibe valoración ligeramente superior por revisión humana de fronteras críticas, reducción de herramientas innecesarias y fase experimental previa a implementación. Este modelo es una propuesta, no un sistema en funcionamiento. La tabla conserva los datos si el visor Mermaid no admite `xychart-beta`.
 
 # AM. Referencias verificables
 
@@ -2102,7 +1963,7 @@ Existe un candidato técnicamente razonable para desarrollar una PoC, pero no ex
 | Desarrollo de la PoC | Recomendado |
 | Implementación del producto | No autorizada |
 
-**Limitaciones de la investigación:** no se han ejecutado experimentos sobre Windows, no se ha verificado un snapshot inmutable de [external-reference], su auditoría de directorios es parcial y no se han comprobado las configuraciones efectivas de protección de ramas. Los presupuestos de rendimiento, puntuaciones arquitectónicas y límites internos son propuestas pendientes de validación. No se ha creado ningún repositorio, escrito código del producto ni modificado el laboratorio Windows.
+**Limitaciones de la investigación:** no se han ejecutado experimentos sobre Windows, no se han comprobado las configuraciones efectivas de protección de ramas. Los presupuestos de rendimiento, puntuaciones arquitectónicas y límites internos son propuestas pendientes de validación. No se ha creado ningún repositorio, escrito código del producto ni modificado el laboratorio Windows.
 
 La siguiente fase debería consolidar las tres investigaciones, inicializar el workspace de gobernanza y resolver los experimentos de Phase 0 utilizando `windows-lab`.
 
