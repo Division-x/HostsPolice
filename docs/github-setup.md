@@ -51,5 +51,4 @@ PRs touching critical paths must say so (`AGENTS.md`).
 | Decide whether to install `windows-lab-tunnel.service` | Persistent tunnel; currently a manual `ssh -L` |
 | Approve LAB-002 (rustup/MSVC/SDK installs, two test accounts) on the lab laptop | FX-06/FX-07 need them |
 | Approve LAB-003 topology (DNS server for `hostspd.test`, NRPT rule on the lab) | Ground truth for FX-04 |
-| Provide a Windows 10 22H2 machine | GATE-005 |
 | Decide OD-01, OD-05..OD-11 | See `docs/requirements.md` §6 |

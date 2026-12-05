@@ -1,7 +1,7 @@
 # ADR-0014: Supported Windows builds and validation matrix
 
-- **Status:** Proposed (needs OD-06)
-- **Date:** 2026-12-04
+- **Status:** Accepted (OD-06 decided by the owner, 2026-12-05)
+- **Date:** 2026-12-05
 - **Decision owner:** project owner
 - **Related requirements:** P-03, R-06
 - **Related experiments / work items:** FX-10, LAB-001
@@ -9,30 +9,37 @@
 - **Superseded by:** —
 
 ## Context
-The owner requires Windows 10 22H2 and Windows 11 x64. The reports propose different matrices
-(X-08). The only lab machine is Windows 11 Home 26H2, build 26300.9974 (LAB✓).
+Earlier drafts and the research reports proposed matrices with Windows 10 22H2 and several
+Windows 11 feature updates (X-08). The owner rejected them: the product targets the current
+Windows 11 release only.
 
-## Decision (proposed)
-- Minimum matrix: Windows 10 22H2 (19045.x) and every Windows 11 feature update in Microsoft
-  servicing at the time of FEAS-001, x64, each recorded with its full build.UBR and edition.
-- Detection results are valid only for builds in a validated list; any other build degrades to
-  `Inferred` at most (ADR-0004).
+## Decision
+- Supported matrix: **Windows 11 26H2, x64** (build 26300.x). Nothing else: no Windows 10 and
+  no older Windows 11 feature update.
+- Validated build: 26300.9974 (lab, [FX-02](../../experiments/FX-02/README.md),
+  [FX-04](../../experiments/FX-04/README.md)). Each new UBR is checked by rerunning
+  `experiments/FX-02/procedure/capture.ps1`. Until that check runs, detection results on that
+  UBR are `Inferred` at most (ADR-0004).
 - Windows Server runners do not count.
 
 ## Alternatives
-llm-01 (4 builds), llm-02 (Win10 + three Win11), llm-03 (8 builds incl. 26H1/26H2).
+Win10 22H2 plus every serviced Win11 release (earlier draft); llm-01 (4 builds), llm-02 (Win10 plus
+three Win11), llm-03 (8 builds). All rejected by the owner.
 
 ## Evidence
-LAB✓ inventory (`docs/lab/windows-lab.md`).
+LAB✓ inventory (`docs/lab/windows-lab.md`); FX-02/FX-04 on 26300.9974.
 
 ## Consequences
-**GATE-005 cannot pass with the current lab**: at least a Windows 10 22H2 machine is needed.
+- GATE-005 is decided on the lab build.
+- A user on any other Windows version is unsupported. The installer should refuse to
+  install, or warn (post-GO).
 
 ## Security implications
-—
+Narrower matrix, fewer schema variants to trust. Unvalidated UBRs degrade the classification
+and never upgrade it.
 
 ## Validation requirements
-Owner decides OD-06; machines for each build are provisioned.
+FX-02 capture on every new 26H2 UBR adopted by the lab.
 
 ## Conditions for reconsideration
-Microsoft servicing changes.
+A new Windows 11 feature update (27H2 or later) or an owner request.

@@ -15,7 +15,7 @@ decision. When one is resolved, record the outcome here and keep the row.
 | X-05 | Request↔result correlation key | Same thread + Process Start Key; never time windows | ActivityId + PID + TID + hostname | ActivityId/RelatedActivityId to be validated; hostname+time insufficient | FX-05 | Open |
 | X-06 | Event Log channel `DNS-Client/Operational` | Rejected (persists every user's queries) | Rejected as engine | Investigate | ADR-0012 privacy + FX-01 | Open |
 | X-07 | `DnsGetCacheDataTable` | Isolated auxiliary experiment (E3) | Rejected | Complementary | FX-03 (lab only; never a product dependency without ADR) | Open |
-| X-08 | Build matrix | 19045, 22631, 26100, 26200 | Win10 22H2, Win11 22H2/23H2/24H2 | 19045, 22000, 22621, 22631, 26100, 26200, 28000 (26H1), 26300 (26H2) | OD-06. Lab now: **26300 only** (LAB✓) | Open |
+| X-08 | Build matrix | 19045, 22631, 26100, 26200 | Win10 22H2, Win11 22H2/23H2/24H2 | 19045, 22000, 22621, 22631, 26100, 26200, 28000 (26H1), 26300 (26H2) | OD-06. Lab now: **26300 only** (LAB✓) | **Resolved by the owner (OD-06, 2026-12-05):** Windows 11 26H2 x64 only (ADR-0014) |
 | X-09 | Resource budgets and thresholds | ≤ 8 MB svc / ≤ 12 MB tray, P95 ≤ 250 ms, 10 % regression, 72 h soak | ≤ 15 MB, P95 ≤ 100 ms, 24 h soak | ≤ 20 MiB / ≤ 15 MiB, P95 ≤ 250 ms, 20 % regression, 24 h + 72 h | Owner: budgets come from benchmarks (F-40), OD-08 | Open |
 | X-10 | DNS cache flush after edit | `ipconfig.exe /flushdns` (documented path) | `DnsFlushResolverCache` or ipconfig | — | Post-GO ADR; prefer documented | Open |
 | X-11 | DND detection | Only via undocumented WNF; offer native toasts | WinRT `UserNotificationListener` as complement | Investigate | Post-GO experiment (T-03) | Open |

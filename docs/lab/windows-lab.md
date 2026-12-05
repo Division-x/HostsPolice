@@ -76,7 +76,7 @@ real person's desktop: use them only when a task needs UI and release control wh
 | Native Rust build | **Not available** | LAB-002 |
 | Second interactive user | Not available yet | LAB-002 |
 | RDP | **Impossible** (Windows 11 Home) | |
-| Windows 10 22H2 | **Not available** | GATE-005 needs more machines (OD-06) |
+| Other Windows versions | Not needed | Matrix is Windows 11 26H2 only (OD-06, ADR-0014) |
 | Reboot / recovery | **Unverified** | LAB-001 |
 | Snapshots / rollback | **None** | |
 | Controlled DNS server (ground truth) | Not available | LAB-003 |

@@ -39,4 +39,4 @@ Rules:
 | [0011](0011-workspace-layout.md) | Workspace layout: platform-independent core, isolated FFI, PoC crates apart | Proposed |
 | [0012](0012-privacy.md) | Privacy: memory-only history, no sensitive data in logs/telemetry | Proposed |
 | [0013](0013-release-and-update-security.md) | Release and update security | Proposed |
-| [0014](0014-supported-windows-builds.md) | Supported Windows builds and the validation matrix | Proposed (OD-06) |
+| [0014](0014-supported-windows-builds.md) | Supported Windows builds and the validation matrix | Accepted (OD-06: 26H2 only) |
