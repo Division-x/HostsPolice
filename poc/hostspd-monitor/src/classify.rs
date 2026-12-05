@@ -13,7 +13,7 @@
 //!   as `Inferred` (ADR-0004), never as `Confirmed`.
 #![cfg_attr(not(windows), allow(dead_code))] // only the Windows binary drives it
 
-use std::collections::HashMap;
+use std::collections::{HashMap, VecDeque};
 use std::net::IpAddr;
 
 pub const BYPASS_CACHE: u64 = 0x8;
@@ -66,15 +66,12 @@ pub struct Detection {
     pub class: Class,
 }
 
-#[derive(Debug)]
-struct Pending {
-    lookup: Lookup,
-    deadline_ms: u64,
-}
-
+/// Plain cache hits waiting for an S1 companion, keyed by request (`QueryBlob`), plus their
+/// expiry order. O(1) per event: FX-08 showed a linear scan could not keep up under load.
 #[derive(Debug, Default)]
 pub struct Classifier {
-    pending: Vec<Pending>,
+    pending: HashMap<u64, Vec<Lookup>>,
+    expiry: VecDeque<(u64, u64)>, // (deadline_ms, blob); deadlines are non-decreasing
 }
 
 pub type Hosts = HashMap<String, Vec<IpAddr>>;
@@ -83,34 +80,29 @@ impl Classifier {
     pub fn feed(&mut self, input: Input, now_ms: u64) -> Vec<Detection> {
         match input {
             Input::Wire { blob } => {
-                self.pending.retain(|p| p.lookup.blob != blob);
+                self.pending.remove(&blob);
                 Vec::new()
             }
             Input::CacheLookup(l) => {
                 let mut out = Vec::new();
-                if l.options & HOSTS_ONLY_COMPANION == HOSTS_ONLY_COMPANION {
-                    let (hit, keep) =
-                        std::mem::take(&mut self.pending)
-                            .into_iter()
-                            .partition(|p| {
-                                p.lookup.blob == l.blob
-                                    && p.lookup.pid == l.pid
-                                    && p.lookup.name == l.name
-                            });
-                    self.pending = keep;
+                if l.options & HOSTS_ONLY_COMPANION == HOSTS_ONLY_COMPANION
+                    && let Some(list) = self.pending.get_mut(&l.blob)
+                {
+                    let (hit, keep): (Vec<Lookup>, Vec<Lookup>) = std::mem::take(list)
+                        .into_iter()
+                        .partition(|p| p.pid == l.pid && p.name == l.name);
+                    *list = keep;
                     out.extend(
                         hit.into_iter()
-                            .map(|p: Pending| detection(p.lookup, Class::ConfirmedCompanion)),
+                            .map(|p| detection(p, Class::ConfirmedCompanion)),
                     );
                 }
                 if l.status == 0 && !l.addrs.is_empty() {
                     if l.options & BYPASS_CACHE != 0 {
                         out.push(detection(l, Class::ConfirmedBypassCache));
                     } else {
-                        self.pending.push(Pending {
-                            lookup: l,
-                            deadline_ms: now_ms + PENDING_MS,
-                        });
+                        self.expiry.push_back((now_ms + PENDING_MS, l.blob));
+                        self.pending.entry(l.blob).or_default().push(l);
                     }
                 }
                 out
@@ -120,26 +112,32 @@ impl Classifier {
 
     /// Expire plain cache hits: `Inferred` if they match the hosts snapshot, dropped otherwise.
     pub fn tick(&mut self, now_ms: u64, hosts: &Hosts) -> Vec<Detection> {
-        let (due, keep): (Vec<Pending>, Vec<Pending>) = std::mem::take(&mut self.pending)
-            .into_iter()
-            .partition(|p| p.deadline_ms <= now_ms);
-        self.pending = keep;
-        due.into_iter()
-            .filter_map(|p| {
-                let known = hosts.get(&p.lookup.name)?;
-                let addrs: Vec<IpAddr> = p
-                    .lookup
+        let mut out = Vec::new();
+        while let Some(&(deadline, blob)) = self.expiry.front() {
+            if deadline > now_ms {
+                break;
+            }
+            self.expiry.pop_front();
+            // A blob may have several expiry entries; the first one due takes all its lookups.
+            for l in self.pending.remove(&blob).unwrap_or_default() {
+                let Some(known) = hosts.get(&l.name) else {
+                    continue;
+                };
+                let addrs: Vec<IpAddr> = l
                     .addrs
                     .iter()
                     .copied()
                     .filter(|a| known.contains(a))
                     .collect();
-                (!addrs.is_empty()).then(|| Detection {
-                    addrs,
-                    ..detection(p.lookup, Class::Inferred)
-                })
-            })
-            .collect()
+                if !addrs.is_empty() {
+                    out.push(Detection {
+                        addrs,
+                        ..detection(l, Class::Inferred)
+                    });
+                }
+            }
+        }
+        out
     }
 }
 
@@ -251,6 +249,25 @@ mod tests {
         let mut c = Classifier::default();
         c.feed(lk(8, 1, 0, 0, "192.0.2.10;"), 0);
         assert!(c.feed(lk(9, 28, 0x38, 9501, ""), 1).is_empty());
+    }
+
+    // FX-08 regression: the pending set is keyed by blob; heavy interleaving must neither lose
+    // nor cross-confirm entries, and expiry must drain everything.
+    #[test]
+    fn many_interleaved_requests_stay_separate() {
+        let mut c = Classifier::default();
+        let mut confirmed = 0;
+        for b in 0..10_000u64 {
+            confirmed += c.feed(lk(b, 1, 0x26000, 0, "192.0.2.10"), b).len();
+            if b % 2 == 0 {
+                confirmed += c.feed(lk(b, 28, 0x26038, 9501, ""), b).len();
+            }
+        }
+        assert_eq!(confirmed, 5_000);
+        let inferred = c.tick(u64::MAX, &hosts());
+        assert_eq!(inferred.len(), 5_000);
+        assert!(inferred.iter().all(|d| d.class == Class::Inferred));
+        assert!(c.pending.is_empty() && c.expiry.is_empty());
     }
 
     #[test]

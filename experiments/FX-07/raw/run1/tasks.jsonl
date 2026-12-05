@@ -1,0 +1,7 @@
+´╗┐{"label":"std","task":"ok","last_result":"0x41303","done":false}
+{"label":"plu","task":"ok","last_result":"0x0","done":true}
+{"label":"admin-limited","task":"ok","last_result":"0x41301","done":false}
+{"label":"admin-elevated","task":"ok","last_result":"0x0","done":true}
+{"label":"localservice","task":"ok","last_result":"0x0","done":true}
+{"label":"networkservice","task":"ok","last_result":"0x0","done":true}
+{"label":"system","task":"ok","last_result":"0x0","done":true}
