@@ -1,0 +1,36 @@
+[package]
+name = "poc-hostspd-monitor"
+description = "EXPERIMENTAL PoC: tray monitor for hosts-file resolutions (FX-02/FX-04 harness). Not product code."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+license.workspace = true
+
+# ADR-0011: a PoC crate may opt out of `unsafe_code = "forbid"` in its own manifest.
+# Every `unsafe` block carries a `// SAFETY:` comment.
+[lints.rust]
+unsafe_code = "allow"
+missing_debug_implementations = "warn"
+
+[lints.clippy]
+unwrap_used = "deny"
+expect_used = "deny"
+panic = "deny"
+todo = "deny"
+unimplemented = "deny"
+dbg_macro = "deny"
+wildcard_enum_match_arm = "deny"
+
+[target.'cfg(windows)'.dependencies]
+# ETW real-time session + TDH decoding (ADR-0005: decode with TDH, no hard-coded offsets).
+ferrisetw = { version = "=1.2.0", default-features = false }
+windows-sys = { version = "0.59", features = [
+    "Win32_Foundation",
+    "Win32_Graphics_Gdi",
+    "Win32_System_LibraryLoader",
+    "Win32_System_RemoteDesktop",
+    "Win32_System_Threading",
+    "Win32_UI_Shell",
+    "Win32_UI_WindowsAndMessaging",
+] }
