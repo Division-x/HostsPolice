@@ -32,10 +32,18 @@ resolver activity ──(passive observation)──▶ raw events
 hosts file changes ──(directory watch)──▶ independent notification
 ```
 
-## Known out-of-scope / blind spots (expected, to be measured in FX-09)
+## Known out-of-scope / blind spots
 
-Browser built-in resolvers and browser DoH, in-app caches, WSL/containers/VMs, direct-IP
-connections. Users will be told so.
+Measured in [FX-09](../experiments/FX-09/README.md) (build 26300.9974):
+- Chrome with secure DoH reads hosts itself and is invisible.
+- `nslookup` never uses hosts.
+- Single-family requests (curl, `ping -4`, `gethostbyname`) can only be `Inferred`.
+- In-app DNS caches (.NET Framework) hide repeat lookups.
+
+Default Chrome, Edge and Firefox use the system resolver and are covered.
+
+Not measured: WSL, containers, VMs, direct-IP connections. Users will be told about all of
+these.
 
 ## Current repository reality
 

@@ -13,7 +13,7 @@ Status legend: **Confirmed** (owner), **Proposed** (from research, not approved)
 |---|---|---|
 | P-01 | Independent open-source Windows utility | Confirmed |
 | P-02 | Written in Rust | Confirmed (ADR-0001) |
-| P-03 | Windows 10 22H2 and Windows 11, x64 | Confirmed (exact builds: OD-06) |
+| P-03 | Windows 10 22H2 and Windows 11, x64 | Confirmed (exact builds: OD-06). **Windows 10 is not a feasibility blocker and will not be tested in Phase 0** (owner, 2026-12-05): its support stays unverified until someone tests it |
 | P-04 | Extremely lightweight | Confirmed (budgets by benchmark, F-40) |
 | P-05 | Resident in the system tray | Confirmed |
 | P-06 | English and Spanish | Confirmed |
@@ -124,7 +124,7 @@ ADR-0003.
 | OD-03 | License: **decided, GPL-3.0** (2026-12-05) | — |
 | OD-04 | Reviewer model: separate GitHub identity for agents, second human reviewer | Enforced review (docs/github-setup.md) |
 | OD-05 | Pre-v1.0 update policy (T-02) | Updater design (post-GO) |
-| OD-06 | Exact supported Windows builds for the compatibility matrix | FX-10 |
+| OD-06 | Exact supported Windows builds for the compatibility matrix. **Partly decided 2026-12-05 (owner): Windows 10 is removed as a blocker and will not be tested**; Windows 11 builds still open | FX-10 |
 | OD-07 | Per-machine MSI acceptable if a service is required (T-01) | Architecture ADR (post-GO) |
 | OD-08 | Numerical GO/NO-GO thresholds and resource budgets | FEAS-001 quantitative part |
 | OD-09 | Phase 0 time box | Planning |
