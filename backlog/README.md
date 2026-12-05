@@ -12,7 +12,7 @@ everything is arranged to reach it as early as possible.
 
 | Order | ID | Title | Depends on | Status |
 |---|---|---|---|---|
-| 1 | [FX-01](items/FX-01.md) | DNS-Client provider schema inventory (read-only) | — | In progress (Division-x) |
+| 1 | [FX-01](items/FX-01.md) | DNS-Client provider schema inventory (read-only) | — | In review (Division-x) |
 | 2 | [LAB-001](items/LAB-001.md) | Lab access hardening and recovery validation | — | Blocked (owner: token rotation, reboot window) |
 | 3 | [LAB-002](items/LAB-002.md) | Lab provisioning: native Rust toolchain and test identities | — | Blocked (owner approval: installs on a personal machine) |
 | 4 | [LAB-003](items/LAB-003.md) | Independent ground truth: controlled DNS zone and capture | — | Blocked (owner: network design) |

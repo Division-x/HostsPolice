@@ -38,7 +38,7 @@ tunnel is not listening, ask the owner. Do not change tunnel or transport settin
 | PowerShell | Windows PowerShell 5.1 over SSH; PowerShell 7 via MCP |
 | Rust / MSVC / Windows SDK / WPT | **Absent** (LAB-002) |
 | Other tools | git, Python, Zig, Sysinternals, built-in `wpr`, `logman`, `tracerpt`, `wevtutil`, `nslookup`, `Resolve-DnsName` |
-| ETW provider | `Microsoft-Windows-DNS-Client` present (schema: FX-01); Operational channel disabled |
+| ETW provider | `Microsoft-Windows-DNS-Client` present (schema: [FX-01](../../experiments/FX-01/README.md)); Operational channel disabled |
 | Active ETW sessions | About 40 system sessions; they count against session and provider limits |
 | DNS Client | `Dnscache` running. One Wi-Fi adapter with a LAN DNS server. Built-in DoH list present, auto-upgrade off |
 | hosts | **No active entries**; baseline SHA-256 in the private notes |
