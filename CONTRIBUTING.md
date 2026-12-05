@@ -56,7 +56,7 @@ When item B needs item A's changes before A is merged:
 4. A change needed lower in the stack goes into the lowest branch it belongs to. Then merge
    that branch into the one above it, and so on to the top, **in the same session**. No
    rebases and no force-pushes on a stack with open PRs. A branch whose tip is not contained in
-   the branch above it breaks step 3 (this is how #3/#4 conflicted).
+   the branch above it breaks step 3.
 5. Keep stacks short. If an item does not depend on the one below it, branch it from
    `origin/dev` instead.
 
