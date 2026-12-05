@@ -25,9 +25,21 @@ lab is, its limits, and the procedures every agent follows.
 The MCP server needs `Authorization: Bearer <token>` and does not support OAuth. The project
 [`/.mcp.json`](../../.mcp.json) reads it from `WINLAB_MCP_TOKEN` and holds no secret. Fetch the
 token only over the verified SSH connection, straight into the environment, CR stripped, never
-into a file or shell trace (procedure in the private notes). Without a native MCP session, use
-[`scripts/lab/mcp_call.py`](../../scripts/lab/mcp_call.py) (never prints the token). If the
-tunnel is not listening, ask the owner. Do not change tunnel or transport settings.
+into a file or shell trace.
+
+Access is kept by [`scripts/lab/winlab.sh`](../../scripts/lab/winlab.sh) (owner decision
+2026-12-05: this machine exists only for this project, so access must not be lost):
+
+| Command | What it does |
+|---|---|
+| `winlab.sh run <agent-cli> [args]` | Start the agent CLI with the **current** token fetched over SSH in its environment (tunnel ensured). Use it for every session: a session started without the variable sends an empty bearer and gets HTTP 401 |
+| `winlab.sh check` | Tunnel listening, 401 without a token, tools listed with the current token |
+| `winlab.sh rotate` | New random token on the lab ([`Rotate-McpToken.ps1`](../../scripts/lab/Rotate-McpToken.ps1)): checks health first, writes the key in place, restarts the server, verifies new token = 200 and old/no token = 401, otherwise **rolls back automatically**. SSH is never touched. Running sessions keep the old token: restart them with `winlab.sh run` |
+| `winlab.sh install-tunnel` | Install [`windows-lab-tunnel.service`](../../scripts/lab/windows-lab-tunnel.service) (systemd --user, `Restart=always`) and replace a hand-started forward |
+
+[`scripts/lab/mcp_call.py`](../../scripts/lab/mcp_call.py) fetches the current token over SSH
+when the variable is unset, so it keeps working after a rotation. SSH (key auth, pinned host
+key) is the recovery path for everything else; nothing here changes it.
 
 ## 2. Inventory (public subset)
 
@@ -90,6 +102,7 @@ $fs=[IO.File]::Open($lock,[IO.FileMode]::CreateNew,[IO.FileAccess]::Write); $w=[
 4. Only start ETW sessions named `hostspd-*`; never stop a session you did not start.
 5. Never change the network adapter, firewall, SSH, the MCP task or the lab's config, or anything
    that could cut the agent off without a recovery path.
+   Sole exception (owner, 2026-12-05): token rotation through `scripts/lab/winlab.sh rotate`.
 6. Restore, verify against the recorded initial state, then delete the lock. An expired lock may
    be removed only after recording its content and confirming its owner's `hostspd-*` sessions and
    processes are gone.
@@ -109,8 +122,8 @@ $fs=[IO.File]::Open($lock,[IO.FileMode]::CreateNew,[IO.FileAccess]::Write); $w=[
   Results apply to this build only (ADR-0003).
 - Long benchmarks need AC power.
 - The MCP worker is elevated, so "standard user" scenarios need a separate account (LAB-002).
-- The MCP bearer token was once printed into an agent session (2026-12-04); rotation is a
-  pending owner action ([github-setup](../github-setup.md)).
+- The MCP bearer token was once printed into an agent session (2026-12-04). Rotate it with
+  `scripts/lab/winlab.sh rotate`.
 
 ## 8. Procedure for Windows-specific tasks
 
