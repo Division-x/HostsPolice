@@ -46,9 +46,11 @@ When item B needs item A's changes before A is merged:
 2. Push each branch and open one PR per branch with the template. **Base = the previous
    branch** (A's PR targets `dev`, B's PR targets A, …). Each PR then shows only its own
    item's diff. Say in the description that it is stacked and on what.
-3. Review and merge **bottom-up**, with a **merge commit** (not squash). GitHub deletes the
-   merged branch and retargets the next PR onto `dev`. With a squash, every PR above it needs a
-   rebase.
+3. Review and merge **bottom-up**. `dev` accepts **squash only** (ruleset `protect-dev`,
+   `docs/github-setup.md`). GitHub deletes the merged branch and retargets the next PR onto
+   `dev`. Before merging that next PR, use **Update branch** (it merges `dev` into it). This is
+   clean as long as the branch already contains every commit of the one just squashed, so
+   never push to a lower branch without carrying the change up first (point 4).
 4. A change needed lower in the stack goes into the lowest branch it belongs to. Then rebase
    the branches above it onto that branch, and force-push only your own stacked branches,
    never `dev` or `main`.
