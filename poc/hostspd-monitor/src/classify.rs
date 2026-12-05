@@ -70,8 +70,8 @@ pub struct Detection {
 /// expiry order. O(1) per event: FX-08 showed a linear scan could not keep up under load.
 #[derive(Debug, Default)]
 pub struct Classifier {
-    pending: HashMap<u64, Vec<Lookup>>,
-    expiry: VecDeque<(u64, u64)>, // (deadline_ms, blob); deadlines are non-decreasing
+    pending: HashMap<u64, Vec<(u64, Lookup)>>, // blob -> (deadline_ms, lookup)
+    expiry: VecDeque<(u64, u64)>,              // (deadline_ms, blob); deadlines are non-decreasing
 }
 
 pub type Hosts = HashMap<String, Vec<IpAddr>>;
@@ -80,6 +80,9 @@ impl Classifier {
     pub fn feed(&mut self, input: Input, now_ms: u64) -> Vec<Detection> {
         match input {
             Input::Wire { blob } => {
+                // ponytail: Windows reuses QueryBlob across consecutive requests (FX-11), so a later
+                // request's wire query can also drop an earlier single-family hit still waiting for
+                // `Inferred`: a missed `Inferred`, never a false `Confirmed`.
                 self.pending.remove(&blob);
                 Vec::new()
             }
@@ -88,21 +91,22 @@ impl Classifier {
                 if l.options & HOSTS_ONLY_COMPANION == HOSTS_ONLY_COMPANION
                     && let Some(list) = self.pending.get_mut(&l.blob)
                 {
-                    let (hit, keep): (Vec<Lookup>, Vec<Lookup>) = std::mem::take(list)
+                    let (hit, keep): (Vec<_>, Vec<_>) = std::mem::take(list)
                         .into_iter()
-                        .partition(|p| p.pid == l.pid && p.name == l.name);
+                        .partition(|(_, p)| p.pid == l.pid && p.name == l.name);
                     *list = keep;
                     out.extend(
                         hit.into_iter()
-                            .map(|p| detection(p, Class::ConfirmedCompanion)),
+                            .map(|(_, p)| detection(p, Class::ConfirmedCompanion)),
                     );
                 }
                 if l.status == 0 && !l.addrs.is_empty() {
                     if l.options & BYPASS_CACHE != 0 {
                         out.push(detection(l, Class::ConfirmedBypassCache));
                     } else {
-                        self.expiry.push_back((now_ms + PENDING_MS, l.blob));
-                        self.pending.entry(l.blob).or_default().push(l);
+                        let deadline = now_ms + PENDING_MS;
+                        self.expiry.push_back((deadline, l.blob));
+                        self.pending.entry(l.blob).or_default().push((deadline, l));
                     }
                 }
                 out
@@ -118,8 +122,21 @@ impl Classifier {
                 break;
             }
             self.expiry.pop_front();
-            // A blob may have several expiry entries; the first one due takes all its lookups.
-            for l in self.pending.remove(&blob).unwrap_or_default() {
+            // Blobs are reused by later requests (FX-11): expire only the lookups that are due.
+            let due = match self.pending.get_mut(&blob) {
+                Some(list) => {
+                    let (due, keep): (Vec<_>, Vec<_>) = std::mem::take(list)
+                        .into_iter()
+                        .partition(|(d, _)| *d <= now_ms);
+                    *list = keep;
+                    if list.is_empty() {
+                        self.pending.remove(&blob);
+                    }
+                    due
+                }
+                None => Vec::new(),
+            };
+            for (_, l) in due {
                 let Some(known) = hosts.get(&l.name) else {
                     continue;
                 };
@@ -268,6 +285,20 @@ mod tests {
         assert_eq!(inferred.len(), 5_000);
         assert!(inferred.iter().all(|d| d.class == Class::Inferred));
         assert!(c.pending.is_empty() && c.expiry.is_empty());
+    }
+
+    // FX-11 regression: a reused QueryBlob must not let the previous request's expiry evict the
+    // new request's lookup before its S1 companion arrives.
+    #[test]
+    fn reused_blob_does_not_expire_newer_lookup() {
+        let mut c = Classifier::default();
+        assert_eq!(c.feed(lk(1, 1, 0x26000, 0, "192.0.2.10"), 0).len(), 0);
+        assert_eq!(c.feed(lk(1, 28, 0x26038, 9501, ""), 1).len(), 1);
+        assert_eq!(c.feed(lk(1, 1, 0x26000, 0, "192.0.2.10"), 240).len(), 0); // same blob, new request
+        assert!(c.tick(251, &hosts()).is_empty()); // first request's expiry is due now
+        let d = c.feed(lk(1, 28, 0x26038, 9501, ""), 252);
+        assert_eq!(d.len(), 1);
+        assert_eq!(d[0].class, Class::ConfirmedCompanion);
     }
 
     #[test]
