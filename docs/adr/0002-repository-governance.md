@@ -21,7 +21,7 @@ reviewer" (its ADR-012).
    `docs/agent-map/`.
 2. **`dev` + `main`** (owner decision, 2026-12-05): all development lands in the protected
    integration branch `dev` through PRs from short task branches `<ITEM-ID>-<slug>`, with
-   green required CI and squash merge (one task = one commit). `main` receives only `dev`. No
+   green required CI and squash merge (one task = one commit). `main` receives only `dev`, through a merge-commit PR (no squash, so the two never diverge). No
    force-push or deletion of either. No merge queue until concurrent PR volume justifies it.
 3. **CI is necessary, not sufficient**: we reject [external-reference]'s ADR-012 premise. Critical paths
    (detection/classification, attribution, privileged code, IPC, updater, workflows, deny.toml,
