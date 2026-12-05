@@ -105,7 +105,7 @@ name-resolution API at all, including cache-only queries.
 | T-01 | F-43 (per-user install) vs a Windows service (F-42): a service requires a per-machine MSI. Decided by OD-07 after FX-07. |
 | T-02 | F-45 (install after confirmation) before v1.0 vs F-46 (signing only for stable) and the "no unauthenticated privileged updates" invariant. Decided by OD-05. |
 | T-03 | F-17 (respect DND): research reports no documented API for the Windows 11 Do Not Disturb state (LLM-01 §L). Needs a product-validation experiment after GO. |
-| T-04 | R-01 vs "documented" mechanism: if the only provenance signal is undocumented but validated per build, does it satisfy R-01? OD-01. |
+| T-04 | R-01 vs "documented" mechanism: if the only provenance signal is undocumented but validated per build, does it satisfy R-01? **Resolved by OD-01 (2026-12-05): yes, with sufficient evidence.** |
 
 ## 5. Proposed acceptance criteria (NOT approved)
 
@@ -119,7 +119,7 @@ ADR-0003.
 
 | ID | Decision | Blocks |
 |---|---|---|
-| OD-01 | May an undocumented but per-build-validated ETW signal ground `Confirmed`? | Reading FX-04 / FEAS-001 |
+| OD-01 | May an undocumented but per-build-validated ETW signal ground `Confirmed`? **Decided 2026-12-05 (owner): yes**, provided there is sufficient evidence that the signal means what we claim. Working reading (Proposed, owner to confirm): "sufficient" = the FX-02/FX-04 protocol run on that exact build against independent ground truth, with zero false `Confirmed`; numeric trial counts remain OD-08 | — |
 | OD-02 | Product name | Publication |
 | OD-03 | License: **decided, GPL-3.0** (2026-12-05) | — |
 | OD-04 | Reviewer model: separate GitHub identity for agents, second human reviewer | Enforced review (docs/github-setup.md) |
