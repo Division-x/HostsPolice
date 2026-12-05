@@ -1,0 +1,133 @@
+# Requirements
+
+**Authoritative product specification.** Owner-confirmed requirements below override every
+research report, ADR proposal and agent opinion. Changing a requirement needs the owner's
+explicit approval, recorded in this file's Git history (PR approved by the owner).
+
+Status legend: **Confirmed** (owner), **Proposed** (from research, not approved), **Open**
+(needs an owner decision, see the last section).
+
+## 1. Product
+
+| ID | Requirement | Status |
+|---|---|---|
+| P-01 | Independent open-source Windows utility | Confirmed |
+| P-02 | Written in Rust | Confirmed (ADR-0001) |
+| P-03 | Windows 10 22H2 and Windows 11, x64 | Confirmed (exact builds: OD-06) |
+| P-04 | Extremely lightweight | Confirmed (budgets by benchmark, F-40) |
+| P-05 | Resident in the system tray | Confirmed |
+| P-06 | English and Spanish | Confirmed |
+| P-07 | Distributed as an MSI installer | Confirmed |
+| P-08 | Main purpose: detect resolutions originating from the Windows `hosts` file | Confirmed |
+| P-09 | Name and license | License: **GPL-3.0** (OD-03 decided 2026-12-05). Name open (OD-02) |
+| P-10 | Architecture, detection mechanism, crate layout, OS APIs | **Not approved** |
+
+## 2. Non-negotiable requirements (elimination criteria)
+
+| ID | Requirement | Gate |
+|---|---|---|
+| R-01 | At least one reliable mechanism must confirm hosts-file provenance for a concrete resolution | GATE-001 |
+| R-02 | Inference-only detection is insufficient to justify the product | GATE-001 |
+| R-03 | Events that cannot be reliably attributed to the current user are discarded | GATE-002 |
+| R-04 | Monitoring is passive | GATE-003 |
+| R-05 | The monitor performs no additional DNS queries | GATE-003 |
+| R-06 | IPv4 and IPv6 are supported | GATE-005 |
+| R-07 | The application must not interfere with system connectivity | GATE-003 |
+| R-08 | Detection history remains exclusively in memory | GATE-004 |
+| R-09 | Privileged operations are isolated | GATE-004 |
+| R-10 | If the elimination criteria cannot be satisfied, the product does not proceed | all |
+
+Gates (names shared with the research inputs; decision rules in ADR-0003):
+
+- **GATE-001 Verifiable provenance** — R-01, R-02.
+- **GATE-002 User attribution** — R-03.
+- **GATE-003 Passive monitoring** — R-04, R-05, R-07.
+- **GATE-004 Security** — R-08, R-09.
+- **GATE-005 Platform** — P-03, R-06.
+
+Interpretation adopted for R-05 (Proposed, conservative, from LLM-01 §B): the monitor calls **no**
+name-resolution API at all, including cache-only queries.
+
+## 3. Other confirmed requirements
+
+### Detection and evidence
+| ID | Requirement |
+|---|---|
+| F-01 | Notify localhost, loopback and null addresses (127.0.0.0/8, ::1, 0.0.0.0, ::) |
+| F-02 | Detect hosts-file modifications independently of resolutions |
+| F-03 | Process identification desirable, not mandatory in the UI |
+| F-04 | Distinguish confirmed detections from inferred detections |
+
+### Notifications
+| ID | Requirement |
+|---|---|
+| F-10 | Start automatically at user login |
+| F-11 | Custom popup by default; native Windows notifications as an alternative |
+| F-12 | One visible popup at a time |
+| F-13 | Aggregate notifications by hostname, with occurrence counts |
+| F-14 | Popup stays until manually dismissed; a dismissed alert may reappear on the next resolution |
+| F-15 | Per-hostname mute for 5, 15, 30 or 60 minutes, or for the monitoring session |
+| F-16 | Global mute from the tray |
+| F-17 | Respect Do Not Disturb |
+| F-18 | Optional sound |
+| F-19 | No permanent exclusions |
+| F-20 | History of at most 100 events |
+| F-21 | Mutes reset on: user login/logout, workstation lock, suspension, hibernation, application restart, monitoring service restart, shutdown, reboot |
+
+### Settings and hosts editor
+| ID | Requirement |
+|---|---|
+| F-30 | Native settings window |
+| F-31 | Persistent configuration in AppData |
+| F-32 | Validated tabular hosts editor |
+| F-33 | Automatic backup before saving |
+| F-34 | Automatic DNS cache flush after a successful edit |
+| F-35 | Confirmation before overwriting concurrent external modifications |
+
+### Installation, updates, privacy
+| ID | Requirement |
+|---|---|
+| F-40 | Resource budgets are determined through benchmarking (no model-generated number is a requirement) |
+| F-41 | Administrative privileges acceptable during installation |
+| F-42 | A Windows service is acceptable if justified |
+| F-43 | Per-user installation when possible |
+| F-44 | Automatic update checks |
+| F-45 | Download and installation after user confirmation |
+| F-46 | Cryptographic package signing planned for the stable release |
+| F-47 | Authenticode not required initially |
+| F-48 | Opt-in telemetry from v1.0, disabled by default |
+| F-49 | Manual, anonymized diagnostic export |
+
+## 4. Known tensions between requirements (need owner decisions)
+
+| ID | Tension |
+|---|---|
+| T-01 | F-43 (per-user install) vs a Windows service (F-42): a service requires a per-machine MSI. Decided by OD-07 after FX-07. |
+| T-02 | F-45 (install after confirmation) before v1.0 vs F-46 (signing only for stable) and the "no unauthenticated privileged updates" invariant. Decided by OD-05. |
+| T-03 | F-17 (respect DND): research reports no documented API for the Windows 11 Do Not Disturb state (LLM-01 §L). Needs a product-validation experiment after GO. |
+| T-04 | R-01 vs "documented" mechanism: if the only provenance signal is undocumented but validated per build, does it satisfy R-01? OD-01. |
+
+## 5. Proposed acceptance criteria (NOT approved)
+
+Numerical thresholds in the research (precision 100 % on ≥ 2,000 negatives incl. 500
+collisions, recall ≥ 95 %, latency, memory, MSI size, soak durations…) are **model-generated
+proposals**. They are listed in `docs/research/consolidated.md` §8 and become requirements only
+when the owner approves them (OD-08). Until then, FEAS-001 uses only the qualitative rules of
+ADR-0003.
+
+## 6. Open owner decisions
+
+| ID | Decision | Blocks |
+|---|---|---|
+| OD-01 | May an undocumented but per-build-validated ETW signal ground `Confirmed`? | Reading FX-04 / FEAS-001 |
+| OD-02 | Product name | Publication |
+| OD-03 | License: **decided, GPL-3.0** (2026-12-05) | — |
+| OD-04 | Reviewer model: separate GitHub identity for agents, second human reviewer | Enforced review (docs/github-setup.md) |
+| OD-05 | Pre-v1.0 update policy (T-02) | Updater design (post-GO) |
+| OD-06 | Exact supported Windows builds for the compatibility matrix | FX-10 |
+| OD-07 | Per-machine MSI acceptable if a service is required (T-01) | Architecture ADR (post-GO) |
+| OD-08 | Numerical GO/NO-GO thresholds and resource budgets | FEAS-001 quantitative part |
+| OD-09 | Phase 0 time box | Planning |
+| OD-10 | RDP disconnect/reconnect: does it end the monitoring session? | Post-GO session design |
+| OD-11 | MSI tooling (WiX v6 Open Source Maintenance Fee terms) | Installer phase |
+| OD-12 | Restore `windows-lab` MCP authentication (Bearer token) | **All lab work (LAB-001)** |

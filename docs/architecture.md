@@ -1,0 +1,42 @@
+# Architecture
+
+**Status: undecided.** The project is in Phase 0 (feasibility). No product architecture is approved.
+This document says what is fixed, what is a candidate, and what is unknown. It changes only
+through ADRs.
+
+## Fixed (Accepted ADRs and owner requirements)
+
+- Rust (ADR-0001), Windows 10 22H2 + Windows 11 x64, tray-resident, EN/ES, MSI (requirements P-01..P-07).
+- Feasibility gates decide whether anything gets built (ADR-0003).
+- Passive monitoring only: nothing on the resolution path, no queries (R-04, R-05, R-07).
+
+## Candidates (not approved)
+
+| Concern | Candidate | ADR | Settled by |
+|---|---|---|---|
+| Detection source | Real-time ETW consumer of `Microsoft-Windows-DNS-Client`, TDH decoding | 0005 (Conditional) | FX-01..FX-05, FX-08..FX-10 |
+| Evidence model | Confirmed / Inferred / Unknown, per address, degrade-only | 0004 (Proposed) | FX-04, OD-01 |
+| Attribution | ETW extended data (SID, TS session, Process Start Key), bind to one user+session | 0006 (Conditional) | FX-05, FX-06 |
+| Processes | A1 single unprivileged / A2 unprivileged + elevated writer / A3 least-privilege service + tray + elevated writer | 0007 (Proposed, undecided) | FX-07 |
+| Privileges | Standard user > LocalService restricted SID > justified alternatives | 0008 (Conditional) | FX-07 |
+| Crates | Platform-independent core + one FFI crate, after GO; `poc-*` crates apart | 0011 (Proposed) | post-GO |
+
+## Data flow every candidate shares (conceptual, not a design)
+
+```
+resolver activity ──(passive observation)──▶ raw events
+  ▶ attribution filter (drop anything not this user+session)  ── before any queue or UI
+  ▶ correlation (per query, no cross-process time windows)
+  ▶ classification (Confirmed | Inferred | Unknown; degrade-only)
+  ▶ per-session presentation (in-memory history ≤ 100, mutes, popup)
+hosts file changes ──(directory watch)──▶ independent notification
+```
+
+## Known out-of-scope / blind spots (expected, to be measured in FX-09)
+
+Browser built-in resolvers and browser DoH, in-app caches, WSL/containers/VMs, direct-IP
+connections. Users will be told so.
+
+## Current repository reality
+
+Only governance, documentation and an anchor crate (`crates/scaffold`) exist. See `docs/roadmap.md`.

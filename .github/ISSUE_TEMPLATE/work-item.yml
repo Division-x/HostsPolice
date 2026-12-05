@@ -1,0 +1,46 @@
+name: Work item
+description: An authorized engineering task (mirrors backlog/items/*.md)
+labels: ["work-item"]
+body:
+  - type: input
+    id: id
+    attributes: { label: ID, placeholder: "FX-11" }
+    validations: { required: true }
+  - type: textarea
+    id: objective
+    attributes: { label: Objective }
+    validations: { required: true }
+  - type: textarea
+    id: context
+    attributes: { label: Context and research references }
+  - type: input
+    id: requirements
+    attributes: { label: Related requirements, placeholder: "R-01, F-04" }
+  - type: input
+    id: adrs
+    attributes: { label: Related ADRs, placeholder: "ADR-0005" }
+  - type: textarea
+    id: constraints
+    attributes: { label: Constraints and security invariants }
+  - type: textarea
+    id: dependencies
+    attributes: { label: Dependencies and blockers }
+  - type: textarea
+    id: artifacts
+    attributes: { label: Expected artifacts }
+  - type: textarea
+    id: acceptance
+    attributes: { label: Acceptance criteria, value: "- [ ] " }
+    validations: { required: true }
+  - type: textarea
+    id: tests
+    attributes: { label: Required tests (incl. Windows lab steps) }
+    validations: { required: true }
+  - type: checkboxes
+    id: dod
+    attributes:
+      label: Definition of Done
+      options:
+        - label: Acceptance criteria met; relevant tests actually ran; skipped/not-executed reported
+        - label: Docs, evidence matrix and ADR references updated; no unrelated changes
+        - label: Required human review for security-sensitive paths

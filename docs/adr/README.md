@@ -1,0 +1,42 @@
+# Architecture decision records
+
+An ADR records one decision, why it was taken, and what would reopen it. Use [template.md](template.md).
+
+## Statuses
+
+| Status | Meaning |
+|---|---|
+| **Proposed** | Under discussion. **Not** authorization to implement. |
+| **Conditional** | Direction chosen for experiments; becomes Accepted only when its *Validation requirements* are met by recorded evidence. Names its experiments. |
+| **Accepted** | Approved decision. Binding. Requires the project owner's approval. |
+| **Rejected** | Considered and refused; kept for the record. |
+| **Superseded** | Replaced by a later ADR named in *Superseded by*. |
+
+Rules:
+
+- An Accepted ADR's text is never edited, except its *Status* and *Superseded by* lines. To
+  change it, write a new ADR that supersedes it.
+- Nothing becomes Accepted on the strength of research reports, or of one experiment on one
+  Windows build (ADR-0003).
+- An ADR that changes architecture, privileges, dependencies or the evidence model needs the
+  owner's review (`.github/CODEOWNERS` once owners are configured).
+- Numbering is sequential; never reuse a number.
+
+## Index
+
+| ADR | Decision | Status |
+|---|---|---|
+| [0001](0001-rust.md) | Rust is the implementation language | **Accepted** (owner requirement P-02) |
+| [0002](0002-repository-governance.md) | Repository governance: AGENTS.md contract, trunk-based `main`, CI + human review of critical paths | Proposed |
+| [0003](0003-feasibility-gates.md) | Feasibility gates GATE-001..005 decide whether the product proceeds | **Accepted** (owner requirements R-01..R-10) |
+| [0004](0004-detection-evidence-model.md) | Evidence model: Confirmed / Inferred / Unknown | Proposed |
+| [0005](0005-candidate-detection-mechanism-etw.md) | Candidate detection source: ETW `Microsoft-Windows-DNS-Client` | Conditional (FX-01..FX-05, FX-08..FX-10) |
+| [0006](0006-user-attribution.md) | User and session attribution model | Conditional (FX-05, FX-06) |
+| [0007](0007-process-architecture.md) | Process architecture: undecided between A1/A2/A3 | Proposed (blocked on FX-07) |
+| [0008](0008-windows-privileges.md) | Windows privilege model | Conditional (FX-07) |
+| [0009](0009-testing-strategy.md) | Testing strategy and honest reporting | Proposed |
+| [0010](0010-dependency-policy.md) | Dependency and supply-chain policy | Proposed |
+| [0011](0011-workspace-layout.md) | Workspace layout: platform-independent core, isolated FFI, PoC crates apart | Proposed |
+| [0012](0012-privacy.md) | Privacy: memory-only history, no sensitive data in logs/telemetry | Proposed |
+| [0013](0013-release-and-update-security.md) | Release and update security | Proposed |
+| [0014](0014-supported-windows-builds.md) | Supported Windows builds and the validation matrix | Proposed (OD-06) |

@@ -1,0 +1,39 @@
+# Backlog (local, until GitHub Issues exist)
+
+One file per item in `items/`. Claim an item by setting `Owner` and `Status: In progress` in the
+first commit of your branch (`AGENTS.md`). Statuses: **Ready**, **Blocked** (by dependency or
+owner decision), **In progress**, **In review**, **Done**, **Cancelled** (with reason).
+
+An item is **eligible** when it is Ready and all its dependencies are Done.
+Ordering: cheapest way to kill uncertainty first. FX-04 (collisions) can end the project, so
+everything is arranged to reach it as early as possible.
+
+## Phase 0: feasibility (authorized scope)
+
+| Order | ID | Title | Depends on | Status |
+|---|---|---|---|---|
+| 1 | [FX-01](items/FX-01.md) | DNS-Client provider schema inventory (read-only) | — | **Ready** ← next |
+| 2 | [LAB-001](items/LAB-001.md) | Lab access hardening and recovery validation | — | Blocked (owner: token rotation, reboot window) |
+| 3 | [LAB-002](items/LAB-002.md) | Lab provisioning: native Rust toolchain and test identities | — | Blocked (owner approval: installs on a personal machine) |
+| 4 | [LAB-003](items/LAB-003.md) | Independent ground truth: controlled DNS zone and capture | — | Blocked (owner: network design) |
+| 5 | [FX-07](items/FX-07.md) | Privileges needed to consume the provider | FX-01 | Ready after FX-01 (needs LAB-002 for the standard-user and service cases) |
+| 6 | [FX-02](items/FX-02.md) | Discovery capture: hosts vs DNS, cold and warm cache | FX-01, LAB-003* | Blocked |
+| 7 | [FX-03](items/FX-03.md) | Does the resolver cache record origin? | FX-02 | Blocked |
+| 8 | [FX-04](items/FX-04.md) | Deliberate hostname/IP collisions (decisive for GATE-001) | FX-02, LAB-003 | Blocked |
+| 9 | [FX-05](items/FX-05.md) | Request↔result correlation | FX-02 | Blocked |
+| 10 | [FX-06](items/FX-06.md) | User, session and process attribution and isolation | FX-05, LAB-002 | Blocked |
+| 11 | [FX-08](items/FX-08.md) | Passivity and non-interference | FX-07, LAB-003 | Blocked |
+| 12 | [FX-09](items/FX-09.md) | Client coverage: APIs, runtimes, browsers, DoH | FX-02 | Blocked |
+| 13 | [FX-10](items/FX-10.md) | Build compatibility matrix | FX-04, OD-06 | Blocked (needs more machines) |
+| 14 | [FEAS-001](items/FEAS-001.md) | Feasibility decision record | all FX, OD-01, OD-08 | Blocked |
+
+\* FX-02 may run its hosts-only/NXDOMAIN scenarios before LAB-003. DNS-side scenarios need LAB-003.
+
+## Later: product validation (NOT authorized before GO; not yet tasks)
+
+Candidates only, listed so they are not forgotten. Each becomes a full item after FEAS-001 = GO:
+session/power transitions and Modern Standby (F-21), DND detection (F-17, T-03), hosts writer
+safety (ReplaceFileW, ACL/attributes, reparse points, Defender HostsFileHijack; F-32..F-35), event
+loss and saturation behaviour, LLMNR/mDNS/NetBIOS classification, resource benchmarks (F-40),
+installer per-user vs per-machine (T-01), toast notifications with AppUserModelID (F-11).
+Editor, tray, installer and updater work is **not** scheduled before the gate.

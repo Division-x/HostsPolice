@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "windows-lab": {
+      "type": "http",
+      "url": "http://127.0.0.1:8000/mcp",
+      "headers": { "Authorization": "Bearer ${WINLAB_MCP_TOKEN}" }
+    }
+  }
+}

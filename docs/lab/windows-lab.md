@@ -1,0 +1,122 @@
+# Windows laboratory
+
+The Windows lab is where Windows behaviour gets established: ETW, the DNS Client service, hosts
+resolution, attribution, privileges, native builds. This file holds the **public** part: what the
+lab is, its limits, and the procedures every agent follows.
+
+> **Connection details are not in this repository.** Addresses, account names, machine identity,
+> SSH host key, token handling and the unsanitized discovery evidence live in
+> `docs/lab/private/` (git-ignored, kept only on the owner's workstation). Never copy anything
+> from there into a tracked file. `<LAB_ROOT>` below is the lab work root defined there.
+
+> **Read this first.** The lab is **not** a disposable VM. It is a physical laptop whose MCP
+> server runs as an existing interactive user account. It has **no snapshots and no restore
+> points**. Treat every change as manual-rollback-only and keep changes small, recorded and
+> reversible.
+
+## 1. Access paths
+
+| Path | Identity on Windows | Verified |
+|---|---|---|
+| MCP (`windows-lab`), HTTP on Linux loopback → SSH local forward → Windows loopback | Interactive user, **elevated** | Yes (bearer auth enforced, bad Host rejected, no CORS grant, 21 tools) |
+| SSH (`ssh winlab`) | Dedicated lab account, administrator token | Yes, host key pinned |
+| SCP | Same as SSH | Round trip byte-exact (CRLF + UTF-8 preserved) |
+
+The MCP server needs `Authorization: Bearer <token>` and does not support OAuth. The project
+[`/.mcp.json`](../../.mcp.json) reads it from `WINLAB_MCP_TOKEN` and holds no secret. Fetch the
+token only over the verified SSH connection, straight into the environment, CR stripped, never
+into a file or shell trace (procedure in the private notes). Without a native MCP session, use
+[`scripts/lab/mcp_call.py`](../../scripts/lab/mcp_call.py) (never prints the token). If the
+tunnel is not listening, ask the owner. Do not change tunnel or transport settings.
+
+## 2. Inventory (public subset)
+
+| Item | Value |
+|---|---|
+| OS | Windows 11 **Home**, DisplayVersion **26H2**, build **26300.9974**, x64. Registry `ProductName` says "Windows 10 Home" (known quirk) |
+| Machine | Physical laptop, 4C/8T, 16 GB, VBS/Hyper-V on (`HypervisorPresent=True` does not mean VM). UI locale Spanish |
+| PowerShell | Windows PowerShell 5.1 over SSH; PowerShell 7 via MCP |
+| Rust / MSVC / Windows SDK / WPT | **Absent** (LAB-002) |
+| Other tools | git, Python, Zig, Sysinternals, built-in `wpr`, `logman`, `tracerpt`, `wevtutil`, `nslookup`, `Resolve-DnsName` |
+| ETW provider | `Microsoft-Windows-DNS-Client` present (schema: FX-01); Operational channel disabled |
+| Active ETW sessions | About 40 system sessions; they count against session and provider limits |
+| DNS Client | `Dnscache` running. One Wi-Fi adapter with a LAN DNS server. Built-in DoH list present, auto-upgrade off |
+| hosts | **No active entries**; baseline SHA-256 in the private notes |
+| Defender | Real-time on, **Tamper Protection on** (HostsFileHijack detection matters for hosts edits) |
+| UAC | Enabled, default admin prompt |
+| Test identities | **None yet** (LAB-002) |
+| Snapshots / restore points | **None** |
+
+## 3. MCP tools
+
+21 tools: `App`, `Click`, `Clipboard`, `ControlStatus`, `DisplayInventory`, `FileSystem`, `Move`,
+`MultiEdit`, `MultiSelect`, `Notification`, `PowerShell`, `Process`, `Registry`, `Scrape`,
+`Screenshot`, `Scroll`, `Shortcut`, `Snapshot`, `Type`, `Wait`, `WaitFor`. Desktop tools act on a
+real person's desktop: use them only when a task needs UI and release control when done.
+
+## 4. Capability matrix
+
+| Capability | Status | Notes |
+|---|---|---|
+| MCP connectivity / admin execution / PowerShell | Verified | |
+| File transfer | Verified (SCP, MCP FileSystem) | SFTP not exercised |
+| ETW provider listing | Verified | Real-time sessions not yet exercised by us |
+| Native Rust build | **Not available** | LAB-002 |
+| Second interactive user | Not available yet | LAB-002 |
+| RDP | **Impossible** (Windows 11 Home) | |
+| Windows 10 22H2 | **Not available** | GATE-005 needs more machines (OD-06) |
+| Reboot / recovery | **Unverified** | LAB-001 |
+| Snapshots / rollback | **None** | |
+| Controlled DNS server (ground truth) | Not available | LAB-003 |
+
+## 5. Lab lock protocol
+
+The lock lives **on the lab**: `<LAB_ROOT>\Workspace\hostspd.lab.lock`. Read-only discovery does
+not need it. **Anything that changes state does**: ETW sessions, hosts edits, DNS cache flushes,
+installs, accounts, services, settings, reboots.
+
+Acquire (fails if the file exists; `CreateNew` is atomic):
+
+```powershell
+$lock='<LAB_ROOT>\Workspace\hostspd.lab.lock'
+$info=@{owner='<agent/person>';item='<ITEM-ID>';branch='<branch>';commit='<sha>';started=(Get-Date).ToString('o');expires=(Get-Date).AddHours(2).ToString('o');changes='<what you will modify>'} | ConvertTo-Json -Compress
+$fs=[IO.File]::Open($lock,[IO.FileMode]::CreateNew,[IO.FileAccess]::Write); $w=[IO.StreamWriter]::new($fs); $w.Write($info); $w.Close()
+```
+
+1. If the lock exists and has not expired, **stop**: "lab busy", check *not executed*.
+2. Before modifying anything, record the initial state in the experiment folder (build, hosts
+   SHA-256, `logman query -ets`, DNS client settings, anything you will change).
+3. Write the cleanup procedure **before** running the procedure.
+4. Only start ETW sessions named `hostspd-*`; never stop a session you did not start.
+5. Never change the network adapter, firewall, SSH, the MCP task or the lab's config, or anything
+   that could cut the agent off without a recovery path.
+6. Restore, verify against the recorded initial state, then delete the lock. An expired lock may
+   be removed only after recording its content and confirming its owner's `hostspd-*` sessions and
+   processes are gone.
+
+## 6. Recovery procedures
+
+- **MCP unavailable, tunnel up:** run the lab's restart script over SSH (path in the private notes).
+- **Leftover ETW session:** `logman stop hostspd-<name> -ets`.
+- **hosts restore:** back up to `<LAB_ROOT>\Backups\hostspd\<EXP>-<timestamp>.hosts` first; restore
+  byte-exact, verify the SHA-256 against the baseline, flush the DNS cache.
+- **Reboot:** needs the owner's go-ahead and someone at the console (the MCP task waits for logon).
+- **SSH down:** only the physical console can recover. Ask the owner.
+
+## 7. Known limitations
+
+- Single build (26H2/26300), Home edition, physical laptop on Wi-Fi with a Public profile.
+  Results apply to this build only (ADR-0003).
+- Long benchmarks need AC power.
+- The MCP worker is elevated, so "standard user" scenarios need a separate account (LAB-002).
+- The MCP bearer token was once printed into an agent session (2026-12-04); rotation is a
+  pending owner action ([github-setup](../github-setup.md)).
+
+## 8. Procedure for Windows-specific tasks
+
+1. Check for the lock (and read it if present).
+2. Acquire it if you will modify anything (§5).
+3. Work under `<LAB_ROOT>\Workspace\hostspd\<ITEM-ID>\`.
+4. Copy raw evidence back into `experiments/<ID>/raw/`, sanitized (`experiments/README.md`):
+   no lab user, account, machine name, address or SID in tracked files.
+5. Clean up, verify, release the lock, and report what was and was not executed.

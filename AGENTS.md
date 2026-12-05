@@ -1,0 +1,158 @@
+# Rules for agents and contributors
+
+`hostspd` (neutral working name) is a planned open-source Windows tray utility, written in Rust,
+that tells the user when a name resolution came from the Windows `hosts` file. These rules bind
+**humans and AI agents alike**. `CLAUDE.md` and any other agent-specific file only point here.
+
+## Project phase: feasibility validation (Phase 0)
+
+The product is **not approved**. Nobody yet knows whether Windows exposes passive evidence that a
+specific resolution came from `hosts` (requirement R-01, gate GATE-001). Until the feasibility review
+(`backlog/items/FEAS-001.md`) records **GO** and the owner approves it in writing:
+
+- Allowed: experiments, experiment harnesses clearly marked as PoC, test infrastructure,
+  documentation, governance, CI.
+- **Forbidden:** product code (tray, popup, editor, installer, updater, service, settings) and any
+  code that could be mistaken for production detection logic. Do not bypass this gate.
+- A PoC harness is written only when its backlog item is authorized, lives under `poc/`, and its
+  crate name starts with `poc-`.
+
+## Before touching anything
+
+1. Read `docs/requirements.md`, `docs/architecture.md`, `docs/adr/README.md` and every ADR the
+   change touches, then the matching file in `docs/agent-map/`
+   (`rg -in 'term' docs/agent-map`).
+2. Identify your work item in `backlog/` (or the GitHub issue once tracking moves there). Read
+   its scope, constraints and acceptance criteria. No item, no work.
+3. Run `git status` and `git fetch`. Do not touch changes you did not make.
+
+## Authority
+
+| Source | Role |
+|---|---|
+| Owner-confirmed requirements (`docs/requirements.md`) | Authoritative on *what* |
+| Accepted ADRs | Approved technical decisions |
+| Tests | Executable behavioural contracts |
+| Work item (backlog / issue) | The authorized scope of a change |
+| Research (`docs/research/`), Proposed/Conditional ADRs | Evidence and proposals, **never authorization** |
+
+When two sources conflict, **stop and report the conflict** (in the PR and in
+`docs/research/contradictions.md` if it is a research conflict). Do not silently pick one.
+Agreement between research reports is not evidence.
+
+## Work rules
+
+- One task, one short-lived branch from up-to-date `dev` (the integration branch; `main` only
+  receives `dev`): `<ITEM-ID>-<slug>`
+  (e.g. `FX-01-provider-inventory`). Never work on another agent's branch.
+- Claim the item first (set `Owner` and `Status: In progress` in its file, in your branch's first
+  commit) so two agents do not take the same item.
+- Never push to `dev` or `main`; never force-push a shared branch; never rewrite `dev` or `main`.
+  Every change reaches `dev` through a PR.
+- Commits and PRs carry **no** `Co-authored-by`, `Signed-off-by`, "Generated with" or any other
+  attribution trailer or footer (owner decision, ADR-0002).
+- Stay inside the item's scope. Record newly found work as a new backlog item, not in this PR.
+- No architecture change without an ADR; no new dependency without the justification required by
+  ADR-0010; no change to an Accepted ADR's text (supersede it instead).
+- Never weaken tests, lints, CI, `deny.toml` or acceptance criteria to make something pass.
+- Never mark an unexecuted or skipped test as passed. Never invent results, measurements,
+  command output or experimental evidence. Negative results are valid results.
+- Never commit secrets, tokens, real user data, real hostnames of the owner's networks, or
+  unsanitized lab captures.
+- Do not implement future features "while you are there".
+
+## Windows laboratory
+
+A dedicated Windows lab is reachable through the `windows-lab` MCP server. Read
+`docs/lab/windows-lab.md` before any Windows-specific task: it holds the verified inventory, the
+**lab lock** protocol and the recovery procedures. Connecting: export `WINLAB_MCP_TOKEN` (fetched
+over `ssh winlab`, CR stripped, never stored) before starting your session so the project
+`.mcp.json` server loads; otherwise use `scripts/lab/mcp_call.py`. The lab is a **physical
+laptop with no snapshots**: every change is manual-rollback-only.
+
+- Windows behaviour is established by running it in the lab, not by reasoning about it.
+- Never use the lab without holding the lock; always restore what you changed; never touch the
+  MCP transport or the lab's network access.
+- Linux, WSL and GitHub's Windows Server runners do **not** validate Windows desktop behaviour.
+- If the lab is unavailable, the Windows check is **not executed**: say so; it is not a pass.
+
+## Security invariants (non-negotiable)
+
+1. **Passive monitoring.** The monitor never performs DNS queries or calls resolution APIs, never
+   alters resolver behaviour, never sits in the resolution path. Its failure must not affect
+   connectivity.
+2. **Verified evidence.** `Confirmed` requires a validated, causal provenance signal (ADR-0004).
+   An inference is never presented as a confirmation. Unknown schemas, lost events or ambiguity
+   degrade the classification, never upgrade it.
+3. **User attribution.** An event that cannot be reliably attributed to the current user and
+   session is discarded before it reaches any queue, UI, history, log or diagnostic.
+4. **Cross-user isolation.** No event, count or hostname of another user or session crosses to
+   this user's process.
+5. **Least privilege.** Privileged operations are isolated in the smallest component, live only as
+   long as needed, and accept typed operations, never paths or commands from a less privileged
+   caller.
+6. **No sensitive persistence.** Detection history and mutes live only in memory. Hostnames, IPs,
+   process paths, SIDs and hosts content never go to logs, telemetry or config.
+7. **No unauthorized hosts writes.** `hosts` is written only by an explicit user action through
+   the isolated writer, after backup and concurrency check.
+8. **No unauthenticated privileged updates.** Nothing downloaded is executed with privileges
+   unless its authenticity was verified against a key the app ships with.
+
+## Rust conventions
+
+- `cargo fmt`; clippy with `-D warnings` and the workspace lints in `Cargo.toml` (no `unwrap`,
+  `expect`, `panic!`, `todo!` or wildcard arms over enums in non-test code).
+- Typed errors per crate; Win32 errors keep their code. No `anyhow` in libraries.
+- Owned types across boundaries; explicit ownership of every handle (RAII wrappers, `Drop`).
+- Bounded queues and channels only; a full queue drops with a counter, it never blocks a
+  producer such as an ETW callback thread.
+- Lifecycles are one explicit `enum` with transitions in one function; no boolean flag soups.
+- Exhaustive `match` over our own enums.
+- `unsafe` is forbidden workspace-wide. FFI may live only in a crate an accepted ADR allows to opt
+  out; every `unsafe` block carries a `// SAFETY:` comment stating the invariant it relies on.
+- No async runtime, GUI framework, database or new dependency without an ADR / ADR-0010 review.
+- Every fixed defect gets a regression test; security-relevant logic gets negative tests.
+
+## Checks before calling anything done
+
+```bash
+cargo fmt --all --check
+cargo clippy --workspace --all-targets --locked -- -D warnings
+cargo test --workspace --locked
+cargo deny check
+python3 scripts/check_doc_links.py
+```
+
+Plus whatever the work item requires in the Windows lab. Report every check as **passed,
+failed, skipped or not executed**, with the reason for the last two.
+
+## Definition of Done
+
+A task is done only when:
+
+- [ ] Its acceptance criteria are met, and the PR (into `dev`) links the work item.
+- [ ] The relevant tests actually ran (locally, in CI, or in the lab) and their results are
+      recorded; skipped and not-executed checks are listed with reasons.
+- [ ] The required quality checks pass.
+- [ ] For experiments: evidence is stored under `experiments/<ID>/` with the Git commit, the
+      Windows build and raw evidence separate from interpretation; `docs/research/evidence-matrix.md`
+      is updated.
+- [ ] Relevant documentation, agent-map files and ADR links are updated; accepted ADRs respected.
+- [ ] No unrelated changes.
+- [ ] Changes to security-sensitive paths (see `.github/CODEOWNERS`) have the required human
+      review, or the PR states plainly that it is still pending.
+
+An experiment that disproves viability is a **successfully completed task**.
+
+## Iterative protocol
+
+Pick an eligible item (`backlog/README.md`: status Ready, dependencies Done) → read this file,
+requirements, ADRs, agent map → branch → do only that item → run the checks → keep evidence →
+update evidence matrix and docs → report results and limitations in the PR
+(`.github/pull_request_template.md`) → get review → merge when gates pass → next item.
+Details: `CONTRIBUTING.md`.
+
+## Language
+
+Code, comments, docs, commits and ADRs in English. The product UI will ship in English and
+Spanish. Research inputs in `docs/research/llm-0*.md` stay in their original language.

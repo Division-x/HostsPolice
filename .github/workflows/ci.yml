@@ -1,0 +1,96 @@
+# CI for the Phase 0 workspace (ADR-0002, ADR-0009, ADR-0010).
+# What it proves: formatting, lints, tests and supply-chain policy of the code that exists, plus
+# documentation integrity. What it does NOT prove: anything about Windows desktop behaviour.
+# The Windows job runs on GitHub's Windows *Server* image: compilation evidence only.
+# Lab (desktop) validation happens in the Windows lab (docs/lab/windows-lab.md), never here.
+#
+# Pins: actions by full commit SHA (version in the comment, verified with `git ls-remote` on
+# 2026-12-04); Rust from rust-toolchain.toml; cargo-deny by release tarball SHA-256.
+name: CI
+
+on:
+  push:
+    branches: [main, dev]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' && github.ref != 'refs/heads/dev' }}
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  lint-test-linux:
+    name: Linux · fmt, clippy, tests, docs integrity
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install the pinned Rust toolchain
+        run: |
+          channel=$(sed -n 's/^channel = "\(.*\)"$/\1/p' rust-toolchain.toml)
+          rustup toolchain install "$channel" --profile minimal --component rustfmt,clippy
+          rustc --version
+      - name: cargo fmt
+        run: cargo fmt --all --check
+      - name: cargo clippy
+        run: cargo clippy --workspace --all-targets --locked -- -D warnings
+      - name: cargo test
+        run: cargo test --workspace --locked
+      - name: Research inputs unchanged
+        working-directory: docs/research
+        run: sha256sum -c inputs.sha256
+      - name: Relative links in Markdown resolve
+        run: python3 scripts/check_doc_links.py
+
+  build-test-windows-server:
+    name: Windows Server · build and tests (not desktop validation)
+    runs-on: windows-2025
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install the pinned Rust toolchain
+        shell: bash
+        run: |
+          channel=$(sed -n 's/^channel = "\(.*\)"$/\1/p' rust-toolchain.toml)
+          rustup toolchain install "$channel" --profile minimal --component clippy
+          rustc --version --verbose
+      - name: cargo clippy (x86_64-pc-windows-msvc)
+        run: cargo clippy --workspace --all-targets --locked -- -D warnings
+      - name: cargo test (x86_64-pc-windows-msvc)
+        run: cargo test --workspace --locked
+
+  cargo-deny:
+    name: cargo-deny · advisories, licenses, bans, sources
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      DENY_VERSION: "0.22.3"
+      DENY_SHA256: f035cdae94653ba549241b4ef9e442b35649e9f7f5c1ee462381571763a9ff8c
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install the pinned Rust toolchain
+        run: |
+          channel=$(sed -n 's/^channel = "\(.*\)"$/\1/p' rust-toolchain.toml)
+          rustup toolchain install "$channel" --profile minimal
+      - name: Install cargo-deny (verified release tarball)
+        run: |
+          name="cargo-deny-${DENY_VERSION}-x86_64-unknown-linux-musl"
+          curl -sSfL -o deny.tgz "https://github.com/EmbarkStudios/cargo-deny/releases/download/${DENY_VERSION}/${name}.tar.gz"
+          echo "${DENY_SHA256}  deny.tgz" | sha256sum -c -
+          tar -xzf deny.tgz
+          install -m 755 "${name}/cargo-deny" "$HOME/.cargo/bin/cargo-deny"
+          rm -rf deny.tgz "${name}"
+      - name: cargo deny check
+        run: cargo deny --locked check
