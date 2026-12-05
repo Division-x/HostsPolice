@@ -1,47 +1,53 @@
-# GitHub and owner setup (pending)
+# GitHub and owner setup
 
-Nothing below exists yet. As of 2026-12-04 there is **no remote repository**, so branch
-protection, rulesets, required reviews, secret scanning and private vulnerability reporting are
-**not active**. Local files (`.github/`) only take effect once a remote is configured as
-described here. After applying each setting, verify it (e.g.
-`gh api repos/OWNER/REPO/rulesets`) and record the date here.
+Remote: `github.com/Division-x/HostsPolice` (public). Settings below were **applied and verified
+with `gh api` on 2026-12-05** unless marked pending. Re-verify after any change
+(`gh api repos/Division-x/HostsPolice/rulesets`, `…/rules/branches/<branch>`) and update the date.
 
-## 1. Before creating the remote (blockers)
+## 1. Before publishing (blockers)
 
 - [x] **License chosen (OD-03): GPL-3.0** (`LICENSE`, `Cargo.toml`).
-- [ ] Name decided (OD-02), or the working name `hostspd` accepted for the repository.
+- [ ] Name decided (OD-02); the repository is `HostsPolice`, the crate working name `hostspd`.
 - [x] Lab specifics (accounts, addresses, machine identity, raw discovery) moved to git-ignored `docs/lab/private/`; only a sanitized `docs/lab/windows-lab.md` is tracked.
-- [ ] Reviewer identities (OD-04): owner's GitHub handle; whether agents use a separate bot/GitHub App identity so the owner can approve their PRs.
+- [ ] Reviewer identities (OD-04): owner handle is `@Division-x`; agents currently push and open PRs **as the owner**, so nobody can approve them independently. Pending: a separate agent identity.
 
-## 2. Repository settings
+## 2. Repository settings (applied)
 
 | Setting | Value |
 |---|---|
 | Default branch | `dev` (integration; `main` receives only `dev`) |
-| Merge methods | Squash only; "Default to PR title" |
+| Merge methods | Squash (title = PR title, body = PR body) and merge commit; rebase off. Per-branch limits in §3 |
 | Auto-delete head branches | On |
-| Actions permissions | Allow only actions pinned by SHA (or allow-list: `actions/checkout`). Default `GITHUB_TOKEN` permissions: read |
-| Fork PR workflows | Require approval for first-time contributors; never `pull_request_target` |
+| Auto-merge | Off |
+| Actions permissions | Enabled, all actions allowed but **SHA pinning required**. Default `GITHUB_TOKEN`: read; Actions cannot approve PRs |
+| Fork PR workflows | Approval required for first-time contributors; never `pull_request_target` |
 | Private vulnerability reporting | On (SECURITY.md relies on it) |
 | Secret scanning + push protection | On |
 | Dependabot alerts / security updates | On |
 
-## 3. Ruleset for `dev` and `main`
+## 3. Rulesets (applied, no bypass actors)
 
-- Require a pull request (≥ 1 approval once a second identity exists; Code Owner review on).
-- Required status checks (job names from `.github/workflows/ci.yml`):
-  `Linux · fmt, clippy, tests, docs integrity`,
-  `Windows Server · build and tests (not desktop validation)`,
-  `cargo-deny · advisories, licenses, bans, sources`.
-- Block force pushes and deletion; require linear history.
-- Signed commits: optional until OD-04 decides (squash merges made in the web UI are signed by GitHub).
-- Ruleset for tags `v*`: only maintainers can create them.
-- Merge queue: off (ADR-0002, revisit trigger).
+| Ruleset | Target | Rules |
+|---|---|---|
+| `protect-dev` | `refs/heads/dev` | PR required, **squash only**; required checks (strict, up to date); linear history; resolved review threads; no deletion, no force-push |
+| `protect-main` | `refs/heads/main` | PR required, **merge commit only** (a `dev` → `main` PR keeps `dev`'s commits, so the branches never diverge; hence no linear-history rule here); required checks (strict); resolved review threads; no deletion, no force-push |
+| `release-tags` | `refs/tags/v*` | Create/update/delete only by repository admins |
+
+Required status checks (GitHub Actions, job names from `.github/workflows/ci.yml`):
+`Linux · fmt, clippy, tests, docs integrity`,
+`Windows Server · build and tests (not desktop validation)`,
+`cargo-deny · advisories, licenses, bans, sources`.
+
+Pending (OD-04): required approvals are **0** and Code Owner review is **off**, because the only
+identity is the owner, who cannot approve their own PRs. Raise to ≥ 1 and turn Code Owner review
+on once a second identity exists. Signed commits: optional until OD-04. Merge queue: off
+(ADR-0002).
 
 ## 4. CODEOWNERS
 
-Uncomment `.github/CODEOWNERS` with real handles. Until then, **no review is enforced**, and
-PRs touching critical paths must say so (`AGENTS.md`).
+`.github/CODEOWNERS` names `@Division-x` on the security-critical paths. It requests review but
+enforces nothing until Code Owner review is enabled (§3). PRs touching those paths must say that
+independent review is pending (`AGENTS.md`).
 
 ## 5. Pending owner actions outside GitHub
 
