@@ -2,13 +2,14 @@
 """Minimal stdlib client for the windows-lab MCP server (docs/lab/windows-lab.md).
 
 For agents whose session did not load the server natively. Reads the bearer token from
-WINLAB_MCP_TOKEN and never prints it.
+WINLAB_MCP_TOKEN or, if unset, fetches the current one over `ssh winlab`; never prints it.
 
     mcp_call.py tools                         # list tools with their input schemas
     mcp_call.py call <tool> '<json-arguments>'  # call one tool, print its text content
 """
 import json
 import os
+import subprocess
 import sys
 import urllib.error
 import urllib.request
@@ -16,8 +17,20 @@ import urllib.request
 URL = os.environ.get("WINLAB_MCP_URL", "http://127.0.0.1:8000/mcp")
 
 
+def token_over_ssh() -> str:
+    """Current token straight from the lab over verified SSH (survives rotation); never printed."""
+    cmd = ('((Get-Content -LiteralPath C:\\AgentLab\\Config\\windows-mcp.toml | '
+           'Select-String "^auth_key =").Line.Split([char]34))[1]')
+    try:
+        out = subprocess.run(["ssh", "-o", "BatchMode=yes", "winlab", cmd], capture_output=True,
+                             text=True, timeout=30, check=False).stdout
+    except (OSError, subprocess.TimeoutExpired):
+        return ""
+    return out.strip()
+
+
 def main() -> int:
-    token = os.environ.get("WINLAB_MCP_TOKEN", "").strip()
+    token = os.environ.get("WINLAB_MCP_TOKEN", "").strip() or token_over_ssh()
     if not token or len(sys.argv) < 2:
         sys.stderr.write(__doc__ or "")
         return 2

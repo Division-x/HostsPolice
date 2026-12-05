@@ -130,4 +130,4 @@ ADR-0003.
 | OD-09 | Phase 0 time box | Planning |
 | OD-10 | RDP disconnect/reconnect: does it end the monitoring session? | Post-GO session design |
 | OD-11 | MSI tooling (WiX v6 Open Source Maintenance Fee terms) | Installer phase |
-| OD-12 | Restore `windows-lab` MCP authentication (Bearer token) | **All lab work (LAB-001)** |
+| OD-12 | Restore `windows-lab` MCP authentication (Bearer token). **Addressed 2026-12-05:** the 401 came from sessions started without `WINLAB_MCP_TOKEN`; `scripts/lab/winlab.sh` fetches the current token per session, supervises the tunnel and rotates the token with rollback (owner to run `install-tunnel` and `rotate`) | — |
