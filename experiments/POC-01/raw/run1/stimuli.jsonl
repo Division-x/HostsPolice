@@ -1,0 +1,143 @@
+﻿{"ms":1796460323341,"name":"h4.hostspd.test","type":"A","api":"gai-unspec","expected":"hosts","result":"status=0 n=1"}
+{"ms":1796460323802,"name":"h6.hostspd.test","type":"AAAA","api":"gai-unspec","expected":"hosts","result":"status=11004 n=0"}
+{"ms":1796460324216,"name":"c1.hostspd.test","type":"A","api":"gai-unspec","expected":"hosts (DNS has same name+IP)","result":"status=0 n=2"}
+{"ms":1796460324664,"name":"d4.hostspd.test","type":"A","api":"gai-unspec","expected":"dns","result":"status=0 n=1"}
+{"ms":1796460325077,"name":"d4.hostspd.test","type":"A","api":"gai-unspec","expected":"dns (warm cache)","result":"status=0 n=1"}
+{"ms":1796460325489,"name":"nx.hostspd.test","type":"A","api":"gai-unspec","expected":"nxdomain","result":"status=11001 n=0"}
+{"ms":1796460325904,"name":"www.example.com","type":"A","api":"gai-unspec","expected":"dns-internet","result":"status=0 n=2"}
+{"ms":1796460326319,"name":"h4.hostspd.test","type":"A","api":"gai-family","expected":"hosts","result":"status=0 n=1"}
+{"ms":1796460326734,"name":"h6.hostspd.test","type":"AAAA","api":"gai-family","expected":"hosts","result":"status=11004 n=0"}
+{"ms":1796460327148,"name":"c1.hostspd.test","type":"A","api":"gai-family","expected":"hosts (DNS has same name+IP)","result":"status=0 n=1"}
+{"ms":1796460327563,"name":"d4.hostspd.test","type":"A","api":"gai-family","expected":"dns","result":"status=0 n=1"}
+{"ms":1796460327978,"name":"d4.hostspd.test","type":"A","api":"gai-family","expected":"dns (warm cache)","result":"status=0 n=1"}
+{"ms":1796460328391,"name":"nx.hostspd.test","type":"A","api":"gai-family","expected":"nxdomain","result":"status=11001 n=0"}
+{"ms":1796460328805,"name":"www.example.com","type":"A","api":"gai-family","expected":"dns-internet","result":"status=0 n=2"}
+{"ms":1796460329220,"name":"h4.hostspd.test","type":"A","api":"DnsQuery_W-std","expected":"hosts","result":"status=0"}
+{"ms":1796460329650,"name":"h6.hostspd.test","type":"AAAA","api":"DnsQuery_W-std","expected":"hosts","result":"status=0"}
+{"ms":1796460330063,"name":"c1.hostspd.test","type":"A","api":"DnsQuery_W-std","expected":"hosts (DNS has same name+IP)","result":"status=0"}
+{"ms":1796460330479,"name":"d4.hostspd.test","type":"A","api":"DnsQuery_W-std","expected":"dns","result":"status=0"}
+{"ms":1796460330892,"name":"d4.hostspd.test","type":"A","api":"DnsQuery_W-std","expected":"dns (warm cache)","result":"status=0"}
+{"ms":1796460331305,"name":"nx.hostspd.test","type":"A","api":"DnsQuery_W-std","expected":"nxdomain","result":"status=9003"}
+{"ms":1796460331719,"name":"www.example.com","type":"A","api":"DnsQuery_W-std","expected":"dns-internet","result":"status=0"}
+{"ms":1796460332134,"name":"h4.hostspd.test","type":"A","api":"DnsQuery_W-bypass","expected":"hosts","result":"status=0"}
+{"ms":1796460332548,"name":"h6.hostspd.test","type":"AAAA","api":"DnsQuery_W-bypass","expected":"hosts","result":"status=0"}
+{"ms":1796460332963,"name":"c1.hostspd.test","type":"A","api":"DnsQuery_W-bypass","expected":"hosts (DNS has same name+IP)","result":"status=0"}
+{"ms":1796460333377,"name":"d4.hostspd.test","type":"A","api":"DnsQuery_W-bypass","expected":"dns","result":"status=0"}
+{"ms":1796460333793,"name":"d4.hostspd.test","type":"A","api":"DnsQuery_W-bypass","expected":"dns (warm cache)","result":"status=0"}
+{"ms":1796460334210,"name":"nx.hostspd.test","type":"A","api":"DnsQuery_W-bypass","expected":"nxdomain","result":"status=9003"}
+{"ms":1796460334628,"name":"www.example.com","type":"A","api":"DnsQuery_W-bypass","expected":"dns-internet","result":"status=0"}
+{"ms":1796460335382,"name":"h4.hostspd.test","type":"A","api":"gai-unspec","expected":"hosts","result":"status=0 n=1"}
+{"ms":1796460335798,"name":"h6.hostspd.test","type":"AAAA","api":"gai-unspec","expected":"hosts","result":"status=11004 n=0"}
+{"ms":1796460336214,"name":"c1.hostspd.test","type":"A","api":"gai-unspec","expected":"hosts (DNS has same name+IP)","result":"status=0 n=2"}
+{"ms":1796460336630,"name":"d4.hostspd.test","type":"A","api":"gai-unspec","expected":"dns","result":"status=0 n=1"}
+{"ms":1796460337032,"name":"d4.hostspd.test","type":"A","api":"gai-unspec","expected":"dns (warm cache)","result":"status=0 n=1"}
+{"ms":1796460337443,"name":"nx.hostspd.test","type":"A","api":"gai-unspec","expected":"nxdomain","result":"status=11001 n=0"}
+{"ms":1796460337856,"name":"www.example.com","type":"A","api":"gai-unspec","expected":"dns-internet","result":"status=0 n=2"}
+{"ms":1796460338287,"name":"h4.hostspd.test","type":"A","api":"gai-family","expected":"hosts","result":"status=0 n=1"}
+{"ms":1796460338702,"name":"h6.hostspd.test","type":"AAAA","api":"gai-family","expected":"hosts","result":"status=11004 n=0"}
+{"ms":1796460339116,"name":"c1.hostspd.test","type":"A","api":"gai-family","expected":"hosts (DNS has same name+IP)","result":"status=0 n=1"}
+{"ms":1796460339531,"name":"d4.hostspd.test","type":"A","api":"gai-family","expected":"dns","result":"status=0 n=1"}
+{"ms":1796460339945,"name":"d4.hostspd.test","type":"A","api":"gai-family","expected":"dns (warm cache)","result":"status=0 n=1"}
+{"ms":1796460340358,"name":"nx.hostspd.test","type":"A","api":"gai-family","expected":"nxdomain","result":"status=11001 n=0"}
+{"ms":1796460340772,"name":"www.example.com","type":"A","api":"gai-family","expected":"dns-internet","result":"status=0 n=2"}
+{"ms":1796460341187,"name":"h4.hostspd.test","type":"A","api":"DnsQuery_W-std","expected":"hosts","result":"status=0"}
+{"ms":1796460341601,"name":"h6.hostspd.test","type":"AAAA","api":"DnsQuery_W-std","expected":"hosts","result":"status=0"}
+{"ms":1796460342017,"name":"c1.hostspd.test","type":"A","api":"DnsQuery_W-std","expected":"hosts (DNS has same name+IP)","result":"status=0"}
+{"ms":1796460342432,"name":"d4.hostspd.test","type":"A","api":"DnsQuery_W-std","expected":"dns","result":"status=0"}
+{"ms":1796460342847,"name":"d4.hostspd.test","type":"A","api":"DnsQuery_W-std","expected":"dns (warm cache)","result":"status=0"}
+{"ms":1796460343260,"name":"nx.hostspd.test","type":"A","api":"DnsQuery_W-std","expected":"nxdomain","result":"status=9003"}
+{"ms":1796460343675,"name":"www.example.com","type":"A","api":"DnsQuery_W-std","expected":"dns-internet","result":"status=0"}
+{"ms":1796460344091,"name":"h4.hostspd.test","type":"A","api":"DnsQuery_W-bypass","expected":"hosts","result":"status=0"}
+{"ms":1796460344505,"name":"h6.hostspd.test","type":"AAAA","api":"DnsQuery_W-bypass","expected":"hosts","result":"status=0"}
+{"ms":1796460344919,"name":"c1.hostspd.test","type":"A","api":"DnsQuery_W-bypass","expected":"hosts (DNS has same name+IP)","result":"status=0"}
+{"ms":1796460345334,"name":"d4.hostspd.test","type":"A","api":"DnsQuery_W-bypass","expected":"dns","result":"status=0"}
+{"ms":1796460345749,"name":"d4.hostspd.test","type":"A","api":"DnsQuery_W-bypass","expected":"dns (warm cache)","result":"status=0"}
+{"ms":1796460346164,"name":"nx.hostspd.test","type":"A","api":"DnsQuery_W-bypass","expected":"nxdomain","result":"status=9003"}
+{"ms":1796460346578,"name":"www.example.com","type":"A","api":"DnsQuery_W-bypass","expected":"dns-internet","result":"status=0"}
+{"ms":1796460347327,"name":"h4.hostspd.test","type":"A","api":"gai-unspec","expected":"hosts","result":"status=0 n=1"}
+{"ms":1796460347740,"name":"h6.hostspd.test","type":"AAAA","api":"gai-unspec","expected":"hosts","result":"status=11004 n=0"}
+{"ms":1796460348154,"name":"c1.hostspd.test","type":"A","api":"gai-unspec","expected":"hosts (DNS has same name+IP)","result":"status=0 n=2"}
+{"ms":1796460348568,"name":"d4.hostspd.test","type":"A","api":"gai-unspec","expected":"dns","result":"status=0 n=1"}
+{"ms":1796460348981,"name":"d4.hostspd.test","type":"A","api":"gai-unspec","expected":"dns (warm cache)","result":"status=0 n=1"}
+{"ms":1796460349395,"name":"nx.hostspd.test","type":"A","api":"gai-unspec","expected":"nxdomain","result":"status=11001 n=0"}
+{"ms":1796460349809,"name":"www.example.com","type":"A","api":"gai-unspec","expected":"dns-internet","result":"status=0 n=2"}
+{"ms":1796460350224,"name":"h4.hostspd.test","type":"A","api":"gai-family","expected":"hosts","result":"status=0 n=1"}
+{"ms":1796460350638,"name":"h6.hostspd.test","type":"AAAA","api":"gai-family","expected":"hosts","result":"status=11004 n=0"}
+{"ms":1796460351051,"name":"c1.hostspd.test","type":"A","api":"gai-family","expected":"hosts (DNS has same name+IP)","result":"status=0 n=1"}
+{"ms":1796460351465,"name":"d4.hostspd.test","type":"A","api":"gai-family","expected":"dns","result":"status=0 n=1"}
+{"ms":1796460351879,"name":"d4.hostspd.test","type":"A","api":"gai-family","expected":"dns (warm cache)","result":"status=0 n=1"}
+{"ms":1796460352293,"name":"nx.hostspd.test","type":"A","api":"gai-family","expected":"nxdomain","result":"status=11001 n=0"}
+{"ms":1796460352706,"name":"www.example.com","type":"A","api":"gai-family","expected":"dns-internet","result":"status=0 n=2"}
+{"ms":1796460353123,"name":"h4.hostspd.test","type":"A","api":"DnsQuery_W-std","expected":"hosts","result":"status=0"}
+{"ms":1796460353536,"name":"h6.hostspd.test","type":"AAAA","api":"DnsQuery_W-std","expected":"hosts","result":"status=0"}
+{"ms":1796460353950,"name":"c1.hostspd.test","type":"A","api":"DnsQuery_W-std","expected":"hosts (DNS has same name+IP)","result":"status=0"}
+{"ms":1796460354364,"name":"d4.hostspd.test","type":"A","api":"DnsQuery_W-std","expected":"dns","result":"status=0"}
+{"ms":1796460354778,"name":"d4.hostspd.test","type":"A","api":"DnsQuery_W-std","expected":"dns (warm cache)","result":"status=0"}
+{"ms":1796460355192,"name":"nx.hostspd.test","type":"A","api":"DnsQuery_W-std","expected":"nxdomain","result":"status=9003"}
+{"ms":1796460355606,"name":"www.example.com","type":"A","api":"DnsQuery_W-std","expected":"dns-internet","result":"status=0"}
+{"ms":1796460356021,"name":"h4.hostspd.test","type":"A","api":"DnsQuery_W-bypass","expected":"hosts","result":"status=0"}
+{"ms":1796460356434,"name":"h6.hostspd.test","type":"AAAA","api":"DnsQuery_W-bypass","expected":"hosts","result":"status=0"}
+{"ms":1796460356848,"name":"c1.hostspd.test","type":"A","api":"DnsQuery_W-bypass","expected":"hosts (DNS has same name+IP)","result":"status=0"}
+{"ms":1796460357263,"name":"d4.hostspd.test","type":"A","api":"DnsQuery_W-bypass","expected":"dns","result":"status=0"}
+{"ms":1796460357677,"name":"d4.hostspd.test","type":"A","api":"DnsQuery_W-bypass","expected":"dns (warm cache)","result":"status=0"}
+{"ms":1796460358091,"name":"nx.hostspd.test","type":"A","api":"DnsQuery_W-bypass","expected":"nxdomain","result":"status=9003"}
+{"ms":1796460358504,"name":"www.example.com","type":"A","api":"DnsQuery_W-bypass","expected":"dns-internet","result":"status=0"}
+{"ms":1796460359255,"name":"h4.hostspd.test","type":"A","api":"gai-unspec","expected":"hosts","result":"status=0 n=1"}
+{"ms":1796460359670,"name":"h6.hostspd.test","type":"AAAA","api":"gai-unspec","expected":"hosts","result":"status=11004 n=0"}
+{"ms":1796460360084,"name":"c1.hostspd.test","type":"A","api":"gai-unspec","expected":"hosts (DNS has same name+IP)","result":"status=0 n=2"}
+{"ms":1796460360497,"name":"d4.hostspd.test","type":"A","api":"gai-unspec","expected":"dns","result":"status=0 n=1"}
+{"ms":1796460360910,"name":"d4.hostspd.test","type":"A","api":"gai-unspec","expected":"dns (warm cache)","result":"status=0 n=1"}
+{"ms":1796460361325,"name":"nx.hostspd.test","type":"A","api":"gai-unspec","expected":"nxdomain","result":"status=11001 n=0"}
+{"ms":1796460361740,"name":"www.example.com","type":"A","api":"gai-unspec","expected":"dns-internet","result":"status=0 n=2"}
+{"ms":1796460362155,"name":"h4.hostspd.test","type":"A","api":"gai-family","expected":"hosts","result":"status=0 n=1"}
+{"ms":1796460362568,"name":"h6.hostspd.test","type":"AAAA","api":"gai-family","expected":"hosts","result":"status=11004 n=0"}
+{"ms":1796460362984,"name":"c1.hostspd.test","type":"A","api":"gai-family","expected":"hosts (DNS has same name+IP)","result":"status=0 n=1"}
+{"ms":1796460363399,"name":"d4.hostspd.test","type":"A","api":"gai-family","expected":"dns","result":"status=0 n=1"}
+{"ms":1796460363815,"name":"d4.hostspd.test","type":"A","api":"gai-family","expected":"dns (warm cache)","result":"status=0 n=1"}
+{"ms":1796460364232,"name":"nx.hostspd.test","type":"A","api":"gai-family","expected":"nxdomain","result":"status=11001 n=0"}
+{"ms":1796460364632,"name":"www.example.com","type":"A","api":"gai-family","expected":"dns-internet","result":"status=0 n=2"}
+{"ms":1796460365049,"name":"h4.hostspd.test","type":"A","api":"DnsQuery_W-std","expected":"hosts","result":"status=0"}
+{"ms":1796460365450,"name":"h6.hostspd.test","type":"AAAA","api":"DnsQuery_W-std","expected":"hosts","result":"status=0"}
+{"ms":1796460365850,"name":"c1.hostspd.test","type":"A","api":"DnsQuery_W-std","expected":"hosts (DNS has same name+IP)","result":"status=0"}
+{"ms":1796460366267,"name":"d4.hostspd.test","type":"A","api":"DnsQuery_W-std","expected":"dns","result":"status=0"}
+{"ms":1796460366683,"name":"d4.hostspd.test","type":"A","api":"DnsQuery_W-std","expected":"dns (warm cache)","result":"status=0"}
+{"ms":1796460367097,"name":"nx.hostspd.test","type":"A","api":"DnsQuery_W-std","expected":"nxdomain","result":"status=9003"}
+{"ms":1796460367511,"name":"www.example.com","type":"A","api":"DnsQuery_W-std","expected":"dns-internet","result":"status=0"}
+{"ms":1796460367925,"name":"h4.hostspd.test","type":"A","api":"DnsQuery_W-bypass","expected":"hosts","result":"status=0"}
+{"ms":1796460368337,"name":"h6.hostspd.test","type":"AAAA","api":"DnsQuery_W-bypass","expected":"hosts","result":"status=0"}
+{"ms":1796460368752,"name":"c1.hostspd.test","type":"A","api":"DnsQuery_W-bypass","expected":"hosts (DNS has same name+IP)","result":"status=0"}
+{"ms":1796460369165,"name":"d4.hostspd.test","type":"A","api":"DnsQuery_W-bypass","expected":"dns","result":"status=0"}
+{"ms":1796460369580,"name":"d4.hostspd.test","type":"A","api":"DnsQuery_W-bypass","expected":"dns (warm cache)","result":"status=0"}
+{"ms":1796460369994,"name":"nx.hostspd.test","type":"A","api":"DnsQuery_W-bypass","expected":"nxdomain","result":"status=9003"}
+{"ms":1796460370408,"name":"www.example.com","type":"A","api":"DnsQuery_W-bypass","expected":"dns-internet","result":"status=0"}
+{"ms":1796460371156,"name":"h4.hostspd.test","type":"A","api":"gai-unspec","expected":"hosts","result":"status=0 n=1"}
+{"ms":1796460371569,"name":"h6.hostspd.test","type":"AAAA","api":"gai-unspec","expected":"hosts","result":"status=11004 n=0"}
+{"ms":1796460371983,"name":"c1.hostspd.test","type":"A","api":"gai-unspec","expected":"hosts (DNS has same name+IP)","result":"status=0 n=2"}
+{"ms":1796460372397,"name":"d4.hostspd.test","type":"A","api":"gai-unspec","expected":"dns","result":"status=0 n=1"}
+{"ms":1796460372812,"name":"d4.hostspd.test","type":"A","api":"gai-unspec","expected":"dns (warm cache)","result":"status=0 n=1"}
+{"ms":1796460373227,"name":"nx.hostspd.test","type":"A","api":"gai-unspec","expected":"nxdomain","result":"status=11001 n=0"}
+{"ms":1796460373639,"name":"www.example.com","type":"A","api":"gai-unspec","expected":"dns-internet","result":"status=0 n=2"}
+{"ms":1796460374052,"name":"h4.hostspd.test","type":"A","api":"gai-family","expected":"hosts","result":"status=0 n=1"}
+{"ms":1796460374467,"name":"h6.hostspd.test","type":"AAAA","api":"gai-family","expected":"hosts","result":"status=11004 n=0"}
+{"ms":1796460374880,"name":"c1.hostspd.test","type":"A","api":"gai-family","expected":"hosts (DNS has same name+IP)","result":"status=0 n=1"}
+{"ms":1796460375294,"name":"d4.hostspd.test","type":"A","api":"gai-family","expected":"dns","result":"status=0 n=1"}
+{"ms":1796460375706,"name":"d4.hostspd.test","type":"A","api":"gai-family","expected":"dns (warm cache)","result":"status=0 n=1"}
+{"ms":1796460376121,"name":"nx.hostspd.test","type":"A","api":"gai-family","expected":"nxdomain","result":"status=11001 n=0"}
+{"ms":1796460376534,"name":"www.example.com","type":"A","api":"gai-family","expected":"dns-internet","result":"status=0 n=2"}
+{"ms":1796460376949,"name":"h4.hostspd.test","type":"A","api":"DnsQuery_W-std","expected":"hosts","result":"status=0"}
+{"ms":1796460377364,"name":"h6.hostspd.test","type":"AAAA","api":"DnsQuery_W-std","expected":"hosts","result":"status=0"}
+{"ms":1796460377777,"name":"c1.hostspd.test","type":"A","api":"DnsQuery_W-std","expected":"hosts (DNS has same name+IP)","result":"status=0"}
+{"ms":1796460378190,"name":"d4.hostspd.test","type":"A","api":"DnsQuery_W-std","expected":"dns","result":"status=0"}
+{"ms":1796460378603,"name":"d4.hostspd.test","type":"A","api":"DnsQuery_W-std","expected":"dns (warm cache)","result":"status=0"}
+{"ms":1796460379017,"name":"nx.hostspd.test","type":"A","api":"DnsQuery_W-std","expected":"nxdomain","result":"status=9003"}
+{"ms":1796460379431,"name":"www.example.com","type":"A","api":"DnsQuery_W-std","expected":"dns-internet","result":"status=0"}
+{"ms":1796460379845,"name":"h4.hostspd.test","type":"A","api":"DnsQuery_W-bypass","expected":"hosts","result":"status=0"}
+{"ms":1796460380257,"name":"h6.hostspd.test","type":"AAAA","api":"DnsQuery_W-bypass","expected":"hosts","result":"status=0"}
+{"ms":1796460380673,"name":"c1.hostspd.test","type":"A","api":"DnsQuery_W-bypass","expected":"hosts (DNS has same name+IP)","result":"status=0"}
+{"ms":1796460381088,"name":"d4.hostspd.test","type":"A","api":"DnsQuery_W-bypass","expected":"dns","result":"status=0"}
+{"ms":1796460381503,"name":"d4.hostspd.test","type":"A","api":"DnsQuery_W-bypass","expected":"dns (warm cache)","result":"status=0"}
+{"ms":1796460381917,"name":"nx.hostspd.test","type":"A","api":"DnsQuery_W-bypass","expected":"nxdomain","result":"status=9003"}
+{"ms":1796460382331,"name":"www.example.com","type":"A","api":"DnsQuery_W-bypass","expected":"dns-internet","result":"status=0"}
+{"ms":1796460383079,"name":"c3.hostspd.test","type":"A","api":"gai-unspec","expected":"dns (before hosts add)","result":"status=0 n=1"}
+{"ms":1796460386518,"name":"c3.hostspd.test","type":"A","api":"gai-unspec","expected":"hosts (after add, DNS had it cached)","result":"status=0 n=1"}
+{"ms":1796460386931,"name":"c3.hostspd.test","type":"A","api":"gai-family","expected":"hosts (after add, DNS had it cached)","result":"status=0 n=1"}

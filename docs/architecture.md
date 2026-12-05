@@ -39,4 +39,4 @@ connections. Users will be told so.
 
 ## Current repository reality
 
-Only governance, documentation and an anchor crate (`crates/scaffold`) exist. See `docs/roadmap.md`.
+Only governance, documentation, an anchor crate (`crates/scaffold`) and one experimental PoC crate (`poc/hostspd-monitor`, POC-01; never a product dependency) exist. See `docs/roadmap.md` and `docs/feasibility-decision.md`.
