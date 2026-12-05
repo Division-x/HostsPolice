@@ -26,7 +26,7 @@ decision. When one is resolved, record the outcome here and keep the row.
 | X-16 | License recommendation | Dual MIT/Apache-2.0 | Dual or Apache-2.0 | Apache-2.0 | OD-03 (owner) | Open |
 | X-17 | Name | HostTrace provisional; 12 candidates | 12 candidates | Collisions found for HostTrace, HostsLens | OD-02; working name `hostspd` | Open |
 | X-18 | Lab nature | — | "2 VMs" | Assumes `C:\AgentLab` workspace | LAB✓: one physical laptop, no snapshots | Resolved (fact) |
-| X-19 | Is the hosts file read on every query? | No (preloaded cache) | No when Dnscache runs; in-process if Dnscache disabled | Cache shared | FX-02/FX-03 | Open |
+| X-19 | Is the hosts file read on every query? | No (preloaded cache) | No when Dnscache runs; in-process if Dnscache disabled | Cache shared | FX-02/FX-03 | **Resolved (build 26300.9974):** answered from the resolver cache, no per-query read; hosts changes override cached DNS answers at once ([FX-02](../../experiments/FX-02/README.md), P09). Dnscache-disabled case not tested |
 
 ## Between research and owner requirements
 
@@ -38,3 +38,10 @@ decision. When one is resolved, record the outcome here and keep the row.
 | Y-04 | R-01 "reliable mechanism" | llm-01 asks whether an undocumented, per-build-validated signal counts | Tension T-04 → OD-01 |
 | Y-05 | F-21 mutes reset on lock | All agree; llm-01 extends it to any lock cause (timeout, Dynamic Lock) | Adopt the wider reading (Proposed) |
 | Y-06 | F-40 budgets by benchmark | All three propose numbers | Numbers are proposals only (OD-08) |
+
+## Between project rules and owner instructions
+
+| ID | Topic | Rule | Instruction | Resolution | Status |
+|---|---|---|---|---|---|
+| X-20 | PoC with UI and notifications | `docs/poc/README.md`: no classification UI, notifications or `Confirmed` labels in a PoC | Owner, 2026-12-05: finish the PoC and end with a working app or a NO-GO | POC-01 built as a tray app under `poc/`, labelled experimental; exception recorded in `docs/poc/README.md`. The owner should confirm or reject the exception when reviewing the PR | Open (owner review) |
+

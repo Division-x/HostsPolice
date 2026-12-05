@@ -1,6 +1,6 @@
 # FEAS-001: Feasibility decision record
 
-- **Status:** Blocked (all FX items, OD-01, OD-08)
+- **Status:** Draft written ([docs/feasibility-decision.md](../../docs/feasibility-decision.md)): not NO-GO, formally INDETERMINATE; needs owner approval, OD-08, FX-06/07/08/09/10
 - **Owner:** project owner (decision); any agent may draft
 - **Type:** Decision
 

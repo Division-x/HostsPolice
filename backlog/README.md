@@ -14,18 +14,19 @@ everything is arranged to reach it as early as possible.
 |---|---|---|---|---|
 | 1 | [FX-01](items/FX-01.md) | DNS-Client provider schema inventory (read-only) | — | In review (Division-x) |
 | 2 | [LAB-001](items/LAB-001.md) | Lab access hardening and recovery validation | — | Blocked (owner: token rotation, reboot window) |
-| 3 | [LAB-002](items/LAB-002.md) | Lab provisioning: native Rust toolchain and test identities | — | Blocked (owner approval: installs on a personal machine) |
-| 4 | [LAB-003](items/LAB-003.md) | Independent ground truth: controlled DNS zone and capture | — | Blocked (owner: network design) |
+| 3 | [LAB-002](items/LAB-002.md) | Lab provisioning: native Rust toolchain and test identities | — | In progress (Division-x): toolchain done, test identities not created |
+| 4 | [LAB-003](items/LAB-003.md) | Independent ground truth: controlled DNS zone and capture | — | In review (Division-x): minimal variant, no packet capture |
 | 5 | [FX-07](items/FX-07.md) | Privileges needed to consume the provider | FX-01 | Ready after FX-01 (needs LAB-002 for the standard-user and service cases) |
-| 6 | [FX-02](items/FX-02.md) | Discovery capture: hosts vs DNS, cold and warm cache | FX-01, LAB-003* | Blocked |
+| 6 | [FX-02](items/FX-02.md) | Discovery capture: hosts vs DNS, cold and warm cache | FX-01, LAB-003* | In review (Division-x) |
 | 7 | [FX-03](items/FX-03.md) | Does the resolver cache record origin? | FX-02 | Blocked |
-| 8 | [FX-04](items/FX-04.md) | Deliberate hostname/IP collisions (decisive for GATE-001) | FX-02, LAB-003 | Blocked |
+| 8 | [FX-04](items/FX-04.md) | Deliberate hostname/IP collisions (decisive for GATE-001) | FX-02, LAB-003 | In review (Division-x): signal survives collisions for dual-family/bypass requests |
 | 9 | [FX-05](items/FX-05.md) | Request↔result correlation | FX-02 | Blocked |
 | 10 | [FX-06](items/FX-06.md) | User, session and process attribution and isolation | FX-05, LAB-002 | Blocked |
 | 11 | [FX-08](items/FX-08.md) | Passivity and non-interference | FX-07, LAB-003 | Blocked |
 | 12 | [FX-09](items/FX-09.md) | Client coverage: APIs, runtimes, browsers, DoH | FX-02 | Blocked |
 | 13 | [FX-10](items/FX-10.md) | Build compatibility matrix | FX-04, OD-06 | Blocked (needs more machines) |
-| 14 | [FEAS-001](items/FEAS-001.md) | Feasibility decision record | all FX, OD-01, OD-08 | Blocked |
+| 14 | [FEAS-001](items/FEAS-001.md) | Feasibility decision record | all FX, OD-01 (decided), OD-08 | Draft: not NO-GO, formally INDETERMINATE (owner approval pending) |
+| 15 | [POC-01](items/POC-01.md) | End-to-end PoC monitor (tray) | FX-02, FX-04 | In review (Division-x), owner-requested |
 
 \* FX-02 may run its hosts-only/NXDOMAIN scenarios before LAB-003. DNS-side scenarios need LAB-003.
 
