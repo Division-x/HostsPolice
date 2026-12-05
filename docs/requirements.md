@@ -13,7 +13,7 @@ Status legend: **Confirmed** (owner), **Proposed** (from research, not approved)
 |---|---|---|
 | P-01 | Independent open-source Windows utility | Confirmed |
 | P-02 | Written in Rust | Confirmed (ADR-0001) |
-| P-03 | Windows 10 22H2 and Windows 11, x64 | Confirmed (exact builds: OD-06). **Windows 10 is not a feasibility blocker and will not be tested in Phase 0** (owner, 2026-12-05): its support stays unverified until someone tests it |
+| P-03 | **Windows 11 26H2, x64 only** | Decided (OD-06, owner 2026-12-05; [ADR-0014](adr/0014-supported-windows-builds.md)) |
 | P-04 | Extremely lightweight | Confirmed (budgets by benchmark, F-40) |
 | P-05 | Resident in the system tray | Confirmed |
 | P-06 | English and Spanish | Confirmed |
@@ -107,13 +107,25 @@ name-resolution API at all, including cache-only queries.
 | T-03 | F-17 (respect DND): research reports no documented API for the Windows 11 Do Not Disturb state (LLM-01 §L). Needs a product-validation experiment after GO. |
 | T-04 | R-01 vs "documented" mechanism: if the only provenance signal is undocumented but validated per build, does it satisfy R-01? **Resolved by OD-01 (2026-12-05): yes, with sufficient evidence.** |
 
-## 5. Proposed acceptance criteria (NOT approved)
+## 5. Feasibility budget (OD-08, approved by the owner 2026-12-05)
 
-Numerical thresholds in the research (precision 100 % on ≥ 2,000 negatives incl. 500
-collisions, recall ≥ 95 %, latency, memory, MSI size, soak durations…) are **model-generated
-proposals**. They are listed in `docs/research/consolidated.md` §8 and become requirements only
-when the owner approves them (OD-08). Until then, FEAS-001 uses only the qualitative rules of
-ADR-0003.
+Measured per supported build (Windows 11 26H2). The owner accepts some overhead beyond these
+values if a measurement needs it; any such case is recorded in FEAS-001, never silently.
+
+| Metric | Budget |
+|---|---|
+| False `Confirmed` | 0 in ≥ 2,000 negatives per build, ≥ 500 of them same-name/same-IP collisions |
+| Recall of `Confirmed` on dual-family / bypass-cache requests | ≥ 95 % |
+| Resolutions failed because of the monitor | 0 |
+| Added latency per cached resolution (p50) | ≤ +50 µs |
+| Throughput at synthetic saturation | recorded, no threshold |
+| Monitor memory (working set) | ≤ 15 MB |
+| Detection-to-report latency (P95) | ≤ 500 ms |
+| Monitor CPU while idle | < 1 % of one core |
+| Soak | 24 h without growth in memory or handles and without a crash |
+
+Other research numbers (MSI size, queue limits, mute counts) are out of Phase 0 and stay
+proposals in `docs/research/consolidated.md` §8.
 
 ## 6. Open owner decisions
 
@@ -124,9 +136,9 @@ ADR-0003.
 | OD-03 | License: **decided, GPL-3.0** (2026-12-05) | — |
 | OD-04 | Reviewer model: separate GitHub identity for agents, second human reviewer | Enforced review (docs/github-setup.md) |
 | OD-05 | Pre-v1.0 update policy (T-02) | Updater design (post-GO) |
-| OD-06 | Exact supported Windows builds for the compatibility matrix. **Partly decided 2026-12-05 (owner): Windows 10 is removed as a blocker and will not be tested**; Windows 11 builds still open | FX-10 |
+| OD-06 | Supported builds. **Decided 2026-12-05 (owner): Windows 11 26H2 x64 only** (ADR-0014) | — |
 | OD-07 | Per-machine MSI acceptable if a service is required (T-01) | Architecture ADR (post-GO) |
-| OD-08 | Numerical GO/NO-GO thresholds and resource budgets | FEAS-001 quantitative part |
+| OD-08 | Numerical thresholds. **Decided 2026-12-05 (owner):** the budget in §5 is approved, and the owner accepts some overhead beyond it if a measurement needs it | — |
 | OD-09 | Phase 0 time box | Planning |
 | OD-10 | RDP disconnect/reconnect: does it end the monitoring session? | Post-GO session design |
 | OD-11 | MSI tooling (WiX v6 Open Source Maintenance Fee terms) | Installer phase |

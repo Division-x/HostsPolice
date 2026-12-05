@@ -24,7 +24,7 @@ everything is arranged to reach it as early as possible.
 | 10 | [FX-06](items/FX-06.md) | User, session and process attribution and isolation | FX-05, LAB-002 | Done |
 | 11 | [FX-08](items/FX-08.md) | Passivity and non-interference | FX-07, LAB-003 | Done |
 | 12 | [FX-09](items/FX-09.md) | Client coverage: APIs, runtimes, browsers, DoH | FX-02 | Done |
-| 13 | [FX-10](items/FX-10.md) | Build compatibility matrix | FX-04, OD-06 | Blocked (other Windows 11 builds; Windows 10 not tested, owner 2026-12-05) |
+| 13 | [FX-10](items/FX-10.md) | Build compatibility matrix | FX-04, OD-06 | Done (matrix = 26H2 only) |
 | 14 | [FEAS-001](items/FEAS-001.md) | Feasibility decision record | all FX, OD-01 (decided), OD-08 | Draft: not NO-GO, formally INDETERMINATE (owner approval pending) |
 | 15 | [POC-01](items/POC-01.md) | End-to-end PoC monitor (tray) | FX-02, FX-04 | In review (Division-x), owner-requested |
 
