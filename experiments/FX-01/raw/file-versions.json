@@ -1,0 +1,23 @@
+[
+    {
+        "Path":  "C:\\Windows\\System32\\dnsapi.dll",
+        "FileVersion":  "10.0.26100.9949 (WinBuild.160101.0800)",
+        "ProductVersion":  "10.0.26100.9949",
+        "Length":  1395416,
+        "SHA256":  "B89C2B3EF3B8811F10851FB74EE768C819E450D8A599DDE121DBEB4B0F50E31F"
+    },
+    {
+        "Path":  "C:\\Windows\\System32\\dnsrslvr.dll",
+        "FileVersion":  "10.0.26100.9949 (WinBuild.160101.0800)",
+        "ProductVersion":  "10.0.26100.9949",
+        "Length":  757760,
+        "SHA256":  "5D5ECE9B887FFAB3E1848B14AACDB6E395E51C3AFC4CBB52E310E42D7EA19366"
+    },
+    {
+        "Path":  "C:\\Windows\\system32\\dnsapi.dll",
+        "FileVersion":  "10.0.26100.9949 (WinBuild.160101.0800)",
+        "ProductVersion":  "10.0.26100.9949",
+        "Length":  1395416,
+        "SHA256":  "B89C2B3EF3B8811F10851FB74EE768C819E450D8A599DDE121DBEB4B0F50E31F"
+    }
+]

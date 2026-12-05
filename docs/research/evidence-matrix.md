@@ -18,12 +18,12 @@ link, commit). Levels: DOC, DOC✓, 3P, LAB✓, HYP, UNK (see [README](README.md
 | C-08 | SHQueryUserNotificationState misses modern DND | 01, 02, 03 | DOC/HYP | open (post-GO) | post-GO | — | — |
 | C-09 | Win11 DoH observable via DNS Client; Chromium built-in resolver not | 01, 02 | DOC | open | FX-09 | 0005 | — |
 | C-10 | Defender reverts/flags some hosts edits | 01 | DOC | open (post-GO) | post-GO | — | — |
-| C-11 | Provider `Microsoft-Windows-DNS-Client` GUID `1c95126e-7eea-49a9-a3fe-a378b03ddb4d` | 01 | **LAB✓** | supported (build 26300.9974) | FX-01 (full manifest) | 0005 | discovery (private lab notes) |
-| C-11b | Provider exposes 147 events, 18 keywords; Operational channel disabled by default | — | **LAB✓** | observed (build 26300.9974) | FX-01 | 0005 | discovery (private lab notes) |
-| C-12 | Event 3008 carries name/options/status/results and requester PID | 01, 03 | 3P | open | FX-01, FX-02, FX-06 | 0005, 0006 | — |
-| C-13 | 3008 QueryOptions high bits undocumented | 01 | 3P | open | FX-01, FX-02 | 0005 | — |
+| C-11 | Provider `Microsoft-Windows-DNS-Client` GUID `1c95126e-7eea-49a9-a3fe-a378b03ddb4d` | 01 | **LAB✓** | supported (build 26300.9974); full manifest recorded, message file `dnsapi.dll` | FX-01 (done) | 0005 | discovery (private lab notes), [FX-01](../../experiments/FX-01/README.md) |
+| C-11b | Provider exposes 147 events, 18 keywords; Operational channel disabled by default | — | **LAB✓** | observed (build 26300.9974): 147 definitions / 106 IDs, 18 `ut:` keywords, no value maps | FX-01 (done) | 0005 | discovery (private lab notes), [FX-01](../../experiments/FX-01/README.md) |
+| C-12 | Event 3008 carries name/options/status/results and requester PID | 01, 03 | **LAB✓** (fields) / 3P (PID) | fields supported (build 26300.9974); 3008 has only v0 and **no ClientPID payload field**, so requester PID is open (header) | FX-02, FX-06 | 0005, 0006 | [FX-01](../../experiments/FX-01/README.md) |
+| C-13 | 3008 QueryOptions high bits undocumented | 01 | **LAB✓** (manifest) | supported at manifest level (build 26300.9974): UInt64, no value map; bit semantics open | FX-02 | 0005 | [FX-01](../../experiments/FX-01/README.md) |
 | C-14 | 3008 QueryResults may include ADDITIONAL records | 01 | 3P | open | FX-02 | 0005 | — |
-| C-15 | 3006/3010/3018/3020 semantics | 03 | 3P | open | FX-01, FX-02 | 0005 | — |
+| C-15 | 3006/3010/3018/3020 semantics | 03 | **LAB✓** (definitions) / 3P (runtime) | definitions recorded (build 26300.9974); runtime semantics open | FX-02 | 0005 | [FX-01](../../experiments/FX-01/README.md) |
 | C-20 | A signal separates hosts-origin from DNS-cached answers with identical name+IP | none claim it exists; all say UNK | UNK | **open, decisive** | FX-02, FX-04 | 0004, 0005 | — |
 | C-21 | Resolver cache exposes per-entry origin | 01 (maybe) | HYP | open | FX-03 | 0005 | — |
 | C-22 | ETW header PID/SID = requester (not Dnscache svchost) for the relevant events | 01, 02, 03 (03 warns) | 3P/HYP | open, decisive | FX-06 | 0006 | — |
