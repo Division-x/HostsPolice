@@ -46,14 +46,17 @@ When item B needs item A's changes before A is merged:
 2. Push each branch and open one PR per branch with the template. **Base = the previous
    branch** (A's PR targets `dev`, B's PR targets A, …). Each PR then shows only its own
    item's diff. Say in the description that it is stacked and on what.
-3. Review and merge **bottom-up**. `dev` accepts **squash only** (ruleset `protect-dev`,
-   `docs/github-setup.md`). GitHub deletes the merged branch and retargets the next PR onto
-   `dev`. Before merging that next PR, use **Update branch** (it merges `dev` into it). This is
-   clean as long as the branch already contains every commit of the one just squashed, so
-   never push to a lower branch without carrying the change up first (point 4).
-4. A change needed lower in the stack goes into the lowest branch it belongs to. Then rebase
-   the branches above it onto that branch, and force-push only your own stacked branches,
-   never `dev` or `main`.
+3. Merge **bottom-up, only with `scripts/git/merge-stack.sh <PR> <PR> …`**, never with the
+   GitHub buttons. `dev` accepts squash only (ruleset `protect-dev`), and after a squash the
+   next branch shares no commit with `dev`. GitHub's **Update branch** then makes a real merge
+   that conflicts on any file two items touched, and **Update with rebase** force-pushes and
+   orphans every branch above. The script merges `dev` into the next branch keeping its tree
+   (`-s ours`, safe because the branch already contains everything just squashed), waits for
+   CI and squash-merges. It stops if `dev` holds anything the stack does not.
+4. A change needed lower in the stack goes into the lowest branch it belongs to. Then merge
+   that branch into the one above it, and so on to the top, **in the same session**. No
+   rebases and no force-pushes on a stack with open PRs. A branch whose tip is not contained in
+   the branch above it breaks step 3 (this is how #3/#4 conflicted).
 5. Keep stacks short. If an item does not depend on the one below it, branch it from
    `origin/dev` instead.
 

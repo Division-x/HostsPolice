@@ -46,6 +46,8 @@ Agreement between research reports is not evidence.
   receives `dev`), or from the previous item's branch when it depends on unmerged work
   (stacked PRs, `CONTRIBUTING.md`): `<ITEM-ID>-<slug>`
   (e.g. `FX-01-provider-inventory`). Never work on another agent's branch.
+- Stacked PRs are merged only with `scripts/git/merge-stack.sh`, never with GitHub's merge or
+  Update-branch buttons; repository merge settings and rulesets are changed only by the owner.
 - Claim the item first (set `Owner` and `Status: In progress` in its file, in your branch's first
   commit) so two agents do not take the same item.
 - Never push to `dev` or `main`; never force-push a shared branch; never rewrite `dev` or `main`.
