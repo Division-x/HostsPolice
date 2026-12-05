@@ -9,7 +9,6 @@ El presente informe evalúa la viabilidad técnica, arquitectura, seguridad, ren
 
 1. **Cuello de botella crítico (`GATE-001`):** Windows carga el fichero `hosts` en la caché del servicio `Dnscache`. La documentación pública de Microsoft no garantiza un campo explícito e inmutable en el proveedor ETW `Microsoft-Windows-DNS-Client` que distinga de forma determinista una resolución servida desde una entrada de `hosts` en caché frente a una entrada DNS cacheada con idéntica IP. Sin validación experimental en la PoC, el mecanismo pasivo solo garantizaría inferencias, lo que activaría la cancelación obligatoria del proyecto.
 2. **Arquitectura candidata:** Servicio de Windows de privilegios restringidos (consumidor ETW + monitor de `hosts` + broker de atribución de SID/sesión) desacoplado de un cliente ligero en el *system tray* por sesión de usuario mediante *Named Pipes* con ACL estrictas, más un helper elevado bajo demanda para el editor de `hosts`.
-3. **Auditoría de [external-reference]:** En este entorno no existe acceso a red ni a GitHub para inspeccionar el commit actual de `[external-reference]`. En consecuencia, la auditoría distingue estrictamente entre prácticas de ingeniería evaluadas por su diseño estándar y controles específicos del repositorio que permanecen **no verificables** hasta su inspección directa mediante Git/GitHub CLI.
 
 ---
 
@@ -357,41 +356,7 @@ No se establecen mediciones inventadas. Los siguientes son **presupuestos prelim
 
 ---
 
-## U. Auditoría del repositorio [external-reference]
-
-> **Declaración de limitación de verificación (Regla 21):** En este entorno de ejecución no dispongo de acceso a red ni a la API de GitHub para descargar o leer `[external-reference]`. En cumplimiento estricto de las reglas de investigación, **no invento un commit SHA, fecha de consulta del repositorio ni contenidos de archivos no inspeccionados**.
-
-* **Commit examinado:** `NO VERIFICABLE EN ESTE ENTORNO (sin acceso a red)`.
-* **Estado de los archivos solicitados (`AGENTS.md`, `CLAUDE.md`, `Cargo.toml`, `deny.toml`, `.github/workflows/*`, `docs/adr/*`, `docs/agent-map/*`, etc.):** Pendientes de inspección directa.
-* **Controles cuya activación real nunca puede verificarse solo leyendo el repo (incluso con `git clone`):** Branch protection rules, GitHub Rulesets activos, obligatoriedad real de aprobaciones de PR, Merge Queue y secretos configurados en GitHub Actions (requieren consulta autenticada vía `gh api` o permisos de administrador).
-
-**Procedimiento reproducible para completar la auditoría antes de crear el repositorio:**
-```bash
-git clone --depth 1 [external-reference] /tmp/[external-reference]-audit
-cd /tmp/[external-reference]-audit
-git rev-parse HEAD
-git log -1 --format="%H %ci"
-ls -la AGENTS.md CLAUDE.md CONTRIBUTING.md SECURITY.md Cargo.toml deny.toml .github/workflows/ docs/
-```
-
----
-
-## V. Matriz Adopt / Adapt / Reject de prácticas de referencia
-
-*Nota: Evaluadas como prácticas de ingeniería de referencia asociadas a la estructura solicitada de [external-reference], sujetas a verificación final tras ejecutar el comando de auditoría anterior.*
-
-| Práctica | Objetivo | Riesgo / Coste | Aplicabilidad | Decisión |
-|---|---|---|---|---|
-| `AGENTS.md` como contrato de desarrollo | Alinear agentes IA y humanos en invariantes y DoD | Desactualización si duplica código | Muy alta | **Adopt** |
-| `CLAUDE.md` | Instrucciones específicas para Claude | Duplicación con `AGENTS.md` | Media (solo como puntero corto a `AGENTS.md`) | **Adapt** |
-| `docs/adr/` | Trazabilidad de decisiones arquitectónicas | Burocracia si se usa para cambios triviales | Muy alta | **Adopt** |
-| `docs/agent-map/` | Mapa de responsabilidades y fronteras de seguridad | Deriva documental | Alta (mantener minimalista) | **Adapt** |
-| `deny.toml` (`cargo-deny`) | Auditoría de licencias, vulnerabilidades y fuentes | Mantenimiento periódico de excepciones | Muy alta | **Adopt** |
-| `.github/workflows/smoke-windows.yml` | Validar el ejecutable real en Windows | Runners de GitHub son Windows Server, no Win10/11 | Muy alta (complementar con VMs locales) | **Adapt** |
-| Stack de app (Tauri/React/WebView2/Tokio/SQLite/MCP) | App multiplataforma rica | Viola requisitos de ligereza extrema y Win32 nativo | Nula | **Reject** |
-| Herramientas externas (Plane, plugins) | Gestión compleja | Sobrecarga innecesaria para 1 mantenedor | Nula | **Reject** |
-
----
+## U–V. *(Secciones U–V retiradas de la versión pública.)*
 
 ## W. Engineering Governance propuesta
 
@@ -603,9 +568,8 @@ Estructura proporcionada (sin sobrefragmentación):
 ## AK. Decisiones pendientes
 
 1. **Bloqueante:** Resultado empírico de la PoC sobre `GATE-001` y `GATE-002`.
-2. **Bloqueante para gobernanza:** Ejecutar la auditoría local de `[external-reference]` (ver Sección U) para contrastar sus archivos reales.
-3. **De producto (propietario):** Selección final del nombre y de la licencia.
-4. **Técnica (post-PoC):** Cuenta exacta del servicio Windows (`Performance Log Users` vs `SYSTEM`) según el mínimo privilegio que permita leer `TokenUser` de procesos elevados.
+2. **De producto (propietario):** Selección final del nombre y de la licencia.
+3. **Técnica (post-PoC):** Cuenta exacta del servicio Windows (`Performance Log Users` vs `SYSTEM`) según el mínimo privilegio que permita leer `TokenUser` de procesos elevados.
 
 ---
 
@@ -632,7 +596,6 @@ Estructura proporcionada (sin sobrefragmentación):
 * **Microsoft Learn — Process & Security:** `OpenProcess`, `OpenProcessToken`, `GetTokenInformation` (`TokenUser`, `TokenSessionId`), `GetProcessTimes`, `GetNamedPipeClientProcessId`, `ImpersonateNamedPipeClient`, `SetDefaultDllDirectories`.
 * **Microsoft Learn — File System & Sessions:** `ReadDirectoryChangesW`, `GetFinalPathNameByHandleW`, `WTSRegisterSessionNotification`, `RegisterPowerSettingNotification`, `SHQueryUserNotificationState`.
 * **Rust & Supply Chain:** Documentación oficial de Cargo (`Cargo.lock`, Workspaces), `windows-rs` / `windows-sys`, `cargo-deny` (Embark Studios), RustSec Advisory Database, GitHub Docs (Artifact Attestations, Rulesets, Security Hardening for GitHub Actions).
-* **Repositorio de referencia (pendiente de verificación directa en entorno con red):** `[external-reference]`.
 
 ---
 
@@ -646,6 +609,6 @@ Estructura proporcionada (sin sobrefragmentación):
 
 1. **Viabilidad del producto:** **INDETERMINATE** (depende exclusivamente de si la PoC demuestra distinción determinista entre caché de `hosts` y caché DNS).
 2. **Arquitectura candidata:** **APROBADA CONDICIONALMENTE** (Alternativa 3: Servicio Windows + Tray no elevado + Editor elevado bajo demanda).
-3. **Madurez de las prácticas de ingeniería propuestas:** **ALTA (8.66 / 10)**, con auditoría directa de [external-reference] pendiente de ejecución en entorno con acceso a GitHub.
+3. **Madurez de las prácticas de ingeniería propuestas:** **ALTA (8.66 / 10)**.
 4. **Autorización para desarrollar la PoC:** **AUTORIZADA** (alcance estrictamente limitado al diseño de la Sección S).
 5. **Autorización para implementar el producto:** **NO AUTORIZADA** hasta que la PoC emita un resultado **GO** verificable para `GATE-001` y `GATE-002`.

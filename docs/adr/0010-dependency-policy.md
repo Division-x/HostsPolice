@@ -26,11 +26,11 @@ A lightweight, security-sensitive utility should have few dependencies, all revi
 7. Build reproducibility is not claimed until two independent builds have been shown to match.
 
 ## Alternatives
-`anyhow`/`thiserror` freely, `tokio` by default ([external-reference]). Rejected for this size and risk
+`anyhow`/`thiserror` freely, `tokio` by default. Rejected for this size and risk
 profile; `thiserror` may be proposed when justified.
 
 ## Evidence
-Reference `deny.toml`, `ci.yml` (commit [commit]); llm-01 §AD, llm-02 §AD, llm-03 §AD.
+llm-01 §AD, llm-02 §AD, llm-03 §AD.
 
 ## Consequences
 More hand-written FFI; slower feature work.
