@@ -26,7 +26,7 @@ FX-02/FX-04 findings into a tray app. Validated only on Windows 11 26H2 build 26
   `--for <secs>` exits after that time. On exit it prints counters to stderr: events seen,
   how many got their identity from 3006, and drops (worker queue, attribution, UI queue).
 - All queues are bounded; under overload it drops and counts, never blocks the ETW thread
-  (FX-08).
+  ([FX-08](../../experiments/FX-08/README.md)).
 
 ## Build and run (Windows)
 ```powershell
