@@ -43,7 +43,8 @@ Agreement between research reports is not evidence.
 ## Work rules
 
 - One task, one short-lived branch from up-to-date `dev` (the integration branch; `main` only
-  receives `dev`): `<ITEM-ID>-<slug>`
+  receives `dev`), or from the previous item's branch when it depends on unmerged work
+  (stacked PRs, `CONTRIBUTING.md`): `<ITEM-ID>-<slug>`
   (e.g. `FX-01-provider-inventory`). Never work on another agent's branch.
 - Claim the item first (set `Owner` and `Status: In progress` in its file, in your branch's first
   commit) so two agents do not take the same item.

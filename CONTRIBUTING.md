@@ -37,6 +37,32 @@ python3 scripts/check_doc_links.py
 
 A skipped test, or one whose environment was missing, is **not** a passing test.
 
+## Dependent items: stacked PRs
+
+When item B needs item A's changes before A is merged:
+
+1. Branch A from `origin/dev` as usual. Branch B **from A**, C from B, and so on. One item
+   per branch; the item's claim is the branch's first commit.
+2. Push each branch and open one PR per branch with the template. **Base = the previous
+   branch** (A's PR targets `dev`, B's PR targets A, …). Each PR then shows only its own
+   item's diff. Say in the description that it is stacked and on what.
+3. Review and merge **bottom-up**, with a **merge commit** (not squash). GitHub deletes the
+   merged branch and retargets the next PR onto `dev`. With a squash, every PR above it needs a
+   rebase.
+4. A change needed lower in the stack goes into the lowest branch it belongs to. Then rebase
+   the branches above it onto that branch, and force-push only your own stacked branches,
+   never `dev` or `main`.
+5. Keep stacks short. If an item does not depend on the one below it, branch it from
+   `origin/dev` instead.
+
+**If work has already piled up on one branch** (several items, one branch):
+- **Do not open one PR.**
+- If the commits are already per item and in dependency order, create one branch at the last
+  commit of each item. Then open the stacked PRs as above. No history is rewritten.
+- If commits mix items, split them first: `git switch -c <ITEM>-<slug> <base>`,
+  cherry-pick, and `git add -p` for files that mix items.
+- Record the deviation (late claims, mixed commits) in each PR's description.
+
 ## Concurrent agents
 
 - One branch per agent per item; never commit to another agent's branch.
