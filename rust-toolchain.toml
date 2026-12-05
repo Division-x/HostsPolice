@@ -1,0 +1,7 @@
+# Single source of truth for the Rust version, read by rustup locally and by CI.
+# Windows binaries target x86_64-pc-windows-msvc (built natively on Windows).
+[toolchain]
+channel = "1.99.1"
+components = ["rustfmt", "clippy"]
+profile = "minimal"
+

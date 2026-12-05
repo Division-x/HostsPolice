@@ -1,0 +1,29 @@
+# Workspace root. Phase 0 (feasibility validation): no product crates exist yet.
+# See docs/architecture.md and ADR-0011 before adding a member.
+[workspace]
+resolver = "3"
+members = ["crates/scaffold"]
+
+[workspace.package]
+version = "0.0.0"
+edition = "2024"
+rust-version = "1.99.1"
+publish = false
+license = "GPL-3.0-only"  # OD-03 (docs/requirements.md). "-only" vs "-or-later": owner to confirm.
+
+[workspace.lints.rust]
+unsafe_code = "forbid"   # A future FFI crate opts out only through an accepted ADR.
+missing_debug_implementations = "warn"
+
+[workspace.lints.clippy]
+unwrap_used = "deny"
+expect_used = "deny"
+panic = "deny"
+todo = "deny"
+unimplemented = "deny"
+dbg_macro = "deny"
+wildcard_enum_match_arm = "deny"
+
+[profile.release]
+# Placeholder only: the release profile is decided by benchmarks (docs/roadmap.md).
+debug = false

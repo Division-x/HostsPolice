@@ -1,0 +1,21 @@
+# PENDING CONFIGURATION: no owner handles are known yet, so every rule below is commented out
+# and NOTHING is enforced. Do not invent handles. When the owner provides real GitHub
+# identities (docs/github-setup.md, OD-04), uncomment and fill `@OWNER` and enable
+# "Require review from Code Owners" in the main ruleset.
+#
+# These paths are security-critical (docs/agent-map/security-boundaries.md):
+#
+# /AGENTS.md                  @OWNER
+# /CLAUDE.md                  @OWNER
+# /docs/requirements.md       @OWNER
+# /docs/adr/                  @OWNER
+# /docs/threat-model.md       @OWNER
+# /SECURITY.md                @OWNER
+# /Cargo.toml                 @OWNER
+# /Cargo.lock                 @OWNER
+# /rust-toolchain.toml        @OWNER
+# /deny.toml                  @OWNER
+# /.github/                   @OWNER
+# /scripts/                   @OWNER
+# /.mcp.json                  @OWNER
+# Future: classification, attribution, FFI, privileged writer, IPC and updater paths.

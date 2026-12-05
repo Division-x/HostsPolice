@@ -1,0 +1,11 @@
+/target/
+**/*.rs.bk
+# Raw lab captures can be large or sensitive: commit only sanitized evidence (experiments/README.md).
+*.etl
+*.pcapng
+*.dmp
+.env
+.env.*
+
+# Real lab inventory (IPs, accounts, machine, keys) and unsanitized discovery: local only, never published.
+docs/lab/private/

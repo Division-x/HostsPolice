@@ -1,0 +1,18 @@
+name: Experiment finding or contradiction
+description: A new observation, refuted claim or contradiction discovered during work
+labels: ["evidence"]
+body:
+  - type: input
+    id: claim
+    attributes: { label: Claim ID(s), placeholder: "C-22 / X-02" }
+  - type: textarea
+    id: observation
+    attributes: { label: Observation (facts only), description: "Include Windows build.UBR and the Git commit." }
+    validations: { required: true }
+  - type: textarea
+    id: evidence
+    attributes: { label: Evidence location, placeholder: "experiments/FX-02/raw/..." }
+    validations: { required: true }
+  - type: textarea
+    id: impact
+    attributes: { label: Impact on ADRs, gates or backlog }
