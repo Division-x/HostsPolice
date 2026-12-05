@@ -5,7 +5,7 @@
 - **Type:** Decision
 
 ## Objective
-Apply ADR-0003 to the recorded evidence and record **GO**, **NO-GO** or **INDETERMINATE**.
+Apply ADR-0015 (superseding ADR-0003) to the recorded evidence and record **GO**, **NO-GO** or **INDETERMINATE**.
 
 ## Context
 The only item that can authorize product work (or recommend cancellation).
@@ -27,7 +27,7 @@ FX-01..FX-10, OD-01, OD-08.
 
 ## Acceptance criteria
 - [ ] Each gate: verdict + linked evidence + limitations.
-- [ ] Overall outcome per ADR-0003.
+- [ ] Overall outcome per ADR-0015.
 - [ ] Owner approval recorded.
 
 ## Required tests

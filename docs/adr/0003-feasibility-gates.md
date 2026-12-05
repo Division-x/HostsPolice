@@ -1,12 +1,12 @@
 # ADR-0003: Feasibility gates decide whether the product proceeds
 
-- **Status:** Accepted
+- **Status:** Superseded
 - **Date:** 2026-12-04
 - **Decision owner:** project owner (encodes confirmed requirements R-01..R-10)
 - **Related requirements:** R-01..R-10, P-03
 - **Related experiments / work items:** FX-01..FX-10, FEAS-001
 - **Supersedes:** —
-- **Superseded by:** —
+- **Superseded by:** [ADR-0015](0015-feasibility-gates-budget.md)
 
 ## Context
 The product exists only if Windows can provide passive, attributable evidence of hosts

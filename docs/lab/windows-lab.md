@@ -119,7 +119,7 @@ $fs=[IO.File]::Open($lock,[IO.FileMode]::CreateNew,[IO.FileAccess]::Write); $w=[
 ## 7. Known limitations
 
 - Single build (26H2/26300), Home edition, physical laptop on Wi-Fi with a Public profile.
-  Results apply to this build only (ADR-0003).
+  Results apply to this build only (ADR-0014, ADR-0015).
 - Long benchmarks need AC power.
 - The MCP worker is elevated, so "standard user" scenarios need a separate account (LAB-002).
 - The MCP bearer token was once printed into an agent session (2026-12-04). Rotate it with
