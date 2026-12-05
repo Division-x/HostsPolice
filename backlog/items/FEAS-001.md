@@ -1,6 +1,6 @@
 # FEAS-001: Feasibility decision record
 
-- **Status:** Draft written ([docs/feasibility-decision.md](../../docs/feasibility-decision.md)): not NO-GO, formally INDETERMINATE; needs owner approval, OD-08, FX-06/07/08/09/10
+- **Status:** Draft updated 2026-12-05 ([docs/feasibility-decision.md](../../docs/feasibility-decision.md)): GO recommended with scope limits; formally INDETERMINATE (build matrix OD-06, interference budget OD-08, owner approval). Windows 10 not a blocker (owner)
 - **Owner:** project owner (decision); any agent may draft
 - **Type:** Decision
 
