@@ -49,10 +49,13 @@ public static class Stim {
 }
 '@
 $stim = [Collections.Generic.List[object]]::new()
-function Stimulus($name, $type, $api, $phase, $src, $rep) {
-  $t0 = [DateTime]::UtcNow
-  $res = try {
-    $t = if ($type -eq 'AAAA') { 28 } else { 1 }
+# Each stimulus runs in a runspace of this same process (same PID) with a timeout: run1 hung
+# for 15 min inside Resolve-DnsName after the resolver had already answered (see README).
+$rs = [runspacefactory]::CreateRunspace(); $rs.Open()
+$body = {
+  param($name, $type, $api)
+  $t = if ($type -eq 'AAAA') { 28 } else { 1 }
+  try {
     if ($api -eq 'DnsQuery_W-std') { [Stim]::Dq($name, $t, 0) }
     elseif ($api -eq 'DnsQuery_W-bypass') { [Stim]::Dq($name, $t, 8) }
     elseif ($api -eq 'gai-unspec') { [Stim]::Gai($name, 0) }
@@ -60,6 +63,14 @@ function Stimulus($name, $type, $api, $phase, $src, $rep) {
     elseif ($api -eq 'Resolve-DnsName') { (Resolve-DnsName $name -Type $type -ErrorAction Stop | ? { $_.IPAddress } | % IPAddress) -join ',' }
     else { ([System.Net.Dns]::GetHostAddresses($name) | % IPAddressToString) -join ',' }
   } catch { 'ERR:' + $_.Exception.Message.Split("`n")[0] }
+}
+function Stimulus($name, $type, $api, $phase, $src, $rep) {
+  $t0 = [DateTime]::UtcNow
+  $ps = [powershell]::Create(); $ps.Runspace = $script:rs
+  [void]$ps.AddScript($body).AddArgument($name).AddArgument($type).AddArgument($api)
+  $h = $ps.BeginInvoke()
+  if ($h.AsyncWaitHandle.WaitOne(15000)) { $res = ($ps.EndInvoke($h) | Out-String).Trim(); $ps.Dispose() }
+  else { $res = 'TIMEOUT'; $script:rs = [runspacefactory]::CreateRunspace(); $script:rs.Open() }  # abandon the hung one
   $stim.Add([ordered]@{ ts = $t0.ToString('o'); end = [DateTime]::UtcNow.ToString('o'); name = $name; type = $type;
     api = $api; phase = $phase; expected = $src; rep = $rep; pid = $PID; result = $res })
   Start-Sleep -Milliseconds 150
@@ -73,14 +84,14 @@ try {
   for ($r = 1; $r -le $Reps; $r++) {
     foreach ($s in $scenarios) {
       foreach ($api in 'Resolve-DnsName', 'GetHostAddresses', 'DnsQuery_W-std', 'DnsQuery_W-bypass', 'gai-unspec', 'gai-family') {
-        Clear-DnsClientCache; Start-Sleep -Milliseconds 300
+        ipconfig /flushdns | Out-Null; Start-Sleep -Milliseconds 300
         Stimulus $s[0] $s[1] $api 'cold' $s[2] $r
         Stimulus $s[0] $s[1] $api 'warm' $s[2] $r
       }
     }
   }
   # FX-04 P09: a DNS answer cached BEFORE the same name/IP is added to hosts.
-  Clear-DnsClientCache; Start-Sleep -Milliseconds 300
+  ipconfig /flushdns | Out-Null; Start-Sleep -Milliseconds 300
   Stimulus 'c3.hostspd.test' 'A' 'Resolve-DnsName' 'dns-before-hosts' 'dns' 0
   Add-Content -LiteralPath $hosts -Value '192.0.2.50 c3.hostspd.test' -Encoding ascii
   Start-Sleep 2
