@@ -6,7 +6,8 @@
 //! `--for <secs>`: with `--console`, exit cleanly after that long and print counters to stderr.
 //! `--service --for <secs> --out <file>`: FX-12 only; run the console capture as a Windows
 //! service started by the SCM and write the counters (or the error) to `<file>`.
-//! `--dump --for <secs>`: FX-13 only; print raw binding fields of DNS-Client events (TSV).
+//! `--dump --for <secs>`: FX-13/FX-14 only; print raw binding fields of DNS-Client events (TSV).
+//! With `--service`, `--dump --log <file>` appends the TSV to `<file>` instead (FX-14).
 //! `--forge <victim_pid> <count> [name]`: FX-15 only; write forged DNS-Client 3018 events (attacker model).
 #![cfg_attr(windows, windows_subsystem = "windows")]
 
@@ -44,17 +45,21 @@ fn main() {
         }
         return;
     }
-    if args.iter().any(|a| a == "--dump") {
-        if let Err(e) = dump::run(for_secs.unwrap_or(60)) {
+    // --service first: under the SCM, the other flags (--dump, --for) are the service's options.
+    if args.iter().any(|a| a == "--service") {
+        if let Err(e) = svc::dispatch() {
             eprintln!("hostspd PoC: {e}");
             std::process::exit(1);
         }
         return;
     }
-    if args.iter().any(|a| a == "--service") {
-        if let Err(e) = svc::dispatch() {
-            eprintln!("hostspd PoC: {e}");
-            std::process::exit(1);
+    if args.iter().any(|a| a == "--dump") {
+        match dump::run(for_secs.unwrap_or(60), std::io::stdout()) {
+            Ok(counters) => eprintln!("{counters}"),
+            Err(e) => {
+                eprintln!("hostspd PoC: {e}");
+                std::process::exit(1);
+            }
         }
         return;
     }

@@ -1,0 +1,493 @@
+{
+ "marks_s": {
+  "start": 0.0,
+  "service-started": 60.4,
+  "dnscache-kill": 87.6,
+  "dnscache-running": 88.5,
+  "lock": 185.2,
+  "stop": 3869.0
+ },
+ "windows_events_s": [
+  [
+   87.9,
+   "Service Control Manager 7031",
+   ""
+  ],
+  [
+   2870.2,
+   "Power 566",
+   ""
+  ],
+  [
+   2870.2,
+   "Power 506",
+   ""
+  ],
+  [
+   2870.8,
+   "Power 566",
+   ""
+  ],
+  [
+   2870.8,
+   "General 24",
+   ""
+  ],
+  [
+   2870.8,
+   "General 1",
+   ""
+  ],
+  [
+   3017.1,
+   "Power 507",
+   ""
+  ],
+  [
+   3017.1,
+   "Power 566",
+   ""
+  ],
+  [
+   3059.0,
+   "Power 187",
+   ""
+  ],
+  [
+   3059.0,
+   "Power 566",
+   ""
+  ],
+  [
+   3060.7,
+   "Power 42",
+   ""
+  ],
+  [
+   3064.1,
+   "Power 107",
+   ""
+  ],
+  [
+   3471.7,
+   "General 1",
+   ""
+  ],
+  [
+   3471.9,
+   "Power 566",
+   ""
+  ],
+  [
+   3471.9,
+   "Power 506",
+   ""
+  ],
+  [
+   3473.0,
+   "Power 507",
+   ""
+  ],
+  [
+   3473.0,
+   "Power 566",
+   ""
+  ],
+  [
+   3473.0,
+   "Troubleshooter 1",
+   ""
+  ],
+  [
+   3473.7,
+   "General 16",
+   ""
+  ],
+  [
+   3491.3,
+   "LocalSessionManager 39",
+   ""
+  ],
+  [
+   3491.3,
+   "LocalSessionManager 40",
+   ""
+  ],
+  [
+   3491.5,
+   "LocalSessionManager 24",
+   "1"
+  ],
+  [
+   3514.0,
+   "LocalSessionManager 41",
+   "2"
+  ],
+  [
+   3514.0,
+   "LocalSessionManager 42",
+   "2"
+  ],
+  [
+   3514.0,
+   "General 16",
+   ""
+  ],
+  [
+   3514.7,
+   "LocalSessionManager 21",
+   "2"
+  ],
+  [
+   3514.8,
+   "LocalSessionManager 22",
+   "2"
+  ],
+  [
+   3518.3,
+   "General 16",
+   ""
+  ],
+  [
+   3520.2,
+   "General 16",
+   ""
+  ],
+  [
+   3520.9,
+   "General 16",
+   ""
+  ],
+  [
+   3521.2,
+   "General 16",
+   ""
+  ],
+  [
+   3523.8,
+   "General 16",
+   ""
+  ],
+  [
+   3543.8,
+   "General 16",
+   ""
+  ],
+  [
+   3729.7,
+   "LocalSessionManager 39",
+   ""
+  ],
+  [
+   3729.7,
+   "LocalSessionManager 40",
+   ""
+  ],
+  [
+   3729.8,
+   "LocalSessionManager 24",
+   "2"
+  ],
+  [
+   3731.5,
+   "LocalSessionManager 41",
+   "3"
+  ],
+  [
+   3731.5,
+   "LocalSessionManager 40",
+   ""
+  ],
+  [
+   3731.6,
+   "LocalSessionManager 40",
+   ""
+  ],
+  [
+   3731.7,
+   "LocalSessionManager 25",
+   "1"
+  ],
+  [
+   3731.7,
+   "LocalSessionManager 42",
+   "3"
+  ],
+  [
+   3736.4,
+   "LocalSessionManager 39",
+   ""
+  ],
+  [
+   3736.4,
+   "LocalSessionManager 40",
+   ""
+  ],
+  [
+   3736.5,
+   "LocalSessionManager 24",
+   "1"
+  ],
+  [
+   3759.6,
+   "LocalSessionManager 41",
+   "4"
+  ],
+  [
+   3759.6,
+   "LocalSessionManager 40",
+   ""
+  ],
+  [
+   3759.7,
+   "LocalSessionManager 40",
+   ""
+  ],
+  [
+   3759.8,
+   "LocalSessionManager 25",
+   "2"
+  ],
+  [
+   3759.8,
+   "LocalSessionManager 42",
+   "4"
+  ],
+  [
+   3770.3,
+   "LocalSessionManager 23",
+   "2"
+  ],
+  [
+   3770.4,
+   "LocalSessionManager 39",
+   ""
+  ],
+  [
+   3770.4,
+   "LocalSessionManager 40",
+   ""
+  ],
+  [
+   3770.5,
+   "LocalSessionManager 24",
+   "2"
+  ],
+  [
+   3778.0,
+   "LocalSessionManager 41",
+   "5"
+  ],
+  [
+   3778.0,
+   "LocalSessionManager 40",
+   ""
+  ],
+  [
+   3778.0,
+   "LocalSessionManager 40",
+   ""
+  ],
+  [
+   3778.1,
+   "LocalSessionManager 25",
+   "1"
+  ],
+  [
+   3778.1,
+   "LocalSessionManager 42",
+   "5"
+  ],
+  [
+   3784.5,
+   "Power 105",
+   ""
+  ],
+  [
+   3826.6,
+   "Power 105",
+   ""
+  ],
+  [
+   3888.8,
+   "Service Control Manager 7034",
+   ""
+  ]
+ ],
+ "drivers": {
+  "sys": {
+   "lines": 3301,
+   "failed": 0,
+   "3006": 3244,
+   "3018": 3244,
+   "lines_before_capture": 57,
+   "segments": [
+    {
+     "wall_start_s": 52.8,
+     "wall_end_s": 2877.0,
+     "lines": 2803,
+     "pause_before_s": null,
+     "etw_minus_wall_ms": [
+      -49,
+      5,
+      9
+     ],
+     "offset_outliers": [],
+     "max_3006_to_3018_ms": 48.8
+    },
+    {
+     "wall_start_s": 2936.2,
+     "wall_end_s": 2936.2,
+     "lines": 1,
+     "pause_before_s": 59.2,
+     "etw_minus_wall_ms": [
+      9,
+      9,
+      9
+     ],
+     "offset_outliers": [],
+     "max_3006_to_3018_ms": 0.5
+    },
+    {
+     "wall_start_s": 2987.5,
+     "wall_end_s": 2987.5,
+     "lines": 1,
+     "pause_before_s": 51.3,
+     "etw_minus_wall_ms": [
+      9,
+      9,
+      9
+     ],
+     "offset_outliers": [],
+     "max_3006_to_3018_ms": 0.6
+    },
+    {
+     "wall_start_s": 3017.5,
+     "wall_end_s": 3063.9,
+     "lines": 47,
+     "pause_before_s": 30.0,
+     "etw_minus_wall_ms": [
+      -1,
+      8,
+      8476
+     ],
+     "offset_outliers": [
+      [
+       3063.9,
+       8476
+      ]
+     ],
+     "max_3006_to_3018_ms": 8.2
+    },
+    {
+     "wall_start_s": 3472.6,
+     "wall_end_s": 3868.6,
+     "lines": 392,
+     "pause_before_s": 408.7,
+     "etw_minus_wall_ms": [
+      8460,
+      8478,
+      8480
+     ],
+     "offset_outliers": [],
+     "max_3006_to_3018_ms": 10.1
+    }
+   ],
+   "identity_3006": {
+    "SID-SYSTEM,0,driver_session=0": 3244
+   },
+   "header_pid_3018": {
+    "dnscache": 3244
+   }
+  },
+  "u1": {
+   "lines": 3292,
+   "failed": 0,
+   "3006": 3236,
+   "3018": 3236,
+   "lines_before_capture": 56,
+   "segments": [
+    {
+     "wall_start_s": 52.2,
+     "wall_end_s": 2870.8,
+     "lines": 2797,
+     "pause_before_s": null,
+     "etw_minus_wall_ms": [
+      -6,
+      5,
+      10
+     ],
+     "offset_outliers": [],
+     "max_3006_to_3018_ms": 9.5
+    },
+    {
+     "wall_start_s": 3017.9,
+     "wall_end_s": 3063.3,
+     "lines": 46,
+     "pause_before_s": 147.2,
+     "etw_minus_wall_ms": [
+      3,
+      9,
+      10
+     ],
+     "offset_outliers": [],
+     "max_3006_to_3018_ms": 5.8
+    },
+    {
+     "wall_start_s": 3471.9,
+     "wall_end_s": 3868.6,
+     "lines": 393,
+     "pause_before_s": 408.6,
+     "etw_minus_wall_ms": [
+      8468,
+      8478,
+      8480
+     ],
+     "offset_outliers": [],
+     "max_3006_to_3018_ms": 4.8
+    }
+   ],
+   "identity_3006": {
+    "SID-OWNER,1,driver_session=1": 3236
+   },
+   "header_pid_3018": {
+    "dnscache": 3236
+   }
+  },
+  "u2": {
+   "lines": 242,
+   "failed": 0,
+   "3006": 242,
+   "3018": 242,
+   "lines_before_capture": 0,
+   "segments": [
+    {
+     "wall_start_s": 3525.8,
+     "wall_end_s": 3769.4,
+     "lines": 242,
+     "pause_before_s": null,
+     "etw_minus_wall_ms": [
+      8469,
+      8478,
+      8484
+     ],
+     "offset_outliers": [],
+     "max_3006_to_3018_ms": 8.8
+    }
+   ],
+   "identity_3006": {
+    "SID-TEST-USER,2,driver_session=2": 242
+   },
+   "header_pid_3018": {
+    "dnscache": 242
+   }
+  }
+ },
+ "sampler_loss_lines": {
+  "Búferes perdidos: 0": 306,
+  "": 2
+ },
+ "sampler_service_pids": [
+  "20844"
+ ]
+}

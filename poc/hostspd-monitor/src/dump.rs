@@ -1,4 +1,4 @@
-//! EXPERIMENTAL (FX-13): dump the binding-relevant fields of DNS-Client events 3006 and
+//! EXPERIMENTAL (FX-13, FX-14): dump the binding-relevant fields of DNS-Client events 3006 and
 //! 3016/3018-3020 as tab-separated lines, with the extended data items SID, TS_ID and Process
 //! Start Key, so binding strategies can be compared offline against ground truth. Lab only:
 //! the output contains SIDs and names and is sanitized before anything is committed.
@@ -12,7 +12,7 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::mpsc::{TrySendError, sync_channel};
 use std::time::{Duration, Instant};
 
-const SESSION: &str = "hostspd-fx13";
+const SESSION: &str = "hostspd-dump";
 const DNS_CLIENT: &str = "1c95126e-7eea-49a9-a3fe-a378b03ddb4d";
 const EXT_SID: u16 = 2;
 const EXT_TS_ID: u16 = 3;
@@ -57,8 +57,8 @@ fn ext(record: &EventRecord) -> (String, String, String) {
     (sid, ts, key)
 }
 
-/// Runs for `secs`, writing one line per event to stdout; prints counters to stderr at the end.
-pub fn run(secs: u64) -> Result<(), String> {
+/// Runs for `secs`, writing one line per event to `out`; returns the counters line.
+pub fn run(secs: u64, out: impl Write) -> Result<String, String> {
     let (tx, rx) = sync_channel::<String>(65_536);
     let dropped = Arc::new(AtomicU64::new(0));
     let d = Arc::clone(&dropped);
@@ -111,7 +111,7 @@ pub fn run(secs: u64) -> Result<(), String> {
         .enable(provider)
         .start_and_process()
         .map_err(|e| format!("cannot start ETW session: {e:?}"))?;
-    let mut out = std::io::BufWriter::new(std::io::stdout());
+    let mut out = std::io::BufWriter::new(out);
     let _ = writeln!(
         out,
         "ts\tid\tver\thdr_pid\thdr_tid\tclient_pid\tblob\tname\tqtype\tsid\tsession\tstart_key"
@@ -119,9 +119,15 @@ pub fn run(secs: u64) -> Result<(), String> {
     let deadline = Instant::now() + Duration::from_secs(secs);
     let mut lines = 0u64;
     while Instant::now() < deadline {
-        if let Ok(l) = rx.recv_timeout(Duration::from_millis(200)) {
-            let _ = writeln!(out, "{l}");
-            lines += 1;
+        match rx.recv_timeout(Duration::from_millis(200)) {
+            Ok(l) => {
+                let _ = writeln!(out, "{l}");
+                lines += 1;
+            }
+            // Idle: flush, so a long run (FX-14) stopped by the SCM loses at most one burst.
+            Err(_) => {
+                let _ = out.flush();
+            }
         }
     }
     let _ = trace.stop();
@@ -130,9 +136,8 @@ pub fn run(secs: u64) -> Result<(), String> {
         lines += 1;
     }
     let _ = out.flush();
-    eprintln!(
+    Ok(format!(
         "lines={lines} dropped_full={}",
         dropped.load(Ordering::Relaxed)
-    );
-    Ok(())
+    ))
 }

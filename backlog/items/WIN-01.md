@@ -26,7 +26,8 @@ DEP-01, ADR-DET
 - [ ] Lab: FX-11 protocol through this crate meets OD-08.
 - [ ] Loss and unknown-build paths covered by tests.
 - [ ] Provenance (ADR-0016 rule 5, FX-15): 3016/3018–3020 are accepted only when the header PID is
-      the Dnscache service process from the SCM, re-resolved when Dnscache restarts. While it is
+      the Dnscache service process from the SCM, re-resolved when Dnscache restarts
+      (FX-14: new PID within 1 s; the session itself needs no re-enable). While it is
       unknown, every such event is rejected. The extended SID must be `S-1-5-20`. Rejections are
       counted.
 - [ ] Negative tests: unit tests with events from another PID, or with another SID, are rejected;
