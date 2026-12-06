@@ -1,6 +1,6 @@
 # ADR-0006: User and session attribution
 
-- **Status:** Proposed (validation met; awaiting owner acceptance, ADR-DET)
+- **Status:** Accepted (owner, 2026-12-06)
 - **Date:** 2026-12-04, rewritten with lab evidence 2026-12-06
 - **Decision owner:** project owner
 - **Related requirements:** R-03, F-03

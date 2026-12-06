@@ -29,9 +29,9 @@ Rules:
 | [0001](0001-rust.md) | Rust is the implementation language | **Accepted** (owner requirement P-02) |
 | [0002](0002-repository-governance.md) | Repository governance: AGENTS.md contract, trunk-based `main`, CI + human review of critical paths | Proposed |
 | [0003](0003-feasibility-gates.md) | Feasibility gates GATE-001..005 decide whether the product proceeds | Superseded by 0015 |
-| [0004](0004-detection-evidence-model.md) | Evidence model: Confirmed (S1/S2 signals, validated build, provenance, attribution, no loss) / Inferred / Unknown | Proposed (validation met; awaiting owner acceptance) |
-| [0005](0005-candidate-detection-mechanism-etw.md) | Detection source: real-time ETW `Microsoft-Windows-DNS-Client` | Proposed (validation met; awaiting owner acceptance) |
-| [0006](0006-user-attribution.md) | User and session attribution: 3006 extended data, PID + name + type binding, provenance | Proposed (validation met; awaiting owner acceptance) |
+| [0004](0004-detection-evidence-model.md) | Evidence model: Confirmed (S1/S2 signals, validated build, provenance, attribution, no loss) / Inferred / Unknown | **Accepted** (owner, 2026-12-06) |
+| [0005](0005-candidate-detection-mechanism-etw.md) | Detection source: real-time ETW `Microsoft-Windows-DNS-Client` | **Accepted** (owner, 2026-12-06) |
+| [0006](0006-user-attribution.md) | User and session attribution: 3006 extended data, PID + name + type binding, provenance | **Accepted** (owner, 2026-12-06) |
 | [0007](0007-process-architecture.md) | Process architecture: undecided between A1/A2/A3 | Superseded by 0016 |
 | [0008](0008-windows-privileges.md) | Windows privilege model | Superseded by 0016 |
 | [0009](0009-testing-strategy.md) | Testing strategy, honest reporting, lab gate for desktop and external PRs | **Accepted** (owner, 2026-12-06) |

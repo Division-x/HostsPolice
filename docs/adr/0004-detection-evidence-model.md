@@ -1,6 +1,6 @@
 # ADR-0004: Detection evidence model
 
-- **Status:** Proposed (validation met; awaiting owner acceptance, ADR-DET)
+- **Status:** Accepted (owner, 2026-12-06)
 - **Date:** 2026-12-04, rewritten with lab evidence 2026-12-06
 - **Decision owner:** project owner
 - **Related requirements:** R-01, R-02, R-03, F-04; OD-01

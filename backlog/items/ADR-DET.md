@@ -1,6 +1,6 @@
 # ADR-DET: Accept the detection ADRs with the measured evidence
 
-- **Status:** In review (ADR-0004/0005/0006 rewritten; owner acceptance pending)
+- **Status:** Done (owner accepted ADR-0004/0005/0006, 2026-12-06)
 - **Owner:** Division-x
 - **Type:** Decision
 
@@ -25,4 +25,4 @@ Updated ADRs and index.
 ## Acceptance criteria
 - [x] S1/S2 named as the only `Confirmed` signals, with the per-build validation rule (ADR-0014).
 - [x] Degrade-only rules listed as testable statements for CORE-01.
-- [ ] Owner accepts each.
+- [x] Owner accepts each (2026-12-06).
