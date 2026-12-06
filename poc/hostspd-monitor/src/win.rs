@@ -17,6 +17,10 @@ use windows_sys::Win32::Security::{
 };
 use windows_sys::Win32::System::LibraryLoader::GetModuleHandleW;
 use windows_sys::Win32::System::RemoteDesktop::ProcessIdToSessionId;
+use windows_sys::Win32::System::Services::{
+    CloseServiceHandle, OpenSCManagerW, OpenServiceW, QueryServiceStatusEx, SC_MANAGER_CONNECT,
+    SC_STATUS_PROCESS_INFO, SERVICE_QUERY_STATUS, SERVICE_STATUS_PROCESS,
+};
 use windows_sys::Win32::System::Threading::{
     GetCurrentProcessId, OpenProcess, OpenProcessToken, PROCESS_NAME_WIN32,
     PROCESS_QUERY_LIMITED_INFORMATION, QueryFullProcessImageNameW,
@@ -49,6 +53,7 @@ struct Counters {
     dropped_attribution: AtomicU64,
     dropped_notes: AtomicU64,
     by_emitter: AtomicU64,
+    dropped_foreign: AtomicU64,
 }
 
 /// Who we report for: our own Windows session **and** our own token user (invariant 3).
@@ -100,12 +105,13 @@ pub fn run(console: bool, for_secs: Option<u64>) -> Result<String, String> {
     };
     let _ = trace.stop();
     let counters = format!(
-        "events_seen={} (identity from 3006: {}) dropped: queue_full={} unattributed={} ui_full={}",
+        "events_seen={} (identity from 3006: {}) dropped: queue_full={} unattributed={} ui_full={} not_from_dnscache={}",
         counters.seen.load(Ordering::Relaxed),
         counters.by_emitter.load(Ordering::Relaxed),
         counters.dropped_full.load(Ordering::Relaxed),
         counters.dropped_attribution.load(Ordering::Relaxed),
-        counters.dropped_notes.load(Ordering::Relaxed)
+        counters.dropped_notes.load(Ordering::Relaxed),
+        counters.dropped_foreign.load(Ordering::Relaxed)
     );
     result.map(|()| counters)
 }
@@ -157,10 +163,42 @@ fn user_sid(pid: u32) -> Option<Vec<u8>> {
     }
 }
 
+/// PID of the Dnscache service process, from the SCM (a trusted source, not an event).
+fn dnscache_pid() -> Option<u32> {
+    let name = wide("Dnscache");
+    // SAFETY: null machine/database = local SCM; handles are closed below; `st` is a live,
+    // correctly sized SERVICE_STATUS_PROCESS for SC_STATUS_PROCESS_INFO.
+    unsafe {
+        let scm = OpenSCManagerW(std::ptr::null(), std::ptr::null(), SC_MANAGER_CONNECT);
+        if scm.is_null() {
+            return None;
+        }
+        let svc = OpenServiceW(scm, name.as_ptr(), SERVICE_QUERY_STATUS);
+        let mut st: SERVICE_STATUS_PROCESS = std::mem::zeroed();
+        let mut needed = 0u32;
+        let ok = !svc.is_null()
+            && QueryServiceStatusEx(
+                svc,
+                SC_STATUS_PROCESS_INFO,
+                (&mut st as *mut SERVICE_STATUS_PROCESS).cast(),
+                size_of::<SERVICE_STATUS_PROCESS>() as u32,
+                &mut needed,
+            ) != 0;
+        if !svc.is_null() {
+            CloseServiceHandle(svc);
+        }
+        CloseServiceHandle(scm);
+        (ok && st.dwProcessId != 0).then_some(st.dwProcessId)
+    }
+}
+
 fn start_trace(tx: SyncSender<Input>, counters: Arc<Counters>) -> Result<UserTrace, String> {
     // SAFETY: no preconditions.
     let own_session =
         Owner::of(unsafe { GetCurrentProcessId() }).ok_or("cannot read own session/user")?;
+    // ponytail: resolved once; if Dnscache restarts, every event is rejected (fails closed) until
+    // the PoC restarts. The product re-resolves it (FX-14, WIN-01).
+    let resolver = dnscache_pid().ok_or("cannot find the Dnscache service process")?;
     let build = || {
         UserTrace::new()
             .named(SESSION.into())
@@ -169,6 +207,7 @@ fn start_trace(tx: SyncSender<Input>, counters: Arc<Counters>) -> Result<UserTra
                 tx.clone(),
                 Arc::clone(&counters),
                 own_session.clone(),
+                resolver,
             ))
             .start_and_process()
     };
@@ -242,7 +281,7 @@ fn emitter_owner(record: &EventRecord) -> Option<Owner> {
     })
 }
 
-fn provider(tx: SyncSender<Input>, counters: Arc<Counters>, own: Owner) -> Provider {
+fn provider(tx: SyncSender<Input>, counters: Arc<Counters>, own: Owner, resolver: u32) -> Provider {
     // pid -> identity seen in the requester's own 3006 event. A new 3006 from a reused PID
     // overwrites the entry before that process's 3016/3018 arrive (events are in order).
     // ponytail: cleared wholesale at 4096 entries; an LRU if that ever matters.
@@ -260,6 +299,13 @@ fn provider(tx: SyncSender<Input>, counters: Arc<Counters>, own: Owner) -> Provi
         }
         if !(3018..=3020).contains(&id) || record.version() < 2 {
             return; // v0/v1 lack QueryBlob (and v0 ClientPID): cannot bind or attribute.
+        }
+        // Provenance (ADR-0016, FX-15): any process can register the DNS-Client GUID and write
+        // these events. Only the Dnscache service writes the real ones; the header PID is set by
+        // the system, not by the writer.
+        if record.process_id() != resolver {
+            counters.dropped_foreign.fetch_add(1, Ordering::Relaxed);
+            return;
         }
         let Ok(schema) = locator.event_schema(record) else {
             return;
