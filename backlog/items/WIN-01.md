@@ -1,0 +1,27 @@
+# WIN-01: Windows ETW crate: session, decoding, identity
+
+- **Status:** Blocked (DEP-01, ADR-DET)
+- **Owner:** —
+- **Type:** Product (Phase 1)
+
+## Objective
+The only crate with `unsafe`: real-time session RAII, enable with SID/TS_ID (and Process Start Key per FX-13), TDH decoding, bounded hand-off to the core with loss counters, build/schema check against the validated list (ADR-0014).
+
+## Context
+PoC `win.rs` is the reference.
+
+## Related requirements / ADRs
+R-01..R-05 / ADR-0005, ADR-0006, ADR-0011, ADR-0014
+
+## Constraints
+Every `unsafe` block with `// SAFETY:`. A full queue drops with a counter and never blocks the ETW callback. Unknown build or schema degrades to Inferred at most.
+
+## Dependencies
+DEP-01, ADR-DET
+
+## Expected artifacts
+`crates/<windows>`.
+
+## Acceptance criteria
+- [ ] Lab: FX-11 protocol through this crate meets OD-08.
+- [ ] Loss and unknown-build paths covered by tests.

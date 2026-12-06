@@ -1,7 +1,8 @@
 # Contributing
 
-Thanks for helping. The project is in **feasibility research**: contributions are experiments,
-evidence, documentation and tooling, not product features (see [AGENTS.md](AGENTS.md)).
+Thanks for helping. The project is in **Phase 1 (detection core)**: contributions are the Phase 1
+backlog items, experiments, evidence, documentation and tooling; user-facing features come later
+(see [AGENTS.md](AGENTS.md)).
 
 ## Before you start
 

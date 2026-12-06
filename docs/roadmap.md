@@ -7,7 +7,7 @@ Gated, not scheduled. Durations in the research are estimates, not commitments (
 | 0A Bootstrap | Repository, governance, research consolidation, lab discovery, backlog | — | **Done** (2026-12-04) |
 | 0B Feasibility | LAB-001..003, FX-01..FX-11 | 0A | **Done** (2026-12-06) |
 | Gate | FEAS-001: GO / NO-GO / INDETERMINATE, owner sign-off | All FX items, OD-01, OD-08 | **GO**, approved by the owner 2026-12-06 ([record](feasibility-decision.md)) |
-| 1 Detection core | Validated detection, evidence classification, attribution, regression tests; architecture ADR | GO + owner approval | Entry condition met; not started |
+| 1 Detection core | Validated detection, evidence classification, attribution, regression tests; architecture ADR | GO + owner approval | **Current** ([backlog](../backlog/README.md), PLAN-01) |
 | 2 Desktop | Tray, popup, queue, mutes, sessions, EN/ES | Phase 1 | Not authorized |
 | 3 Hosts management | Editor, backups, flush, external-change detection, elevated writer | Phase 1 | Not authorized |
 | 4 Preview | MSI, smoke/installer tests on the build matrix, manual update notice, benchmarks | Phases 2–3; license (OD-03) | Not authorized |

@@ -4,18 +4,21 @@
 that tells the user when a name resolution came from the Windows `hosts` file. These rules bind
 **humans and AI agents alike**. `CLAUDE.md` and any other agent-specific file only point here.
 
-## Project phase: feasibility validation (Phase 0)
+## Project phase: detection core (Phase 1)
 
-The product is **not approved**. Nobody yet knows whether Windows exposes passive evidence that a
-specific resolution came from `hosts` (requirement R-01, gate GATE-001). Until the feasibility review
-(`backlog/items/FEAS-001.md`) records **GO** and the owner approves it in writing:
+Feasibility is **GO** (`docs/feasibility-decision.md`, owner approval 2026-12-06). Phase 1 builds
+the detection pipeline as product code; everything the user sees comes later
+(`docs/roadmap.md`, `backlog/README.md`).
 
-- Allowed: experiments, experiment harnesses clearly marked as PoC, test infrastructure,
-  documentation, governance, CI.
-- **Forbidden:** product code (tray, popup, editor, installer, updater, service, settings) and any
-  code that could be mistaken for production detection logic. Do not bypass this gate.
-- A PoC harness is written only when its backlog item is authorized, lives under `poc/`, and its
-  crate name starts with `poc-`.
+- Allowed: experiments and PoC harnesses, test infrastructure, documentation, governance, CI, and
+  the Phase 1 product items: the platform-independent core crate (CORE-01), the Windows ETW crate
+  (WIN-01) and the headless detector service (SVC-01).
+- A product crate or binary is written only when its item is eligible: the ADRs it depends on
+  are **Accepted** (not Proposed or Conditional).
+- **Forbidden in Phase 1:** tray, popup, hosts editor or writer, installer, updater, settings UI,
+  telemetry. Do not bypass the phase gate.
+- PoC code stays under `poc/` in `poc-*` crates, and product crates never depend on it. Product
+  code is written fresh against the ADRs; the PoC is a reference, not a source to copy.
 
 ## Before touching anything
 
