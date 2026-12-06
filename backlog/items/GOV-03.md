@@ -1,6 +1,6 @@
 # GOV-03: Lab gate for desktop changes and external PRs (ADR-0009)
 
-- **Status:** In review
+- **Status:** Done (merged 2026-12-06)
 - **Owner:** Division-x
 - **Type:** Governance
 

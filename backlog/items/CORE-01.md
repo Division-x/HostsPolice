@@ -1,6 +1,6 @@
 # CORE-01: Platform-independent detection core crate
 
-- **Status:** Blocked (ADR-0011 accepted; ADR-DET done)
+- **Status:** Ready (ADR-DET done, ADR-0011 accepted)
 - **Owner:** —
 - **Type:** Product (Phase 1)
 

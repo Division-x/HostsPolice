@@ -1,6 +1,6 @@
 # GOV-04: One stack per author; merge-stack preflight
 
-- **Status:** In review
+- **Status:** Done (merged 2026-12-06)
 - **Owner:** Division-x agent
 - **Type:** Governance
 

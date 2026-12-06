@@ -1,6 +1,6 @@
 # ADR-0012: Privacy and data handling
 
-- **Status:** Proposed
+- **Status:** Accepted (owner, 2026-12-06)
 - **Date:** 2026-12-04
 - **Decision owner:** project owner
 - **Related requirements:** R-08, F-19, F-20, F-31, F-48, F-49
@@ -11,7 +11,7 @@
 ## Context
 The monitor sees names a user resolves: sensitive data. The underlying provider sees every user.
 
-## Decision (proposed)
+## Decision
 1. Detection history (≤ 100 events) and mutes live only in memory; nothing about resolutions is
    written to disk, the registry, logs, or the Event Log by the product.
 2. The product does not enable the persistent `DNS-Client/Operational` channel.
