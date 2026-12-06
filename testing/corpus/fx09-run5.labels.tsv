@@ -1,0 +1,37 @@
+# source: FX-09 run 5: experiments/FX-09/raw/run5/events.jsonl sha256=72b42ed1c40928e56e82538d9b0d885f969c745e900cbbcba6b79bf108fb4e5e
+# stimuli: experiments/FX-09/raw/run5/stimuli.jsonl sha256=a8e9cbf98421242d097d7ad258f22a66f3c2baef5d3e617c8509650a6be5b871
+# build: 26300.9974
+from_ms	to_ms	pid	name	truth	scenario	api	phase	expect
+0	64	-	n-curl.hostspd.test	positive	hosts	curl	rep1	inferred
+579	595	-	n-ping.hostspd.test	positive	hosts	ping	rep1	confirmed
+1107	1139	-	n-ping4.hostspd.test	positive	hosts	ping4	rep1	inferred
+1653	1716	-	n-pygai.hostspd.test	positive	hosts	pygai	rep1	confirmed
+2228	2291	-	n-pyghbn.hostspd.test	positive	hosts	pyghbn	rep1	inferred
+2805	2871	-	n-node.hostspd.test	positive	hosts	node	rep1	confirmed
+3382	5430	-	n-ps5iwr.hostspd.test	positive	hosts	ps5iwr	rep1	confirmed
+5943	5991	-	n-nslookup.hostspd.test	positive	hosts	nslookup	rep1	none
+6505	8407	-	n-edge.hostspd.test	positive	hosts	edge	rep1	confirmed
+8920	9633	-	n-chrome.hostspd.test	positive	hosts	chrome	rep1	confirmed
+10145	30175	-	n-firefox.hostspd.test	positive	hosts	firefox	rep1	confirmed
+30688	30720	-	n-curl.hostspd.test	positive	hosts	curl	rep2	inferred
+31233	31248	-	n-ping.hostspd.test	positive	hosts	ping	rep2	confirmed
+31762	31781	-	n-ping4.hostspd.test	positive	hosts	ping4	rep2	inferred
+32291	32338	-	n-pygai.hostspd.test	positive	hosts	pygai	rep2	confirmed
+32851	32915	-	n-pyghbn.hostspd.test	positive	hosts	pyghbn	rep2	inferred
+33428	33485	-	n-node.hostspd.test	positive	hosts	node	rep2	confirmed
+33987	35990	-	n-ps5iwr.hostspd.test	positive	hosts	ps5iwr	rep2	none
+36504	36538	-	n-nslookup.hostspd.test	positive	hosts	nslookup	rep2	none
+37049	38277	-	n-edge.hostspd.test	positive	hosts	edge	rep2	confirmed
+38790	39271	-	n-chrome.hostspd.test	positive	hosts	chrome	rep2	confirmed
+39781	59789	-	n-firefox.hostspd.test	positive	hosts	firefox	rep2	confirmed
+60302	60333	-	n-curl.hostspd.test	positive	hosts	curl	rep3	inferred
+60846	60871	-	n-ping.hostspd.test	positive	hosts	ping	rep3	confirmed
+61373	61395	-	n-ping4.hostspd.test	positive	hosts	ping4	rep3	inferred
+61902	61966	-	n-pygai.hostspd.test	positive	hosts	pygai	rep3	confirmed
+62477	62540	-	n-pyghbn.hostspd.test	positive	hosts	pyghbn	rep3	inferred
+63051	63098	-	n-node.hostspd.test	positive	hosts	node	rep3	confirmed
+63611	65612	-	n-ps5iwr.hostspd.test	positive	hosts	ps5iwr	rep3	none
+66126	66157	-	n-nslookup.hostspd.test	positive	hosts	nslookup	rep3	none
+66669	67812	-	n-edge.hostspd.test	positive	hosts	edge	rep3	confirmed
+68325	68816	-	n-chrome.hostspd.test	positive	hosts	chrome	rep3	confirmed
+69326	89338	-	n-firefox.hostspd.test	positive	hosts	firefox	rep3	confirmed

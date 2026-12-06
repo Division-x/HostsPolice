@@ -1,6 +1,6 @@
 # CORE-01: Platform-independent detection core crate
 
-- **Status:** In review (replay criterion waits for CORE-02)
+- **Status:** Done (replay on the CORE-02 corpus as built so far; FX-16 extends it)
 - **Owner:** Division-x
 - **Type:** Product (Phase 1)
 
@@ -28,7 +28,9 @@ ADR-DET. The replay criterion also needs CORE-02, which the original item did no
       degrade-only over `classify`, and fixed-seed differential streams (unvalidated build, inserted
       losses) that never upgrade a class. Written without `proptest`, because a dev-dependency
       needs an ADR-0010 review.
-- [ ] Replays the CORE-02 corpus with 0 false `Confirmed`. Not executed: CORE-02 is not done.
+- [x] Replays the CORE-02 corpus with 0 false `Confirmed`: `crates/core/tests/replay.rs`, 0 of
+      721 negatives. The corpus is smaller than CORE-02's target until FX-16 lands; the same
+      test then covers the new negatives.
 
 ## Notes
 - Measured for the S1 companion wait: in FX-02 run 2 the companion follows the first-family

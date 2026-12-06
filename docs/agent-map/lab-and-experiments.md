@@ -1,7 +1,7 @@
 # Lab and experiments
 
 - **Responsibilities:** run Windows-specific work in the lab safely and turn it into committed, reproducible evidence.
-- **Files:** `docs/lab/windows-lab.md` (public: access model, inventory subset, **lock**, recovery), `docs/lab/private/` (git-ignored, local only: addresses, accounts, raw discovery), `experiments/README.md` + `TEMPLATE.md`, `experiments/<ID>/`, `testing/windows/`, `testing/fixtures/`, `docs/poc/README.md`, `scripts/lab/mcp_call.py`, `/.mcp.json`.
+- **Files:** `docs/lab/windows-lab.md` (public: access model, inventory subset, **lock**, recovery), `docs/lab/private/` (git-ignored, local only: addresses, accounts, raw discovery), `experiments/README.md` + `TEMPLATE.md`, `experiments/<ID>/`, `testing/windows/`, `testing/fixtures/`, `testing/corpus/` (replay corpus generated from `experiments/*/raw` by `build.py`; a new capture is added there, CORE-02), `docs/poc/README.md`, `scripts/lab/mcp_call.py`, `/.mcp.json`.
 - **Invariants:** hold the lab lock before any state change; record initial state and cleanup before running; restore and verify; synthetic names/addresses only; no tokens or unsanitized captures in Git; never change MCP/SSH/network/firewall on the lab; a skipped or impossible Windows check is "not executed".
 - **ADRs:** 0003, 0005, 0006, 0008, 0009, 0014.
 - **Depends on:** lab reachability (tunnel on 127.0.0.1:8000, `ssh winlab`), `WINLAB_MCP_TOKEN`.
