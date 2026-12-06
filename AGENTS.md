@@ -84,10 +84,13 @@ laptop with no snapshots**: every change is manual-rollback-only.
   MCP transport or the lab's network access.
 - Linux, WSL and GitHub's Windows Server runners do **not** validate Windows desktop behaviour.
 - If the lab is unavailable, the Windows check is **not executed**: say so; it is not a pass.
-- Every code change runs the lab battery before its PR; desktop/GUI changes are never opened as
-  ready without a passed run. External PRs: full diff review, then a lab run by a code owner
-  on their own Windows machine (`.github/CODEOWNERS`; ADR-0009
-  rules 8–12). This lab is the owner's personal machine and is never shared.
+- Every Windows-facing change runs the lab battery before its PR; desktop/GUI changes are never
+  opened as ready without a passed run. Whether a branch needs it is decided by
+  `python3 scripts/check_platform_independent.py --battery origin/dev`, never by judgement or
+  exception (ADR-0017 rules 10–13). Platform-independent crates are proven by CI. External
+  PRs: full diff review, then a lab run by a code owner on their own Windows machine
+  (`.github/CODEOWNERS`; ADR-0017 rules 8–12). This lab is the owner's personal machine and is
+  never shared.
 
 ## Security invariants (non-negotiable)
 

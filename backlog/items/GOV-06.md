@@ -1,6 +1,6 @@
 # GOV-06: Scope the lab battery to Windows-facing changes
 
-- **Status:** In progress
+- **Status:** In review (needs owner acceptance of ADR-0017)
 - **Owner:** Division-x
 - **Type:** Governance
 
@@ -30,6 +30,9 @@ PR template and agent map updated.
 
 ## Acceptance criteria
 - [ ] ADR-0017 accepted by the owner; ADR-0009 superseded.
-- [ ] CI fails if a crate declared platform-independent gains Windows-specific code, a
-      dependency outside the list, a build script or `unsafe`.
-- [ ] `--battery <base>` prints whether a branch needs the battery, from its diff alone.
+- [x] CI fails if a crate declared platform-independent gains Windows-specific code, a
+      dependency outside the list, a build script or `unsafe`. Checked by hand: `cfg(windows)`,
+      `unsafe` and a `windows-sys` dependency in `crates/core` are each reported.
+- [x] `--battery <base>` prints whether a branch needs the battery, from its diff alone. It says
+      "not required" for #20 and #21, and "required" for a `poc/` change and for a new
+      `Cargo.lock` package.
