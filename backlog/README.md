@@ -51,7 +51,7 @@ out (Phases 2–5).
 | 6 | [DEP-01](items/DEP-01.md) | ETW binding choice (ADR-0010 review) | — | Ready |
 | 7 | [LAB-004](items/LAB-004.md) | Repeatable lab regression run per build and release | LAB-003 | Ready |
 | 7b | [LAB-005](items/LAB-005.md) | Remove leftover profiles of earlier test identities | — | Ready |
-| 8 | [ADR-DET](items/ADR-DET.md) | Accept ADR-0004/0005/0006 with the measured evidence | FEAS-001, FX-13 (done) | Ready |
+| 8 | [ADR-DET](items/ADR-DET.md) | Accept ADR-0004/0005/0006 with the measured evidence | FEAS-001, FX-13 (done) | In review: owner acceptance |
 | 9 | [ADR-ARCH](items/ADR-ARCH.md) | Architecture ADR: process model and service identity | FX-12, OD-07 (decided) | In review: ADR-0016 Proposed |
 | 10 | [CORE-01](items/CORE-01.md) | Platform-independent detection core crate | ADR-DET | Blocked |
 | 11 | [WIN-01](items/WIN-01.md) | Windows ETW crate | DEP-01, ADR-DET | Blocked |
