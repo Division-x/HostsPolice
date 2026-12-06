@@ -1,6 +1,6 @@
 # ADR-ARCH: Architecture ADR: process model and service identity
 
-- **Status:** In review: [ADR-0016](../../docs/adr/0016-process-architecture-and-service-identity.md) Proposed (waits for FX-14, the forged-event test and owner acceptance)
+- **Status:** Done (ADR-0016 Accepted 2026-12-06; FX-14 feeds SVC-01)
 - **Owner:** project owner (decision); drafted by Division-x
 - **Type:** Decision
 
@@ -23,5 +23,5 @@ FX-12, OD-07
 ADR-0016 (number at creation).
 
 ## Acceptance criteria
-- [ ] Owner accepts it.
-- [ ] ADR-0007 and ADR-0008 marked superseded or updated as their rules allow.
+- [x] Owner accepts it (2026-12-06).
+- [x] ADR-0007 and ADR-0008 marked superseded or updated as their rules allow.

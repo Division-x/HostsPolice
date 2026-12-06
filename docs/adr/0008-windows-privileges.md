@@ -1,12 +1,12 @@
 # ADR-0008: Windows privilege model
 
-- **Status:** Conditional
+- **Status:** Superseded by ADR-0016 (2026-12-06)
 - **Date:** 2026-12-04
 - **Decision owner:** project owner
 - **Related requirements:** R-09, F-41, F-42, F-43
 - **Related experiments / work items:** FX-07
 - **Supersedes:** —
-- **Superseded by:** —
+- **Superseded by:** [ADR-0016](0016-process-architecture-and-service-identity.md)
 
 ## Context
 Consuming DNS-Client events cross-process requires privilege; the documentation as quoted by the
