@@ -2,7 +2,7 @@
 
 | Field | Value |
 |---|---|
-| Experiment ID | FX-12: run 1, run 2 (independent repetitions, same procedure) |
+| Experiment ID | FX-12: runs 1–2 (variants a–g), runs 3–4 (b and h) |
 | Backlog item | [backlog/items/FX-12.md](../../backlog/items/FX-12.md) |
 | Question | Which Windows service identity, least privileged first (ADR-0008), can start a real-time ETW session on `Microsoft-Windows-DNS-Client` and receive its events? |
 | Code | `poc/hostspd-monitor` with the FX-12 `--service` mode (commit `7a7d55d` + this item's changes), build `F9ED69B2…74E769D2` |
@@ -24,6 +24,7 @@ service's own result line: counters, or the exact error. The service is then del
 | e | virtual account `NT SERVICE\<name>` | unrestricted | default | — |
 | f | virtual account | unrestricted | default | **member** |
 | g | virtual account | **restricted** | `SeChangeNotifyPrivilege` only | **member** |
+| h | LocalService | unrestricted | **`SeChangeNotifyPrivilege` only** | — |
 
 Run 1 gave the service identities write access to the directory holding the binary. Run 2 used
 the hardened procedure now in the file: the binary is in a directory only Administrators and
@@ -31,7 +32,7 @@ SYSTEM can write to, and the services can write only to `results/`. The run 1 bi
 was deleted. The measured results do not depend on this.
 
 ## Raw evidence
-[`raw/run1/`](raw/run1/), [`raw/run2/`](raw/run2/): `results.jsonl` (one line per variant,
+[`raw/run1/`](raw/run1/), [`raw/run2/`](raw/run2/), [`raw/run3/`](raw/run3/), [`raw/run4/`](raw/run4/): `results.jsonl` (one line per variant,
 including the localized `sc.exe` output) and `restore.txt`, with `SHA256SUMS`. Lab paths are
 replaced by `<LAB_ROOT>`.
 
@@ -46,6 +47,10 @@ replaced by `<LAB_ROOT>`.
 | e virtual account | `0x80070005` | `0x80070005` |
 | f virtual account in Performance Log Users | session OK, 330 events | session OK, 340 events |
 | g f with restricted SID | `0x80070005` | `0x80070005` |
+| **h LocalService, one privilege** | run 3: **session OK, 320 events** (b: 320) | run 4: **session OK, 320 events** (b: 336) |
+
+Runs 3–4 (added for ADR-ARCH) ran only b and h. `sc qprivs` confirms h's list is exactly
+`SeChangeNotifyPrivilege`.
 
 - 110 lookups and 0 failed resolutions per variant. Events count every v2 3018–3020 seen in the
   window, from all processes on the machine, so ±5 % between variants is background activity.
@@ -59,7 +64,8 @@ replaced by `<LAB_ROOT>`.
   `hostspd` ETW sessions, `hosts` back at its baseline hash.
 
 ## Interpretation
-- **LocalService with an unrestricted service SID is the least-privileged identity that works.**
+- **LocalService with an unrestricted service SID is the least-privileged identity that works,
+  and it works with a required-privileges list reduced to `SeChangeNotifyPrivilege` (h).**
   It needs no group membership and no change to system security settings. It answers C-24, which
   FX-07 left open: LocalService receives events, not only starts the session.
 - ADR-0008's first service choice (LocalService + `SERVICE_SID_TYPE_RESTRICTED`) **is not
