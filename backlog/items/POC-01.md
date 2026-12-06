@@ -1,6 +1,6 @@
 # POC-01: End-to-end PoC monitor (tray) on the FX-02/FX-04 signals
 
-- **Status:** In review
+- **Status:** Done (merged into dev; see its experiment README)
 - **Authorization:** Owner authorization 2026-12-05 (session instruction): finish the PoC using the lab with full admin rights, install whatever is needed, and end with either a working app or a NO-GO.
 - **Owner:** Division-x
 - **Type:** Feasibility experiment (PoC harness)
