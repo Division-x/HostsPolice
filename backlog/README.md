@@ -26,7 +26,7 @@ everything is arranged to reach it as early as possible.
 | 12 | [FX-09](items/FX-09.md) | Client coverage: APIs, runtimes, browsers, DoH | FX-02 | Done |
 | 13 | [FX-10](items/FX-10.md) | Build compatibility matrix | FX-04, OD-06 | Done (matrix = 26H2 only) |
 | 13b | [FX-11](items/FX-11.md) | OD-08 budget verification on 26H2 | FX-02, FX-08, OD-08 | Done (all OD-08 metrics met) |
-| 14 | [FEAS-001](items/FEAS-001.md) | Feasibility decision record | all FX, OD-01 (decided), OD-08 | Draft: GO on the evidence, final on owner approval |
+| 14 | [FEAS-001](items/FEAS-001.md) | Feasibility decision record | all FX, OD-01 (decided), OD-08 | Done: **GO** (owner approval 2026-12-06) |
 | 15 | [POC-01](items/POC-01.md) | End-to-end PoC monitor (tray) | FX-02, FX-04 | In review (Division-x), owner-requested |
 | 16 | [GOV-01](items/GOV-01.md) | Document stacked PRs for dependent items | — | Done |
 | 17 | [GOV-02](items/GOV-02.md) | No third-party project names in the public repository | — | Done (repository recreated 2026-12-05) |

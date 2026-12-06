@@ -1,6 +1,6 @@
 # FEAS-001: Feasibility decision record
 
-- **Status:** Draft updated 2026-12-06 ([docs/feasibility-decision.md](../../docs/feasibility-decision.md)): every gate passes and every OD-08 metric is met (soak included); GO becomes final on owner approval
+- **Status:** Done: **GO**, approved by the owner 2026-12-06 ([docs/feasibility-decision.md](../../docs/feasibility-decision.md))
 - **Owner:** project owner (decision); any agent may draft
 - **Type:** Decision
 

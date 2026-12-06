@@ -131,7 +131,7 @@ proposals in `docs/research/consolidated.md` §8.
 
 | ID | Decision | Blocks |
 |---|---|---|
-| OD-01 | May an undocumented but per-build-validated ETW signal ground `Confirmed`? **Decided 2026-12-05 (owner): yes**, provided there is sufficient evidence that the signal means what we claim. Working reading (Proposed, owner to confirm): "sufficient" = the FX-02/FX-04 protocol run on that exact build against independent ground truth, with zero false `Confirmed`; numeric trial counts remain OD-08 | — |
+| OD-01 | May an undocumented but per-build-validated ETW signal ground `Confirmed`? **Decided 2026-12-05 (owner): yes**, provided there is sufficient evidence that the signal means what we claim. **Confirmed by the owner 2026-12-06:** "sufficient" = the FX-02/FX-04/FX-11 protocol run on that exact build against independent ground truth, with zero false `Confirmed`; numeric trial counts remain OD-08 | — |
 | OD-02 | Product name | Publication |
 | OD-03 | License: **decided, GPL-3.0** (2026-12-05) | — |
 | OD-04 | Reviewer model. **Decided 2026-12-05 (owner):** agents use the owner's account; the owner merging a PR is the human review, with protected branches and required CI as the barrier. A separate agent identity with enforced code-owner review will come as a new ADR when needed (expected at GO) | — |
