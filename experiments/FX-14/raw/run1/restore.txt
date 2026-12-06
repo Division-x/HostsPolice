@@ -1,0 +1,1 @@
+service_left=False tasks_left=0 user_left=False profile_left=0 etw_sessions=0 hosts_restored=True

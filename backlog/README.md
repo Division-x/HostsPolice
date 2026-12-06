@@ -46,7 +46,7 @@ out (Phases 2–5).
 | 1 | [PLAN-01](items/PLAN-01.md) | Phase 1 plan | FEAS-001 | Done |
 | 2 | [FX-12](items/FX-12.md) | Service identity: LocalService + restricted SID end to end | LAB-003 | Done (LocalService works; restricted SID denied) |
 | 3 | [FX-13](items/FX-13.md) | Requester binding without PID reuse (Process Start Key) | — | Done (0 misbindings; start key on 3006) |
-| 4 | [FX-14](items/FX-14.md) | Detector lifecycle: sleep, Modern Standby, user switching | LAB-002 (test account) | Ready (user-switching part needs LAB-002) |
+| 4 | [FX-14](items/FX-14.md) | Detector lifecycle: sleep, Modern Standby, user switching | LAB-002 (test account) | Done (survives all transitions, 0 lost; Dnscache PID changes; clock jumps on hibernation) |
 | 4b | [FX-15](items/FX-15.md) | Forged DNS-Client events from a user process (security) | LAB-002 | Done (delivered; header-PID rule rejects 400/400) |
 | 5 | [CORE-02](items/CORE-02.md) | Replay corpus from the lab captures | — | Ready |
 | 6 | [DEP-01](items/DEP-01.md) | ETW binding choice (ADR-0010 review) | — | Ready |
@@ -57,7 +57,7 @@ out (Phases 2–5).
 | 9 | [ADR-ARCH](items/ADR-ARCH.md) | Architecture ADR: process model and service identity | FX-12, OD-07 (decided) | In review: ADR-0016 Proposed |
 | 10 | [CORE-01](items/CORE-01.md) | Platform-independent detection core crate | ADR-DET | Blocked |
 | 11 | [WIN-01](items/WIN-01.md) | Windows ETW crate | DEP-01, ADR-DET | Blocked |
-| 12 | [SVC-01](items/SVC-01.md) | Headless detector service | ADR-ARCH, CORE-01, WIN-01, FX-14 | Blocked |
+| 12 | [SVC-01](items/SVC-01.md) | Headless detector service | ADR-ARCH, CORE-01, WIN-01, FX-14 (done) | Blocked |
 
 **Phase 1 exit:** SVC-01 under the chosen identity passes the LAB-004 run (OD-08 budget, 24 h
 soak, FX-06 isolation re-run with 0 leaks), and the CORE-02 replay gives 0 false `Confirmed`.
