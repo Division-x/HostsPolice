@@ -23,6 +23,10 @@
 - `pid`: the 3006 last seen with that PID;
 - `pid_name_type`: the 3006 last seen with that PID, query name and type.
 
+The SYSTEM task runs a script from the output directory. Runs 1–3 inherited an ACL where Users
+had read and execute only (verified on the lab after the runs). The procedure now sets an
+Administrators-and-SYSTEM-only ACL itself.
+
 It also measures reuse and timing. Run 1 enabled the Process Start Key but read extended-data
 type 15 instead of 13 (`EVENT_HEADER_EXT_TYPE_PROCESS_START_KEY`), so it has no keys; its
 binding results are still valid.
