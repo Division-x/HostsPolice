@@ -6,9 +6,12 @@
 //! `--for <secs>`: with `--console`, exit cleanly after that long and print counters to stderr.
 //! `--service --for <secs> --out <file>`: FX-12 only; run the console capture as a Windows
 //! service started by the SCM and write the counters (or the error) to `<file>`.
+//! `--dump --for <secs>`: FX-13 only; print raw binding fields of DNS-Client events (TSV).
 #![cfg_attr(windows, windows_subsystem = "windows")]
 
 mod classify;
+#[cfg(windows)]
+mod dump;
 #[cfg(windows)]
 mod svc;
 #[cfg(windows)]
@@ -21,6 +24,13 @@ fn main() {
         .iter()
         .position(|a| a == "--for")
         .and_then(|i| args.get(i + 1)?.parse().ok());
+    if args.iter().any(|a| a == "--dump") {
+        if let Err(e) = dump::run(for_secs.unwrap_or(60)) {
+            eprintln!("hostspd PoC: {e}");
+            std::process::exit(1);
+        }
+        return;
+    }
     if args.iter().any(|a| a == "--service") {
         if let Err(e) = svc::dispatch() {
             eprintln!("hostspd PoC: {e}");
