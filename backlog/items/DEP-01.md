@@ -1,7 +1,7 @@
 # DEP-01: ETW binding choice: ferrisetw or own bindings on windows-sys
 
-- **Status:** Ready
-- **Owner:** —
+- **Status:** In progress
+- **Owner:** Division-x
 - **Type:** Decision + measurement
 
 ## Objective
