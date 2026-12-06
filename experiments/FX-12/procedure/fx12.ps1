@@ -4,7 +4,8 @@
 param(
   [Parameter(Mandatory)][string]$Exe,   # poc-hostspd-monitor.exe built from this commit
   [Parameter(Mandatory)][string]$Out,   # output directory (created)
-  [int]$Secs = 120
+  [int]$Secs = 120,
+  [string[]]$Only = @()                 # run only these variant letters (e.g. b, h)
 )
 $ErrorActionPreference = 'Continue'
 $hosts = 'C:\Windows\System32\drivers\etc\hosts'
@@ -26,8 +27,11 @@ $variants = @(
   @{ n = 'hostspd-fx12d'; acct = 'NT AUTHORITY\LocalService';   sid = 'restricted';   privs = '';                        plu = $false },
   @{ n = 'hostspd-fx12e'; acct = 'NT SERVICE\hostspd-fx12e';    sid = 'unrestricted'; privs = '';                        plu = $false },
   @{ n = 'hostspd-fx12f'; acct = 'NT SERVICE\hostspd-fx12f';    sid = 'unrestricted'; privs = '';                        plu = $true  },
-  @{ n = 'hostspd-fx12g'; acct = 'NT SERVICE\hostspd-fx12g';    sid = 'restricted';   privs = 'SeChangeNotifyPrivilege'; plu = $true  }
+  @{ n = 'hostspd-fx12g'; acct = 'NT SERVICE\hostspd-fx12g';    sid = 'restricted';   privs = 'SeChangeNotifyPrivilege'; plu = $true  },
+  @{ n = 'hostspd-fx12h'; acct = 'NT AUTHORITY\LocalService';   sid = 'unrestricted'; privs = 'SeChangeNotifyPrivilege'; plu = $false }
 )
+$Only = @($Only | ForEach-Object { $_ -split "," } | Where-Object { $_ })   # -File passes "b,h" as one string
+if ($Only) { $variants = @($variants | Where-Object { $Only -contains $_.n.Substring($_.n.Length - 1) }) }
 
 [IO.File]::WriteAllText($hosts, [IO.File]::ReadAllText($backup) + "`r`n# hostspd FX-12`r`n192.0.2.120 fx12.hostspd.test`r`n", [Text.Encoding]::ASCII)
 Start-Sleep 2; ipconfig /flushdns | Out-Null
