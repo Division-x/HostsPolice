@@ -46,10 +46,11 @@ out (Phases 2–5).
 | 2 | [FX-12](items/FX-12.md) | Service identity: LocalService + restricted SID end to end | LAB-003 | Done (LocalService works; restricted SID denied) |
 | 3 | [FX-13](items/FX-13.md) | Requester binding without PID reuse (Process Start Key) | — | Done (0 misbindings; start key on 3006) |
 | 4 | [FX-14](items/FX-14.md) | Detector lifecycle: sleep, Modern Standby, user switching | LAB-002 (test account) | Ready (user-switching part needs LAB-002) |
-| 4b | [FX-15](items/FX-15.md) | Forged DNS-Client events from a user process (security) | LAB-002 | In progress (Division-x) |
+| 4b | [FX-15](items/FX-15.md) | Forged DNS-Client events from a user process (security) | LAB-002 | Done (delivered; header-PID rule rejects 400/400) |
 | 5 | [CORE-02](items/CORE-02.md) | Replay corpus from the lab captures | — | Ready |
 | 6 | [DEP-01](items/DEP-01.md) | ETW binding choice (ADR-0010 review) | — | Ready |
 | 7 | [LAB-004](items/LAB-004.md) | Repeatable lab regression run per build and release | LAB-003 | Ready |
+| 7b | [LAB-005](items/LAB-005.md) | Remove leftover profiles of earlier test identities | — | Ready |
 | 8 | [ADR-DET](items/ADR-DET.md) | Accept ADR-0004/0005/0006 with the measured evidence | FEAS-001, FX-13 (done) | Ready |
 | 9 | [ADR-ARCH](items/ADR-ARCH.md) | Architecture ADR: process model and service identity | FX-12, OD-07 (decided) | In review: ADR-0016 Proposed |
 | 10 | [CORE-01](items/CORE-01.md) | Platform-independent detection core crate | ADR-DET | Blocked |

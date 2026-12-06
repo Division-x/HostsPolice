@@ -31,6 +31,8 @@ FX-02/FX-04 findings into a tray app. Validated only on Windows 11 26H2 build 26
 - `--dump --for <secs>` (FX-13 only): raw binding fields of every 3006 and 3016–3020 as TSV,
   with extended SID, session and Process Start Key. The output contains SIDs and names: lab use
   only, sanitize before committing.
+- `--forge <victim_pid> <count> [name]` (FX-15 only): an attacker model. Registers the DNS-Client
+  provider GUID and writes `count` forged 3018 v2 events naming `victim_pid` as the requester.
 - All queues are bounded; under overload it drops and counts, never blocks the ETW thread
   ([FX-08](../../experiments/FX-08/README.md)).
 

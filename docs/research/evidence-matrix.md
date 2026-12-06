@@ -37,6 +37,7 @@ link, commit). Levels: DOC, DOC✓, 3P, LAB✓, HYP, UNK (see [README](README.md
 | C-30 | Chromium/Edge built-in resolver and browser DoH bypass the system resolver | 01, 02, 03 | **LAB✓** (partial) | Chrome with secure DoH: hosts resolved by Chrome itself, 0 provider events (false negative). Default Chrome, Edge and Firefox use the system resolver, AF_UNSPEC → `Confirmed` | FX-09 | 0005 | [FX-09](../../experiments/FX-09/README.md) |
 | C-31 | `DnsFlushResolverCache` is undocumented; `ipconfig /flushdns` is the documented path | 01, 02 | DOC | open (post-GO) | post-GO | — | — |
 | C-32 | WiX v6 binaries carry the Open Source Maintenance Fee for revenue-generating users | 01 | DOC | open (OD-11) | owner | 0013 | — |
+| C-33 | Only the Dnscache service writes the DNS-Client resolver events a consumer receives | — (ADR-0016) | **LAB✓** | **refuted** (build 26300.9974): any process, a standard user included, can register the provider GUID and write 3018 v2 events that a real-time consumer receives and decodes; without a provenance check they became false `Confirmed` for another user's process. Header PID, extended SID (`S-1-5-20`), session and start key stay the writer's own; the header-PID rule rejected 400/400 forged events and 0 genuine ones | FX-15 | 0016 | [FX-15](../../experiments/FX-15/README.md) |
 
 ## Lab environment facts (from bootstrap discovery)
 

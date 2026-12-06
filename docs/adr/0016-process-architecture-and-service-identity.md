@@ -4,7 +4,7 @@
 - **Date:** 2026-12-06
 - **Decision owner:** project owner
 - **Related requirements:** R-03, R-04, R-05, R-07, R-08, R-09, F-21, F-41, F-42, F-43
-- **Related experiments / work items:** FX-06, FX-07, FX-08, FX-12, FX-14, ADR-ARCH, OD-07
+- **Related experiments / work items:** FX-06, FX-07, FX-08, FX-12, FX-14, FX-15, ADR-ARCH, OD-07
 - **Supersedes:** ADR-0007 and ADR-0008, once Accepted
 - **Superseded by:** —
 
@@ -61,8 +61,10 @@ hosts writer that exists only for one operation.**
 5. **Event provenance.** Events the detector acts on that the Dnscache service writes (3016,
    3018–3020) are accepted only if their header process ID is the Dnscache service process.
    Any process can register the provider GUID and write events, so a forged event would
-   otherwise reach classification. 3006 is accepted from any process: its SID and session come
-   from the ETW runtime, not from the payload.
+   otherwise reach classification (FX-15: it did, as a false `Confirmed` for another user). The
+   Dnscache PID comes from the SCM, never from an event. 3006 is accepted from any process: its
+   header PID, SID and session come from the ETW runtime, not from the payload, so a forged 3006
+   can only describe its writer.
 
 Rejected: a permanently elevated UI; injection, hooking, drivers, DNS proxies (A5); the
 persistent `DNS-Client/Operational` channel (A4, ADR-0012); adding the interactive user to
@@ -83,8 +85,9 @@ Performance Log Users.
 - LAB✓: FX-12 runs 1–4 (identities a–h, C-24).
 - LAB✓: FX-06 (3006 extended data gives the requester, 0 leaks, C-04, C-22).
 - LAB✓: FX-08/FX-11 (passivity and budget).
-- HYP: forged provider events from a user process reach a consumer. This is general ETW
-  behaviour, not yet tested here (validation item 3).
+- LAB✓: FX-15. A standard user's forged 3018 events reach the consumer and, without rule 5,
+  became `Confirmed` for another user's process. With rule 5: 0 of 400 forged events were
+  classified and 0 genuine events were lost (C-33).
 - DOC: `FILE_FLAG_FIRST_PIPE_INSTANCE`, `GetNamedPipeClientProcessId`,
   `ImpersonateNamedPipeClient` behave as documented. They are not lab-tested here.
 
@@ -111,7 +114,8 @@ Performance Log Users.
 2. FX-14: the service's behaviour across sleep, Modern Standby, user switching and Dnscache
    restart is known, and recovery rules are written into SVC-01.
 3. A negative lab test: a process that registers the DNS-Client GUID and writes forged 3018
-   events gets no `Confirmed` through the detector ([FX-15](../../backlog/items/FX-15.md)).
+   events gets no `Confirmed` through the detector: done in the PoC
+   ([FX-15](../../experiments/FX-15/README.md)); WIN-01 repeats it in its acceptance tests.
 4. Owner acceptance.
 
 ## Conditions for reconsideration
