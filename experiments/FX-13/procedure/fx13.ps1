@@ -15,6 +15,8 @@ $ErrorActionPreference = 'Continue'
 $hosts = 'C:\Windows\System32\drivers\etc\hosts'
 $backup = 'C:\AgentLab\Backups\hostspd\FX-02-baseline.hosts'
 New-Item -ItemType Directory -Force $Out | Out-Null
+# SYSTEM runs loop-s.cmd from $Out: only Administrators and SYSTEM may write there.
+icacls $Out /inheritance:r /grant:r '*S-1-5-32-544:(OI)(CI)F' '*S-1-5-18:(OI)(CI)F' | Out-Null
 $lines = foreach ($i in 0..($Names - 1)) { "192.0.2.$(1 + $i % 250) a-$i.fx13.hostspd.test"; "198.51.100.$(1 + $i % 250) s-$i.fx13.hostspd.test" }
 [IO.File]::WriteAllText($hosts, [IO.File]::ReadAllText($backup) + "`r`n# hostspd FX-13`r`n" + ($lines -join "`r`n") + "`r`n", [Text.Encoding]::ASCII)
 Start-Sleep 2; ipconfig /flushdns | Out-Null
