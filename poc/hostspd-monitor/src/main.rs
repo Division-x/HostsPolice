@@ -4,9 +4,13 @@
 //! signals found in FX-02/FX-04 (build 26300.9974 only). Requires an elevated process (ETW).
 //! `--console`: no tray; print one line per detection to stdout (lab automation).
 //! `--for <secs>`: with `--console`, exit cleanly after that long and print counters to stderr.
+//! `--service --for <secs> --out <file>`: FX-12 only; run the console capture as a Windows
+//! service started by the SCM and write the counters (or the error) to `<file>`.
 #![cfg_attr(windows, windows_subsystem = "windows")]
 
 mod classify;
+#[cfg(windows)]
+mod svc;
 #[cfg(windows)]
 mod win;
 
@@ -17,10 +21,20 @@ fn main() {
         .iter()
         .position(|a| a == "--for")
         .and_then(|i| args.get(i + 1)?.parse().ok());
+    if args.iter().any(|a| a == "--service") {
+        if let Err(e) = svc::dispatch() {
+            eprintln!("hostspd PoC: {e}");
+            std::process::exit(1);
+        }
+        return;
+    }
     let console = args.iter().any(|a| a == "--console");
-    if let Err(e) = win::run(console, for_secs) {
-        win::fatal(&e, console);
-        std::process::exit(1);
+    match win::run(console, for_secs) {
+        Ok(counters) => eprintln!("{counters}"),
+        Err(e) => {
+            win::fatal(&e, console);
+            std::process::exit(1);
+        }
     }
 }
 

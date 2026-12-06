@@ -25,6 +25,9 @@ FX-02/FX-04 findings into a tray app. Validated only on Windows 11 26H2 build 26
 - `--console`: no tray, one line per detection on stdout (used by the experiments);
   `--for <secs>` exits after that time. On exit it prints counters to stderr: events seen,
   how many got their identity from 3006, and drops (worker queue, attribution, UI queue).
+- `--service --for <secs> --out <file>` (FX-12 only): the same capture inside a real Windows
+  service started by the SCM, to test service identities. It writes the counters, or the exact
+  error, to `<file>`.
 - All queues are bounded; under overload it drops and counts, never blocks the ETW thread
   ([FX-08](../../experiments/FX-08/README.md)).
 
