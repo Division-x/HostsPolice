@@ -1,7 +1,7 @@
 # CORE-02: Replay corpus from the lab captures
 
-- **Status:** Ready
-- **Owner:** —
+- **Status:** In progress
+- **Owner:** Division-x
 - **Type:** Test infrastructure
 
 ## Objective
