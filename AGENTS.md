@@ -49,6 +49,9 @@ Agreement between research reports is not evidence.
   receives `dev`), or from the previous item's branch when it depends on unmerged work
   (stacked PRs, `CONTRIBUTING.md`): `<ITEM-ID>-<slug>`
   (e.g. `FX-01-provider-inventory`). Never work on another agent's branch.
+- All your open PRs form **one stack**. While one is open, the next branch starts from it, even
+  for an independent item: the shared indexes would conflict otherwise. Before reporting PRs as
+  ready, `scripts/git/merge-stack.sh --check <PRs bottom-up>` must pass. Report that command.
 - Stacked PRs are merged only with `scripts/git/merge-stack.sh`, never with GitHub's merge or
   Update-branch buttons; repository merge settings and rulesets are changed only by the owner.
 - Claim the item first (set `Owner` and `Status: In progress` in its file, in your branch's first
