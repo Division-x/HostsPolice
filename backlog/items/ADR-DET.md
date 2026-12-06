@@ -1,6 +1,6 @@
 # ADR-DET: Accept the detection ADRs with the measured evidence
 
-- **Status:** Ready (ADR-0006 part waits for FX-13)
+- **Status:** Ready (FX-13 done: binding rule in its README)
 - **Owner:** project owner (decision); any agent may draft
 - **Type:** Decision
 

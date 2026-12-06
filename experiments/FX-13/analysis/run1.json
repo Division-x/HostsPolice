@@ -1,0 +1,25 @@
+{
+ "events_3006": 1444,
+ "events_3018": 1444,
+ "sids_per_identity": {
+  "s": 1,
+  "a": 1
+ },
+ "start_key_on_3006": 0,
+ "start_key_on_3018": 0,
+ "pids_used_by_both_identities": 59,
+ "pids_with_two_start_keys": 0,
+ "wrong_identity": {},
+ "unbound": {},
+ "delivered_before_its_3006": 0,
+ "latency_3006_to_3018_ms": {
+  "p50": 0.841,
+  "p99": 3.584,
+  "max": 4.675
+ },
+ "pid_reuse_gap_ms": {
+  "min": 40510.198,
+  "p01": 40510.198,
+  "n": 62
+ }
+}

@@ -28,6 +28,9 @@ FX-02/FX-04 findings into a tray app. Validated only on Windows 11 26H2 build 26
 - `--service --for <secs> --out <file>` (FX-12 only): the same capture inside a real Windows
   service started by the SCM, to test service identities. It writes the counters, or the exact
   error, to `<file>`.
+- `--dump --for <secs>` (FX-13 only): raw binding fields of every 3006 and 3016–3020 as TSV,
+  with extended SID, session and Process Start Key. The output contains SIDs and names: lab use
+  only, sanitize before committing.
 - All queues are bounded; under overload it drops and counts, never blocks the ETW thread
   ([FX-08](../../experiments/FX-08/README.md)).
 
