@@ -1,7 +1,7 @@
 # CORE-01: Platform-independent detection core crate
 
-- **Status:** Ready (ADR-DET done, ADR-0011 accepted)
-- **Owner:** —
+- **Status:** In progress
+- **Owner:** Division-x
 - **Type:** Product (Phase 1)
 
 ## Objective
