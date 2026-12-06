@@ -15,4 +15,5 @@
 /.github/                   @Division-x
 /scripts/                   @Division-x
 /.mcp.json                  @Division-x
-# Future: classification, attribution, FFI, privileged writer, IPC and updater paths.
+/crates/core/                @Division-x
+# Future: FFI, privileged writer, IPC and updater paths.
