@@ -51,4 +51,4 @@ these.
 
 ## Current repository reality
 
-Only governance, documentation, an anchor crate (`crates/scaffold`) and one experimental PoC crate (`poc/hostspd-monitor`, POC-01; never a product dependency) exist. See `docs/roadmap.md` and `docs/feasibility-decision.md`.
+One product crate exists: `crates/core` (`hostspd-core`, CORE-01), the platform-independent detection core (event model, requester binding, ADR-0004 classifier, `hosts` parser). The Windows ETW crate (WIN-01) and the service (SVC-01) do not exist yet. The experimental PoC crate (`poc/hostspd-monitor`, POC-01) is never a product dependency. See `docs/roadmap.md` and `docs/feasibility-decision.md`.

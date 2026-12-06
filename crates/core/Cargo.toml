@@ -1,0 +1,11 @@
+[package]
+name = "hostspd-core"
+description = "Platform-independent detection core: event model, requester binding, evidence classifier and hosts parser (ADR-0004, ADR-0006, ADR-0011)."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+license.workspace = true
+
+[lints]
+workspace = true
