@@ -1,13 +1,14 @@
-# Feasibility decision record (FEAS-001): draft, pending owner approval
+# Feasibility decision record (FEAS-001): GO, approved by the owner
 
 - **Date:** 2026-12-05
 - **Drafted by:** Division-x (agent), from recorded evidence only
-- **Owner approval:** **not yet given**
+- **Owner approval:** **given 2026-12-06**, together with OD-01: the FX-02/FX-04/FX-11
+  protocol is sufficient evidence for `Confirmed`
 - **Rules applied:** [ADR-0015](adr/0015-feasibility-gates-budget.md) (supersedes ADR-0003) with the OD-08 budget
 
 ## Outcome
 
-**Not NO-GO. Recommendation: GO, with the scope limits below.**
+**GO, with the scope limits below** (owner approval 2026-12-06).
 
 On the supported matrix, which is Windows 11 26H2 only (OD-06, ADR-0014; tested build
 26300.9974), every gate has lab evidence:
@@ -21,8 +22,7 @@ Every metric of the owner-approved OD-08 budget is met, including the 24 h soak 
 
 A working PoC monitor exists: [`poc/hostspd-monitor`](../poc/hostspd-monitor/README.md).
 
-**Formal ADR-0015 outcome: GO on the evidence; it becomes final with the owner's approval of
-this record.** The 24 h soak (FX-11) is done: memory and handles flat, the monitor alive
+**Formal ADR-0015 outcome: GO** (approved by the owner on 2026-12-06). The 24 h soak (FX-11) is done: memory and handles flat, the monitor alive
 throughout, 0 failed resolutions, 85,620/85,620 hosts lookups `Confirmed`.
 
 X-21 is resolved by [ADR-0015](adr/0015-feasibility-gates-budget.md): interference is judged
@@ -57,7 +57,5 @@ hosts answer and a warm DNS-cache answer.
   secure DoH, `nslookup`).
 
 ## Next steps
-1. Owner: approve or reject this record, and confirm that the FX-02/FX-04/FX-11 protocol is
-   "sufficient evidence" for OD-01.
-2. Post-GO: ADR-0007/0008 (PLU vs LocalService broker), ADR-0006 (attribution via 3006
+1. Post-GO: ADR-0007/0008 (PLU vs LocalService broker), ADR-0006 (attribution via 3006
    extended data, Process Start Key).

@@ -1,6 +1,6 @@
 # Architecture
 
-**Status: undecided.** The project is in Phase 0 (feasibility). No product architecture is approved.
+**Status: undecided.** Feasibility is GO ([FEAS-001](feasibility-decision.md), 2026-12-06). No product architecture is approved yet: it comes through Phase 1 ADRs.
 This document says what is fixed, what is a candidate, and what is unknown. It changes only
 through ADRs.
 
