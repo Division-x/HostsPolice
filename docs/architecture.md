@@ -1,7 +1,7 @@
 # Architecture
 
-**Status: Phase 1 detection core decided** (ADR-0004, ADR-0005, ADR-0006, ADR-0016 accepted
-2026-12-06). Feasibility is GO ([FEAS-001](feasibility-decision.md), 2026-12-06). Everything the
+**Status: Phase 1 detection core decided** (ADR-0004, ADR-0005, ADR-0006, ADR-0011, ADR-0016
+accepted 2026-12-06). Feasibility is GO ([FEAS-001](feasibility-decision.md), 2026-12-06). Everything the
 user sees comes in later phases, through their own ADRs.
 This document says what is fixed, what is a candidate, and what is unknown. It changes only
 through ADRs.
@@ -19,12 +19,11 @@ through ADRs.
 | Attribution | 3006 extended data (SID, TS session); bind by PID + name + type, keyed by Process Start Key; one user+session | 0006 (Accepted) | FX-06, FX-13, FX-15 |
 | Processes | **A3**: LocalService detector service + per-session agent + per-operation elevated writer (A1/A2 need Performance Log Users, FX-07) | 0016 (Accepted) | FX-12, FX-14 |
 | Privileges | LocalService, unrestricted service SID, `SeChangeNotifyPrivilege` only (restricted SID denied, FX-12) | 0016 (Accepted) | FX-12 |
+| Crates | Platform-independent core + one FFI crate (all `unsafe`); `poc-*` crates apart, never depended on | 0011 (Accepted) | — |
 
 ## Candidates (not approved)
 
-| Concern | Candidate | ADR | Settled by |
-|---|---|---|---|
-| Crates | Platform-independent core + one FFI crate, after GO; `poc-*` crates apart | 0011 (Proposed) | post-GO |
+None for the Phase 1 detection core. The ETW binding is open in DEP-01 (ADR-0010 review).
 
 ## Data flow every candidate shares (conceptual, not a design)
 

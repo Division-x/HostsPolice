@@ -1,6 +1,6 @@
 # ADR-0011: Workspace layout
 
-- **Status:** Proposed
+- **Status:** Accepted (owner, 2026-12-06)
 - **Date:** 2026-12-04
 - **Decision owner:** project owner
 - **Related requirements:** P-02
@@ -9,16 +9,17 @@
 - **Superseded by:** —
 
 ## Context
-The architecture is undecided (ADR-0007), so the crate layout must not presuppose it.
+The architecture was undecided when this was written (ADR-0007, since superseded by ADR-0016),
+so the crate layout must not presuppose it.
 
-## Decision (proposed)
+## Decision
 - Now: one anchor crate, `crates/scaffold`. It contains no logic and exists only so the quality
   gates run. Delete it when the first real crate lands.
 - PoC/experiment code lives under `poc/`, in crates named `poc-*` that are never depended on by
   `crates/*`. Each starts with a doc comment saying it is experimental and not detection logic.
   A PoC crate may opt out of the workspace `unsafe_code = "forbid"` lint only in its own manifest,
   with every `unsafe` block carrying a `// SAFETY:` comment.
-- After GO (direction, not yet a decision): a platform-independent core crate (classification,
+- After GO (given 2026-12-06, FEAS-001): a platform-independent core crate (classification,
   state machines, hosts parser; `#![forbid(unsafe_code)]`, builds and tests on Linux) and one
   Windows FFI crate where all `unsafe` lives. Binaries are added according to the chosen
   architecture. No further splitting without a reason (dependency, security or reuse boundary).

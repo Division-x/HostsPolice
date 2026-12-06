@@ -27,7 +27,7 @@ Rules:
 | ADR | Decision | Status |
 |---|---|---|
 | [0001](0001-rust.md) | Rust is the implementation language | **Accepted** (owner requirement P-02) |
-| [0002](0002-repository-governance.md) | Repository governance: AGENTS.md contract, trunk-based `main`, CI + human review of critical paths | Proposed |
+| [0002](0002-repository-governance.md) | Repository governance: AGENTS.md contract, trunk-based `main`, CI + human review of critical paths | **Accepted** (owner, 2026-12-06) |
 | [0003](0003-feasibility-gates.md) | Feasibility gates GATE-001..005 decide whether the product proceeds | Superseded by 0015 |
 | [0004](0004-detection-evidence-model.md) | Evidence model: Confirmed (S1/S2 signals, validated build, provenance, attribution, no loss) / Inferred / Unknown | **Accepted** (owner, 2026-12-06) |
 | [0005](0005-candidate-detection-mechanism-etw.md) | Detection source: real-time ETW `Microsoft-Windows-DNS-Client` | **Accepted** (owner, 2026-12-06) |
@@ -35,9 +35,9 @@ Rules:
 | [0007](0007-process-architecture.md) | Process architecture: undecided between A1/A2/A3 | Superseded by 0016 |
 | [0008](0008-windows-privileges.md) | Windows privilege model | Superseded by 0016 |
 | [0009](0009-testing-strategy.md) | Testing strategy, honest reporting, lab gate for desktop and external PRs | **Accepted** (owner, 2026-12-06) |
-| [0010](0010-dependency-policy.md) | Dependency and supply-chain policy | Proposed |
-| [0011](0011-workspace-layout.md) | Workspace layout: platform-independent core, isolated FFI, PoC crates apart | Proposed |
-| [0012](0012-privacy.md) | Privacy: memory-only history, no sensitive data in logs/telemetry | Proposed |
+| [0010](0010-dependency-policy.md) | Dependency and supply-chain policy | **Accepted** (owner, 2026-12-06) |
+| [0011](0011-workspace-layout.md) | Workspace layout: platform-independent core, isolated FFI, PoC crates apart | **Accepted** (owner, 2026-12-06) |
+| [0012](0012-privacy.md) | Privacy: memory-only history, no sensitive data in logs/telemetry | **Accepted** (owner, 2026-12-06) |
 | [0013](0013-release-and-update-security.md) | Release and update security | Proposed |
 | [0014](0014-supported-windows-builds.md) | Supported Windows builds and the validation matrix | Accepted (OD-06: 26H2 only) |
 | [0015](0015-feasibility-gates-budget.md) | Feasibility gates judged against the owner-approved OD-08 budget; evidence per release | **Accepted** (owner, 2026-12-05) |

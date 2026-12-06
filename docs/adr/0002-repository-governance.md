@@ -1,6 +1,6 @@
 # ADR-0002: Repository governance
 
-- **Status:** Proposed (in force provisionally since the bootstrap, pending owner acceptance)
+- **Status:** Accepted (owner, 2026-12-06)
 - **Date:** 2026-12-04
 - **Decision owner:** project owner
 - **Related requirements:** all

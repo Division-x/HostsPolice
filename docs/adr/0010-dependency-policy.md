@@ -1,6 +1,6 @@
 # ADR-0010: Dependency and supply-chain policy
 
-- **Status:** Proposed (in force provisionally)
+- **Status:** Accepted (owner, 2026-12-06)
 - **Date:** 2026-12-04
 - **Decision owner:** project owner
 - **Related requirements:** P-04, R-09
@@ -11,7 +11,7 @@
 ## Context
 A lightweight, security-sensitive utility should have few dependencies, all reviewed.
 
-## Decision (proposed)
+## Decision
 1. Default: standard library + Microsoft's Windows bindings (`windows-sys`, or `windows` where
    COM/WinRT is needed; the choice between them is decided by measurement in a later ADR).
 2. A new dependency needs, in its PR: purpose, alternatives (including "write it"), license,
