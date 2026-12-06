@@ -9,7 +9,7 @@ with `gh api` on 2026-12-05** unless marked pending. Re-verify after any change
 - [x] **License chosen (OD-03): GPL-3.0** (`LICENSE`, `Cargo.toml`).
 - [ ] Name decided (OD-02); the repository is `HostsPolice`, the crate working name `hostspd`.
 - [x] Lab specifics (accounts, addresses, machine identity, raw discovery) moved to git-ignored `docs/lab/private/`; only a sanitized `docs/lab/windows-lab.md` is tracked.
-- [ ] Reviewer identities (OD-04): owner handle is `@Division-x`; agents currently push and open PRs **as the owner**, so nobody can approve them independently. Pending: a separate agent identity.
+- [x] Reviewer model (OD-04, decided 2026-12-05): agents push and open PRs as `@Division-x`; the owner merging is the human review. A separate agent identity comes with a new ADR when needed.
 
 ## 2. Repository settings (applied)
 
@@ -38,7 +38,7 @@ Required status checks (GitHub Actions, job names from `.github/workflows/ci.yml
 `Windows Server · build and tests (not desktop validation)`,
 `cargo-deny · advisories, licenses, bans, sources`.
 
-Pending (OD-04): required approvals are **0** and Code Owner review is **off**, because the only
+By OD-04: required approvals are **0** and Code Owner review is **off**, because the only
 identity is the owner, who cannot approve their own PRs. Raise to ≥ 1 and turn Code Owner review
 on once a second identity exists. Signed commits: optional until OD-04. Merge queue: off
 (ADR-0002).
