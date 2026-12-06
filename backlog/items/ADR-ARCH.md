@@ -1,7 +1,7 @@
 # ADR-ARCH: Architecture ADR: process model and service identity
 
-- **Status:** Ready (FX-12 done: LocalService works, restricted SID denied; OD-07 decided: per-machine MSI accepted)
-- **Owner:** project owner (decision); any agent may draft
+- **Status:** In review: [ADR-0016](../../docs/adr/0016-process-architecture-and-service-identity.md) Proposed (waits for FX-14, the forged-event test and owner acceptance)
+- **Owner:** project owner (decision); drafted by Division-x
 - **Type:** Decision
 
 ## Objective
