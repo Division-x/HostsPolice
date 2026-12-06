@@ -7,7 +7,7 @@ on your machine came from the Windows `hosts` file.
 > at all depends on an open question: can Windows passively prove that a *specific* resolution
 > came from `hosts` and not from a DNS answer cached with the same name and address, and tell
 > which user asked? If the answer is no, the project stops. See
-> [docs/requirements.md](docs/requirements.md) and [ADR-0003](docs/adr/0003-feasibility-gates.md).
+> [docs/requirements.md](docs/requirements.md) and [ADR-0015](docs/adr/0015-feasibility-gates-budget.md).
 
 The name is a placeholder. Licensed under the [GNU General Public License v3.0](LICENSE).
 

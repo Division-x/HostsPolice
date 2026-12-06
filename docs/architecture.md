@@ -7,7 +7,7 @@ through ADRs.
 ## Fixed (Accepted ADRs and owner requirements)
 
 - Rust (ADR-0001), Windows 11 26H2 x64 only (ADR-0014), tray-resident, EN/ES, MSI (requirements P-01..P-07).
-- Feasibility gates decide whether anything gets built (ADR-0003).
+- Feasibility gates decide whether anything gets built (ADR-0015).
 - Passive monitoring only: nothing on the resolution path, no queries (R-04, R-05, R-07).
 
 ## Candidates (not approved)

@@ -37,7 +37,7 @@ Status legend: **Confirmed** (owner), **Proposed** (from research, not approved)
 | R-09 | Privileged operations are isolated | GATE-004 |
 | R-10 | If the elimination criteria cannot be satisfied, the product does not proceed | all |
 
-Gates (names shared with the research inputs; decision rules in ADR-0003):
+Gates (names shared with the research inputs; decision rules in ADR-0015):
 
 - **GATE-001 Verifiable provenance** — R-01, R-02.
 - **GATE-002 User attribution** — R-03.

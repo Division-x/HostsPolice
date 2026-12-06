@@ -1,11 +1,11 @@
 # FEAS-001: Feasibility decision record
 
-- **Status:** Draft updated 2026-12-05 ([docs/feasibility-decision.md](../../docs/feasibility-decision.md)): GO recommended with scope limits; formally INDETERMINATE (build matrix OD-06, interference budget OD-08, owner approval). Windows 10 not a blocker (owner)
+- **Status:** Draft updated 2026-12-06 ([docs/feasibility-decision.md](../../docs/feasibility-decision.md)): every gate passes and every OD-08 metric is met (soak included); GO becomes final on owner approval
 - **Owner:** project owner (decision); any agent may draft
 - **Type:** Decision
 
 ## Objective
-Apply ADR-0003 to the recorded evidence and record **GO**, **NO-GO** or **INDETERMINATE**.
+Apply ADR-0015 (superseding ADR-0003) to the recorded evidence and record **GO**, **NO-GO** or **INDETERMINATE**.
 
 ## Context
 The only item that can authorize product work (or recommend cancellation).
@@ -27,7 +27,7 @@ FX-01..FX-10, OD-01, OD-08.
 
 ## Acceptance criteria
 - [ ] Each gate: verdict + linked evidence + limitations.
-- [ ] Overall outcome per ADR-0003.
+- [ ] Overall outcome per ADR-0015.
 - [ ] Owner approval recorded.
 
 ## Required tests

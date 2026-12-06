@@ -17,7 +17,7 @@ Rules:
 - An Accepted ADR's text is never edited, except its *Status* and *Superseded by* lines. To
   change it, write a new ADR that supersedes it.
 - Nothing becomes Accepted on the strength of research reports, or of one experiment on one
-  Windows build (ADR-0003).
+  Windows build (ADR-0015).
 - An ADR that changes architecture, privileges, dependencies or the evidence model needs the
   owner's review (`.github/CODEOWNERS` once owners are configured).
 - Numbering is sequential; never reuse a number.
@@ -28,7 +28,7 @@ Rules:
 |---|---|---|
 | [0001](0001-rust.md) | Rust is the implementation language | **Accepted** (owner requirement P-02) |
 | [0002](0002-repository-governance.md) | Repository governance: AGENTS.md contract, trunk-based `main`, CI + human review of critical paths | Proposed |
-| [0003](0003-feasibility-gates.md) | Feasibility gates GATE-001..005 decide whether the product proceeds | **Accepted** (owner requirements R-01..R-10) |
+| [0003](0003-feasibility-gates.md) | Feasibility gates GATE-001..005 decide whether the product proceeds | Superseded by 0015 |
 | [0004](0004-detection-evidence-model.md) | Evidence model: Confirmed / Inferred / Unknown | Proposed |
 | [0005](0005-candidate-detection-mechanism-etw.md) | Candidate detection source: ETW `Microsoft-Windows-DNS-Client` | Conditional (FX-01..FX-05, FX-08..FX-10) |
 | [0006](0006-user-attribution.md) | User and session attribution model | Conditional (FX-05, FX-06) |
@@ -40,3 +40,4 @@ Rules:
 | [0012](0012-privacy.md) | Privacy: memory-only history, no sensitive data in logs/telemetry | Proposed |
 | [0013](0013-release-and-update-security.md) | Release and update security | Proposed |
 | [0014](0014-supported-windows-builds.md) | Supported Windows builds and the validation matrix | Accepted (OD-06: 26H2 only) |
+| [0015](0015-feasibility-gates-budget.md) | Feasibility gates judged against the owner-approved OD-08 budget; evidence per release | **Accepted** (owner, 2026-12-05) |

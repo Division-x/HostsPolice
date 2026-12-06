@@ -1,6 +1,6 @@
 # GOV-02: No third-party project names in the public repository
 
-- **Status:** In progress
+- **Status:** Done (2026-12-06)
 - **Owner:** Division-x
 - **Depends on:** —
 
