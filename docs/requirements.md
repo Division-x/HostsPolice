@@ -134,7 +134,7 @@ proposals in `docs/research/consolidated.md` §8.
 | OD-01 | May an undocumented but per-build-validated ETW signal ground `Confirmed`? **Decided 2026-12-05 (owner): yes**, provided there is sufficient evidence that the signal means what we claim. Working reading (Proposed, owner to confirm): "sufficient" = the FX-02/FX-04 protocol run on that exact build against independent ground truth, with zero false `Confirmed`; numeric trial counts remain OD-08 | — |
 | OD-02 | Product name | Publication |
 | OD-03 | License: **decided, GPL-3.0** (2026-12-05) | — |
-| OD-04 | Reviewer model: separate GitHub identity for agents, second human reviewer | Enforced review (docs/github-setup.md) |
+| OD-04 | Reviewer model. **Decided 2026-12-05 (owner):** agents use the owner's account; the owner merging a PR is the human review, with protected branches and required CI as the barrier. A separate agent identity with enforced code-owner review will come as a new ADR when needed (expected at GO) | — |
 | OD-05 | Pre-v1.0 update policy (T-02) | Updater design (post-GO) |
 | OD-06 | Supported builds. **Decided 2026-12-05 (owner): Windows 11 26H2 x64 only** (ADR-0014) | — |
 | OD-07 | Per-machine MSI acceptable if a service is required (T-01) | Architecture ADR (post-GO) |
