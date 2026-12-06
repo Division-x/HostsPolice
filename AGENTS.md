@@ -81,6 +81,10 @@ laptop with no snapshots**: every change is manual-rollback-only.
   MCP transport or the lab's network access.
 - Linux, WSL and GitHub's Windows Server runners do **not** validate Windows desktop behaviour.
 - If the lab is unavailable, the Windows check is **not executed**: say so; it is not a pass.
+- Every code change runs the lab battery before its PR; desktop/GUI changes are never opened as
+  ready without a passed run. External PRs: full diff review, then a lab run by a code owner
+  on their own Windows machine (`.github/CODEOWNERS`; ADR-0009
+  rules 8–12). This lab is the owner's personal machine and is never shared.
 
 ## Security invariants (non-negotiable)
 

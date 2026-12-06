@@ -30,6 +30,7 @@ everything is arranged to reach it as early as possible.
 | 15 | [POC-01](items/POC-01.md) | End-to-end PoC monitor (tray) | FX-02, FX-04 | Done |
 | 16 | [GOV-01](items/GOV-01.md) | Document stacked PRs for dependent items | — | Done |
 | 17 | [GOV-02](items/GOV-02.md) | No third-party project names in the public repository | — | Done (repository recreated 2026-12-05) |
+| 18 | [GOV-03](items/GOV-03.md) | Lab gate for desktop changes and external PRs (ADR-0009) | — | In review |
 
 \* FX-02 may run its hosts-only/NXDOMAIN scenarios before LAB-003. DNS-side scenarios need LAB-003.
 
@@ -50,6 +51,7 @@ out (Phases 2–5).
 | 5 | [CORE-02](items/CORE-02.md) | Replay corpus from the lab captures | — | Ready |
 | 6 | [DEP-01](items/DEP-01.md) | ETW binding choice (ADR-0010 review) | — | Ready |
 | 7 | [LAB-004](items/LAB-004.md) | Repeatable lab regression run per build and release | LAB-003 | Ready |
+| 7a | [LAB-006](items/LAB-006.md) | Per-change lab test battery (ADR-0009 rule 10) | LAB-003 | Ready |
 | 7b | [LAB-005](items/LAB-005.md) | Remove leftover profiles of earlier test identities | — | Ready |
 | 8 | [ADR-DET](items/ADR-DET.md) | Accept ADR-0004/0005/0006 with the measured evidence | FEAS-001, FX-13 (done) | In review: owner acceptance |
 | 9 | [ADR-ARCH](items/ADR-ARCH.md) | Architecture ADR: process model and service identity | FX-12, OD-07 (decided) | In review: ADR-0016 Proposed |

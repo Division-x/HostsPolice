@@ -34,7 +34,7 @@ Rules:
 | [0006](0006-user-attribution.md) | User and session attribution: 3006 extended data, PID + name + type binding, provenance | Proposed (validation met; awaiting owner acceptance) |
 | [0007](0007-process-architecture.md) | Process architecture: undecided between A1/A2/A3 | Proposed; to be superseded by 0016 |
 | [0008](0008-windows-privileges.md) | Windows privilege model | Conditional; to be superseded by 0016 |
-| [0009](0009-testing-strategy.md) | Testing strategy and honest reporting | Proposed |
+| [0009](0009-testing-strategy.md) | Testing strategy, honest reporting, lab gate for desktop and external PRs | **Accepted** (owner, 2026-12-06) |
 | [0010](0010-dependency-policy.md) | Dependency and supply-chain policy | Proposed |
 | [0011](0011-workspace-layout.md) | Workspace layout: platform-independent core, isolated FFI, PoC crates apart | Proposed |
 | [0012](0012-privacy.md) | Privacy: memory-only history, no sensitive data in logs/telemetry | Proposed |

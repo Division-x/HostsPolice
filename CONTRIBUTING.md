@@ -38,6 +38,20 @@ python3 scripts/check_doc_links.py
 
 A skipped test, or one whose environment was missing, is **not** a passing test.
 
+Code changes also need the **lab battery** ([ADR-0009](docs/adr/0009-testing-strategy.md)
+rules 8–11) on your own Windows lab machine: run it on the final commit before opening the PR and paste its summary. A desktop
+or GUI change is never opened as ready without a passed run; without a lab machine, open a draft.
+The project lab in [docs/lab/windows-lab.md](docs/lab/windows-lab.md) is the owner's personal
+machine and is not shared.
+
+## External and fork PRs
+
+You do not need a Windows lab machine. Open the PR with the CI checks; a code owner (`.github/CODEOWNERS`)
+runs the lab battery for you on their own machine (ADR-0009 rule 12): they review the whole diff first (build scripts, proc macros,
+`Cargo.lock`, dependencies, scripts, CI), fetch the PR head locally
+(`git fetch origin pull/<N>/head:pr-<N>`), run the battery on that commit and post the result.
+The PR is approved only if that commit passed; every new push needs a new run.
+
 ## Dependent items: stacked PRs
 
 When item B needs item A's changes before A is merged:
