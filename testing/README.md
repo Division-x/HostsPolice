@@ -3,6 +3,7 @@
 | Path | Contents | Status |
 |---|---|---|
 | `windows/` | Lab procedures and scripts for Windows integration/experiments | Procedures only; scripts arrive with FX/LAB items |
+| `lab/` | Per-change lab battery, ADR-0009 rule 10 ([LAB-006](../backlog/items/LAB-006.md)) and per-build run ([LAB-004](../backlog/items/LAB-004.md)) | Planned |
 | `fixtures/` | Synthetic test data (names, addresses, hosts files) | Name table defined |
 
 Policy: [ADR-0009](../docs/adr/0009-testing-strategy.md). Results are **passed / failed / skipped /
