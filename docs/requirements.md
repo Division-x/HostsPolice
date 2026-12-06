@@ -102,7 +102,7 @@ name-resolution API at all, including cache-only queries.
 
 | ID | Tension |
 |---|---|
-| T-01 | F-43 (per-user install) vs a Windows service (F-42): a service requires a per-machine MSI. Decided by OD-07 after FX-07. |
+| T-01 | F-43 (per-user install) vs a Windows service (F-42): a service requires a per-machine MSI. **Resolved by OD-07 (2026-12-06): per-machine accepted.** |
 | T-02 | F-45 (install after confirmation) before v1.0 vs F-46 (signing only for stable) and the "no unauthenticated privileged updates" invariant. Decided by OD-05. |
 | T-03 | F-17 (respect DND): research reports no documented API for the Windows 11 Do Not Disturb state (LLM-01 §L). Needs a product-validation experiment after GO. |
 | T-04 | R-01 vs "documented" mechanism: if the only provenance signal is undocumented but validated per build, does it satisfy R-01? **Resolved by OD-01 (2026-12-05): yes, with sufficient evidence.** |
@@ -137,7 +137,7 @@ proposals in `docs/research/consolidated.md` §8.
 | OD-04 | Reviewer model. **Decided 2026-12-05 (owner):** agents use the owner's account; the owner merging a PR is the human review, with protected branches and required CI as the barrier. A separate agent identity with enforced code-owner review will come as a new ADR when needed (expected at GO) | — |
 | OD-05 | Pre-v1.0 update policy (T-02) | Updater design (post-GO) |
 | OD-06 | Supported builds. **Decided 2026-12-05 (owner): Windows 11 26H2 x64 only** (ADR-0014) | — |
-| OD-07 | Per-machine MSI acceptable if a service is required (T-01) | Architecture ADR (post-GO) |
+| OD-07 | Per-machine MSI acceptable if a service is required (T-01). **Decided 2026-12-06 (owner): yes**; per-machine also suits corporate deployment (Group Policy / AD) | — |
 | OD-08 | Numerical thresholds. **Decided 2026-12-05 (owner):** the budget in §5 is approved, and the owner accepts some overhead beyond it if a measurement needs it | — |
 | OD-09 | Phase 0 time box | Planning |
 | OD-10 | RDP disconnect/reconnect: does it end the monitoring session? | Post-GO session design |
