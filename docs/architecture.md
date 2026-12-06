@@ -23,7 +23,7 @@ through ADRs.
 
 ## Candidates (not approved)
 
-None for the Phase 1 detection core. The ETW binding is open in DEP-01 (ADR-0010 review).
+None for the Phase 1 detection core. The ETW binding is proposed in [ADR-0018](adr/0018-etw-binding.md) (DEP-01): own bindings on `windows-sys`, no `ferrisetw`, loss consumed from `RT_LostEvent` and the session counters.
 
 ## Data flow every candidate shares (conceptual, not a design)
 

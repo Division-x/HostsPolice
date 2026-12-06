@@ -53,7 +53,7 @@ out (Phases 2–5).
 | 4b | [FX-15](items/FX-15.md) | Forged DNS-Client events from a user process (security) | LAB-002 | Done (delivered; header-PID rule rejects 400/400) |
 | 5 | [CORE-02](items/CORE-02.md) | Replay corpus from the lab captures | — | In review (Division-x; 721 negatives, target needs FX-16) |
 | 5a | [FX-16](items/FX-16.md) | Event-level capture of the negative set for the replay corpus | LAB-003 | Ready |
-| 6 | [DEP-01](items/DEP-01.md) | ETW binding choice (ADR-0010 review) | — | In progress (Division-x) |
+| 6 | [DEP-01](items/DEP-01.md) | ETW binding choice (ADR-0010 review) | — | In review (Division-x; ADR-0018 own `windows-sys` bindings, awaits acceptance) |
 | 7 | [LAB-004](items/LAB-004.md) | Repeatable lab regression run per build and release | LAB-003 | Ready |
 | 7a | [LAB-006](items/LAB-006.md) | Per-change lab test battery (ADR-0017 rule 10) | LAB-003 | Ready |
 | 7b | [LAB-005](items/LAB-005.md) | Remove leftover profiles of earlier test identities | — | Done |
