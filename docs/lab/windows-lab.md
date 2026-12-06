@@ -103,7 +103,10 @@ $fs=[IO.File]::Open($lock,[IO.FileMode]::CreateNew,[IO.FileAccess]::Write); $w=[
 5. Never change the network adapter, firewall, SSH, the MCP task or the lab's config, or anything
    that could cut the agent off without a recovery path.
    Sole exception (owner, 2026-12-05): token rotation through `scripts/lab/winlab.sh rotate`.
-6. Restore, verify against the recorded initial state, then delete the lock. An expired lock may
+6. A procedure that creates an account, service or virtual account also removes its profile
+   (`Win32_UserProfile` … `Remove-CimInstance`) and checks it is gone; a profile still loaded
+   needs a reboot (LAB-005).
+7. Restore, verify against the recorded initial state, then delete the lock. An expired lock may
    be removed only after recording its content and confirming its owner's `hostspd-*` sessions and
    processes are gone.
 
@@ -114,6 +117,9 @@ $fs=[IO.File]::Open($lock,[IO.FileMode]::CreateNew,[IO.FileAccess]::Write); $w=[
 - **hosts restore:** back up to `<LAB_ROOT>\Backups\hostspd\<EXP>-<timestamp>.hosts` first; restore
   byte-exact, verify the SHA-256 against the baseline, flush the DNS cache.
 - **Reboot:** needs the owner's go-ahead and someone at the console (the MCP task waits for logon).
+  First run 2026-12-06 (LAB-005, `shutdown /r`): boot time changed and SSH answered afterwards.
+  A console session already existed then, so "SSH before logon" and the MCP check remain
+  LAB-001 work.
 - **SSH down:** only the physical console can recover. Ask the owner.
 
 ## 7. Known limitations
