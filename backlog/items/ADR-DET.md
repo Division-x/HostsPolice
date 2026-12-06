@@ -1,7 +1,7 @@
 # ADR-DET: Accept the detection ADRs with the measured evidence
 
-- **Status:** Ready (FX-13 done: binding rule in its README)
-- **Owner:** project owner (decision); any agent may draft
+- **Status:** In review (ADR-0004/0005/0006 rewritten; owner acceptance pending)
+- **Owner:** Division-x
 - **Type:** Decision
 
 ## Objective
@@ -23,6 +23,6 @@ FEAS-001 (FX-13 for ADR-0006)
 Updated ADRs and index.
 
 ## Acceptance criteria
-- [ ] S1/S2 named as the only `Confirmed` signals, with the per-build validation rule (ADR-0014).
-- [ ] Degrade-only rules listed as testable statements for CORE-01.
+- [x] S1/S2 named as the only `Confirmed` signals, with the per-build validation rule (ADR-0014).
+- [x] Degrade-only rules listed as testable statements for CORE-01.
 - [ ] Owner accepts each.
