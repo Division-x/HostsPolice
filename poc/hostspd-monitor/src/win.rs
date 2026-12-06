@@ -86,7 +86,7 @@ pub fn fatal(msg: &str, console: bool) {
 }
 
 /// `console`: print instead of tray. `for_secs`: console mode exits cleanly after that long.
-pub fn run(console: bool, for_secs: Option<u64>) -> Result<(), String> {
+pub fn run(console: bool, for_secs: Option<u64>) -> Result<String, String> {
     let (tx, rx) = sync_channel::<Input>(QUEUE);
     let counters = Arc::new(Counters::default());
     let trace = start_trace(tx, Arc::clone(&counters))?;
@@ -99,7 +99,7 @@ pub fn run(console: bool, for_secs: Option<u64>) -> Result<(), String> {
         tray_loop(nrx)
     };
     let _ = trace.stop();
-    eprintln!(
+    let counters = format!(
         "events_seen={} (identity from 3006: {}) dropped: queue_full={} unattributed={} ui_full={}",
         counters.seen.load(Ordering::Relaxed),
         counters.by_emitter.load(Ordering::Relaxed),
@@ -107,7 +107,7 @@ pub fn run(console: bool, for_secs: Option<u64>) -> Result<(), String> {
         counters.dropped_attribution.load(Ordering::Relaxed),
         counters.dropped_notes.load(Ordering::Relaxed)
     );
-    result
+    result.map(|()| counters)
 }
 
 fn session_of(pid: u32) -> Option<u32> {

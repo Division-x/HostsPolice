@@ -1,6 +1,6 @@
 # ADR-ARCH: Architecture ADR: process model and service identity
 
-- **Status:** Blocked (FX-12; OD-07)
+- **Status:** Ready (FX-12 done: LocalService works, restricted SID denied; OD-07 decided: per-machine MSI accepted)
 - **Owner:** project owner (decision); any agent may draft
 - **Type:** Decision
 
