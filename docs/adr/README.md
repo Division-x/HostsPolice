@@ -32,8 +32,8 @@ Rules:
 | [0004](0004-detection-evidence-model.md) | Evidence model: Confirmed / Inferred / Unknown | Proposed |
 | [0005](0005-candidate-detection-mechanism-etw.md) | Candidate detection source: ETW `Microsoft-Windows-DNS-Client` | Conditional (FX-01..FX-05, FX-08..FX-10) |
 | [0006](0006-user-attribution.md) | User and session attribution model | Conditional (FX-05, FX-06) |
-| [0007](0007-process-architecture.md) | Process architecture: undecided between A1/A2/A3 | Proposed; to be superseded by 0016 |
-| [0008](0008-windows-privileges.md) | Windows privilege model | Conditional; to be superseded by 0016 |
+| [0007](0007-process-architecture.md) | Process architecture: undecided between A1/A2/A3 | Superseded by 0016 |
+| [0008](0008-windows-privileges.md) | Windows privilege model | Superseded by 0016 |
 | [0009](0009-testing-strategy.md) | Testing strategy and honest reporting | Proposed |
 | [0010](0010-dependency-policy.md) | Dependency and supply-chain policy | Proposed |
 | [0011](0011-workspace-layout.md) | Workspace layout: platform-independent core, isolated FFI, PoC crates apart | Proposed |
@@ -41,4 +41,4 @@ Rules:
 | [0013](0013-release-and-update-security.md) | Release and update security | Proposed |
 | [0014](0014-supported-windows-builds.md) | Supported Windows builds and the validation matrix | Accepted (OD-06: 26H2 only) |
 | [0015](0015-feasibility-gates-budget.md) | Feasibility gates judged against the owner-approved OD-08 budget; evidence per release | **Accepted** (owner, 2026-12-05) |
-| [0016](0016-process-architecture-and-service-identity.md) | A3: LocalService detector service (unrestricted SID, one privilege) + per-session agent + per-operation elevated writer | Proposed (FX-14, forged-event test, owner) |
+| [0016](0016-process-architecture-and-service-identity.md) | A3: LocalService detector service (unrestricted SID, one privilege) + per-session agent + per-operation elevated writer | **Accepted** (owner, 2026-12-06; FX-14 open) |
