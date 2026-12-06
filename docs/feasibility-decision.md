@@ -17,13 +17,13 @@ On the supported matrix, which is Windows 11 26H2 only (OD-06, ADR-0014; tested 
 - a non-admin consumer works;
 - resolution never failed, even when the monitor was killed.
 
-Every metric of the owner-approved OD-08 budget measured so far is met ([FX-11](../experiments/FX-11/README.md)).
+Every metric of the owner-approved OD-08 budget is met, including the 24 h soak ([FX-11](../experiments/FX-11/README.md)).
 
 A working PoC monitor exists: [`poc/hostspd-monitor`](../poc/hostspd-monitor/README.md).
 
-**Formal ADR-0015 outcome: INDETERMINATE until two points close:**
-1. **24 h soak** (FX-11): running; the last OD-08 metric.
-2. **Owner approval** of this record.
+**Formal ADR-0015 outcome: GO on the evidence; it becomes final with the owner's approval of
+this record.** The 24 h soak (FX-11) is done: memory and handles flat, the monitor alive
+throughout, 0 failed resolutions, 85,620/85,620 hosts lookups `Confirmed`.
 
 X-21 is resolved by [ADR-0015](adr/0015-feasibility-gates-budget.md): interference is judged
 against the OD-08 budget, which FX-08/FX-11 meet. Evidence on 26300.9974 is reproduced across
@@ -35,7 +35,7 @@ independent runs (FX-02 run 2, POC-01, FX-11 runs 1–2) against the LAB-003 gro
 |---|---|---|---|
 | **GATE-001** provenance (R-01, R-02) | **Passes** for dual-family (AF_UNSPEC) and bypass-cache requests: S1/S2 `Confirmed` 642/642 hosts and collision trials (FX-02) and 550/550 end to end (FX-11); **0 false `Confirmed` in 721 (FX-02) + 2,062 end-to-end negatives with 550 collisions (FX-11)**. Real clients: ping, Python `getaddrinfo`, Node, Edge, Chrome, Firefox, PowerShell all AF_UNSPEC → `Confirmed`. Passive sample: 36/36 requests dual-family | [FX-02](../experiments/FX-02/README.md), [FX-04](../experiments/FX-04/README.md), [FX-09](../experiments/FX-09/README.md), [FX-11](../experiments/FX-11/README.md), [POC-01](../experiments/POC-01/README.md) | Single-family requests (curl, `ping -4`, `gethostbyname`, `DnsQuery` defaults) can only be `Inferred`. Chrome with secure DoH resolves hosts itself: invisible (false negative). Signals are undocumented, accepted by OD-01 with sufficient evidence |
 | **GATE-002** attribution (R-03) | **Passes.** Requester user and session come from ETW extended data (SID, TS_ID) on event 3006, which the requester's own process writes; `ClientPID` binds it to the decisive 3018. 7 identities (other users, other session, SYSTEM, same user elevated/limited) against 2 monitor identities: **0 leaks**, full recall | [FX-06](../experiments/FX-06/README.md) | PID reuse between 3006 and 3018 is possible in theory (millisecond window); Process Start Key not used. RDP / two interactive desktops not testable on Home |
-| **GATE-003** passivity (R-04, R-05, R-07) | **Passes within the OD-08 budget.** 0 failed resolutions in ~1.4 M; killing the monitor mid-burst has no effect; no DNS-Client activity from the monitor; 100 % recall and 0 loss at 1,000 resolutions/s; +15–35 µs p50 (budget ≤ 50); idle CPU ≈ 0.11 %; working set 9–12.6 MB (budget 15); P95 detection-to-report 65 ms (budget 500). Under saturation, losses are counted and the class only degrades | [FX-08](../experiments/FX-08/README.md), [FX-11](../experiments/FX-11/README.md), [POC-01](../experiments/POC-01/README.md) | Soak running; power/battery not measured |
+| **GATE-003** passivity (R-04, R-05, R-07) | **Passes within the OD-08 budget.** 0 failed resolutions in ~1.4 M; killing the monitor mid-burst has no effect; no DNS-Client activity from the monitor; 100 % recall and 0 loss at 1,000 resolutions/s; +15–35 µs p50 (budget ≤ 50); idle CPU ≈ 0.11 %; working set 9–12.6 MB (budget 15); P95 detection-to-report 65 ms (budget 500). Under saturation, losses are counted and the class only degrades | [FX-08](../experiments/FX-08/README.md), [FX-11](../experiments/FX-11/README.md), [POC-01](../experiments/POC-01/README.md) | Power/battery not measured |
 | **GATE-004** security (R-08, R-09) | **Passes on feasibility.** Consumption needs elevated admin, a service account or **Performance Log Users**; a non-admin PLU monitor worked end to end. History is memory-only | [FX-07](../experiments/FX-07/README.md), [FX-06](../experiments/FX-06/README.md) | PLU grants control of ETW sessions in general (broader than needed). The PLU vs LocalService broker choice belongs to ADR-0007/0008 (post-GO) |
 | **GATE-005** platform (P-03, R-06) | **Passes.** The matrix is Windows 11 26H2 x64 only (OD-06, ADR-0014), validated on 26300.9974; IPv4 and IPv6 both work | [FX-02](../experiments/FX-02/README.md), [ADR-0014](adr/0014-supported-windows-builds.md) | New UBRs: rerun the FX-02 capture; until then `Inferred` at most |
 
@@ -57,8 +57,7 @@ hosts answer and a warm DNS-cache answer.
   secure DoH, `nslookup`).
 
 ## Next steps
-1. FX-11: finish the 24 h soak, then record its results here.
-2. Owner: approve or reject this record, and confirm that the FX-02/FX-04/FX-11 protocol is
+1. Owner: approve or reject this record, and confirm that the FX-02/FX-04/FX-11 protocol is
    "sufficient evidence" for OD-01.
-3. Post-GO: ADR-0007/0008 (PLU vs LocalService broker), ADR-0006 (attribution via 3006
+2. Post-GO: ADR-0007/0008 (PLU vs LocalService broker), ADR-0006 (attribution via 3006
    extended data, Process Start Key).
