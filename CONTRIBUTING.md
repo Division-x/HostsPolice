@@ -72,8 +72,21 @@ When item B needs item A's changes before A is merged:
    that branch into the one above it, and so on to the top, **in the same session**. No
    rebases and no force-pushes on a stack with open PRs. A branch whose tip is not contained in
    the branch above it breaks step 3.
-5. Keep stacks short. If an item does not depend on the one below it, branch it from
-   `origin/dev` instead.
+5. **One author, one stack.** While you have an open PR, branch your next item from it, even if
+   the items are independent. Almost every item edits the same shared indexes:
+   `backlog/README.md`, `docs/adr/README.md`, `docs/architecture.md` and
+   `docs/research/evidence-matrix.md`. Two PRs branched from `dev` side by side conflict as soon
+   as one is squashed, and the script cannot merge them (GOV-04). Branch from `origin/dev` only
+   when you have no open PR.
+6. **Before handing PRs over**, and again after any of them changes or `dev` moves, run
+   `scripts/git/merge-stack.sh --check <PR> <PR> …` with all your open PRs, bottom-up. It
+   checks that they form one chain, that each branch contains the one below it, and that the
+   bottom one merges into `dev` without conflicts. It changes nothing. If it fails, fix it:
+   - merge `origin/dev` into the bottom branch and resolve;
+   - carry the result up by merging each branch into the one above;
+   - retarget a stray PR onto the top of the stack.
+
+   Then hand over the exact command that passed. Never hand over PRs that fail the check.
 
 **If work has already piled up on one branch** (several items, one branch):
 - **Do not open one PR.**

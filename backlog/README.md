@@ -31,6 +31,7 @@ everything is arranged to reach it as early as possible.
 | 16 | [GOV-01](items/GOV-01.md) | Document stacked PRs for dependent items | — | Done |
 | 17 | [GOV-02](items/GOV-02.md) | No third-party project names in the public repository | — | Done (repository recreated 2026-12-05) |
 | 18 | [GOV-03](items/GOV-03.md) | Lab gate for desktop changes and external PRs (ADR-0009) | — | In review |
+| 19 | [GOV-04](items/GOV-04.md) | One stack per author; merge-stack preflight | — | In review |
 
 \* FX-02 may run its hosts-only/NXDOMAIN scenarios before LAB-003. DNS-side scenarios need LAB-003.
 

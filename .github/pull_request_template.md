@@ -26,6 +26,7 @@
 
 - [ ] Branch is `<ITEM-ID>-<slug>` from current `dev`; only this item's changes.
 - [ ] Agrees with `AGENTS.md`, `docs/requirements.md` and Accepted ADRs (or proposes a new ADR).
+- [ ] Stack: this PR targets `dev` or the author's previous open PR. `scripts/git/merge-stack.sh --check <all open PRs, bottom-up>` passed (CONTRIBUTING, GOV-04).
 - [ ] No new dependency, or ADR-0010 justification included.
 - [ ] Evidence matrix / contradictions / docs / agent map updated where affected.
 - [ ] Lab: lock released, state restored and verified (or N/A).
