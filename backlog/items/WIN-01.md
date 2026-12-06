@@ -1,6 +1,6 @@
 # WIN-01: Windows ETW crate: session, decoding, identity
 
-- **Status:** Blocked (DEP-01, ADR-DET)
+- **Status:** Blocked (DEP-01; ADR-DET done)
 - **Owner:** —
 - **Type:** Product (Phase 1)
 

@@ -1,6 +1,8 @@
 # Architecture
 
-**Status: undecided.** Feasibility is GO ([FEAS-001](feasibility-decision.md), 2026-12-06). No product architecture is approved yet: it comes through Phase 1 ADRs.
+**Status: Phase 1 detection core decided** (ADR-0004, ADR-0005, ADR-0006, ADR-0016 accepted
+2026-12-06). Feasibility is GO ([FEAS-001](feasibility-decision.md), 2026-12-06). Everything the
+user sees comes in later phases, through their own ADRs.
 This document says what is fixed, what is a candidate, and what is unknown. It changes only
 through ADRs.
 
@@ -10,15 +12,18 @@ through ADRs.
 - Feasibility gates decide whether anything gets built (ADR-0015).
 - Passive monitoring only: nothing on the resolution path, no queries (R-04, R-05, R-07).
 
+| Concern | Decision | ADR | Evidence |
+|---|---|---|---|
+| Detection source | Real-time ETW consumer of `Microsoft-Windows-DNS-Client`, TDH decoding, Dnscache provenance | 0005 (Accepted) | FX-01, FX-02, FX-04, FX-08, FX-09, FX-11, FX-15 |
+| Evidence model | Confirmed (S1/S2) / Inferred / Unknown, per address, degrade-only | 0004 (Accepted) | FX-02, FX-04, FX-11, OD-01 |
+| Attribution | 3006 extended data (SID, TS session); bind by PID + name + type, keyed by Process Start Key; one user+session | 0006 (Accepted) | FX-06, FX-13, FX-15 |
+| Processes | **A3**: LocalService detector service + per-session agent + per-operation elevated writer (A1/A2 need Performance Log Users, FX-07) | 0016 (Accepted) | FX-12, FX-14 |
+| Privileges | LocalService, unrestricted service SID, `SeChangeNotifyPrivilege` only (restricted SID denied, FX-12) | 0016 (Accepted) | FX-12 |
+
 ## Candidates (not approved)
 
 | Concern | Candidate | ADR | Settled by |
 |---|---|---|---|
-| Detection source | Real-time ETW consumer of `Microsoft-Windows-DNS-Client`, TDH decoding, Dnscache provenance | 0005 (Proposed, awaiting owner acceptance) | FX-01, FX-02, FX-04, FX-08, FX-09, FX-11, FX-15 |
-| Evidence model | Confirmed (S1/S2) / Inferred / Unknown, per address, degrade-only | 0004 (Proposed, awaiting owner acceptance) | FX-02, FX-04, FX-11, OD-01 |
-| Attribution | 3006 extended data (SID, TS session); bind by PID + name + type, keyed by Process Start Key; one user+session | 0006 (Proposed, awaiting owner acceptance) | FX-06, FX-13, FX-15 |
-| Processes | **A3**: LocalService detector service + per-session agent + per-operation elevated writer (A1/A2 need Performance Log Users, FX-07) | 0016 (Accepted) | FX-12, FX-14 |
-| Privileges | LocalService, unrestricted service SID, `SeChangeNotifyPrivilege` only (restricted SID denied, FX-12) | 0016 (Accepted) | FX-12 |
 | Crates | Platform-independent core + one FFI crate, after GO; `poc-*` crates apart | 0011 (Proposed) | post-GO |
 
 ## Data flow every candidate shares (conceptual, not a design)

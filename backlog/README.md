@@ -54,10 +54,10 @@ out (Phases 2–5).
 | 7 | [LAB-004](items/LAB-004.md) | Repeatable lab regression run per build and release | LAB-003 | Ready |
 | 7a | [LAB-006](items/LAB-006.md) | Per-change lab test battery (ADR-0009 rule 10) | LAB-003 | Ready |
 | 7b | [LAB-005](items/LAB-005.md) | Remove leftover profiles of earlier test identities | — | Ready |
-| 8 | [ADR-DET](items/ADR-DET.md) | Accept ADR-0004/0005/0006 with the measured evidence | FEAS-001, FX-13 (done) | In review: owner acceptance |
+| 8 | [ADR-DET](items/ADR-DET.md) | Accept ADR-0004/0005/0006 with the measured evidence | FEAS-001, FX-13 (done) | Done (ADR-0004/0005/0006 Accepted) |
 | 9 | [ADR-ARCH](items/ADR-ARCH.md) | Architecture ADR: process model and service identity | FX-12, OD-07 (decided) | Done (ADR-0016 Accepted) |
-| 10 | [CORE-01](items/CORE-01.md) | Platform-independent detection core crate | ADR-DET | Blocked |
-| 11 | [WIN-01](items/WIN-01.md) | Windows ETW crate | DEP-01, ADR-DET | Blocked |
+| 10 | [CORE-01](items/CORE-01.md) | Platform-independent detection core crate | ADR-DET (done), ADR-0011 | Blocked (ADR-0011) |
+| 11 | [WIN-01](items/WIN-01.md) | Windows ETW crate | DEP-01, ADR-DET (done) | Blocked (DEP-01) |
 | 12 | [SVC-01](items/SVC-01.md) | Headless detector service | ADR-ARCH, CORE-01, WIN-01, FX-14 (done) | Blocked |
 
 **Phase 1 exit:** SVC-01 under the chosen identity passes the LAB-004 run (OD-08 budget, 24 h

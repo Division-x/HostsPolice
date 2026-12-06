@@ -1,6 +1,6 @@
 # ADR-0005: Detection source: real-time ETW `Microsoft-Windows-DNS-Client`
 
-- **Status:** Proposed (validation met; awaiting owner acceptance, ADR-DET)
+- **Status:** Accepted (owner, 2026-12-06)
 - **Date:** 2026-12-04, rewritten with lab evidence 2026-12-06
 - **Decision owner:** project owner
 - **Related requirements:** R-01, R-04, R-05, R-06, R-07, P-03
