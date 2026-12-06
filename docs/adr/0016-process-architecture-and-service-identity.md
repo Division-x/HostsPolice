@@ -1,11 +1,11 @@
 # ADR-0016: Process architecture and service identity
 
-- **Status:** Proposed
+- **Status:** Accepted (owner, 2026-12-06; validation item 2, FX-14, still open: its results go into SVC-01 and may reopen this ADR)
 - **Date:** 2026-12-06
 - **Decision owner:** project owner
 - **Related requirements:** R-03, R-04, R-05, R-07, R-08, R-09, F-21, F-41, F-42, F-43
 - **Related experiments / work items:** FX-06, FX-07, FX-08, FX-12, FX-14, FX-15, ADR-ARCH, OD-07
-- **Supersedes:** ADR-0007 and ADR-0008, once Accepted
+- **Supersedes:** ADR-0007 and ADR-0008
 - **Superseded by:** —
 
 ## Context
@@ -116,7 +116,7 @@ Performance Log Users.
 3. A negative lab test: a process that registers the DNS-Client GUID and writes forged 3018
    events gets no `Confirmed` through the detector: done in the PoC
    ([FX-15](../../experiments/FX-15/README.md)); WIN-01 repeats it in its acceptance tests.
-4. Owner acceptance.
+4. Owner acceptance: given 2026-12-06.
 
 ## Conditions for reconsideration
 - A Windows build where LocalService is denied or a restricted SID is allowed.

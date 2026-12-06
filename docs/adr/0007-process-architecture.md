@@ -1,12 +1,12 @@
 # ADR-0007: Process architecture
 
-- **Status:** Proposed (undecided; blocked on FX-07 and GATE-001)
+- **Status:** Superseded by ADR-0016 (2026-12-06)
 - **Date:** 2026-12-04
 - **Decision owner:** project owner
 - **Related requirements:** R-07, R-09, F-41, F-42, F-43
 - **Related experiments / work items:** FX-07, FX-06, FX-08
 - **Supersedes:** —
-- **Superseded by:** —
+- **Superseded by:** [ADR-0016](0016-process-architecture-and-service-identity.md)
 
 ## Context
 The reports disagree (X-03). A service implies a per-machine MSI (T-01).
