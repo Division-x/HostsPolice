@@ -1,7 +1,7 @@
 # SVC-01: Headless detector service
 
-- **Status:** Blocked (ADR-ARCH, CORE-01, WIN-01)
-- **Owner:** —
+- **Status:** In progress (stacked on WIN-01, #25)
+- **Owner:** Division-x
 - **Type:** Product (Phase 1)
 
 ## Objective
