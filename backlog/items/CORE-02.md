@@ -1,6 +1,6 @@
 # CORE-02: Replay corpus from the lab captures
 
-- **Status:** In review (criterion 1 short of negatives: FX-16)
+- **Status:** Blocked (corpus and replay merged with #21; criterion 1 waits for FX-16)
 - **Owner:** Division-x
 - **Type:** Test infrastructure
 
