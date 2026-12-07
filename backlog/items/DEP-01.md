@@ -1,7 +1,7 @@
 # DEP-01: ETW binding choice: ferrisetw or own bindings on windows-sys
 
-- **Status:** Ready
-- **Owner:** —
+- **Status:** Done (ADR-0018 accepted by the owner, 2026-12-07)
+- **Owner:** Division-x
 - **Type:** Decision + measurement
 
 ## Objective
@@ -23,5 +23,13 @@ Compare: unsafe surface, transitive crates, maintenance, license, TDH and extend
 Short ADR (or ADR-0010 addendum if still Proposed).
 
 ## Acceptance criteria
-- [ ] Choice recorded with the ADR-0010 checklist.
-- [ ] Version pinned; Dependabot policy for it stated.
+- [x] Choice recorded with the ADR-0010 checklist:
+      [ADR-0018](../../docs/adr/0018-etw-binding.md) (Accepted), own bindings on `windows-sys`.
+      Measured in the lab: [experiments/DEP-01](../../experiments/DEP-01/README.md). With
+      `ferrisetw` 1.2.0, real-time loss (about 600,000 events) reached the callback as 0
+      records; own bindings saw 3–5 `RT_LostEvent` records and the kernel counters. Also
+      compared: 34 against 2 transitive crates, last release 2024-06, and no API for the
+      counters.
+- [x] Version pinned; Dependabot policy for it stated: `windows-sys = "=0.59.0"`. Updates are
+      Windows-facing changes, so they need the lab battery and human review and are never
+      auto-merged; a 0.x → 0.y jump is its own PR with the loss probe re-run.

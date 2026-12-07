@@ -9,6 +9,7 @@
 //! `--dump --for <secs>`: FX-13/FX-14 only; print raw binding fields of DNS-Client events (TSV).
 //! With `--service`, `--dump --log <file>` appends the TSV to `<file>` instead (FX-14).
 //! `--forge <victim_pid> <count> [name]`: FX-15 only; write forged DNS-Client 3018 events (attacker model).
+//! `--loss-probe <raw|ferris|ferris-lost> <secs> <spin_us>`: DEP-01 only; is real-time ETW loss visible?
 #![cfg_attr(windows, windows_subsystem = "windows")]
 
 mod classify;
@@ -16,6 +17,8 @@ mod classify;
 mod dump;
 #[cfg(windows)]
 mod forge;
+#[cfg(windows)]
+mod lossprobe;
 #[cfg(windows)]
 mod svc;
 #[cfg(windows)]
@@ -28,6 +31,18 @@ fn main() {
         .iter()
         .position(|a| a == "--for")
         .and_then(|i| args.get(i + 1)?.parse().ok());
+    if let Some(i) = args.iter().position(|a| a == "--loss-probe") {
+        let num = |k: usize| args.get(i + k).and_then(|s| s.parse::<u64>().ok());
+        let (Some(mode), Some(secs), Some(spin)) = (args.get(i + 1), num(2), num(3)) else {
+            eprintln!("usage: --loss-probe <raw|ferris|ferris-lost> <secs> <spin_us>");
+            std::process::exit(2);
+        };
+        if let Err(e) = lossprobe::run(mode, secs, spin) {
+            eprintln!("hostspd PoC: {e}");
+            std::process::exit(1);
+        }
+        return;
+    }
     if let Some(i) = args.iter().position(|a| a == "--forge") {
         let num = |k: usize| args.get(i + k).and_then(|s| s.parse::<u32>().ok());
         let (Some(victim), Some(count)) = (num(1), num(2)) else {

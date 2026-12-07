@@ -41,5 +41,6 @@ Rules:
 | [0013](0013-release-and-update-security.md) | Release and update security | Proposed |
 | [0014](0014-supported-windows-builds.md) | Supported Windows builds and the validation matrix | Accepted (OD-06: 26H2 only) |
 | [0015](0015-feasibility-gates-budget.md) | Feasibility gates judged against the owner-approved OD-08 budget; evidence per release | **Accepted** (owner, 2026-12-05) |
-| [0017](0017-testing-strategy-battery-scope.md) | Testing strategy (supersedes 0009): lab battery only for Windows-facing changes, decided by `scripts/check_platform_independent.py` | **Accepted** (owner, 2026-12-07) |
 | [0016](0016-process-architecture-and-service-identity.md) | A3: LocalService detector service (unrestricted SID, one privilege) + per-session agent + per-operation elevated writer | **Accepted** (owner, 2026-12-06; FX-14 done, results in SVC-01) |
+| [0017](0017-testing-strategy-battery-scope.md) | Testing strategy (supersedes 0009): lab battery only for Windows-facing changes, decided by `scripts/check_platform_independent.py` | **Accepted** (owner, 2026-12-07) |
+| [0018](0018-etw-binding.md) | ETW binding: own bindings on `windows-sys` 0.59.0, loss from `RT_LostEvent` + session counters; no `ferrisetw` | **Accepted** (owner, 2026-12-07) |
