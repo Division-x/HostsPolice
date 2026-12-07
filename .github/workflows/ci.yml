@@ -49,6 +49,8 @@ jobs:
         run: sha256sum -c inputs.sha256
       - name: Relative links in Markdown resolve
         run: python3 scripts/check_doc_links.py
+      - name: Replay corpus matches its sources
+        run: python3 -I testing/corpus/build.py --check
 
   build-test-windows-server:
     name: Windows Server · build and tests (not desktop validation)
