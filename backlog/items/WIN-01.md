@@ -1,6 +1,6 @@
 # WIN-01: Windows ETW crate: session, decoding, identity
 
-- **Status:** In review
+- **Status:** Done
 - **Owner:** Division-x
 - **Type:** Product (Phase 1)
 
