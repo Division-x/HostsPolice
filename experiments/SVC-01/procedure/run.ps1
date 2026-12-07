@@ -47,7 +47,7 @@ if ($before.hosts -ne $baseline -or $before.service -or $before.user) { "not at 
 
 Add-Type -TypeDefinition @'
 using System; using System.Runtime.InteropServices;
-public static class R {
+public static class Svc01R {
   [StructLayout(LayoutKind.Sequential, CharSet=CharSet.Unicode)] struct AI { public int flags, family, socktype, protocol; public IntPtr addrlen; public string canon; public IntPtr addr, next; }
   [DllImport("ws2_32.dll", CharSet=CharSet.Unicode)] static extern int GetAddrInfoW(string n, string s, ref AI h, out IntPtr r);
   [DllImport("ws2_32.dll")] static extern void FreeAddrInfoW(IntPtr p);
@@ -65,7 +65,7 @@ function WaitSvc($state, $notPid = 0) {
   $s
 }
 function Burst($name, $tag, $n = 20) {
-  foreach ($i in 1..$n) { "$(Ms)`t$tag`t$name`t$([R]::Gai($name))" | Add-Content "$Out\bursts.tsv"; Start-Sleep -Milliseconds 200 }
+  foreach ($i in 1..$n) { "$(Ms)`t$tag`t$name`t$([Svc01R]::Gai($name))" | Add-Content "$Out\bursts.tsv"; Start-Sleep -Milliseconds 200 }
 }
 function AddHosts($lines) {
   [IO.File]::WriteAllText($hosts, [IO.File]::ReadAllText($backup) + "`r`n# hostspd SVC-01`r`n" + ($lines -join "`r`n") + "`r`n", [Text.Encoding]::ASCII)
@@ -84,9 +84,11 @@ try {
   $ssid = (New-Object Security.Principal.NTAccount("NT SERVICE\$svc")).Translate([Security.Principal.SecurityIdentifier]).Value
   icacls $bin /grant "*${ssid}:(OI)(CI)RX" | Out-Null
   icacls "$Out\svc" /grant "*${ssid}:(OI)(CI)M" | Out-Null
-  @((sc.exe qc $svc), (sc.exe qsidtype $svc), (sc.exe qprivs $svc), (sc.exe qfailure $svc)) | ForEach-Object { $_ } |
-    Where-Object { $_ -match 'TYPE|START_TYPE|SERVICE_START_NAME|SERVICE_SID_TYPE|PRIVILEGES|SeChange|RESET|RESTART|FAILURE' } |
-    ForEach-Object { $_.Trim() } | Set-Content "$Out\svc\config.txt"
+  # From the registry: sc.exe output is localized.
+  $k = Get-ItemProperty "HKLM:\SYSTEM\CurrentControlSet\Services\$svc"
+  [ordered]@{ account = $k.ObjectName; start = $k.Start; type = $k.Type; sid_type = $k.ServiceSidType
+    required_privileges = ($k.RequiredPrivileges -join ','); failure_actions = [bool]$k.FailureActions
+    failure_on_nonzero_exit = $k.FailureActionsOnNonCrashFailures } | ConvertTo-Json -Compress | Set-Content "$Out\svc\config.txt"
   Mark 'start'; sc.exe start $svc | Out-Null
   $s = WaitSvc 'Running'; $pid0 = $s.ProcessId; Mark "running pid=$pid0"; Start-Sleep 3
 
