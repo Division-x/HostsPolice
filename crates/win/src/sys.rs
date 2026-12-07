@@ -165,6 +165,9 @@ impl Session {
             // One buffer set for all CPUs, as in every lab measurement (POC-01, FX-02..FX-15):
             // events arrive in logging order, so a 3006 precedes its 3018 (ADR-0006), and each
             // flush delivers them. Per-CPU buffering doubled the latency in the WIN-01 run.
+            // Trade-off: one buffer set saturates sooner under a flood than per-CPU sets. Any
+            // process can flood DNS-Client anyway (FX-15), and loss is never silent: it becomes
+            // `Event::Lost` and degrades (ADR-0004). Surfacing it to the user is SVC-01's.
             p.LogFileMode = EVENT_TRACE_REAL_TIME_MODE
                 | EVENT_TRACE_NO_PER_PROCESSOR_BUFFERING
                 | USE_MS_FLUSH_TIMER;
