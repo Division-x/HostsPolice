@@ -33,6 +33,7 @@ everything is arranged to reach it as early as possible.
 | 18 | [GOV-03](items/GOV-03.md) | Lab gate for desktop changes and external PRs (ADR-0009) | — | Done |
 | 19 | [GOV-04](items/GOV-04.md) | One stack per author; merge-stack preflight | — | Done |
 | 20 | [GOV-05](items/GOV-05.md) | Record owner acceptance of ADR-0002, 0010, 0011, 0012 | — | Done |
+| 21 | [GOV-06](items/GOV-06.md) | Scope the lab battery to Windows-facing changes (ADR-0017) | — | Done (ADR-0017 accepted 2026-12-07) |
 
 \* FX-02 may run its hosts-only/NXDOMAIN scenarios before LAB-003. DNS-side scenarios need LAB-003.
 
@@ -54,7 +55,7 @@ out (Phases 2–5).
 | 5a | [FX-16](items/FX-16.md) | Event-level capture of the negative set for the replay corpus | LAB-003 | Ready |
 | 6 | [DEP-01](items/DEP-01.md) | ETW binding choice (ADR-0010 review) | — | Ready |
 | 7 | [LAB-004](items/LAB-004.md) | Repeatable lab regression run per build and release | LAB-003 | Ready |
-| 7a | [LAB-006](items/LAB-006.md) | Per-change lab test battery (ADR-0009 rule 10) | LAB-003 | Ready |
+| 7a | [LAB-006](items/LAB-006.md) | Per-change lab test battery (ADR-0017 rule 10) | LAB-003 | Ready |
 | 7b | [LAB-005](items/LAB-005.md) | Remove leftover profiles of earlier test identities | — | Done |
 | 8 | [ADR-DET](items/ADR-DET.md) | Accept ADR-0004/0005/0006 with the measured evidence | FEAS-001, FX-13 (done) | Done (ADR-0004/0005/0006 Accepted) |
 | 9 | [ADR-ARCH](items/ADR-ARCH.md) | Architecture ADR: process model and service identity | FX-12, OD-07 (decided) | Done (ADR-0016 Accepted) |
