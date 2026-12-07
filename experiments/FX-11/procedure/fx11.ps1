@@ -10,7 +10,7 @@
 param([Parameter(Mandatory)][string]$Out, [int]$NoHosts = 400, [int]$Toggle = 150, [int]$PlainReps = 63, [int]$PosReps = 100, [int]$IdleSec = 600,
       # WIN-01: the monitor binary and its ETW session (defaults: the PoC, as in runs 1-2).
       [string]$Exe = 'C:\AgentLab\Workspace\hostspd\POC-01\src\target\release\poc-hostspd-monitor.exe',
-      [string]$Session = 'hostspd-poc')
+      [string]$Session = 'hostspd-poc', [string[]]$ExtraArgs = @())
 $ErrorActionPreference = 'Stop'
 $hosts = 'C:\Windows\System32\drivers\etc\hosts'
 $backup = 'C:\AgentLab\Backups\hostspd\FX-02-baseline.hosts'
@@ -52,7 +52,7 @@ $apis = [ordered]@{
 $mon = $null
 try {
   SetHosts $false; Start-Sleep 2; ipconfig /flushdns | Out-Null
-  $mon = Start-Process $exe -ArgumentList '--console', '--for', '7200' -RedirectStandardOutput "$Out\monitor.out" -RedirectStandardError "$Out\monitor.err" -PassThru -WindowStyle Hidden
+  $mon = Start-Process $exe -ArgumentList (@('--console', '--for', '7200') + $ExtraArgs) -RedirectStandardOutput "$Out\monitor.out" -RedirectStandardError "$Out\monitor.err" -PassThru -WindowStyle Hidden
   Start-Sleep 3
   # N-nohosts: same name + same IP answered by DNS while hosts has it
   for ($i = 0; $i -lt $NoHosts; $i++) {

@@ -67,7 +67,7 @@ mod harness {
             .position(|a| a == "--trace")
             .and_then(|i| args.get(i + 1))
             .and_then(|p| std::fs::File::create(p).ok())
-            .map(std::io::BufWriter::new);
+            .map(std::io::LineWriter::new); // survives Stop-Process (FX-11)
         let mut session = match Session::start(&Config::default()) {
             Ok(s) => s,
             Err(e) => {
@@ -83,6 +83,7 @@ mod harness {
         let start = Instant::now();
         let end = start + Duration::from_secs(secs);
         let mut next_hosts = start + Duration::from_secs(1);
+        let mut next_counters = start + Duration::from_secs(10);
         let mut out = std::io::stdout().lock();
         while Instant::now() < end {
             let now = start.elapsed().as_millis() as u64;
@@ -142,6 +143,11 @@ mod harness {
                     d.pid
                 );
                 let _ = out.flush();
+            }
+            if Instant::now() >= next_counters {
+                // Every 10 s: FX-11 ends the harness with Stop-Process, so the final line is lost.
+                next_counters = Instant::now() + Duration::from_secs(10);
+                eprintln!("{now} {:?} {:?}", session.counters(), detector.counters());
             }
             if Instant::now() >= next_hosts {
                 next_hosts = Instant::now() + Duration::from_secs(1);
