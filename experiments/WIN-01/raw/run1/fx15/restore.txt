@@ -1,0 +1,1 @@
+user_left=False profile_left=False task_left=False etw_sessions=0 hosts_restored=True root_left=False

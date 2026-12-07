@@ -2,7 +2,7 @@
 # See docs/architecture.md and ADR-0011 before adding a member.
 [workspace]
 resolver = "3"
-members = ["crates/core", "poc/hostspd-monitor"]
+members = ["crates/core", "crates/win", "poc/hostspd-monitor"]
 
 [workspace.package]
 version = "0.0.0"
