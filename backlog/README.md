@@ -52,8 +52,8 @@ out (Phases 2–5).
 | 3 | [FX-13](items/FX-13.md) | Requester binding without PID reuse (Process Start Key) | — | Done (0 misbindings; start key on 3006) |
 | 4 | [FX-14](items/FX-14.md) | Detector lifecycle: sleep, Modern Standby, user switching | LAB-002 (test account) | Done (survives all transitions, 0 lost; Dnscache PID changes; clock jumps on hibernation) |
 | 4b | [FX-15](items/FX-15.md) | Forged DNS-Client events from a user process (security) | LAB-002 | Done (delivered; header-PID rule rejects 400/400) |
-| 5 | [CORE-02](items/CORE-02.md) | Replay corpus from the lab captures | — | Blocked (Division-x; corpus and replay merged, 721 negatives: criterion 1 needs FX-16) |
-| 5a | [FX-16](items/FX-16.md) | Event-level capture of the negative set for the replay corpus | LAB-003 | In progress (Division-x) |
+| 5 | [CORE-02](items/CORE-02.md) | Replay corpus from the lab captures | — | In review (Division-x; with FX-16: 2,783 negatives, 0 false `Confirmed`) |
+| 5a | [FX-16](items/FX-16.md) | Event-level capture of the negative set for the replay corpus | LAB-003 | In review (Division-x) |
 | 6 | [DEP-01](items/DEP-01.md) | ETW binding choice (ADR-0010 review) | — | Done (ADR-0018 accepted 2026-12-07: own `windows-sys` bindings) |
 | 7 | [LAB-004](items/LAB-004.md) | Repeatable lab regression run per build and release | LAB-003 | Ready |
 | 7a | [LAB-006](items/LAB-006.md) | Per-change lab test battery (ADR-0017 rule 10) | LAB-003 | Done (#24; `testing/lab/battery.ps1`, `winlab.sh battery`) |

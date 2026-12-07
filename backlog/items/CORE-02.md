@@ -1,6 +1,6 @@
 # CORE-02: Replay corpus from the lab captures
 
-- **Status:** Blocked (corpus and replay merged with #21; criterion 1 waits for FX-16)
+- **Status:** In review (corpus and replay merged with #21; criterion 1 met with FX-16)
 - **Owner:** Division-x
 - **Type:** Test infrastructure
 
@@ -23,11 +23,8 @@ Synthetic names only; no SIDs or user names (replace with placeholders). Format 
 `testing/corpus/` (or as ADR-0009 says) plus a loader.
 
 ## Acceptance criteria
-- [ ] ≥ 2,000 negatives incl. ≥ 500 collisions and ≥ 500 positives, labelled. **Partly met:**
-      997 positives (FX-02 run 2, FX-09 run 5), including 364 collisions where hosts won. Only
-      721 negatives and no collision negative: the lab captures with complete events hold no
-      more. FX-11's negatives were scored from the monitor's output, without exported events.
-      The rest is [FX-16](FX-16.md).
+- [x] ≥ 2,000 negatives incl. ≥ 500 collisions and ≥ 500 positives, labelled: 2,783 negatives
+      (550 collisions) and 1,547 positives, with FX-16 run 1.
 - [x] Checksums recorded; provenance (experiment, build) per file: `# source`, `# stimuli`,
       `# build` headers and `testing/corpus/SHA256SUMS`; `build.py --check` in CI.
 

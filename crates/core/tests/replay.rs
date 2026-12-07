@@ -10,7 +10,7 @@ use hostspd_core::{
 use std::fs;
 use std::path::PathBuf;
 
-const CORPUS: [&str; 2] = ["fx02-run2", "fx09-run5"];
+const CORPUS: [&str; 3] = ["fx02-run2", "fx09-run5", "fx16-run1"];
 
 /// Errors carry the offending file or row; the tests fail with them.
 type Res<T> = Result<T, String>;
@@ -47,6 +47,8 @@ enum Row {
     Event(Event),
     /// One `hosts` line added at this time.
     Hosts(String),
+    /// One captured `hosts` line removed at this time (FX-16's toggle).
+    Unhosts(String),
 }
 
 /// The identity was not captured in these runs; every request is the same placeholder user.
@@ -66,6 +68,7 @@ fn load_events(text: &str) -> Res<Vec<(u64, Row)>> {
             }
             let row = match r[1] {
                 "hosts" => Row::Hosts(format!("{} {}", r[9], r[5])),
+                "unhosts" => Row::Unhosts(format!("{} {}", r[9], r[5])),
                 "request" => Row::Event(Event::Request(Request {
                     pid: num(&r, 2)?,
                     start_key: 0,
@@ -129,8 +132,9 @@ fn load_labels(text: &str) -> Res<Vec<Label>> {
 fn replay(events: Vec<(u64, Row)>, resolver: u32, extra_hosts: &str) -> Vec<(u64, Detection)> {
     let mut d = Detector::new(Build::Validated);
     d.set_resolver(Some(resolver));
-    let mut text = extra_hosts.to_owned();
-    let mut hosts = Hosts::parse(&text);
+    // The captured lines; `extra_hosts` stays in the snapshot for the whole replay.
+    let mut lines: Vec<String> = Vec::new();
+    let mut hosts = Hosts::parse(extra_hosts);
     let mut out = Vec::new();
     let mut now = 0;
     for (t, row) in events {
@@ -144,9 +148,12 @@ fn replay(events: Vec<(u64, Row)>, resolver: u32, extra_hosts: &str) -> Vec<(u64
         }
         match row {
             Row::Hosts(line) => {
-                text.push_str(&line);
-                text.push('\n');
-                hosts = Hosts::parse(&text);
+                lines.push(line);
+                hosts = Hosts::parse(&format!("{extra_hosts}{}\n", lines.join("\n")));
+            }
+            Row::Unhosts(line) => {
+                lines.retain(|l| *l != line);
+                hosts = Hosts::parse(&format!("{extra_hosts}{}\n", lines.join("\n")));
             }
             Row::Event(e) => out.extend(d.feed(e, now, &hosts).into_iter().map(|x| (now, x))),
         }
@@ -249,7 +256,7 @@ fn corpus_replay_has_no_false_confirmed_and_full_expected_recall() -> Res<()> {
     }
     // Visible with `--nocapture`: (positive, expected, got) -> stimuli.
     eprintln!("{tally:#?}");
-    assert_eq!((positives, negatives), (997, 721), "corpus size changed");
+    assert_eq!((positives, negatives), (1547, 2783), "corpus size changed");
     assert!(
         failures.is_empty(),
         "{} mismatches:\n{}",

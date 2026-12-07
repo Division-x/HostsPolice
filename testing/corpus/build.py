@@ -5,6 +5,7 @@
 
 Deterministic: same inputs, same bytes. Format and labels: testing/corpus/README.md.
 """
+import collections
 import hashlib
 import json
 import sys
@@ -114,10 +115,57 @@ def fx09():
     return src, resolver, hosts + rows, labels, "FX-09 run 5"
 
 
+FX16_HOSTS = [  # experiments/FX-11/procedure/fx11.ps1, $fixture (d4 is toggled per stimulus)
+    ("192.0.2.10", "h4.hostspd.test"), ("192.0.2.30", "c1.hostspd.test"),
+    ("2001:db8::30", "c1.hostspd.test"), ("192.0.2.50", "c3.hostspd.test"),
+]
+D4 = ("192.0.2.20", "d4.hostspd.test")
+FX11_WRITE_MS = 300  # fx11.ps1 writes hosts, then waits 300 ms before the toggle stimulus
+
+
+def fx16():
+    """FX-11's stimuli under a file session. Ground truth: the LAB-003 server log, checked per
+    stimulus here (the build fails on any mismatch)."""
+    src = ROOT / "experiments/FX-16/raw/run1"
+    events, stim = jsonl(src / "events.jsonl"), sorted(jsonl(src / "stimuli.jsonl"),
+                                                        key=lambda s: s["ms"])
+    if (src / "loss.txt").read_text(encoding="utf-8-sig").split()[0] != "buffers_lost=0":
+        raise SystemExit("FX-16: the capture lost buffers")
+    dns = [(int(datetime.fromisoformat(d["ts"]).timestamp() * 1000), d["qname"])
+           for d in jsonl(src / "dns-log.jsonl")]
+    t0 = min(stim[0]["ms"], events[0]["ms"])
+    rows, resolver = event_rows(events, lambda e: e["ms"] - t0)
+    hosts = [(0, "hosts", "-", "-", "-", n, "-", "-", "-", a) for a, n in FX16_HOSTS]
+    labels, seen = [], collections.Counter()
+    for i, s in enumerate(stim):
+        frm = s["ms"] - t0
+        to = (stim[i + 1]["ms"] if i + 1 < len(stim) else s["ms"] + 1500) - t0
+        saw = any(s["ms"] - 20 <= t < to + t0 and q == s["name"] for t, q in dns)
+        before = any(t < to + t0 and q == s["name"] for t, q in dns)
+        kind = s["kind"]
+        if kind.startswith("pos"):
+            ok, truth, expect = not saw, "positive", "confirmed"  # AF_UNSPEC or bypass: S1/S2
+        elif kind.startswith("neg-collision"):
+            ok, truth, expect = saw, "negative", "none"
+        else:  # neg-plain: DNS-only names; a warm one is the cached answer of an earlier query
+            ok, truth, expect = (saw if s["phase"] == "cold" else before), "negative", "none"
+        if not ok:
+            raise SystemExit(f"FX-16: ground truth disagrees with stimulus {s}")
+        seen[kind] += 1
+        if kind in ("pos-toggle", "neg-collision-toggle"):
+            hosts.append((frm - FX11_WRITE_MS, "hosts" if kind == "pos-toggle" else "unhosts",
+                          "-", "-", "-", D4[1], "-", "-", "-", D4[0]))
+        labels.append((frm, to, "-", s["name"], truth, kind, s["api"], s["phase"], expect))
+    rows = sorted(hosts + rows, key=lambda r: r[0])
+    gt = ", ".join(f"{k} {v}" for k, v in sorted(seen.items()))
+    return src, resolver, rows, labels, f"FX-16 run 1 (LAB-003 ground truth checked: {gt})"
+
+
 def build():
     files = []
     for stem, (src, resolver, rows, labels, what) in (("fx02-run2", fx02()),
-                                                       ("fx09-run5", fx09())):
+                                                       ("fx09-run5", fx09()),
+                                                       ("fx16-run1", fx16())):
         rel = src.relative_to(ROOT)
         header = [
             ("source", f"{what}: {rel}/events.jsonl sha256={sha256(src / 'events.jsonl')}"),
