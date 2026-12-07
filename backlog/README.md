@@ -55,7 +55,7 @@ out (Phases 2–5).
 | 5a | [FX-16](items/FX-16.md) | Event-level capture of the negative set for the replay corpus | LAB-003 | Ready |
 | 6 | [DEP-01](items/DEP-01.md) | ETW binding choice (ADR-0010 review) | — | Done (ADR-0018 accepted 2026-12-07: own `windows-sys` bindings) |
 | 7 | [LAB-004](items/LAB-004.md) | Repeatable lab regression run per build and release | LAB-003 | Ready |
-| 7a | [LAB-006](items/LAB-006.md) | Per-change lab test battery (ADR-0017 rule 10) | LAB-003 | Ready |
+| 7a | [LAB-006](items/LAB-006.md) | Per-change lab test battery (ADR-0017 rule 10) | LAB-003 | In progress (Division-x) |
 | 7b | [LAB-005](items/LAB-005.md) | Remove leftover profiles of earlier test identities | — | Done |
 | 8 | [ADR-DET](items/ADR-DET.md) | Accept ADR-0004/0005/0006 with the measured evidence | FEAS-001, FX-13 (done) | Done (ADR-0004/0005/0006 Accepted) |
 | 9 | [ADR-ARCH](items/ADR-ARCH.md) | Architecture ADR: process model and service identity | FX-12, OD-07 (decided) | Done (ADR-0016 Accepted) |
