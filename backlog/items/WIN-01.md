@@ -1,7 +1,7 @@
 # WIN-01: Windows ETW crate: session, decoding, identity
 
-- **Status:** Ready (DEP-01 done: ADR-0018; ADR-DET done)
-- **Owner:** —
+- **Status:** In progress
+- **Owner:** Division-x
 - **Type:** Product (Phase 1)
 
 ## Objective
