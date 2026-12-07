@@ -83,17 +83,21 @@ fn own_lookups_decode_with_identity_and_dnscache_provenance() {
         .unwrap();
     let me = child.id();
     let (mut requests, mut identified, mut lookups, mut from_dnscache) = (0, 0, 0, 0);
+    let mut after_request = 0;
+    let mut seen: std::collections::HashSet<String> = std::collections::HashSet::new();
     let end = Instant::now() + Duration::from_secs(10);
     while Instant::now() < end {
         match s.next(Duration::from_millis(100)) {
             Some(Input::Event(Event::Request(r))) if r.pid == me => {
                 requests += 1;
+                seen.insert(r.name.clone());
                 if r.identity.is_some() && r.start_key != 0 {
                     identified += 1;
                 }
             }
             Some(Input::Event(Event::CacheLookup(l))) if l.client_pid == me => {
                 lookups += 1;
+                after_request += usize::from(seen.contains(&l.name));
                 if l.header_pid == resolver && l.qtype != 0 {
                     from_dnscache += 1;
                 }
@@ -107,6 +111,7 @@ fn own_lookups_decode_with_identity_and_dnscache_provenance() {
     assert_eq!(identified, requests, "3006 without SID/session/start key");
     assert!(lookups > 0, "no 3018 for the stimulus: {c:?}");
     assert_eq!(from_dnscache, lookups, "3018 not from the Dnscache PID");
+    assert_eq!(after_request, lookups, "3018 delivered before its 3006");
     assert_eq!(
         (
             c.unknown_version,
@@ -166,6 +171,23 @@ fn no_loss_without_pressure() {
     let c = s.counters();
     assert_eq!(lost, 0, "{c:?}");
     assert!(c.queued > 0, "{c:?}");
+}
+
+/// Regression (WIN-01 run 1): per-CPU buffering delivered events late and could reorder a 3018
+/// before its 3006. The session must use one buffer set and a millisecond flush timer.
+#[test]
+#[ignore = "needs:windows-lab"]
+fn session_uses_one_buffer_set_and_a_millisecond_flush() {
+    let _lab = serial();
+    let s = Session::start(&config("mode")).unwrap();
+    let mode = s.log_file_mode().unwrap();
+    assert_ne!(
+        mode & 0x1000_0000,
+        0,
+        "EVENT_TRACE_NO_PER_PROCESSOR_BUFFERING: {mode:#x}"
+    );
+    assert_ne!(mode & 0x10, 0, "EVENT_TRACE_USE_MS_FLUSH_TIMER: {mode:#x}");
+    assert_ne!(mode & 0x100, 0, "EVENT_TRACE_REAL_TIME_MODE: {mode:#x}");
 }
 
 #[test]

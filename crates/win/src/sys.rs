@@ -316,6 +316,13 @@ impl Session {
         }
     }
 
+    /// The session's `LogFileMode` as the kernel reports it (diagnostics and lab tests).
+    pub fn log_file_mode(&self) -> Option<u32> {
+        control(&self.name, self.control, EVENT_TRACE_CONTROL_QUERY)
+            .ok()
+            .map(|p| p.get().LogFileMode)
+    }
+
     /// Loss counters (backstop for `RT_LostEvent`) and the Dnscache PID.
     fn check(&mut self) {
         let lost = match control(&self.name, self.control, EVENT_TRACE_CONTROL_QUERY) {
