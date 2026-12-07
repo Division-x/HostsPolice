@@ -3,6 +3,8 @@
 # dev is squash-only (protect-dev). After each squash, dev's tree equals the merged branch's
 # tip, which the next branch already contains, so dev is merged into the next branch with
 # "-s ours" (tree unchanged). GitHub's "Update branch" does a real merge and can conflict.
+# If the branch below got its own merge of dev, that merge is merged into this branch first
+# (GOV-07). Test: scripts/git/test-merge-stack.sh.
 #
 # Preflight (GOV-04), before anything is merged: the PRs must form one chain (the first
 # targets dev, each next one targets the previous one's branch and contains its tip), and the
@@ -48,6 +50,12 @@ for pr in "$@"; do
     echo "#$pr: dev differs from the branch just merged; resolve by hand"; exit 1
   fi
   git checkout -q -B "$br" "origin/$br"
+  if [ -n "$prev" ] && ! git merge-base --is-ancestor "$prev" HEAD; then
+    # The previous branch got a merge of dev before its squash: this branch contains that
+    # branch's own commits (preflight) but not the merge, nor whatever it brought from dev.
+    # Take the merge first (GOV-07); it only adds what dev had beyond the stack.
+    git merge -q --no-edit "$prev" || { git merge --abort; echo "#$pr conflicts with $prev; resolve by hand"; exit 1; }
+  fi
   if ! git merge-base --is-ancestor origin/dev HEAD; then
     if [ -n "$prev" ] && git merge-base --is-ancestor "$prev" HEAD; then
       # dev == $prev's tree and this branch contains $prev: keeping our tree loses nothing.

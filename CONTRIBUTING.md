@@ -70,7 +70,8 @@ When item B needs item A's changes before A is merged:
    next branch shares no commit with `dev`. GitHub's **Update branch** then makes a real merge
    that conflicts on any file two items touched, and **Update with rebase** force-pushes and
    orphans every branch above. The script merges `dev` into the next branch keeping its tree
-   (`-s ours`, safe because the branch already contains everything just squashed), waits for
+   (`-s ours`, safe because the branch already contains everything just squashed; if the branch
+   below got a merge of `dev` first, the script merges that into this branch before), waits for
    CI and squash-merges. It stops if `dev` holds anything the stack does not.
 4. A change needed lower in the stack goes into the lowest branch it belongs to. Then merge
    that branch into the one above it, and so on to the top, **in the same session**. No

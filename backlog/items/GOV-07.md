@@ -1,6 +1,6 @@
 # GOV-07: merge-stack.sh merges stacks of three or more
 
-- **Status:** In progress
+- **Status:** In review
 - **Owner:** Division-x
 - **Type:** Governance
 
@@ -30,7 +30,10 @@ Fix in `scripts/git/merge-stack.sh`; a regression test that runs offline (local 
 `gh`) and its CI step.
 
 ## Acceptance criteria
-- [ ] A stack of three PRs whose items all touch the same line merges without conflicts.
-- [ ] A branch that does not contain the previous branch's content still gets a real merge
-      (no `-s ours`).
-- [ ] The test runs in CI.
+- [x] A stack of three PRs whose items all touch the same line merges without conflicts
+      (`scripts/git/test-merge-stack.sh`, scenario "still"; fails without the fix at #3, as #25
+      did).
+- [x] Nothing `dev` holds beyond the stack is dropped (scenario "moved": `dev` gains a commit
+      after the stack branched, the first PR gets a real merge, and the fix carries it up. The
+      first version of the fix dropped it; the test caught that).
+- [x] The test runs in CI (Linux job).
