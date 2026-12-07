@@ -60,7 +60,7 @@ out (Phases 2–5).
 | 8 | [ADR-DET](items/ADR-DET.md) | Accept ADR-0004/0005/0006 with the measured evidence | FEAS-001, FX-13 (done) | Done (ADR-0004/0005/0006 Accepted) |
 | 9 | [ADR-ARCH](items/ADR-ARCH.md) | Architecture ADR: process model and service identity | FX-12, OD-07 (decided) | Done (ADR-0016 Accepted) |
 | 10 | [CORE-01](items/CORE-01.md) | Platform-independent detection core crate | ADR-DET, ADR-0011, CORE-02 replay (done) | Done (replay 0/721 false `Confirmed`; FX-16 extends the corpus) |
-| 11 | [WIN-01](items/WIN-01.md) | Windows ETW crate | DEP-01 (done), ADR-DET (done) | In progress (Division-x) |
+| 11 | [WIN-01](items/WIN-01.md) | Windows ETW crate | DEP-01 (done), ADR-DET (done) | In review (Division-x) |
 | 12 | [SVC-01](items/SVC-01.md) | Headless detector service | ADR-ARCH, CORE-01, WIN-01, FX-14 (done) | Blocked |
 
 **Phase 1 exit:** SVC-01 under the chosen identity passes the LAB-004 run (OD-08 budget, 24 h

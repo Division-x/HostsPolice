@@ -1,0 +1,1 @@
+forger_pid=8880 victim_pid=9808 written=200 failures=0
