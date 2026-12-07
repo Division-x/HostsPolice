@@ -52,7 +52,7 @@ public static class Svc01R {
   [DllImport("ws2_32.dll", CharSet=CharSet.Unicode)] static extern int GetAddrInfoW(string n, string s, ref AI h, out IntPtr r);
   [DllImport("ws2_32.dll")] static extern void FreeAddrInfoW(IntPtr p);
   [DllImport("ws2_32.dll")] static extern int WSAStartup(ushort v, byte[] d);
-  static R() { WSAStartup(0x202, new byte[512]); }
+  static Svc01R() { WSAStartup(0x202, new byte[512]); }
   public static int Gai(string n) { AI h = new AI(); IntPtr r; int s = GetAddrInfoW(n, null, ref h, out r); if (r != IntPtr.Zero) FreeAddrInfoW(r); return s; }
 }
 '@
@@ -132,7 +132,10 @@ try {
   Set-Content $secret "$user|$pw|$(& $st 'iso-std')"; icacls $secret /inheritance:r /grant '*S-1-5-32-544:F' | Out-Null
   Task 'hostspd-svc01-launch' "-File $shared\launch-as.ps1 -Secret $secret" (New-ScheduledTaskPrincipal -UserId $me -LogonType Interactive -RunLevel Highest)
   & "$shared\stim.ps1" -Name 'iso-ssh.hostspd.test' -Label 'iso-ssh' -Dir "$shared\out"
-  Start-Sleep 20
+  # Up to 90 s: a first logon creates the user's profile.
+  $w = Get-Date
+  while (@(Get-ChildItem "$shared\out\stim-*.txt" -ErrorAction SilentlyContinue).Count -lt $ids.Count -and ((Get-Date) - $w).TotalSeconds -lt 90) { Start-Sleep 2 }
+  Get-ScheduledTask -TaskName 'hostspd-svc01-*' | ForEach-Object { "$($_.TaskName) last_result=0x{0:x}" -f ($_ | Get-ScheduledTaskInfo).LastTaskResult } | Set-Content "$Out\svc\tasks.txt"
   Copy-Item "$shared\out\stim-*.txt" $priv -Force
 
   # 3. Dnscache killed during a capture.
