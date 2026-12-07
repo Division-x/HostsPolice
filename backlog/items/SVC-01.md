@@ -1,6 +1,6 @@
 # SVC-01: Headless detector service
 
-- **Status:** In review (stacked on #26)
+- **Status:** Done
 - **Owner:** Division-x
 - **Type:** Product (Phase 1)
 

@@ -1,6 +1,6 @@
 # GOV-07: merge-stack.sh merges stacks of three or more
 
-- **Status:** In review
+- **Status:** Done
 - **Owner:** Division-x
 - **Type:** Governance
 

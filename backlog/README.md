@@ -34,7 +34,7 @@ everything is arranged to reach it as early as possible.
 | 19 | [GOV-04](items/GOV-04.md) | One stack per author; merge-stack preflight | — | Done |
 | 20 | [GOV-05](items/GOV-05.md) | Record owner acceptance of ADR-0002, 0010, 0011, 0012 | — | Done |
 | 21 | [GOV-06](items/GOV-06.md) | Scope the lab battery to Windows-facing changes (ADR-0017) | — | Done (ADR-0017 accepted 2026-12-07) |
-| 22 | [GOV-07](items/GOV-07.md) | merge-stack.sh merges stacks of three or more | — | In review (Division-x) |
+| 22 | [GOV-07](items/GOV-07.md) | merge-stack.sh merges stacks of three or more | — | Done (#26) |
 
 \* FX-02 may run its hosts-only/NXDOMAIN scenarios before LAB-003. DNS-side scenarios need LAB-003.
 
@@ -52,17 +52,17 @@ out (Phases 2–5).
 | 3 | [FX-13](items/FX-13.md) | Requester binding without PID reuse (Process Start Key) | — | Done (0 misbindings; start key on 3006) |
 | 4 | [FX-14](items/FX-14.md) | Detector lifecycle: sleep, Modern Standby, user switching | LAB-002 (test account) | Done (survives all transitions, 0 lost; Dnscache PID changes; clock jumps on hibernation) |
 | 4b | [FX-15](items/FX-15.md) | Forged DNS-Client events from a user process (security) | LAB-002 | Done (delivered; header-PID rule rejects 400/400) |
-| 5 | [CORE-02](items/CORE-02.md) | Replay corpus from the lab captures | — | Blocked (Division-x; corpus and replay merged, 721 negatives: criterion 1 needs FX-16) |
-| 5a | [FX-16](items/FX-16.md) | Event-level capture of the negative set for the replay corpus | LAB-003 | Ready |
+| 5 | [CORE-02](items/CORE-02.md) | Replay corpus from the lab captures | — | In review (Division-x; with FX-16: 2,783 negatives, 0 false `Confirmed`) |
+| 5a | [FX-16](items/FX-16.md) | Event-level capture of the negative set for the replay corpus | LAB-003 | In review (Division-x) |
 | 6 | [DEP-01](items/DEP-01.md) | ETW binding choice (ADR-0010 review) | — | Done (ADR-0018 accepted 2026-12-07: own `windows-sys` bindings) |
 | 7 | [LAB-004](items/LAB-004.md) | Repeatable lab regression run per build and release | LAB-003 | Ready |
-| 7a | [LAB-006](items/LAB-006.md) | Per-change lab test battery (ADR-0017 rule 10) | LAB-003 | In review (Division-x; `testing/lab/battery.ps1`, `winlab.sh battery`) |
+| 7a | [LAB-006](items/LAB-006.md) | Per-change lab test battery (ADR-0017 rule 10) | LAB-003 | Done (#24; `testing/lab/battery.ps1`, `winlab.sh battery`) |
 | 7b | [LAB-005](items/LAB-005.md) | Remove leftover profiles of earlier test identities | — | Done |
 | 8 | [ADR-DET](items/ADR-DET.md) | Accept ADR-0004/0005/0006 with the measured evidence | FEAS-001, FX-13 (done) | Done (ADR-0004/0005/0006 Accepted) |
 | 9 | [ADR-ARCH](items/ADR-ARCH.md) | Architecture ADR: process model and service identity | FX-12, OD-07 (decided) | Done (ADR-0016 Accepted) |
 | 10 | [CORE-01](items/CORE-01.md) | Platform-independent detection core crate | ADR-DET, ADR-0011, CORE-02 replay (done) | Done (replay 0/721 false `Confirmed`; FX-16 extends the corpus) |
-| 11 | [WIN-01](items/WIN-01.md) | Windows ETW crate | DEP-01 (done), ADR-DET (done) | In review (Division-x) |
-| 12 | [SVC-01](items/SVC-01.md) | Headless detector service | ADR-ARCH, CORE-01, WIN-01, FX-14 (done) | In review (Division-x; stacked on #26) |
+| 11 | [WIN-01](items/WIN-01.md) | Windows ETW crate | DEP-01 (done), ADR-DET (done) | Done (#25; OD-08 met through the product crates) |
+| 12 | [SVC-01](items/SVC-01.md) | Headless detector service | ADR-ARCH, CORE-01, WIN-01, FX-14 (done) | Done (#27) |
 
 **Phase 1 exit:** SVC-01 under the chosen identity passes the LAB-004 run (OD-08 budget, FX-06
 isolation re-run with 0 leaks; the 24 h soak is FX-11's, never repeated: owner 2026-12-07), and the CORE-02 replay gives 0 false `Confirmed`.
