@@ -2,7 +2,7 @@
 
 | Field | Value |
 |---|---|
-| Experiment ID | SVC-01 run 1 (agent-only phases). The lifecycle and 24 h soak run is pending (needs the owner at the console) |
+| Experiment ID | SVC-01 run 1 (agent-only phases) and load soak 1. The FX-14 transitions are pending (they need the owner at the console) |
 | Backlog item | [backlog/items/SVC-01.md](../../backlog/items/SVC-01.md) |
 | Question | Does `hostspd-service`, under ADR-0016's identity, meet OD-08 under the FX-11 protocol, keep each event with its own user and session, follow a Dnscache restart, recover from its own crash and stop cleanly? |
 | Hypothesis | Stated before run 1: yes. The service is the WIN-01 harness's loop under the SCM, so the classification results of WIN-01 run 2 should hold under LocalService |
@@ -128,6 +128,30 @@ No sink line carried an unknown SID (`SID-OTHER`: 0).
 - the sessions;
 - Dnscache.
 
+## Load soak
+The owner asked on 2026-12-07 for no more 24 h test runs. A leak grows with the events processed,
+not with wall time, so the soak was run as load instead:
+[`procedure/load.ps1`](procedure/load.ps1), scored by [`analysis/load.py`](analysis/load.py).
+- The service is installed as in run 1.
+- 4 workers resolve 4 `hosts` names with `GetAddrInfoW` (`AF_UNSPEC`), 25,000 times each.
+- The service's working set, private bytes, handles and PID are sampled every 10 s.
+- Then it is stopped through the SCM.
+
+Results ([`raw/load1/`](raw/load1/), [`load-score.txt`](raw/load1/load-score.txt)):
+
+| | Result |
+|---|---|
+| Lookups | 100,000 in 408 s (245/s), 0 failed |
+| `Confirmed` | **100,000** (one per lookup, 0 missed) |
+| Events handled | 901,971 session records, 400,688 to the core; 0 lost, 0 queue full, 0 rejected |
+| Working set | 7.3 MB, flat |
+| Private bytes | 2.1–2.2 MB, flat (2,164 KB at the start and at the end) |
+| Handles | 88, constant |
+| Crash | none: one PID for the run, no 7031/7034; stop with exit 0, no session left |
+
+For scale: the FX-11 24 h soak handled 826,020 events in a day; this run handled 901,971 in
+under 7 minutes.
+
 ## Raw evidence
 [`raw/run1/`](raw/run1/), with `SHA256SUMS`. Not kept: the raw sink and the stimulus records,
 which hold SIDs. They stayed on the lab.
@@ -142,9 +166,12 @@ which hold SIDs. They stayed on the lab.
 
 ## Limitations
 - **Not yet covered** (they need the owner at the console): the FX-14 transitions (lock and
-  unlock, Modern Standby, hibernation, fast user switching, AC/battery), the power and session
-  controls arriving at the service, and the 24 h soak. These are prepared in
-  `procedure/lifecycle-start.ps1` and `lifecycle-stop.ps1`, scored by `analysis/lifecycle.py`.
+  unlock, Modern Standby, hibernation, fast user switching, AC/battery) and the power and
+  session controls arriving at the service. These are prepared in
+  `procedure/lifecycle-start.ps1` and `lifecycle-stop.ps1`, scored by `analysis/lifecycle.py`,
+  as a short attended session, not a 24 h run.
+- The load soak replaces the 24 h soak by owner request. The OD-08 text in
+  `docs/requirements.md` still says 24 h until the owner amends it.
 - One run, one build, one machine.
 - The isolation identities lack FX-06's batch logon (see Procedure).
 - Built with the gnu host toolchain on the lab (LAB-002).
@@ -156,4 +183,5 @@ which hold SIDs. They stayed on the lab.
 - **OD-08 met** under the service identity (FX-11 part).
 - **0 leaks** (isolation).
 - **Dnscache restart, crash recovery and stop correct.**
-- Lifecycle transitions and soak: **not executed yet**.
+- **Load soak: no growth, no crash, 0 missed in 100,000 lookups.**
+- Lifecycle transitions: **not executed yet** (owner at the console).
