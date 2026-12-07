@@ -33,7 +33,7 @@ everything is arranged to reach it as early as possible.
 | 18 | [GOV-03](items/GOV-03.md) | Lab gate for desktop changes and external PRs (ADR-0009) | — | Done |
 | 19 | [GOV-04](items/GOV-04.md) | One stack per author; merge-stack preflight | — | Done |
 | 20 | [GOV-05](items/GOV-05.md) | Record owner acceptance of ADR-0002, 0010, 0011, 0012 | — | Done |
-| 21 | [GOV-06](items/GOV-06.md) | Scope the lab battery to Windows-facing changes (ADR-0017) | — | In review (Division-x; ADR-0017 awaits owner acceptance) |
+| 21 | [GOV-06](items/GOV-06.md) | Scope the lab battery to Windows-facing changes (ADR-0017) | — | Done (ADR-0017 accepted 2026-12-07) |
 
 \* FX-02 may run its hosts-only/NXDOMAIN scenarios before LAB-003. DNS-side scenarios need LAB-003.
 

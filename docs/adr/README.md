@@ -34,12 +34,12 @@ Rules:
 | [0006](0006-user-attribution.md) | User and session attribution: 3006 extended data, PID + name + type binding, provenance | **Accepted** (owner, 2026-12-06) |
 | [0007](0007-process-architecture.md) | Process architecture: undecided between A1/A2/A3 | Superseded by 0016 |
 | [0008](0008-windows-privileges.md) | Windows privilege model | Superseded by 0016 |
-| [0009](0009-testing-strategy.md) | Testing strategy, honest reporting, lab gate for desktop and external PRs | **Accepted** (owner, 2026-12-06) |
+| [0009](0009-testing-strategy.md) | Testing strategy, honest reporting, lab gate for desktop and external PRs | Superseded by 0017 |
 | [0010](0010-dependency-policy.md) | Dependency and supply-chain policy | **Accepted** (owner, 2026-12-06) |
 | [0011](0011-workspace-layout.md) | Workspace layout: platform-independent core, isolated FFI, PoC crates apart | **Accepted** (owner, 2026-12-06) |
 | [0012](0012-privacy.md) | Privacy: memory-only history, no sensitive data in logs/telemetry | **Accepted** (owner, 2026-12-06) |
 | [0013](0013-release-and-update-security.md) | Release and update security | Proposed |
 | [0014](0014-supported-windows-builds.md) | Supported Windows builds and the validation matrix | Accepted (OD-06: 26H2 only) |
 | [0015](0015-feasibility-gates-budget.md) | Feasibility gates judged against the owner-approved OD-08 budget; evidence per release | **Accepted** (owner, 2026-12-05) |
-| [0017](0017-testing-strategy-battery-scope.md) | Testing strategy (supersedes 0009): lab battery only for Windows-facing changes, decided by `scripts/check_platform_independent.py` | Proposed (GOV-06) |
+| [0017](0017-testing-strategy-battery-scope.md) | Testing strategy (supersedes 0009): lab battery only for Windows-facing changes, decided by `scripts/check_platform_independent.py` | **Accepted** (owner, 2026-12-07) |
 | [0016](0016-process-architecture-and-service-identity.md) | A3: LocalService detector service (unrestricted SID, one privilege) + per-session agent + per-operation elevated writer | **Accepted** (owner, 2026-12-06; FX-14 done, results in SVC-01) |

@@ -1,12 +1,12 @@
 # ADR-0009: Testing strategy and honest reporting
 
-- **Status:** Accepted (owner, 2026-12-06)
+- **Status:** Superseded
 - **Date:** 2026-12-04 (amended 2026-12-06: lab gate, GOV-03)
 - **Decision owner:** project owner
 - **Related requirements:** all gates
 - **Related experiments / work items:** GOV-03, LAB-004, LAB-006
 - **Supersedes:** —
-- **Superseded by:** —
+- **Superseded by:** [ADR-0017](0017-testing-strategy-battery-scope.md)
 
 ## Context
 Integration tests that return early with `eprintln!("skipped")` when their environment is

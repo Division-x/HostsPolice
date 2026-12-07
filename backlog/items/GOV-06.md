@@ -1,6 +1,6 @@
 # GOV-06: Scope the lab battery to Windows-facing changes
 
-- **Status:** In review (needs owner acceptance of ADR-0017)
+- **Status:** Done (ADR-0017 accepted by the owner, 2026-12-07)
 - **Owner:** Division-x
 - **Type:** Governance
 
@@ -29,7 +29,7 @@ ADR-0017; `scripts/check_platform_independent.py` and its CI step; AGENTS.md, CO
 PR template and agent map updated.
 
 ## Acceptance criteria
-- [ ] ADR-0017 accepted by the owner; ADR-0009 superseded.
+- [x] ADR-0017 accepted by the owner (2026-12-07); ADR-0009 superseded.
 - [x] CI fails if a crate declared platform-independent gains Windows-specific code, a
       dependency outside the list, a build script or `unsafe`. Checked by hand: `cfg(windows)`,
       `unsafe` and a `windows-sys` dependency in `crates/core` are each reported.
