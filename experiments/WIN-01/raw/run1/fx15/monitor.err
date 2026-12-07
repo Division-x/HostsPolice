@@ -1,0 +1,1 @@
+build Validated; session Counters { records: 1094, queued: 276, queue_full: 0, not_network_service: 400, no_start_key: 0, unknown_version: 0, undecodable: 0, lost_records: 0, kernel_loss: 0 }; detector Counters { not_from_resolver: 0, unattributed: 0, ambiguous: 0, bindings_full: 0, pending_full: 0, lost: 0 }

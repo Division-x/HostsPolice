@@ -51,4 +51,4 @@ these.
 
 ## Current repository reality
 
-One product crate exists: `crates/core` (`hostspd-core`, CORE-01), the platform-independent detection core (event model, requester binding, ADR-0004 classifier, `hosts` parser). The Windows ETW crate (WIN-01) and the service (SVC-01) do not exist yet. The experimental PoC crate (`poc/hostspd-monitor`, POC-01) is never a product dependency. See `docs/roadmap.md` and `docs/feasibility-decision.md`.
+Two product crates exist: `crates/core` (`hostspd-core`, CORE-01), the platform-independent detection core (event model, requester binding, ADR-0004 classifier, `hosts` parser), and `crates/win` (`hostspd-win`, WIN-01), the Windows ETW crate that turns the DNS-Client session into core events (ADR-0005, ADR-0006, ADR-0016 rule 5, ADR-0018). The service (SVC-01) does not exist yet. The experimental PoC crate (`poc/hostspd-monitor`, POC-01) is never a product dependency. See `docs/roadmap.md` and `docs/feasibility-decision.md`.

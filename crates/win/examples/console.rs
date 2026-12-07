@@ -4,7 +4,9 @@
 //! `<unix ms> <name> -> <addr>, ... | <class> | session <id> pid <pid>`
 //!
 //! `cargo build -p hostspd-win --example console --release`, then
-//! `console.exe [--console] --for <secs>`. Counters go to stderr at the end. Like the product it
+//! `console.exe [--console] --for <secs> [--trace <file>]`. Counters go to stderr at the end.
+//! `--trace` writes every core input (lab diagnosis; it holds every process's names: keep it on
+//! the lab). Like the product it
 //! never resolves a name itself (R-04). Per-user routing is SVC-01's: this prints every
 //! attributed detection with its session.
 use std::process::ExitCode;
@@ -22,7 +24,7 @@ fn main() -> ExitCode {
 
 #[cfg(windows)]
 mod harness {
-    use hostspd_core::{Class, Detector, Hosts, Signal};
+    use hostspd_core::{Class, Detector, Event, Hosts, Signal};
     use hostspd_win::{Config, Input, Session};
     use std::io::Write;
     use std::process::ExitCode;
@@ -60,6 +62,12 @@ mod harness {
             .and_then(|i| args.get(i + 1))
             .and_then(|s| s.parse::<u64>().ok())
             .unwrap_or(86_400);
+        let mut trace = args
+            .iter()
+            .position(|a| a == "--trace")
+            .and_then(|i| args.get(i + 1))
+            .and_then(|p| std::fs::File::create(p).ok())
+            .map(std::io::BufWriter::new);
         let mut session = match Session::start(&Config::default()) {
             Ok(s) => s,
             Err(e) => {
@@ -78,7 +86,35 @@ mod harness {
         let mut out = std::io::stdout().lock();
         while Instant::now() < end {
             let now = start.elapsed().as_millis() as u64;
-            let mut found = match session.next(Duration::from_millis(50)) {
+            let input = session.next(Duration::from_millis(50));
+            if let (Some(t), Some(i)) = (trace.as_mut(), input.as_ref()) {
+                let _ = match i {
+                    Input::Event(Event::Request(r)) => writeln!(
+                        t,
+                        "{now}\treq\t{}\t{}\t{}\t{}\t{}",
+                        r.pid,
+                        r.start_key,
+                        r.name,
+                        r.qtype,
+                        r.identity.is_some()
+                    ),
+                    Input::Event(Event::CacheLookup(l)) => writeln!(
+                        t,
+                        "{now}\tlookup\t{}\t{}\t{:#x}\t{}\t{}\t{:#x}\t{}\t{}",
+                        l.client_pid,
+                        l.header_pid,
+                        l.blob,
+                        l.name,
+                        l.qtype,
+                        l.options,
+                        l.status,
+                        l.addrs.len()
+                    ),
+                    Input::Event(Event::Lost) => writeln!(t, "{now}\tlost"),
+                    Input::Resolver(p) => writeln!(t, "{now}\tresolver\t{p:?}"),
+                };
+            }
+            let mut found = match input {
                 Some(Input::Event(e)) => detector.feed(e, now, &hosts),
                 Some(Input::Resolver(pid)) => {
                     detector.set_resolver(pid);
@@ -115,6 +151,9 @@ mod harness {
                     mtime = m;
                 }
             }
+        }
+        if let Some(t) = trace.as_mut() {
+            let _ = t.flush();
         }
         eprintln!(
             "build {build:?}; session {:?}; detector {:?}",
