@@ -1,6 +1,6 @@
 # ADR-0017: Testing strategy, with the lab battery scoped to Windows-facing changes
 
-- **Status:** Proposed
+- **Status:** Accepted (owner, 2026-12-07)
 - **Date:** 2026-12-06
 - **Decision owner:** project owner
 - **Related requirements:** all gates

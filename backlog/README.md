@@ -33,7 +33,7 @@ everything is arranged to reach it as early as possible.
 | 18 | [GOV-03](items/GOV-03.md) | Lab gate for desktop changes and external PRs (ADR-0009) | — | Done |
 | 19 | [GOV-04](items/GOV-04.md) | One stack per author; merge-stack preflight | — | Done |
 | 20 | [GOV-05](items/GOV-05.md) | Record owner acceptance of ADR-0002, 0010, 0011, 0012 | — | Done |
-| 21 | [GOV-06](items/GOV-06.md) | Scope the lab battery to Windows-facing changes (ADR-0017) | — | In review (Division-x; ADR-0017 awaits owner acceptance) |
+| 21 | [GOV-06](items/GOV-06.md) | Scope the lab battery to Windows-facing changes (ADR-0017) | — | Done (ADR-0017 accepted 2026-12-07) |
 
 \* FX-02 may run its hosts-only/NXDOMAIN scenarios before LAB-003. DNS-side scenarios need LAB-003.
 
@@ -51,7 +51,7 @@ out (Phases 2–5).
 | 3 | [FX-13](items/FX-13.md) | Requester binding without PID reuse (Process Start Key) | — | Done (0 misbindings; start key on 3006) |
 | 4 | [FX-14](items/FX-14.md) | Detector lifecycle: sleep, Modern Standby, user switching | LAB-002 (test account) | Done (survives all transitions, 0 lost; Dnscache PID changes; clock jumps on hibernation) |
 | 4b | [FX-15](items/FX-15.md) | Forged DNS-Client events from a user process (security) | LAB-002 | Done (delivered; header-PID rule rejects 400/400) |
-| 5 | [CORE-02](items/CORE-02.md) | Replay corpus from the lab captures | — | In review (Division-x; 721 negatives, target needs FX-16) |
+| 5 | [CORE-02](items/CORE-02.md) | Replay corpus from the lab captures | — | Blocked (Division-x; corpus and replay merged, 721 negatives: criterion 1 needs FX-16) |
 | 5a | [FX-16](items/FX-16.md) | Event-level capture of the negative set for the replay corpus | LAB-003 | Ready |
 | 6 | [DEP-01](items/DEP-01.md) | ETW binding choice (ADR-0010 review) | — | In review (Division-x; ADR-0018 own `windows-sys` bindings, awaits acceptance) |
 | 7 | [LAB-004](items/LAB-004.md) | Repeatable lab regression run per build and release | LAB-003 | Ready |
