@@ -28,8 +28,11 @@ try {
   logman start $session -p $guid 0xffffffffffffffff 0xff -o $etl -ets | Out-Null
   $short = if ($Quick) { @{ NoHosts = 8; Toggle = 2; PlainReps = 1; PosReps = 4 } } else { @{} }
   & "$src\experiments\FX-11\procedure\fx11.ps1" -Out $Out -MonitorPid $PID -IdleSec 1 @short
-  $s = Get-EtwTraceSession -Name $session
-  "events_lost=$($s.EventsLost) buffers_lost=$($s.LogBuffersLost) realtime_buffers_lost=$($s.RealTimeBuffersLost)" | Set-Content "$Out\loss.txt"
+  # Buffers lost and written, from logman (its labels are localized: "perdidos"/"lost").
+  $q = logman query $session -ets
+  $lost = ($q | Select-String '(perdidos|lost)\s*:\s*(\d+)').Matches | ForEach-Object { $_.Groups[2].Value }
+  $written = ($q | Select-String '(escritos|written)\s*:\s*(\d+)').Matches | ForEach-Object { $_.Groups[2].Value }
+  "buffers_lost=$lost buffers_written=$written" | Set-Content "$Out\loss.txt"
 } finally {
   logman stop $session -ets 2>&1 | Out-Null
   & "$gt\nrpt-remove.ps1" -PidFile "$Root\dns_server.pid" | Set-Content "$Out\ground-truth-removed.txt"
