@@ -23,7 +23,7 @@ ensure_tunnel() {
   die "tunnel did not come up (journalctl --user -u $unit)"
 }
 # Runs a PowerShell script on the lab without cmd/ssh quoting (-EncodedCommand).
-labps() { ssh -o BatchMode=yes -o LogLevel=ERROR winlab "powershell -NoProfile -ExecutionPolicy Bypass -EncodedCommand $(printf '%s' "$1" | iconv -t UTF-16LE | base64 -w0)"; }
+labps() { ssh -o BatchMode=yes -o LogLevel=ERROR winlab "powershell -NoProfile -ExecutionPolicy Bypass -EncodedCommand $(printf '%s' "\$ProgressPreference='SilentlyContinue'; $1" | iconv -t UTF-16LE | base64 -w0)"; }
 lab_root='C:\AgentLab\Workspace'
 
 # ADR-0017 rules 10-11, LAB-006. The battery script is this checkout's, not the tested commit's

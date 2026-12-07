@@ -60,7 +60,7 @@ function Get-LabState {
         processes = (Get-HostspdProcesses) -join ','
         services  = @(Get-Service -ErrorAction SilentlyContinue | Where-Object { $_.Name -like '*hostspd*' } | ForEach-Object { $_.Name } | Sort-Object) -join ','
         dnscache  = [string](Get-Service Dnscache).Status
-    } | ConvertTo-Json -Compress
+    }
 }
 
 # ---------------------------------------------------------------------------------------------
@@ -181,11 +181,15 @@ try {
     foreach ($p in (Get-HostspdProcesses)) {
         if ($startedProcesses -notcontains $p) { Stop-Process -Id $p -Force -ErrorAction SilentlyContinue }
     }
+    # Values stay in logs\restore.log: the summary is pasted into public PRs.
     $after = Get-LabState
-    if ($after -eq $before) {
-        Add-Result 'passed' 'restore (state after == state before)' $after
+    $changed = @($before.Keys | Where-Object { $before[$_] -ne $after[$_] })
+    New-Item -ItemType Directory -Force $Logs | Out-Null
+    "before $($before | ConvertTo-Json -Compress)", "after  $($after | ConvertTo-Json -Compress)" | Set-Content (Join-Path $Logs 'restore.log')
+    if ($changed.Count -eq 0) {
+        Add-Result 'passed' 'restore (state after == state before)' "unchanged: $($before.Keys -join ', ')"
     } else {
-        Add-Result 'failed' 'restore (state after == state before)' "before $before after $after"
+        Add-Result 'failed' 'restore (state after == state before)' "changed: $($changed -join ', ') (logs\restore.log)"
     }
 }
 

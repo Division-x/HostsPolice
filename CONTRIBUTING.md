@@ -40,7 +40,8 @@ A skipped test, or one whose environment was missing, is **not** a passing test.
 
 Windows-facing changes also need the **lab battery**
 ([ADR-0017](docs/adr/0017-testing-strategy-battery-scope.md) rules 8–13) on your own Windows lab
-machine: run it on the final commit before opening the PR and paste its summary.
+machine: run it on the final commit before opening the PR and paste its summary. How to run it,
+its prerequisites and how to add checks: [testing/lab/README.md](testing/lab/README.md).
 `python3 scripts/check_platform_independent.py --battery origin/dev` tells you whether your
 branch needs it. Changes to platform-independent crates are proven by CI. A desktop or GUI
 change is never opened as ready without a passed run; without a lab machine, open a draft.
