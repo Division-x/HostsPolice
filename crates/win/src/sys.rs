@@ -18,10 +18,10 @@ use windows_sys::Win32::System::Diagnostics::Etw::{
     EVENT_ENABLE_PROPERTY_PROCESS_START_KEY, EVENT_ENABLE_PROPERTY_SID,
     EVENT_ENABLE_PROPERTY_TS_ID, EVENT_HEADER_FLAG_32_BIT_HEADER, EVENT_PROPERTY_INFO,
     EVENT_RECORD, EVENT_TRACE_CONTROL, EVENT_TRACE_CONTROL_QUERY, EVENT_TRACE_CONTROL_STOP,
-    EVENT_TRACE_LOGFILEW, EVENT_TRACE_PROPERTIES, EVENT_TRACE_REAL_TIME_MODE, EnableTraceEx2,
-    OpenTraceW, PROCESS_TRACE_MODE_EVENT_RECORD, PROCESS_TRACE_MODE_REAL_TIME, PROCESSTRACE_HANDLE,
-    ProcessTrace, PropertyStruct, StartTraceW, TRACE_EVENT_INFO, TdhGetEventInformation,
-    WNODE_FLAG_TRACED_GUID,
+    EVENT_TRACE_LOGFILEW, EVENT_TRACE_NO_PER_PROCESSOR_BUFFERING, EVENT_TRACE_PROPERTIES,
+    EVENT_TRACE_REAL_TIME_MODE, EnableTraceEx2, OpenTraceW, PROCESS_TRACE_MODE_EVENT_RECORD,
+    PROCESS_TRACE_MODE_REAL_TIME, PROCESSTRACE_HANDLE, ProcessTrace, PropertyStruct, StartTraceW,
+    TRACE_EVENT_INFO, TdhGetEventInformation, WNODE_FLAG_TRACED_GUID,
 };
 use windows_sys::Win32::System::Registry::{
     HKEY_LOCAL_MACHINE, RRF_RT_REG_DWORD, RRF_RT_REG_SZ, RegGetValueW,
@@ -162,7 +162,12 @@ impl Session {
             p.MinimumBuffers = cfg.min_buffers;
             p.MaximumBuffers = cfg.max_buffers.max(cfg.min_buffers);
             p.FlushTimer = cfg.flush_ms;
-            p.LogFileMode = EVENT_TRACE_REAL_TIME_MODE | USE_MS_FLUSH_TIMER;
+            // One buffer set for all CPUs, as in every lab measurement (POC-01, FX-02..FX-15):
+            // events arrive in logging order, so a 3006 precedes its 3018 (ADR-0006), and each
+            // flush delivers them. Per-CPU buffering doubled the latency in the WIN-01 run.
+            p.LogFileMode = EVENT_TRACE_REAL_TIME_MODE
+                | EVENT_TRACE_NO_PER_PROCESSOR_BUFFERING
+                | USE_MS_FLUSH_TIMER;
         }
         let mut handle = CONTROLTRACE_HANDLE { Value: 0 };
         // SAFETY: `props` is a writable EVENT_TRACE_PROPERTIES with room for the name after it
