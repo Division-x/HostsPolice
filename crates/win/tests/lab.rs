@@ -2,19 +2,30 @@
 //! battery with `cargo test --workspace --release --locked -- --ignored`; they need an elevated
 //! administrator or a member of Performance Log Users (FX-07).
 //!
-//! Stimuli are `localhost` and this machine's own name: Dnscache answers both locally, so the
-//! tests send nothing to the network and change no setting. Assertion messages carry counts
-//! only, never names.
+//! Stimuli send nothing to the network and change no setting:
+//! - load: `localhost` and this machine's own name, answered inside the client (3006 only);
+//! - decoding: cache-only lookups (`DNS_QUERY_NO_WIRE_QUERY`) of a name that does not exist,
+//!   which Dnscache answers from its cache with 3016/3018 and no wire query (lab, build
+//!   26300.9974).
+//!
+//! The tests run one at a time ([`LAB`]): a test that forces loss must not starve another
+//! session. Assertion messages carry counts only, never names.
 #![cfg(windows)]
 
 use hostspd_core::Event;
 use hostspd_win::{Config, Input, Session};
 use std::net::ToSocketAddrs;
 use std::process::Command;
-use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::{Arc, Mutex, MutexGuard};
 use std::thread::JoinHandle;
 use std::time::{Duration, Instant};
+
+static LAB: Mutex<()> = Mutex::new(());
+
+fn serial() -> MutexGuard<'static, ()> {
+    LAB.lock().unwrap_or_else(|e| e.into_inner())
+}
 
 fn config(name: &str) -> Config {
     Config {
@@ -54,17 +65,25 @@ fn session_exists(name: &str) -> bool {
 #[test]
 #[ignore = "needs:windows-lab"]
 fn own_lookups_decode_with_identity_and_dnscache_provenance() {
+    let _lab = serial();
     let mut s = Session::start(&config("decode")).unwrap();
     let resolver = match s.next(Duration::from_secs(1)) {
         Some(Input::Resolver(Some(pid))) => pid,
         other => panic!("first input must be the Dnscache PID, got {other:?}"),
     };
     std::thread::sleep(Duration::from_millis(500));
-    let me = std::process::id();
-    let stop = Arc::new(AtomicBool::new(false));
-    let threads = load(1, &stop);
+    let mut child = Command::new("powershell.exe")
+        .args([
+            "-NoProfile",
+            "-Command",
+            "1..20 | % { Resolve-DnsName -Name 'win01-lab.hostspd.test' -CacheOnly \
+             -ErrorAction SilentlyContinue | Out-Null; Start-Sleep -Milliseconds 50 }",
+        ])
+        .spawn()
+        .unwrap();
+    let me = child.id();
     let (mut requests, mut identified, mut lookups, mut from_dnscache) = (0, 0, 0, 0);
-    let end = Instant::now() + Duration::from_secs(5);
+    let end = Instant::now() + Duration::from_secs(10);
     while Instant::now() < end {
         match s.next(Duration::from_millis(100)) {
             Some(Input::Event(Event::Request(r))) if r.pid == me => {
@@ -82,12 +101,11 @@ fn own_lookups_decode_with_identity_and_dnscache_provenance() {
             _ => {}
         }
     }
-    stop.store(true, Ordering::Relaxed);
-    threads.into_iter().for_each(|t| t.join().unwrap());
+    assert!(child.wait().unwrap().success());
     let c = s.counters();
-    assert!(requests > 0, "no 3006 from this process");
+    assert!(requests > 0, "no 3006 from the stimulus: {c:?}");
     assert_eq!(identified, requests, "3006 without SID/session/start key");
-    assert!(lookups > 0, "no 3018 for this process");
+    assert!(lookups > 0, "no 3018 for the stimulus: {c:?}");
     assert_eq!(from_dnscache, lookups, "3018 not from the Dnscache PID");
     assert_eq!(
         (
@@ -105,6 +123,7 @@ fn own_lookups_decode_with_identity_and_dnscache_provenance() {
 #[test]
 #[ignore = "needs:windows-lab"]
 fn forced_loss_reaches_the_consumer_as_lost() {
+    let _lab = serial();
     let mut cfg = config("loss");
     cfg.buffer_kb = 4;
     cfg.min_buffers = 2;
@@ -131,6 +150,7 @@ fn forced_loss_reaches_the_consumer_as_lost() {
 #[test]
 #[ignore = "needs:windows-lab"]
 fn no_loss_without_pressure() {
+    let _lab = serial();
     let mut s = Session::start(&config("noloss")).unwrap();
     let stop = Arc::new(AtomicBool::new(false));
     let threads = load(4, &stop);
@@ -151,6 +171,7 @@ fn no_loss_without_pressure() {
 #[test]
 #[ignore = "needs:windows-lab"]
 fn dropping_the_session_stops_it() {
+    let _lab = serial();
     let s = Session::start(&config("drop")).unwrap();
     assert!(s.is_running());
     assert!(session_exists("hostspd-win01-drop"));
