@@ -122,7 +122,7 @@ values if a measurement needs it; any such case is recorded in FEAS-001, never s
 | Monitor memory (working set) | ≤ 15 MB |
 | Detection-to-report latency (P95) | ≤ 500 ms |
 | Monitor CPU while idle | < 1 % of one core |
-| Soak | 24 h without growth in memory or handles and without a crash |
+| Soak | 24 h without growth in memory or handles and without a crash. Done once (FX-11). **Owner decision 2026-12-07:** no further 24 h test runs, ever; later changes are checked under load instead (SVC-01: 100,000 resolutions, no growth, no crash) |
 
 Other research numbers (MSI size, queue limits, mute counts) are out of Phase 0 and stay
 proposals in `docs/research/consolidated.md` §8.

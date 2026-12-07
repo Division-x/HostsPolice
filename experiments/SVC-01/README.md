@@ -2,7 +2,7 @@
 
 | Field | Value |
 |---|---|
-| Experiment ID | SVC-01 run 1 (agent-only phases) and load soak 1. The FX-14 transitions are pending (they need the owner at the console) |
+| Experiment ID | SVC-01 run 1 (agent-only phases) and load soak 1. The FX-14 transitions are not repeated (owner decision 2026-12-07: FX-14 covers them) |
 | Backlog item | [backlog/items/SVC-01.md](../../backlog/items/SVC-01.md) |
 | Question | Does `hostspd-service`, under ADR-0016's identity, meet OD-08 under the FX-11 protocol, keep each event with its own user and session, follow a Dnscache restart, recover from its own crash and stop cleanly? |
 | Hypothesis | Stated before run 1: yes. The service is the WIN-01 harness's loop under the SCM, so the classification results of WIN-01 run 2 should hold under LocalService |
@@ -165,13 +165,11 @@ which hold SIDs. They stayed on the lab.
   costs about 1.5 s of coverage, through the SCM recovery action.
 
 ## Limitations
-- **Not yet covered** (they need the owner at the console): the FX-14 transitions (lock and
-  unlock, Modern Standby, hibernation, fast user switching, AC/battery) and the power and
-  session controls arriving at the service. These are prepared in
-  `procedure/lifecycle-start.ps1` and `lifecycle-stop.ps1`, scored by `analysis/lifecycle.py`,
-  as a short attended session, not a 24 h run.
-- The load soak replaces the 24 h soak by owner request. The OD-08 text in
-  `docs/requirements.md` still says 24 h until the owner amends it.
+- The FX-14 transitions are not repeated through the service (owner decision 2026-12-07: FX-14
+  ran this identity through all of them). The arrival of each power and session control at the
+  service is unit-tested, not observed in the lab.
+- No 24 h runs (owner decision 2026-12-07): the FX-11 24 h soak stands; the load soak checks
+  this service.
 - One run, one build, one machine.
 - The isolation identities lack FX-06's batch logon (see Procedure).
 - Built with the gnu host toolchain on the lab (LAB-002).
@@ -184,4 +182,4 @@ which hold SIDs. They stayed on the lab.
 - **0 leaks** (isolation).
 - **Dnscache restart, crash recovery and stop correct.**
 - **Load soak: no growth, no crash, 0 missed in 100,000 lookups.**
-- Lifecycle transitions: **not executed yet** (owner at the console).
+- Lifecycle transitions: covered by FX-14, not repeated (owner decision 2026-12-07).
