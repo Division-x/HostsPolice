@@ -84,6 +84,38 @@ $SmokeChecks = @(
             return 'passed', '3 modes; QUERY ok; session gone after each'
         }
     }
+    @{
+        Name    = 'detector service (SVC-01): SCM start as LocalService, ETW session, SCM stop'
+        Applies = { Test-Path "$Src\crates\service\src\main.rs" }
+        Run     = {
+            $svc = 'hostspd-battery-svc'; $exe = Join-Path $Bin 'hostspd-service.exe'; $ssid = $null
+            if (-not $isAdmin) { return 'not executed', 'creating a service needs an elevated admin' }
+            if ((Get-HostspdSessions) -contains 'hostspd-detector') { return 'failed', 'an ETW session hostspd-detector already exists (not ours to stop)' }
+            $wait = { param($state) $t = Get-Date; do { Start-Sleep -Milliseconds 200; $s = Get-CimInstance Win32_Service -Filter "Name='$svc'" } while ($s.State -ne $state -and ((Get-Date) - $t).TotalSeconds -lt 30); $s }
+            try {
+                # ADR-0016 identity: LocalService, unrestricted service SID, SeChangeNotifyPrivilege only.
+                sc.exe create $svc binPath= "`"$exe`"" obj= 'NT AUTHORITY\LocalService' type= own start= demand | Out-Null
+                sc.exe sidtype $svc unrestricted | Out-Null
+                sc.exe privs $svc SeChangeNotifyPrivilege | Out-Null
+                $ssid = (New-Object Security.Principal.NTAccount("NT SERVICE\$svc")).Translate([Security.Principal.SecurityIdentifier]).Value
+                icacls $Bin /grant "*${ssid}:(OI)(CI)RX" | Out-Null
+                sc.exe start $svc | Out-Null
+                $s = & $wait 'Running'
+                if ($s.State -ne 'Running') { return 'failed', "state $($s.State), exit $($s.ExitCode)/$($s.ServiceSpecificExitCode)" }
+                Start-Sleep 2
+                if ((Get-HostspdSessions) -notcontains 'hostspd-detector') { return 'failed', 'running, but no ETW session' }
+                sc.exe stop $svc | Out-Null
+                $s = & $wait 'Stopped'
+                if ($s.State -ne 'Stopped' -or $s.ExitCode -ne 0) { return 'failed', "stop: state $($s.State), exit $($s.ExitCode)/$($s.ServiceSpecificExitCode)" }
+                if ((Get-HostspdSessions) -contains 'hostspd-detector') { return 'failed', 'stopped, but its ETW session is still running' }
+                return 'passed', 'Running as LocalService with its session; Stopped with exit 0 and no session left'
+            } finally {
+                if ((Get-Service $svc -ErrorAction SilentlyContinue).Status -eq 'Running') { sc.exe stop $svc | Out-Null; & $wait 'Stopped' | Out-Null }
+                sc.exe delete $svc | Out-Null
+                if ($ssid) { icacls $Bin /remove "*$ssid" | Out-Null }
+            }
+        }
+    }
 )
 
 # --- Preconditions --------------------------------------------------------------------------
