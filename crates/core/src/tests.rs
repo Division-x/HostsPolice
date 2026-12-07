@@ -885,3 +885,41 @@ fn foreign_lookups_never_detect() {
         .collect();
     assert!(replay(Build::Validated, &s).is_empty());
 }
+
+/// SVC-01: transitions are counted and change neither bindings nor classification, so a
+/// request across a lock still confirms and a forged lookup still does not.
+#[test]
+fn transitions_are_counted_and_change_nothing() {
+    let mut d = detector(Build::Validated);
+    let h = hosts();
+    let mut events = gai_unspec_hosts_v4(7).into_iter();
+    let mut out = Vec::new();
+    for e in events.by_ref().take(2) {
+        out.extend(d.feed(e, 0, &h));
+    }
+    for t in [
+        Transition::Lock(1),
+        Transition::Unlock(1),
+        Transition::Suspend,
+        Transition::Resume,
+        Transition::Logon(2),
+        Transition::Logoff(2),
+    ] {
+        d.transition(t);
+    }
+    for e in events {
+        out.extend(d.feed(e, 1, &h));
+    }
+    assert_eq!(
+        classes(&out),
+        vec![(
+            Class::Confirmed(Signal::S1Companion),
+            vec![ip("192.0.2.10")]
+        )]
+    );
+    let c = d.counters();
+    assert_eq!(
+        (c.transitions, c.unattributed, c.ambiguous, c.lost),
+        (6, 0, 0, 0)
+    );
+}

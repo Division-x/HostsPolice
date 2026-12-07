@@ -1,0 +1,20 @@
+[package]
+name = "hostspd-service"
+description = "Headless detector service (SVC-01, ADR-0016): runs the DNS-Client session and the detector as LocalService."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+license.workspace = true
+
+[lints]
+workspace = true
+
+[features]
+# Lab builds only (SVC-01: "output in Phase 1 is a lab-only test sink"). Writes detections,
+# names and SIDs included, to the file given by `--sink`: never in a product build (ADR-0012).
+lab-sink = []
+
+[dependencies]
+hostspd-core = { path = "../core" }
+hostspd-win = { path = "../win" }

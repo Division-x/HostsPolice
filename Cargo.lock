@@ -61,6 +61,14 @@ name = "hostspd-core"
 version = "0.0.0"
 
 [[package]]
+name = "hostspd-service"
+version = "0.0.0"
+dependencies = [
+ "hostspd-core",
+ "hostspd-win",
+]
+
+[[package]]
 name = "hostspd-win"
 version = "0.0.0"
 dependencies = [
