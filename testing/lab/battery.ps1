@@ -127,7 +127,7 @@ try {
         git -C $Src -c advice.detachedHead=false checkout -q --detach $Commit 2>&1 | Out-Null
         $head = (git -C $Src rev-parse HEAD 2>$null)
         if ($head -ne $Commit) {
-            Add-Result 'failed' 'checkout' "HEAD is '$head'"
+            Add-Result 'failed' 'checkout' 'commit not found in the source, or HEAD differs from it'
         } else {
             Add-Result 'passed' 'checkout' $Commit
             $env:CARGO_TARGET_DIR = Join-Path $WorkDir 'target'
