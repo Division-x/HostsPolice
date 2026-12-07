@@ -1,6 +1,6 @@
 # DEP-01: ETW binding choice: ferrisetw or own bindings on windows-sys
 
-- **Status:** In review (ADR-0018 awaits owner acceptance)
+- **Status:** Done (ADR-0018 accepted by the owner, 2026-12-07)
 - **Owner:** Division-x
 - **Type:** Decision + measurement
 
@@ -24,7 +24,7 @@ Short ADR (or ADR-0010 addendum if still Proposed).
 
 ## Acceptance criteria
 - [x] Choice recorded with the ADR-0010 checklist:
-      [ADR-0018](../../docs/adr/0018-etw-binding.md) (Proposed), own bindings on `windows-sys`.
+      [ADR-0018](../../docs/adr/0018-etw-binding.md) (Accepted), own bindings on `windows-sys`.
       Measured in the lab: [experiments/DEP-01](../../experiments/DEP-01/README.md). With
       `ferrisetw` 1.2.0, real-time loss (about 600,000 events) reached the callback as 0
       records; own bindings saw 3–5 `RT_LostEvent` records and the kernel counters. Also

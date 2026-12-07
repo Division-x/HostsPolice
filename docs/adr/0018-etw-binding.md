@@ -1,6 +1,6 @@
 # ADR-0018: ETW binding: own bindings on `windows-sys`, no `ferrisetw`
 
-- **Status:** Proposed
+- **Status:** Accepted (owner, 2026-12-07)
 - **Date:** 2026-12-06
 - **Decision owner:** project owner
 - **Related requirements:** R-01, R-04, P-04
