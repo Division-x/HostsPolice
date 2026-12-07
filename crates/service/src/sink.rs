@@ -5,7 +5,9 @@
 //! `<unix ms> <name> -> <addr>, ... | <class> | session <id> pid <pid> sid <S-1-...>`
 //!
 //! and `<file>.notes` gets state changes, controls and counters (no names).
-use hostspd_core::{Class, Detection, Signal};
+use hostspd_core::Detection;
+#[cfg(any(test, feature = "lab-sink"))]
+use hostspd_core::{Class, Signal};
 
 #[cfg(any(test, feature = "lab-sink"))]
 pub fn label(c: Class) -> Option<&'static str> {
@@ -17,8 +19,8 @@ pub fn label(c: Class) -> Option<&'static str> {
     }
 }
 
-#[cfg(any(test, feature = "lab-sink"))]
 /// A binary SID as `S-1-...`; `None` if malformed.
+#[cfg(any(test, feature = "lab-sink"))]
 pub fn sid_string(b: &[u8]) -> Option<String> {
     let (&rev, rest) = b.split_first()?;
     let (&count, rest) = rest.split_first()?;
