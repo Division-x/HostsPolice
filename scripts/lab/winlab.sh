@@ -4,6 +4,7 @@
 #   winlab.sh check            tunnel up, 401 without token, tools listed with token
 #   winlab.sh rotate           new token on the lab, verified, automatic rollback; then check
 #   winlab.sh install-tunnel   install/enable the supervised tunnel (systemd --user)
+#   winlab.sh battery <commit> [item]  lab battery (testing/lab/battery.ps1) under the lab lock
 # The token only ever lives in process environments: never printed, never written on Linux.
 set -euo pipefail
 set +x
@@ -21,6 +22,40 @@ ensure_tunnel() {
   for _ in $(seq 20); do tunnel_up && return 0; sleep 1; done
   die "tunnel did not come up (journalctl --user -u $unit)"
 }
+# Runs a PowerShell script on the lab without cmd/ssh quoting (-EncodedCommand).
+labps() { ssh -o BatchMode=yes -o LogLevel=ERROR winlab "powershell -NoProfile -ExecutionPolicy Bypass -EncodedCommand $(printf '%s' "\$ProgressPreference='SilentlyContinue'; $1" | iconv -t UTF-16LE | base64 -w0)"; }
+lab_root='C:\AgentLab\Workspace'
+
+# ADR-0017 rules 10-11, LAB-006. The battery script is this checkout's, not the tested commit's
+# (an external PR cannot change what tests it); the commit travels as a bundle, so the lab needs no
+# network access to GitHub. The lock is released only if the battery's restore check passed.
+battery() {
+  local commit item run dir tmp rc
+  commit=$(git rev-parse --verify "${1:?usage: winlab.sh battery <commit> [item]}^{commit}")
+  item=${2:-LAB-006}
+  run=$(date +%Y%m%dT%H%M%S)-${commit:0:12}
+  dir="$lab_root\\hostspd\\battery\\$run"
+  tmp=$(mktemp -d)
+  git update-ref refs/battery/tmp "$commit"
+  git bundle create -q "$tmp/src.bundle" refs/battery/tmp; git update-ref -d refs/battery/tmp
+  labps "\$lock='$lab_root\\hostspd.lab.lock'
+if (Test-Path \$lock) { 'lab busy: ' + (Get-Content \$lock); exit 3 }
+\$info=@{owner='$(git config user.name) battery';item='$item';branch='$(git branch --show-current)';commit='$commit';started=(Get-Date).ToString('o');expires=(Get-Date).AddHours(1).ToString('o');changes='lab battery: build and tests in battery\\$run, hostspd-* ETW sessions'} | ConvertTo-Json -Compress
+\$fs=[IO.File]::Open(\$lock,[IO.FileMode]::CreateNew,[IO.FileAccess]::Write); \$w=[IO.StreamWriter]::new(\$fs); \$w.Write(\$info); \$w.Close()
+New-Item -ItemType Directory -Force '$dir' | Out-Null" || { rm -rf "$tmp"; die "lock not acquired: battery not executed"; }
+  scp -q -o LogLevel=ERROR "$tmp/src.bundle" "$here/../../testing/lab/battery.ps1" "winlab:${dir//\\//}/"
+  rm -rf "$tmp"
+  set +e
+  labps "& '$dir\\battery.ps1' -Source '$dir\\src.bundle' -Commit $commit -WorkDir '$dir\\run' -Operator '$(git config user.name)'; exit \$LASTEXITCODE" | tr -d '\r'
+  rc=${PIPESTATUS[0]}; set -e
+  if labps "if (Select-String -Quiet -Path '$dir\\run\\summary.txt' -Pattern '^passed +restore') { Remove-Item '$dir\\src.bundle'; Remove-Item '$lab_root\\hostspd.lab.lock'; exit 0 } else { exit 1 }"; then
+    echo "winlab: lock released (restore passed)"
+  else
+    die "restore not verified: lock KEPT, recover by hand (docs/lab/windows-lab.md §6)"
+  fi
+  return "$rc"
+}
+
 check() {
   ensure_tunnel
   local code tok n
@@ -40,6 +75,7 @@ case "${1:-}" in
     export WINLAB_MCP_TOKEN
     exec "$@" ;;
   check) check ;;
+  battery) shift; battery "$@" ;;
   rotate)
     scp -q "$here/Rotate-McpToken.ps1" 'winlab:C:/AgentLab/Workspace/hostspd/Rotate-McpToken.ps1'
     set +e
