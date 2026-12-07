@@ -3,13 +3,17 @@
 # this elevated user run the PoC `--forge` mode, writing forged 3018 v2 events that name a victim
 # process of this user as the requester. The PoC `--dump` (raw) and `--console` (classifier) modes
 # record what a consumer sees. Lab lock required. Removes the user, task and hosts entry.
-param([Parameter(Mandatory)][string]$Exe, [Parameter(Mandatory)][string]$Out, [int]$Count = 200)
+# WIN-01: -Monitor runs the classifier from another binary (the hostspd-win harness); the PoC
+# still dumps and forges. Default: the PoC for all three, as in runs 1-5.
+param([Parameter(Mandatory)][string]$Exe, [Parameter(Mandatory)][string]$Out, [int]$Count = 200, [string]$Monitor = '')
 $ErrorActionPreference = 'Continue'
 $hosts = 'C:\Windows\System32\drivers\etc\hosts'
 $backup = 'C:\AgentLab\Backups\hostspd\FX-02-baseline.hosts'
 $root = 'C:\ProgramData\hostspd-fx15'
 New-Item -ItemType Directory -Force $Out, "$root\out" | Out-Null
 Copy-Item $Exe "$root\monitor.exe" -Force
+$console = "$root\monitor.exe"
+if ($Monitor) { Copy-Item $Monitor "$root\console.exe" -Force; $console = "$root\console.exe" }
 icacls $root /inheritance:r /grant '*S-1-5-32-544:(OI)(CI)F' '*S-1-5-18:(OI)(CI)F' '*S-1-5-32-545:(OI)(CI)RX' | Out-Null
 icacls "$root\out" /grant '*S-1-5-32-545:(OI)(CI)M' | Out-Null
 
@@ -23,7 +27,7 @@ Add-LocalGroupMember -SID S-1-5-32-545 -Member $u
 Start-Sleep 2; ipconfig /flushdns | Out-Null
 
 $dump = Start-Process "$root\monitor.exe" -ArgumentList '--dump', '--for', '70' -RedirectStandardOutput "$Out\dump.tsv" -RedirectStandardError "$Out\dump.err" -PassThru -WindowStyle Hidden
-$mon = Start-Process "$root\monitor.exe" -ArgumentList '--console', '--for', '70' -RedirectStandardOutput "$Out\monitor.out" -RedirectStandardError "$Out\monitor.err" -PassThru -WindowStyle Hidden
+$mon = Start-Process $console -ArgumentList '--console', '--for', '70' -RedirectStandardOutput "$Out\monitor.out" -RedirectStandardError "$Out\monitor.err" -PassThru -WindowStyle Hidden
 Start-Sleep 5
 # Victim: a long-lived process of this user that also resolves a real hosts name.
 $victim = Start-Process powershell.exe -ArgumentList '-NoProfile', '-Command', "1..40 | % { [Net.Dns]::GetHostAddresses('real.fx15.hostspd.test') | Out-Null; Start-Sleep 1 }" -PassThru -WindowStyle Hidden

@@ -7,12 +7,15 @@
 #   N-plain   : DNS-only / NXDOMAIN names, 4 APIs, cold and warm.
 # Positives: h4 (hosts only) and c3 (hosts == DNS) on AF_UNSPEC and bypass paths; d4 in N-toggle.
 # Then an idle window for CPU. Lab lock required.
-param([Parameter(Mandatory)][string]$Out, [int]$NoHosts = 400, [int]$Toggle = 150, [int]$PlainReps = 63, [int]$PosReps = 100, [int]$IdleSec = 600)
+param([Parameter(Mandatory)][string]$Out, [int]$NoHosts = 400, [int]$Toggle = 150, [int]$PlainReps = 63, [int]$PosReps = 100, [int]$IdleSec = 600,
+      # WIN-01: the monitor binary and its ETW session (defaults: the PoC, as in runs 1-2).
+      [string]$Exe = 'C:\AgentLab\Workspace\hostspd\POC-01\src\target\release\poc-hostspd-monitor.exe',
+      [string]$Session = 'hostspd-poc')
 $ErrorActionPreference = 'Stop'
 $hosts = 'C:\Windows\System32\drivers\etc\hosts'
 $backup = 'C:\AgentLab\Backups\hostspd\FX-02-baseline.hosts'
 $baseline = '2D6BDFB341BE3A6234B24742377F93AA7C7CFB0D9FD64EFA9282C87852E57085'
-$exe = 'C:\AgentLab\Workspace\hostspd\POC-01\src\target\release\poc-hostspd-monitor.exe'
+$exe = $Exe
 New-Item -ItemType Directory -Force $Out | Out-Null
 if ((Get-FileHash $hosts).Hash -ne $baseline) { throw 'hosts not at baseline' }
 Add-Type -TypeDefinition @'
@@ -84,7 +87,7 @@ try {
 }
 finally {
   if ($mon) { Stop-Process -Id $mon.Id -Force -ErrorAction SilentlyContinue }
-  logman stop hostspd-poc -ets 2>&1 | Out-Null
+  logman stop $Session -ets 2>&1 | Out-Null
   Copy-Item $backup $hosts -Force; ipconfig /flushdns | Out-Null
   "hosts restored match=$((Get-FileHash $hosts).Hash -eq $baseline)" | Tee-Object "$Out\restore.txt"
   $stim | % { $_ | ConvertTo-Json -Compress } | Set-Content "$Out\stimuli.jsonl" -Encoding utf8
