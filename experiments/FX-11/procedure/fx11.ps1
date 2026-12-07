@@ -10,7 +10,9 @@
 param([Parameter(Mandatory)][string]$Out, [int]$NoHosts = 400, [int]$Toggle = 150, [int]$PlainReps = 63, [int]$PosReps = 100, [int]$IdleSec = 600,
       # WIN-01: the monitor binary and its ETW session (defaults: the PoC, as in runs 1-2).
       [string]$Exe = 'C:\AgentLab\Workspace\hostspd\POC-01\src\target\release\poc-hostspd-monitor.exe',
-      [string]$Session = 'hostspd-poc', [string[]]$ExtraArgs = @())
+      [string]$Session = 'hostspd-poc', [string[]]$ExtraArgs = @(),
+      # SVC-01: measure a monitor that is already running (the service); its output is its own.
+      [int]$MonitorPid = 0)
 $ErrorActionPreference = 'Stop'
 $hosts = 'C:\Windows\System32\drivers\etc\hosts'
 $backup = 'C:\AgentLab\Backups\hostspd\FX-02-baseline.hosts'
@@ -52,7 +54,8 @@ $apis = [ordered]@{
 $mon = $null
 try {
   SetHosts $false; Start-Sleep 2; ipconfig /flushdns | Out-Null
-  $mon = Start-Process $exe -ArgumentList (@('--console', '--for', '7200') + $ExtraArgs) -RedirectStandardOutput "$Out\monitor.out" -RedirectStandardError "$Out\monitor.err" -PassThru -WindowStyle Hidden
+  if ($MonitorPid) { $mon = Get-Process -Id $MonitorPid } else {
+  $mon = Start-Process $exe -ArgumentList (@('--console', '--for', '7200') + $ExtraArgs) -RedirectStandardOutput "$Out\monitor.out" -RedirectStandardError "$Out\monitor.err" -PassThru -WindowStyle Hidden }
   Start-Sleep 3
   # N-nohosts: same name + same IP answered by DNS while hosts has it
   for ($i = 0; $i -lt $NoHosts; $i++) {
@@ -86,8 +89,10 @@ try {
   [ordered]@{ idle_s = [Math]::Round($t.Elapsed.TotalSeconds, 1); cpu_ms = [int]($p.TotalProcessorTime.TotalMilliseconds - $cpuA); ws_mb = [Math]::Round($p.WorkingSet64 / 1MB, 1); handles = $p.HandleCount } | ConvertTo-Json -Compress | Set-Content "$Out\idle.json"
 }
 finally {
-  if ($mon) { Stop-Process -Id $mon.Id -Force -ErrorAction SilentlyContinue }
-  logman stop $Session -ets 2>&1 | Out-Null
+  if ($mon -and -not $MonitorPid) {
+    Stop-Process -Id $mon.Id -Force -ErrorAction SilentlyContinue
+    logman stop $Session -ets 2>&1 | Out-Null
+  }
   Copy-Item $backup $hosts -Force; ipconfig /flushdns | Out-Null
   "hosts restored match=$((Get-FileHash $hosts).Hash -eq $baseline)" | Tee-Object "$Out\restore.txt"
   $stim | % { $_ | ConvertTo-Json -Compress } | Set-Content "$Out\stimuli.jsonl" -Encoding utf8

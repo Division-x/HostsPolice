@@ -14,8 +14,12 @@
 //!   and a full hand-off queue all become `Event::Lost`.
 //! - **Hand-off**: the ETW callback never blocks; a bounded queue drops with a counter.
 //!
-//! [`decode`] is platform-independent and tested on Linux. The Windows part is in the private
-//! `sys` module, the only place with `unsafe` (ADR-0011).
+//! - **Service** (SVC-01): the SCM dispatcher, control handler and status ([`service`]); the
+//!   power and session controls are mapped by [`control`].
+//!
+//! [`decode`] and [`control`] are platform-independent and tested on Linux. The Windows part is
+//! in the private `sys` and `svc` modules, the only places with `unsafe` (ADR-0011).
+pub mod control;
 pub mod decode;
 
 #[cfg(windows)]
@@ -23,7 +27,17 @@ pub mod decode;
 mod sys;
 
 #[cfg(windows)]
+#[allow(unsafe_code)]
+mod svc;
+
+#[cfg(windows)]
 pub use sys::{Config, Error, Input, Session, build, dnscache_pid, windows_build};
+
+/// The detector service's side of the SCM (SVC-01).
+#[cfg(windows)]
+pub mod service {
+    pub use crate::svc::{Service, dispatch};
+}
 
 #[cfg(test)]
 mod tests;

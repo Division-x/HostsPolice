@@ -7,8 +7,8 @@ rust-version.workspace = true
 publish.workspace = true
 license.workspace = true
 
-# ADR-0011: the one Windows FFI crate. `unsafe` is denied here and allowed only on the `sys`
-# module (`#[allow(unsafe_code)]` in lib.rs); every block carries a `// SAFETY:` comment.
+# ADR-0011: the one Windows FFI crate. `unsafe` is denied here and allowed only on the `sys` and
+# `svc` modules (`#[allow(unsafe_code)]` in lib.rs); every block carries a `// SAFETY:` comment.
 [lints.rust]
 unsafe_code = "deny"
 missing_debug_implementations = "warn"
@@ -28,7 +28,7 @@ hostspd-core = { path = "../core" }
 [target.'cfg(windows)'.dependencies]
 # ADR-0018: own bindings, pinned. Features as used: ETW/TDH session and decoding, Time for
 # EVENT_TRACE_LOGFILEW, Services for the Dnscache PID (ADR-0016 rule 5), Registry for the build
-# number (ADR-0014).
+# number (ADR-0014) and the service's SCM dispatcher (SVC-01).
 windows-sys = { version = "=0.59.0", features = [
     "Win32_Foundation",
     "Win32_System_Diagnostics_Etw",

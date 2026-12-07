@@ -67,6 +67,7 @@ anything is built.
 | tests | `cargo test --workspace --release --locked` fails or runs 0 tests |
 | `needs:windows-lab` tests | `-- --ignored` fails (*skipped* if the commit has none) |
 | poc loss probe (DEP-01) | `--loss-probe` in any mode exits non-zero, does not print JSON, cannot query its session, or leaves `hostspd-dep01` running |
+| detector service (SVC-01) | The product `hostspd-service`, installed as `hostspd-battery-svc` with ADR-0016's identity, does not reach Running, has no `hostspd-detector` ETW session while running, does not stop with exit 0, or leaves its session behind. Not executed without an elevated admin; fails without touching anything if a `hostspd-detector` session already exists |
 | restore | `hosts` SHA-256, `hostspd*` ETW sessions, processes and services, or the Dnscache state differ from before. The values are written only to `logs\restore.log` |
 
 The tests run in release mode so that one build serves the tests and the smoke checks. CI runs

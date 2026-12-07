@@ -449,3 +449,42 @@ fn random_payloads_never_panic() {
         let _ = decode(&h, &ext, Some(&schema), &data);
     }
 }
+
+// --- SVC-01: SCM controls ----------------------------------------------------------------------
+
+#[test]
+fn scm_controls_map_to_their_meaning() {
+    use crate::control::*;
+    assert_eq!(control(STOP, 0, None), Some(Control::Stop));
+    assert_eq!(control(SHUTDOWN, 0, None), Some(Control::Shutdown));
+    assert_eq!(control(INTERROGATE, 0, None), Some(Control::Interrogate));
+    for (t, p) in [
+        (0x4, Power::Suspend),
+        (0x12, Power::ResumeAutomatic),
+        (0x7, Power::ResumeSuspend),
+        (0xA, Power::PowerStatus),
+        (0x8013, Power::Other(0x8013)),
+    ] {
+        assert_eq!(control(POWEREVENT, t, None), Some(Control::Power(p)));
+    }
+    for (t, c) in [
+        (0x1, SessionChange::ConsoleConnect),
+        (0x2, SessionChange::ConsoleDisconnect),
+        (0x3, SessionChange::RemoteConnect),
+        (0x4, SessionChange::RemoteDisconnect),
+        (0x5, SessionChange::Logon),
+        (0x6, SessionChange::Logoff),
+        (0x7, SessionChange::Lock),
+        (0x8, SessionChange::Unlock),
+        (0xB, SessionChange::Other(0xB)),
+    ] {
+        assert_eq!(
+            control(SESSIONCHANGE, t, Some(3)),
+            Some(Control::Session(c, Some(3)))
+        );
+    }
+    // Pause/continue (2, 3), param change (6), preshutdown (0xF): not accepted.
+    for code in [0x2, 0x3, 0x6, 0xF, 0x80] {
+        assert_eq!(control(code, 0, None), None, "{code:#x}");
+    }
+}

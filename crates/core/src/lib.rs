@@ -105,6 +105,18 @@ pub enum Event {
     Lost,
 }
 
+/// A power or session transition, as the service receives it from the SCM (SVC-01, F-21).
+/// Session transitions carry the Terminal Services session ID.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Transition {
+    Suspend,
+    Resume,
+    Lock(u32),
+    Unlock(u32),
+    Logon(u32),
+    Logoff(u32),
+}
+
 /// The resolver signal behind a `Confirmed` (ADR-0004).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub enum Signal {
@@ -181,6 +193,8 @@ pub struct Counters {
     pub pending_full: u64,
     /// `Event::Lost` received.
     pub lost: u64,
+    /// Transitions received ([`Detector::transition`]).
+    pub transitions: u64,
 }
 
 #[derive(Debug)]
@@ -247,6 +261,13 @@ impl Detector {
 
     pub fn counters(&self) -> Counters {
         self.counters
+    }
+
+    /// Hands over a power or session transition. Bindings and classification do not change:
+    /// the session survives every FX-14 transition, and time-based logic runs on the caller's
+    /// monotonic clock. ponytail: counted only; F-21 mute reset belongs to the agent (Phase 2).
+    pub fn transition(&mut self, _t: Transition) {
+        self.counters.transitions += 1;
     }
 
     /// Feeds one event. `now_ms` is a monotonic clock. Returns S1/S2 detections at once;

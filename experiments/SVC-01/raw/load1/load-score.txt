@@ -1,0 +1,9 @@
+ld1.svc01.hostspd.test: lookups ok=25000 failed=0 confirmed=25000
+ld2.svc01.hostspd.test: lookups ok=25000 failed=0 confirmed=25000
+ld3.svc01.hostspd.test: lookups ok=25000 failed=0 confirmed=25000
+ld4.svc01.hostspd.test: lookups ok=25000 failed=0 confirmed=25000
+total: 100000 lookups, 100000 confirmed, missed=0, 408 s, 245 lookups/s
+samples=40 pids=1
+working set: first 7.3, last 7.3, max 7.3, last/first x1.00
+private bytes: first 2.1, last 2.2, max 2.2, last/first x1.03
+handles: first 88.0, last 88.0, max 88.0, last/first x1.00
