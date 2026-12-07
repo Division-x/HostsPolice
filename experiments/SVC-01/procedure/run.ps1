@@ -3,7 +3,7 @@
 #      service SID, SeChangeNotifyPrivilege only; SCM recovery: restart;
 #   1. FX-11 (OD-08 budget, LAB-003 ground truth) with the service as the monitor;
 #   2. isolation with FX-06-style identities (owner elevated/limited, a temporary standard user
-#      in the owner's session and as a batch job, SYSTEM, the SSH account);
+#      in the owner's session and in session 0, SYSTEM, the SSH account);
 #   3. Dnscache killed during a capture (the SCM restarts it under a new PID);
 #   4. the service process killed (the SCM recovery action restarts it);
 #   5. stop through the SCM.
@@ -114,20 +114,22 @@ try {
   $pw = (-join ((48..57) + (65..90) + (97..122) | Get-Random -Count 24 | ForEach-Object { [char]$_ })) + '!a1'
   New-LocalUser $user -Password (ConvertTo-SecureString $pw -AsPlainText -Force) -PasswordNeverExpires -AccountNeverExpires -Description 'hostspd SVC-01 test identity' | Out-Null
   Add-LocalGroupMember -SID S-1-5-32-545 -Member $user
-  $ids = [ordered]@{ 'iso-a' = 'owner-elevated'; 'iso-b' = 'owner-limited'; 'iso-sys' = 'system'; 'iso-batch' = 'test-user-batch'; 'iso-std' = 'test-user-session'; 'iso-ssh' = 'ssh' }
+  $ids = [ordered]@{ 'iso-a' = 'owner-elevated'; 'iso-b' = 'owner-limited'; 'iso-sys' = 'system'; 'iso-s0' = 'test-user-session0'; 'iso-std' = 'test-user-session'; 'iso-ssh' = 'ssh' }
   $i = 170; AddHosts @($ids.Keys | ForEach-Object { $i++; "192.0.2.$i $_.hostspd.test" })
   $set = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -ExecutionTimeLimit (New-TimeSpan -Minutes 5)
-  function Task($name, $arg, $principal, $password) {
+  function Task($name, $arg, $principal) {
     $a = New-ScheduledTaskAction -Execute 'powershell.exe' -Argument "-NoProfile -ExecutionPolicy Bypass $arg" -WorkingDirectory $shared
-    if ($password) { Register-ScheduledTask -TaskName $name -Action $a -Settings $set -User $principal -Password $password -Force | Out-Null }
-    else { Register-ScheduledTask -TaskName $name -Action $a -Settings $set -Principal $principal -Force | Out-Null }
+    Register-ScheduledTask -TaskName $name -Action $a -Settings $set -Principal $principal -Force | Out-Null
     Start-ScheduledTask $name
   }
   $st = { param($n) "-File $shared\stim.ps1 -Name $n.hostspd.test -Label $n -Dir $shared\out" }
   Task 'hostspd-svc01-a' (& $st 'iso-a') (New-ScheduledTaskPrincipal -UserId $me -LogonType Interactive -RunLevel Highest)
   Task 'hostspd-svc01-b' (& $st 'iso-b') (New-ScheduledTaskPrincipal -UserId $me -LogonType Interactive -RunLevel Limited)
   Task 'hostspd-svc01-sys' (& $st 'iso-sys') (New-ScheduledTaskPrincipal -UserId 'SYSTEM' -LogonType ServiceAccount)
-  Task 'hostspd-svc01-batch' (& $st 'iso-batch') $user $pw
+  # The test user in session 0: secondary logon from this (SSH, session 0) process. A batch task
+  # needs "log on as a batch job", which FX-06's user had through Performance Log Users.
+  Start-Process powershell.exe -ArgumentList "-NoProfile -ExecutionPolicy Bypass $(& $st 'iso-s0')" -WorkingDirectory $env:SystemRoot -WindowStyle Hidden `
+    -Credential (New-Object PSCredential $user, (ConvertTo-SecureString $pw -AsPlainText -Force))
   $secret = "$shared\secret-$(Get-Random).txt"
   Set-Content $secret "$user|$pw|$(& $st 'iso-std')"; icacls $secret /inheritance:r /grant '*S-1-5-32-544:F' | Out-Null
   Task 'hostspd-svc01-launch' "-File $shared\launch-as.ps1 -Secret $secret" (New-ScheduledTaskPrincipal -UserId $me -LogonType Interactive -RunLevel Highest)
