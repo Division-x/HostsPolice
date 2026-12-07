@@ -61,6 +61,14 @@ name = "hostspd-core"
 version = "0.0.0"
 
 [[package]]
+name = "hostspd-win"
+version = "0.0.0"
+dependencies = [
+ "hostspd-core",
+ "windows-sys",
+]
+
+[[package]]
 name = "libc"
 version = "0.2.191"
 source = "registry+https://github.com/rust-lang/crates.io-index"

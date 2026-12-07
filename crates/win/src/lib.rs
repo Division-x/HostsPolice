@@ -1,0 +1,29 @@
+//! Windows ETW crate (WIN-01): turns the real-time `Microsoft-Windows-DNS-Client` session into
+//! [`hostspd_core::Event`]s for the detector.
+//!
+//! - **Session** (ADR-0005, ADR-0018): own bindings on `windows-sys`; keyword
+//!   `0x8000000000000000`, level 4, extended data SID, TS_ID and Process Start Key (ADR-0006,
+//!   FX-13). RAII: stopped and closed on drop.
+//! - **Decoding**: the event's own TDH schema, walked over the payload ([`decode`]); only the
+//!   validated versions (3006 v0, 3018 v2). An unknown version, a schema without the fields or a
+//!   payload that does not match it becomes [`hostspd_core::Event::Lost`]: degrade, never guess.
+//! - **Provenance** (ADR-0016 rule 5, FX-15): 3018 must carry the Dnscache service's SID
+//!   (S-1-5-20), checked here; its header PID must be the Dnscache PID from the SCM, which the
+//!   session reports as [`Input::Resolver`] for the core to check.
+//! - **Loss** (ADR-0004 condition 6, DEP-01): `RT_LostEvent` records, the session's loss counters
+//!   and a full hand-off queue all become `Event::Lost`.
+//! - **Hand-off**: the ETW callback never blocks; a bounded queue drops with a counter.
+//!
+//! [`decode`] is platform-independent and tested on Linux. The Windows part is in the private
+//! `sys` module, the only place with `unsafe` (ADR-0011).
+pub mod decode;
+
+#[cfg(windows)]
+#[allow(unsafe_code)]
+mod sys;
+
+#[cfg(windows)]
+pub use sys::{Config, Error, Input, Session, build, dnscache_pid, windows_build};
+
+#[cfg(test)]
+mod tests;
