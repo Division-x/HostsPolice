@@ -1,0 +1,6 @@
+1796761704937 pid=12240 client start user=hostspd-user-b session=0 pipe=\\.\pipe\hostspd-fx17 sqos=ident verify=verify claim=USER-A_1
+1796761704938 pid=12240 open ok server_pid=17256 expected_pid=Ok(17256) pid_match=true owner=service trusted=true
+1796761704938 pid=12240 recv EVT B-S0-1
+1796761704938 pid=12240 recv EVT B-S0-2
+1796761704938 pid=12240 recv END 2
+1796761704938 pid=12240 client done

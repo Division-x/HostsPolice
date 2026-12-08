@@ -1,0 +1,4 @@
+1796761442559 pid=10460 client start user=hostspd-user-a session=1 pipe=\\.\pipe\hostspd-fx17 sqos=anon verify=verify claim=USER-A_1
+1796761442560 pid=10460 open ok server_pid=10516 expected_pid=Err(5) pid_match=false owner=service trusted=true
+1796761442560 pid=10460 recv ERR identity
+1796761442560 pid=10460 client done

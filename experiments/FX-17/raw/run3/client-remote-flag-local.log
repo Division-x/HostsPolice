@@ -1,0 +1,6 @@
+1796761718883 pid=9364 client start user=hostspd-user-a session=1 pipe=\\.\pipe\hostspd-fx17 sqos=ident verify=verify claim=USER-A_1
+1796761718884 pid=9364 open ok server_pid=14996 expected_pid=Err("OpenSCManager:5") pid_match=false owner=service trusted=true
+1796761718884 pid=9364 recv EVT A-S1-1
+1796761718884 pid=9364 recv EVT A-S1-2
+1796761718884 pid=9364 recv END 2
+1796761718884 pid=9364 client done

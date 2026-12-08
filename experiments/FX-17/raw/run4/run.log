@@ -1,0 +1,10 @@
+2026-12-08T21:30:48.1162674+01:00 diag start console_session=1
+2026-12-08T21:30:48.2295120+01:00 spawn[a s0] spawn user=hostspd-user-a session=0 pid=5408 exit=0
+2026-12-08T21:30:48.3131849+01:00 spawn[a s0 sc.exe] spawn user=hostspd-user-a session=0 pid=6880 exit=0
+2026-12-08T21:30:48.3410648+01:00 spawn[a s1] spawn user=hostspd-user-a session=1 pid=8672 exit=0
+2026-12-08T21:30:48.4170050+01:00 spawn[a s1 sc.exe] spawn user=hostspd-user-a session=1 pid=15196 exit=3221225794
+2026-12-08T21:30:48.4345605+01:00 spawn[b s0] spawn user=hostspd-user-b session=0 pid=8728 exit=0
+2026-12-08T21:30:48.5147769+01:00 spawn[b s0 sc.exe] spawn user=hostspd-user-b session=0 pid=14572 exit=0
+2026-12-08T21:30:48.5467551+01:00 spawn[b s1] spawn user=hostspd-user-b session=1 pid=7092 exit=0
+2026-12-08T21:30:48.5944517+01:00 spawn[b s1 sc.exe] spawn user=hostspd-user-b session=1 pid=15584 exit=3221225794
+2026-12-08T21:30:48.5944517+01:00 diag done

@@ -1,0 +1,2 @@
+1796761524101 pid=11852 client start user=hostspd-user-a session=1 pipe=\\127.0.0.1\pipe\hostspd-fx17 sqos=ident verify=noverify claim=USER-A_1
+1796761524106 pid=11852 open err=2

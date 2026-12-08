@@ -1,0 +1,2 @@
+1796761705144 pid=6060 client start user=SYSTEM session=0 pipe=\\.\pipe\hostspd-fx17 sqos=ident verify=verify claim=SYSTEM_0
+1796761705144 pid=6060 open err=5

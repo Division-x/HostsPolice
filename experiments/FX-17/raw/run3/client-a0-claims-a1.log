@@ -1,0 +1,6 @@
+1796761704968 pid=5720 client start user=hostspd-user-a session=0 pipe=\\.\pipe\hostspd-fx17 sqos=ident verify=verify claim=USER-A_1
+1796761704969 pid=5720 open ok server_pid=17256 expected_pid=Ok(17256) pid_match=true owner=service trusted=true
+1796761704970 pid=5720 recv EVT A-S0-1
+1796761704970 pid=5720 recv EVT A-S0-2
+1796761704970 pid=5720 recv END 2
+1796761704970 pid=5720 client done

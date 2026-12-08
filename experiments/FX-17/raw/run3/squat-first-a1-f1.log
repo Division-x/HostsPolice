@@ -1,0 +1,7 @@
+1796761718946 pid=7476 server start self=Ok(("SID-OTHER", 1)) first=true reject_remote=false fake=true svc_sid_known=true
+1796761718947 pid=7476 create ok owner=Ok("SID-OTHER")
+1796761732274 pid=7476 conn client_pid=4252 kernel_session=0 read_ok=0 claim="" token_user=SID-OTHER token_session=0 imp_level=1 sent=["FAKE-1", "FAKE-2"] write_ok=0
+1796761732310 pid=7476 conn client_pid=12092 kernel_session=1 read_ok=0 claim="" token_user=SID-OTHER token_session=1 imp_level=1 sent=["FAKE-1", "FAKE-2"] write_ok=0
+1796761732343 pid=7476 conn client_pid=15388 kernel_session=0 read_ok=1 claim="CLAIM USER-B_0" token_user=SID-OTHER token_session=0 imp_level=1 sent=["FAKE-1", "FAKE-2"] write_ok=1
+1796761733453 pid=7476 conn client_pid=17176 kernel_session=0 read_ok=0 claim="" token_user=SID-OTHER token_session=0 imp_level=1 sent=["FAKE-1", "FAKE-2"] write_ok=0
+1796761733526 pid=7476 conn client_pid=748 kernel_session=0 read_ok=0 claim="" token_user=SID-OTHER token_session=0 imp_level=1 sent=["FAKE-1", "FAKE-2"] write_ok=0

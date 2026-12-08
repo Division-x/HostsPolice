@@ -1,0 +1,9 @@
+1796761577719 pid=12168 server start self=Ok(("SID-OTHER", 1)) first=true reject_remote=false fake=true svc_sid_known=false
+1796761577720 pid=12168 create ok owner=Ok("SID-OTHER")
+1796761591036 pid=12168 conn client_pid=15168 kernel_session=0 read_ok=0 claim="" token_user=SID-OTHER token_session=0 imp_level=1 sent=["FAKE-1", "FAKE-2"] write_ok=0
+1796761591071 pid=12168 conn client_pid=3356 kernel_session=1 read_ok=0 claim="" token_user=SID-OTHER token_session=1 imp_level=1 sent=["FAKE-1", "FAKE-2"] write_ok=0
+1796761591110 pid=12168 conn client_pid=6680 kernel_session=0 read_ok=1 claim="CLAIM USER-B_0" token_user=SID-OTHER token_session=0 imp_level=1 sent=["FAKE-1", "FAKE-2"] write_ok=1
+1796761612668 pid=12168 conn client_pid=16932 kernel_session=0 read_ok=0 claim="" token_user=SID-OTHER token_session=0 imp_level=1 sent=["FAKE-1", "FAKE-2"] write_ok=0
+1796761612709 pid=12168 conn client_pid=14792 kernel_session=0 read_ok=0 claim="" token_user=SID-OTHER token_session=0 imp_level=1 sent=["FAKE-1", "FAKE-2"] write_ok=0
+1796761612744 pid=12168 conn client_pid=11880 kernel_session=0 read_ok=0 claim="" token_user=SID-OTHER token_session=0 imp_level=1 sent=["FAKE-1", "FAKE-2"] write_ok=0
+1796761612782 pid=12168 conn client_pid=14260 kernel_session=0 read_ok=0 claim="" token_user=SID-OTHER token_session=0 imp_level=1 sent=["FAKE-1", "FAKE-2"] write_ok=0

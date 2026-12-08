@@ -1,0 +1,4 @@
+1796761732400 pid=16744 server start self=Ok(("LOCALSERVICE", 0)) first=false reject_remote=true fake=false svc_sid_known=true
+1796761732401 pid=16744 create ok owner=Ok("USER-A")
+1796761733486 pid=16744 conn client_pid=4728 kernel_session=0 read_ok=0 claim="" token_user=USER-B token_session=0 imp_level=1 sent=["B-S0-1", "B-S0-2"] write_ok=0
+1796761733561 pid=16744 conn client_pid=11972 kernel_session=0 read_ok=0 claim="" token_user=USER-B token_session=0 imp_level=1 sent=["B-S0-1", "B-S0-2"] write_ok=0

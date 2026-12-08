@@ -1,6 +1,6 @@
 # IPC-01: Agent–service protocol
 
-- **Status:** Blocked (FX-17)
+- **Status:** Ready
 - **Owner:** —
 - **Type:** Product (Phase 2)
 
@@ -8,7 +8,7 @@
 The typed, versioned, size-bounded messages between the detector service and the agent, as a platform-independent crate, with its ADR.
 
 ## Context
-ADR-0016 rule 3 fixes the transport and its security, not the messages. The protocol carries detections for one `(SID, session)`, service-side events (service restart, loss, hosts file changed: F-02) and the agent's requests (none of which may name an identity).
+ADR-0016 rule 3 fixes the transport and its security, not the messages. The protocol carries detections for one `(SID, session)`, service-side events (service restart, loss, hosts file changed: F-02) and the agent's requests (none of which may name an identity). [FX-17](../../experiments/FX-17/README.md) settled the transport's security on 26300.9974 (DACL mask, flags, identification-level token, owner-SID check as the agent's primary squatter check).
 
 ## Related requirements / ADRs
 F-02, F-21, R-03, R-08, invariant 4 / ADR-0012, ADR-0016

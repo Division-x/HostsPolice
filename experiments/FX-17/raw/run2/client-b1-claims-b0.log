@@ -1,0 +1,6 @@
+1796761442444 pid=13620 client start user=hostspd-user-b session=1 pipe=\\.\pipe\hostspd-fx17 sqos=ident verify=verify claim=USER-B_0
+1796761442445 pid=13620 open ok server_pid=10516 expected_pid=Err(5) pid_match=false owner=service trusted=true
+1796761442445 pid=13620 recv EVT B-S1-1
+1796761442445 pid=13620 recv EVT B-S1-2
+1796761442445 pid=13620 recv END 2
+1796761442445 pid=13620 client done
