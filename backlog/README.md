@@ -84,7 +84,7 @@ minimal settings window, fed by the detector service over the ADR-0016 pipe. Pla
 | 4 | [CORE-03](items/CORE-03.md) | Presentation model in the core crate | — | Done |
 | 5 | [ART-01](items/ART-01.md) | Tray and application icons from the logo | — | In review (Division-x) |
 | 6 | [FX-18](items/FX-18.md) | Do Not Disturb state on 26H2 (T-03) | — | In review (Division-x) |
-| 7 | [FX-19](items/FX-19.md) | Native notifications without an installer (F-11) | — | Ready |
+| 7 | [FX-19](items/FX-19.md) | Native notifications without an installer (F-11) | — | In progress (Division-x) |
 | 8 | [IPC-01](items/IPC-01.md) | Agent–service protocol (ADR) | FX-17 | Blocked |
 | 9 | [SVC-02](items/SVC-02.md) | Service: per-session routing and hosts change notice | IPC-01, FX-17 | Blocked |
 | 10 | [AGT-01](items/AGT-01.md) | Per-session agent: tray, popup, history, EN/ES | DEP-02, CORE-03, IPC-01, SVC-02, ART-01 | Blocked |
