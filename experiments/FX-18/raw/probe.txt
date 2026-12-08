@@ -1,0 +1,10 @@
+# FX-18 probe.ps1 output, one line per state, in order (Windows PowerShell 5.1, owner's session).
+label=off time=13:23:56 quns=ACCEPTS_NOTIFICATIONS focus_supported=True focus_active=False toast_setting= wnf_quiet_profile=0 noc_global_toasts=
+label=dnd-on-manual time=13:24:23 quns=ACCEPTS_NOTIFICATIONS focus_supported=True focus_active=False toast_setting= wnf_quiet_profile=1 noc_global_toasts=
+label=dnd-off-manual time=13:26:36 quns=ACCEPTS_NOTIFICATIONS focus_supported=True focus_active=False toast_setting= wnf_quiet_profile=0 noc_global_toasts=
+label=focus-on time=13:27:00 quns=ACCEPTS_NOTIFICATIONS focus_supported=True focus_active=True toast_setting= wnf_quiet_profile=1 noc_global_toasts=
+label=focus-ended time=13:27:30 quns=ACCEPTS_NOTIFICATIONS focus_supported=True focus_active=False toast_setting= wnf_quiet_profile=0 noc_global_toasts=
+label=fullscreen-rule time=13:28:59 quns=BUSY focus_supported=True focus_active=False toast_setting= wnf_quiet_profile=2 noc_global_toasts=
+label=after-fullscreen time=13:29:12 quns=ACCEPTS_NOTIFICATIONS focus_supported=True focus_active=False toast_setting= wnf_quiet_profile=0 noc_global_toasts=
+label=final time=13:31:40 quns=ACCEPTS_NOTIFICATIONS focus_supported=True focus_active=False toast_setting= wnf_quiet_profile=0 noc_global_toasts=
+# FX-19's toast.ps1 read ToastNotifier.Setting for its own AUMID while DND was on: Enabled.
