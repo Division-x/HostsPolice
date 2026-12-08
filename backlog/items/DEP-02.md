@@ -26,16 +26,15 @@ An ADR (next free number), Proposed then Accepted by the owner; prototype measur
 - [x] At least two candidates prototyped on the lab: tray icon with menu, one popup, one small window; working set, idle CPU, binary size and per-monitor DPI measured.
 - [x] ADR-0010 review for every new crate (maintenance, `unsafe`, licence, transitive tree, `cargo deny`).
 - [x] The ADR names which crate holds `unsafe` and how screen-reader names and keyboard access are provided.
-- [ ] The owner sets the agent's resource budget (OD-14) from the measurements. Memory: 128 MB (owner, 2026-12-08). Idle CPU: **pending, owner**.
+- [x] The owner sets the agent's resource budget (OD-14) from the measurements: at most 128 MB and 3 % idle CPU, the lower the better (owner, 2026-12-08).
 
 ## Result
-[experiments/DEP-02](../../experiments/DEP-02/README.md), [ADR-0019](../../docs/adr/0019-desktop-ui-binding.md) (Proposed), design reference [docs/design/agent-ui](../../docs/design/agent-ui/README.md).
+[experiments/DEP-02](../../experiments/DEP-02/README.md), [ADR-0019](../../docs/adr/0019-desktop-ui-binding.md) (Accepted), design reference [docs/design/agent-ui](../../docs/design/agent-ui/README.md).
 - Run 1, plain Win32 and `winsafe` with standard controls: 16 MB working set, 2.3 MB private, 0 idle CPU. The owner rejected the look and chose a design.
 - Run 2, the design drawn twice:
   - Slint 1.19.1 with its software renderer matches the design at 16 MB working set, 6.6 MB private, peak 28 MB and 0 idle CPU (text fields focused only while visible), with per-monitor DPI, UIA names and keyboard access.
   - WebView2 matches it too, but takes 335–420 MB in 8 processes.
-- ADR-0019 proposes Slint.
-- Waiting for the owner: acceptance of ADR-0019 and OD-14's idle CPU budget.
+- ADR-0019 chooses Slint; the owner accepted it on 2026-12-08.
 
 ## Definition of Done
 See `AGENTS.md` → Definition of Done.

@@ -28,7 +28,7 @@ An agent binary crate.
 - [ ] Every visible string exists in English and Spanish (test); language follows the Windows display language unless set.
 - [ ] Service unavailable or events lost is shown as a degraded state, never as silence.
 - [ ] Keyboard and screen-reader access for popup and menu.
-- [ ] Lab battery GUI check added (ADR-0017 rule 11); resource use within OD-14.
+- [ ] Lab battery GUI check added (ADR-0017 rule 11); resource use within OD-14 (128 MB, 3 % idle CPU).
 
 ## Definition of Done
 See `AGENTS.md` → Definition of Done.

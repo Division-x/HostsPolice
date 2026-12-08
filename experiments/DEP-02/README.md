@@ -7,7 +7,7 @@
 | Research question | Which binding draws the agent's tray icon, popup and small windows within P-04 and OD-14, with per-monitor DPI, screen-reader names and keyboard access, and, since run 2, with the owner's design ([docs/design/agent-ui](../../docs/design/agent-ui/README.md))? |
 | Hypothesis | Run 1, stated before the run: plain Win32 and a thin Win32 wrapper cost about the same at idle. Run 2, stated before the run: Slint's software renderer can draw the design within 128 MB; a WebView2 UI cannot |
 | Related requirements | P-04, P-05, F-11, F-12, F-30, OD-14 |
-| Related ADRs | ADR-0010, ADR-0011, ADR-0018; result proposed as [ADR-0019](../../docs/adr/0019-desktop-ui-binding.md) |
+| Related ADRs | ADR-0010, ADR-0011, ADR-0018; result: [ADR-0019](../../docs/adr/0019-desktop-ui-binding.md) |
 | Related claims | C-40 |
 | Git commit | prototypes as committed in this PR (`poc/ui-win32`, `poc/ui-winsafe`, `poc/ui-slint`, `poc/ui-webview`) |
 | Windows | Windows 11 Home 26H2, build 26300.9974, x64; one 1920×1080 display, 125 % (recommended) |
@@ -21,7 +21,7 @@
 |---|---|---|---|---|
 | A: plain Win32, standard controls | no: grey dialog look | 16.2 / 2.25 MB | 0 ms | rejected by the owner on looks (2026-12-08) |
 | B: `winsafe` 0.0.29 | no | 16.1 / 2.4 MB | 0 ms | rejected: looks, DPI, supply chain |
-| **C: Slint 1.19.1, software renderer** | **yes** | **16.1 / 6.6 MB** (peak 28 MB) | **0–15.6 ms** | **proposed (ADR-0019)** |
+| **C: Slint 1.19.1, software renderer** | **yes** | **16.1 / 6.6 MB** (peak 28 MB) | **0–15.6 ms** | **chosen (ADR-0019, accepted)** |
 | D: WebView2 (wry + tao) | yes | 335–420 / 168 MB, 8 processes | 594 ms in 120 s (0.5 %) | rejected: over OD-14's 128 MB |
 
 ## Run 1: unstyled Win32 (A) and `winsafe` (B)
@@ -141,7 +141,7 @@ Raw: [`raw/run2/`](raw/run2/) (`*.json`, `logs.txt`, `uia.txt`, `shots/`, `SHA25
   limitation of topmost windows is the platform's, not Slint's: run 1 saw the same thing in
   plain Win32.
 - The price is a large dependency tree (Slint, winit, AccessKit), weighed in ADR-0019. ADR-0019
-  proposes C.
+  chooses C (accepted by the owner, 2026-12-08).
 - For AGT-01:
   - software renderer only;
   - create the popup and menu when shown, at the DPI of their monitor;

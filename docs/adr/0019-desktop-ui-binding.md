@@ -1,6 +1,6 @@
 # ADR-0019: Desktop UI binding: Slint with its software renderer
 
-- **Status:** Proposed
+- **Status:** Accepted (owner, 2026-12-08)
 - **Date:** 2026-12-08
 - **Decision owner:** project owner
 - **Related requirements:** P-04, P-05, F-11, F-12, F-30, OD-14
@@ -130,7 +130,8 @@ lab:
   purpose of accessibility, and the same as standard controls.
 
 ## Validation requirements
-- The owner accepts this ADR, and sets OD-14's idle CPU budget (memory is set at 128 MB).
+- The owner accepted this ADR on 2026-12-08 and set OD-14: at most 128 MB and at most 3 % idle
+  CPU, the lower the better.
 - AGT-01 shows on the lab that the product agent keeps the design, per-monitor DPI, UIA names
   (tree test) and keyboard access, and stays within OD-14 with the service connected (LAB-007).
 
