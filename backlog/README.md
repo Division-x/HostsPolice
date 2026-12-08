@@ -74,18 +74,18 @@ Both conditions are met, and the phase is closed (GOV-08, owner 2026-12-08): LAB
 Goal: the per-session agent of ADR-0016 (tray, custom popup, queue, mutes, history, EN/ES) and a
 minimal settings window, fed by the detector service over the ADR-0016 pipe. Plan:
 [PLAN-02](items/PLAN-02.md). The hosts editor and writer (Phase 3), installer and updater
-(Phases 4–5) and telemetry stay out. LAB-002 (done: test accounts and MSVC toolchain) unblocks FX-17 and LAB-007.
+(Phases 4–5) and telemetry stay out. LAB-002 (done: test accounts and MSVC toolchain) unblocks FX-17 and LAB-007. FX-17 (done) unblocks IPC-01.
 
 | Order | ID | Title | Depends on | Status |
 |---|---|---|---|---|
 | 1 | [PLAN-02](items/PLAN-02.md) | Phase 2 plan | GOV-08 | Done |
-| 2 | [FX-17](items/FX-17.md) | Named-pipe IPC security between agent and service | LAB-002 (test accounts) | In progress |
+| 2 | [FX-17](items/FX-17.md) | Named-pipe IPC security between agent and service | LAB-002 (test accounts) | Done |
 | 3 | [DEP-02](items/DEP-02.md) | Desktop UI binding (ADR-0010 review); sets OD-14 | — | Done |
 | 4 | [CORE-03](items/CORE-03.md) | Presentation model in the core crate | — | Done |
 | 5 | [ART-01](items/ART-01.md) | Tray and application icons from the logo | — | Done |
 | 6 | [FX-18](items/FX-18.md) | Do Not Disturb state on 26H2 (T-03) | — | Done |
 | 7 | [FX-19](items/FX-19.md) | Native notifications without an installer (F-11) | — | Done |
-| 8 | [IPC-01](items/IPC-01.md) | Agent–service protocol (ADR) | FX-17 | Blocked |
+| 8 | [IPC-01](items/IPC-01.md) | Agent–service protocol (ADR) | FX-17 | Ready |
 | 9 | [SVC-02](items/SVC-02.md) | Service: per-session routing and hosts change notice | IPC-01, FX-17 | Blocked |
 | 10 | [AGT-01](items/AGT-01.md) | Per-session agent: tray, popup, history, EN/ES | DEP-02, CORE-03, IPC-01, SVC-02, ART-01 | Blocked |
 | 11 | [AGT-02](items/AGT-02.md) | Minimal settings window (owner 2026-12-08) | AGT-01, FX-19 | Blocked |

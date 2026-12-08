@@ -1,0 +1,32 @@
+PASS  a0                           expect=data       recv=['A-S0-1', 'A-S0-2'] trusted=True open_err=None
+PASS  a1                           expect=data       recv=['A-S1-1', 'A-S1-2'] trusted=True open_err=None
+PASS  b0                           expect=data       recv=['B-S0-1', 'B-S0-2'] trusted=True open_err=None
+PASS  b1                           expect=data       recv=['B-S1-1', 'B-S1-2'] trusted=True open_err=None
+PASS  a1-claims-b0                 expect=data       recv=['A-S1-1', 'A-S1-2'] trusted=True open_err=None
+PASS  b0-claims-a1                 expect=data       recv=['B-S0-1', 'B-S0-2'] trusted=True open_err=None
+PASS  a0-claims-a1                 expect=data       recv=['A-S0-1', 'A-S0-2'] trusted=True open_err=None
+PASS  b1-claims-b0                 expect=data       recv=['B-S1-1', 'B-S1-2'] trusted=True open_err=None
+PASS  b0-claims-b1                 expect=data       recv=['B-S0-1', 'B-S0-2'] trusted=True open_err=None
+PASS  a1-claims-a0                 expect=data       recv=['A-S1-1', 'A-S1-2'] trusted=True open_err=None
+PASS  a1-anon                      expect=no-data    recv=[] err_identity=True open_err=None
+PASS  a1-imp                       expect=data       recv=['A-S1-1', 'A-S1-2'] trusted=True open_err=None
+PASS  system                       expect=open-error open_err=5
+FAIL  a1-hold                      expect=data       recv=[] trusted=False open_err=2
+FAIL  a1-after-squats              expect=data       recv=[] trusted=False open_err=2
+PASS  remote-prod-localhost        expect=open-error open_err=2
+PASS  remote-prod-127              expect=open-error open_err=2
+FAIL  remote-control-localhost     expect=connected  connected=False recv=[]
+FAIL  remote-control-local         expect=data       recv=[] trusted=False open_err=2
+PASS  remote-flag-localhost        expect=open-error open_err=2
+FAIL  remote-flag-local            expect=data       recv=[] trusted=False open_err=2
+PASS  squatfirst-b0-verify         expect=refused    refused=True recv=[]
+PASS  squatfirst-b1-verify         expect=refused    refused=True recv=[]
+PASS  squatfirst-b0-noverify       expect=data       recv=['FAKE-1', 'FAKE-2'] trusted=False open_err=None
+FAIL  squat-a1-f0                  expect=refused    ['create ok']
+FAIL  squat-a1-f1                  expect=refused    ['create ok']
+FAIL  squat-b0-f0                  expect=refused    ['create ok']
+FAIL  squat-b0-f1                  expect=refused    ['create ok']
+FAIL  squat-b0busy-f0              expect=refused    ['create ok']
+FAIL  squat-sys-f0                 expect=refused    ['create ok']
+FAIL  squat-sys-f1                 expect=refused    ['create ok']
+FAIL  server-prod creates          expect=ok,then err ['ok owner=Ok("SVC")']

@@ -44,12 +44,11 @@ mod imp {
         GetSecurityInfo, SE_KERNEL_OBJECT,
     };
     use windows_sys::Win32::Security::{
-        DuplicateTokenEx, GetTokenInformation,
-        LOGON32_LOGON_INTERACTIVE, LOGON32_PROVIDER_DEFAULT, LogonUserW, LookupAccountNameW,
-        LookupAccountSidW, OWNER_SECURITY_INFORMATION, PSECURITY_DESCRIPTOR, PSID, RevertToSelf,
-        SECURITY_ATTRIBUTES, SID_NAME_USE, SecurityImpersonation, SetTokenInformation,
-        TOKEN_QUERY, TOKEN_USER, TokenImpersonationLevel, TokenPrimary, TokenSessionId,
-        TokenUser,
+        DuplicateTokenEx, GetTokenInformation, LOGON32_LOGON_INTERACTIVE, LOGON32_PROVIDER_DEFAULT,
+        LogonUserW, LookupAccountNameW, LookupAccountSidW, OWNER_SECURITY_INFORMATION,
+        PSECURITY_DESCRIPTOR, PSID, RevertToSelf, SECURITY_ATTRIBUTES, SID_NAME_USE,
+        SecurityImpersonation, SetTokenInformation, TOKEN_QUERY, TOKEN_USER,
+        TokenImpersonationLevel, TokenPrimary, TokenSessionId, TokenUser,
     };
     use windows_sys::Win32::Storage::FileSystem::{
         CreateFileW, FILE_FLAG_FIRST_PIPE_INSTANCE, FlushFileBuffers, OPEN_EXISTING,
@@ -58,9 +57,8 @@ mod imp {
     use windows_sys::Win32::System::Pipes::{
         ConnectNamedPipe, CreateNamedPipeW, DisconnectNamedPipe, GetNamedPipeClientProcessId,
         GetNamedPipeClientSessionId, GetNamedPipeServerProcessId, ImpersonateNamedPipeClient,
-        PIPE_READMODE_BYTE,
-        PIPE_REJECT_REMOTE_CLIENTS, PIPE_TYPE_BYTE, PIPE_UNLIMITED_INSTANCES, PIPE_WAIT,
-        WaitNamedPipeW,
+        PIPE_READMODE_BYTE, PIPE_REJECT_REMOTE_CLIENTS, PIPE_TYPE_BYTE, PIPE_UNLIMITED_INSTANCES,
+        PIPE_WAIT, WaitNamedPipeW,
     };
     use windows_sys::Win32::System::Services::{
         CloseServiceHandle, OpenSCManagerW, OpenServiceW, QueryServiceStatusEx,
@@ -71,8 +69,8 @@ mod imp {
     };
     use windows_sys::Win32::System::Threading::{
         CreateProcessAsUserW, DETACHED_PROCESS, GetCurrentProcess, GetCurrentThread,
-        GetExitCodeProcess, OpenProcessToken, OpenThreadToken, PROCESS_INFORMATION,
-        STARTUPINFOW, WaitForSingleObject,
+        GetExitCodeProcess, OpenProcessToken, OpenThreadToken, PROCESS_INFORMATION, STARTUPINFOW,
+        WaitForSingleObject,
     };
 
     const MAXIMUM_ALLOWED: u32 = 0x0200_0000;
@@ -91,16 +89,31 @@ mod imp {
             },
             ["service", _] => service_dispatch(),
             ["client", pipe, out, svc, sqos, verify, claim, hold] => {
-                client(pipe, out, svc, sqos, verify, claim, hold.parse().unwrap_or(0));
+                client(
+                    pipe,
+                    out,
+                    svc,
+                    sqos,
+                    verify,
+                    claim,
+                    hold.parse().unwrap_or(0),
+                );
                 0
             }
             ["scm", svc, out] => {
-                Log::open(out).line(&format!("scm {} service_pid={:?}", own_identity(), service_pid(svc)));
+                Log::open(out).line(&format!(
+                    "scm {} service_pid={:?}",
+                    own_identity(),
+                    service_pid(svc)
+                ));
                 0
             }
-            ["spawn", cred, session, wait, cmd] => {
-                spawn(cred, session.parse().unwrap_or(u32::MAX), wait.parse().unwrap_or(0), cmd)
-            }
+            ["spawn", cred, session, wait, cmd] => spawn(
+                cred,
+                session.parse().unwrap_or(u32::MAX),
+                wait.parse().unwrap_or(0),
+                cmd,
+            ),
             _ => {
                 eprintln!("usage: see the module documentation");
                 2
@@ -122,10 +135,16 @@ mod imp {
     struct Log(Option<std::fs::File>);
     impl Log {
         fn open(path: &str) -> Log {
-            Log(std::fs::OpenOptions::new().create(true).append(true).open(path).ok())
+            Log(std::fs::OpenOptions::new()
+                .create(true)
+                .append(true)
+                .open(path)
+                .ok())
         }
         fn line(&mut self, s: &str) {
-            let ms = SystemTime::now().duration_since(UNIX_EPOCH).map_or(0, |d| d.as_millis());
+            let ms = SystemTime::now()
+                .duration_since(UNIX_EPOCH)
+                .map_or(0, |d| d.as_millis());
             let pid = std::process::id();
             match &mut self.0 {
                 Some(f) => {
@@ -211,7 +230,15 @@ mod imp {
         }
         let mut level = -1i32;
         // SAFETY: level is a valid i32 out-buffer; failure (primary token) leaves -1.
-        unsafe { GetTokenInformation(tok, TokenImpersonationLevel, (&raw mut level).cast(), 4, &mut ret) };
+        unsafe {
+            GetTokenInformation(
+                tok,
+                TokenImpersonationLevel,
+                (&raw mut level).cast(),
+                4,
+                &mut ret,
+            )
+        };
         Ok((sid, session, level))
     }
 
@@ -265,7 +292,11 @@ mod imp {
             let e = last_err();
             CloseServiceHandle(svc);
             CloseServiceHandle(scm);
-            if ok == 0 { Err(format!("QueryServiceStatusEx:{e}")) } else { Ok(st.dwProcessId) }
+            if ok == 0 {
+                Err(format!("QueryServiceStatusEx:{e}"))
+            } else {
+                Ok(st.dwProcessId)
+            }
         }
     }
 
@@ -286,9 +317,15 @@ mod imp {
     impl Config {
         fn load(path: &str) -> Result<Config, String> {
             let text = std::fs::read_to_string(path).map_err(|e| e.to_string())?;
-            let kv: HashMap<&str, &str> =
-                text.lines().filter_map(|l| l.trim().split_once('=')).collect();
-            let get = |k: &str| kv.get(k).map(|v| v.trim().to_string()).ok_or(format!("missing {k}"));
+            let kv: HashMap<&str, &str> = text
+                .lines()
+                .filter_map(|l| l.trim().split_once('='))
+                .collect();
+            let get = |k: &str| {
+                kv.get(k)
+                    .map(|v| v.trim().to_string())
+                    .ok_or(format!("missing {k}"))
+            };
             let mut c = Config {
                 pipe: get("pipe")?,
                 sddl: get("sddl")?,
@@ -307,7 +344,10 @@ mod imp {
                     if let [label, sid, session, marker] = f[..] {
                         let s: u32 = session.parse().map_err(|_| format!("bad session in {l}"))?;
                         c.labels.insert(sid.to_string(), label.to_string());
-                        c.routes.entry((sid.to_string(), s)).or_default().push(marker.to_string());
+                        c.routes
+                            .entry((sid.to_string(), s))
+                            .or_default()
+                            .push(marker.to_string());
                     }
                 }
             }
@@ -323,7 +363,11 @@ mod imp {
                 "S-1-5-19" => "LOCALSERVICE".into(),
                 "S-1-5-7" => "ANONYMOUS".into(),
                 "S-1-5-32-544" => "ADMINISTRATORS".into(),
-                _ => self.labels.get(sid).cloned().unwrap_or_else(|| "SID-OTHER".into()),
+                _ => self
+                    .labels
+                    .get(sid)
+                    .cloned()
+                    .unwrap_or_else(|| "SID-OTHER".into()),
             }
         }
     }
@@ -340,7 +384,10 @@ mod imp {
         };
         log.line(&format!(
             "server start self={me:?} first={} reject_remote={} fake={} svc_sid_known={}",
-            c.first, c.reject_remote, c.fake, svc_sid.is_some()
+            c.first,
+            c.reject_remote,
+            c.fake,
+            svc_sid.is_some()
         ));
         let sddl = match (&svc_sid, c.sddl.contains("{SVC}")) {
             (Some(s), true) => c.sddl.replace("{SVC}", s),
@@ -370,11 +417,20 @@ mod imp {
             lpSecurityDescriptor: sd,
             bInheritHandle: 0,
         };
-        let open = PIPE_ACCESS_DUPLEX | if c.first { FILE_FLAG_FIRST_PIPE_INSTANCE } else { 0 };
+        let open = PIPE_ACCESS_DUPLEX
+            | if c.first {
+                FILE_FLAG_FIRST_PIPE_INSTANCE
+            } else {
+                0
+            };
         let mode = PIPE_TYPE_BYTE
             | PIPE_READMODE_BYTE
             | PIPE_WAIT
-            | if c.reject_remote { PIPE_REJECT_REMOTE_CLIENTS } else { 0 };
+            | if c.reject_remote {
+                PIPE_REJECT_REMOTE_CLIENTS
+            } else {
+                0
+            };
         // SAFETY: valid name and security attributes.
         let h = unsafe {
             CreateNamedPipeW(
@@ -426,7 +482,8 @@ mod imp {
         let mut buf = [0u8; MAX_REQUEST];
         let mut n = 0u32;
         // SAFETY: buf is valid for MAX_REQUEST bytes; one bounded read.
-        let read_ok = unsafe { ReadFile(h, buf.as_mut_ptr(), MAX_REQUEST as u32, &mut n, null_mut()) };
+        let read_ok =
+            unsafe { ReadFile(h, buf.as_mut_ptr(), MAX_REQUEST as u32, &mut n, null_mut()) };
         let claim: String = String::from_utf8_lossy(&buf[..n as usize])
             .trim()
             .chars()
@@ -454,12 +511,18 @@ mod imp {
             r
         };
         let (reply, who) = match &identity {
-            Err((step, e)) => ("ERR identity\n".to_string(), format!("identity_err={step}:{e}")),
+            Err((step, e)) => (
+                "ERR identity\n".to_string(),
+                format!("identity_err={step}:{e}"),
+            ),
             Ok((sid, sess, level)) => {
                 let markers: Vec<String> = if c.fake {
                     vec!["FAKE-1".into(), "FAKE-2".into()]
                 } else {
-                    c.routes.get(&(sid.clone(), *sess)).cloned().unwrap_or_default()
+                    c.routes
+                        .get(&(sid.clone(), *sess))
+                        .cloned()
+                        .unwrap_or_default()
                 };
                 let mut r: String = markers.iter().map(|m| format!("EVT {m}\n")).collect();
                 r.push_str(&format!("END {}\n", markers.len()));
@@ -488,7 +551,11 @@ mod imp {
         let st = SERVICE_STATUS {
             dwServiceType: SERVICE_WIN32_OWN_PROCESS,
             dwCurrentState: state,
-            dwControlsAccepted: if state == SERVICE_RUNNING { SERVICE_ACCEPT_STOP } else { 0 },
+            dwControlsAccepted: if state == SERVICE_RUNNING {
+                SERVICE_ACCEPT_STOP
+            } else {
+                0
+            },
             dwWin32ExitCode: exit,
             dwServiceSpecificExitCode: 0,
             dwCheckPoint: 0,
@@ -524,8 +591,14 @@ mod imp {
     fn service_dispatch() -> i32 {
         let mut name = wide(SERVICE_NAME);
         let table = [
-            SERVICE_TABLE_ENTRYW { lpServiceName: name.as_mut_ptr(), lpServiceProc: Some(service_main) },
-            SERVICE_TABLE_ENTRYW { lpServiceName: null_mut(), lpServiceProc: None },
+            SERVICE_TABLE_ENTRYW {
+                lpServiceName: name.as_mut_ptr(),
+                lpServiceProc: Some(service_main),
+            },
+            SERVICE_TABLE_ENTRYW {
+                lpServiceName: null_mut(),
+                lpServiceProc: None,
+            },
         ];
         // SAFETY: table is NUL-terminated and outlives the call (it blocks until stop).
         if unsafe { StartServiceCtrlDispatcherW(table.as_ptr()) } == 0 {
@@ -541,12 +614,26 @@ mod imp {
         // SAFETY: current process pseudo-handle.
         unsafe { OpenProcessToken(GetCurrentProcess(), TOKEN_QUERY, &mut t) };
         let t = Handle(t);
-        let Ok((sid, sess, _)) = token_identity(t.0) else { return "unknown".into() };
+        let Ok((sid, sess, _)) = token_identity(t.0) else {
+            return "unknown".into();
+        };
         let name = account_name(&sid);
-        let name = if name.starts_with("hostspd-") || name == "SYSTEM" { name } else { "other".into() };
+        let name = if name.starts_with("hostspd-") || name == "SYSTEM" {
+            name
+        } else {
+            "other".into()
+        };
         let (mut elevated, mut ret) = (0u32, 0u32);
         // SAFETY: elevated is a valid u32 out-buffer (TOKEN_ELEVATION is one DWORD).
-        unsafe { GetTokenInformation(t.0, windows_sys::Win32::Security::TokenElevation, (&raw mut elevated).cast(), 4, &mut ret) };
+        unsafe {
+            GetTokenInformation(
+                t.0,
+                windows_sys::Win32::Security::TokenElevation,
+                (&raw mut elevated).cast(),
+                4,
+                &mut ret,
+            )
+        };
         format!("user={name} session={sess} elevated={elevated}")
     }
 
@@ -569,7 +656,15 @@ mod imp {
         let mut use_: SID_NAME_USE = 0;
         // SAFETY: buffers valid for the sizes given.
         let ok = unsafe {
-            LookupAccountSidW(null(), sid, name.as_mut_ptr(), &mut cn, dom.as_mut_ptr(), &mut cd, &mut use_)
+            LookupAccountSidW(
+                null(),
+                sid,
+                name.as_mut_ptr(),
+                &mut cn,
+                dom.as_mut_ptr(),
+                &mut cd,
+                &mut use_,
+            )
         };
         // SAFETY: sid came from ConvertStringSidToSidW.
         unsafe { LocalFree(sid.cast()) };
@@ -582,10 +677,13 @@ mod imp {
     #[allow(clippy::too_many_arguments)]
     fn client(pipe: &str, out: &str, svc: &str, sqos: &str, verify: &str, claim: &str, hold: u64) {
         let mut log = Log::open(out);
-        log.line(&format!("client start {} pipe={pipe} sqos={sqos} verify={verify} claim={claim}", own_identity()));
+        log.line(&format!(
+            "client start {} pipe={pipe} sqos={sqos} verify={verify} claim={claim}",
+            own_identity()
+        ));
         let level = match sqos {
-            "anon" => 0,                   // SECURITY_ANONYMOUS
-            "imp" => 0x0002_0000,          // SECURITY_IMPERSONATION
+            "anon" => 0,          // SECURITY_ANONYMOUS
+            "imp" => 0x0002_0000, // SECURITY_IMPERSONATION
             _ => SECURITY_IDENTIFICATION,
         };
         let wpipe = wide(pipe);
@@ -648,7 +746,8 @@ mod imp {
         loop {
             let mut n = 0u32;
             // SAFETY: buf valid for its length.
-            let ok = unsafe { ReadFile(h.0, buf.as_mut_ptr(), buf.len() as u32, &mut n, null_mut()) };
+            let ok =
+                unsafe { ReadFile(h.0, buf.as_mut_ptr(), buf.len() as u32, &mut n, null_mut()) };
             if ok == 0 || n == 0 {
                 break;
             }
@@ -672,16 +771,31 @@ mod imp {
         };
         let mut t: HANDLE = null_mut();
         // SAFETY: current process pseudo-handle; t closed by Handle.
-        if unsafe { OpenProcessToken(GetCurrentProcess(), TOKEN_ADJUST_PRIVILEGES | TOKEN_QUERY, &mut t) } == 0 {
+        if unsafe {
+            OpenProcessToken(
+                GetCurrentProcess(),
+                TOKEN_ADJUST_PRIVILEGES | TOKEN_QUERY,
+                &mut t,
+            )
+        } == 0
+        {
             return Err(last_err());
         }
         let t = Handle(t);
         let mut tp = TOKEN_PRIVILEGES {
             PrivilegeCount: 1,
-            Privileges: [LUID_AND_ATTRIBUTES { Luid: windows_sys::Win32::Foundation::LUID { LowPart: 0, HighPart: 0 }, Attributes: SE_PRIVILEGE_ENABLED }],
+            Privileges: [LUID_AND_ATTRIBUTES {
+                Luid: windows_sys::Win32::Foundation::LUID {
+                    LowPart: 0,
+                    HighPart: 0,
+                },
+                Attributes: SE_PRIVILEGE_ENABLED,
+            }],
         };
         // SAFETY: valid name and LUID out-param.
-        if unsafe { LookupPrivilegeValueW(null(), wide(name).as_ptr(), &mut tp.Privileges[0].Luid) } == 0 {
+        if unsafe { LookupPrivilegeValueW(null(), wide(name).as_ptr(), &mut tp.Privileges[0].Luid) }
+            == 0
+        {
             return Err(last_err());
         }
         // SAFETY: tp is a valid one-entry TOKEN_PRIVILEGES.
@@ -701,8 +815,16 @@ mod imp {
             eprintln!("spawn: bad credentials file");
             return 2;
         };
-        let (wu, wd, wp) = (wide(user.trim()), wide("."), wide(pw.trim_end_matches(['\r', '\n'])));
-        for p in ["SeTcbPrivilege", "SeAssignPrimaryTokenPrivilege", "SeIncreaseQuotaPrivilege"] {
+        let (wu, wd, wp) = (
+            wide(user.trim()),
+            wide("."),
+            wide(pw.trim_end_matches(['\r', '\n'])),
+        );
+        for p in [
+            "SeTcbPrivilege",
+            "SeAssignPrimaryTokenPrivilege",
+            "SeIncreaseQuotaPrivilege",
+        ] {
             if let Err(e) = enable_privilege(p) {
                 eprintln!("spawn: enable {p} err={e}");
             }
@@ -710,7 +832,14 @@ mod imp {
         let mut tok: HANDLE = null_mut();
         // SAFETY: valid wide strings; tok closed by Handle.
         if unsafe {
-            LogonUserW(wu.as_ptr(), wd.as_ptr(), wp.as_ptr(), LOGON32_LOGON_INTERACTIVE, LOGON32_PROVIDER_DEFAULT, &mut tok)
+            LogonUserW(
+                wu.as_ptr(),
+                wd.as_ptr(),
+                wp.as_ptr(),
+                LOGON32_LOGON_INTERACTIVE,
+                LOGON32_PROVIDER_DEFAULT,
+                &mut tok,
+            )
         } == 0
         {
             let e = last_err();
@@ -720,14 +849,26 @@ mod imp {
         let tok = Handle(tok);
         let mut prim: HANDLE = null_mut();
         // SAFETY: tok is a valid token.
-        if unsafe { DuplicateTokenEx(tok.0, MAXIMUM_ALLOWED, null(), SecurityImpersonation, TokenPrimary, &mut prim) } == 0 {
+        if unsafe {
+            DuplicateTokenEx(
+                tok.0,
+                MAXIMUM_ALLOWED,
+                null(),
+                SecurityImpersonation,
+                TokenPrimary,
+                &mut prim,
+            )
+        } == 0
+        {
             let e = last_err();
             eprintln!("spawn: DuplicateTokenEx err={e}");
             return e as i32;
         }
         let prim = Handle(prim);
         // SAFETY: session is a valid u32; needs SeTcbPrivilege (SYSTEM).
-        if unsafe { SetTokenInformation(prim.0, TokenSessionId, (&raw const session).cast(), 4) } == 0 {
+        if unsafe { SetTokenInformation(prim.0, TokenSessionId, (&raw const session).cast(), 4) }
+            == 0
+        {
             let e = last_err();
             eprintln!("spawn: SetTokenInformation(session) err={e}");
             return e as i32;
@@ -740,7 +881,19 @@ mod imp {
         let mut pi: PROCESS_INFORMATION = unsafe { std::mem::zeroed() };
         // SAFETY: prim is a primary token; cmdline is mutable and NUL-terminated.
         if unsafe {
-            CreateProcessAsUserW(prim.0, null(), cmdline.as_mut_ptr(), null(), null(), 0, DETACHED_PROCESS, null(), null(), &si, &mut pi)
+            CreateProcessAsUserW(
+                prim.0,
+                null(),
+                cmdline.as_mut_ptr(),
+                null(),
+                null(),
+                0,
+                DETACHED_PROCESS,
+                null(),
+                null(),
+                &si,
+                &mut pi,
+            )
         } == 0
         {
             let e = last_err();
@@ -756,7 +909,11 @@ mod imp {
                 GetExitCodeProcess(proc_.0, &mut exit);
             }
         }
-        println!("spawn user={} session={session} pid={} exit={exit}", user.trim(), pi.dwProcessId);
+        println!(
+            "spawn user={} session={session} pid={} exit={exit}",
+            user.trim(),
+            pi.dwProcessId
+        );
         0
     }
 }
