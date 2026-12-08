@@ -90,6 +90,7 @@ minimal settings window, fed by the detector service over the ADR-0016 pipe. Pla
 | 10 | [AGT-01](items/AGT-01.md) | Per-session agent: tray, popup, history, EN/ES | DEP-02, CORE-03, IPC-01, SVC-02, ART-01 | Blocked |
 | 11 | [AGT-02](items/AGT-02.md) | Minimal settings window (owner 2026-12-08) | AGT-01, FX-19 | Blocked |
 | 12 | [LAB-007](items/LAB-007.md) | Phase 2 exit run: two users, one machine | AGT-01, AGT-02, SVC-02, LAB-002 | Blocked |
+| — | [DOC-01](items/DOC-01.md) | Public README with the logo | PLAN-02 | In review (Division-x) |
 
 **Phase 2 exit:** LAB-007 passes twice (two interactive users, 0 leaks, F-11..F-21 checks, LAB-004
 still PASS, agent within OD-14), and the owner approves the icons (ART-01).
