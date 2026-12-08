@@ -1,0 +1,224 @@
+// DEP-02 candidate C: the owner's design (docs/design/agent-ui) drawn with Slint.
+import { ComboBox, LineEdit, Palette } from "std-widgets.slint";
+
+export global Theme {
+    // Follows the Windows app theme through the std-widgets palette; --light forces it.
+    out property <bool> dark: Palette.color-scheme != ColorScheme.light;
+    out property <color> bg: dark ? #1f2329 : #fbfbfc;
+    out property <color> bg2: dark ? #272c33 : #f1f3f5;
+    out property <color> line: dark ? #363c45 : #dde1e6;
+    out property <color> fg: dark ? #e6e8eb : #1c2127;
+    out property <color> fg2: dark ? #a3abb5 : #5b6570;
+    out property <color> acc: dark ? #16F0BF : #0A7D63;
+    out property <color> warn: dark ? #f5b84a : #9a6200;
+    out property <color> btn: dark ? #2b3139 : #ffffff;
+    out property <color> btnh: dark ? #333a43 : #f3f5f7;
+    out property <string> font: "Segoe UI Variable Text";
+    out property <string> mono: "Cascadia Mono";
+}
+
+component Btn inherits Rectangle {
+    in property <string> text;
+    in property <bool> ghost;
+    callback clicked;
+    forward-focus: fs;
+    height: 34px;
+    border-radius: 6px;
+    border-width: 1px;
+    border-color: fs.has-focus ? Theme.acc : Theme.line;
+    background: ta.has-hover ? Theme.btnh : (ghost ? transparent : Theme.btn);
+    accessible-role: button;
+    accessible-label: text;
+    accessible-action-default => { clicked(); }
+    fs := FocusScope {
+        key-pressed(e) => {
+            if (e.text == "\n" || e.text == " ") { root.clicked(); return accept; }
+            reject
+        }
+    }
+    ta := TouchArea { clicked => { fs.focus(); root.clicked(); } }
+    Text { text: root.text; color: Theme.fg; font-size: 13px; font-family: Theme.font; }
+}
+
+component Badge inherits Rectangle {
+    in property <bool> confirmed;
+    in property <string> text;
+    height: 24px;
+    border-radius: 12px;
+    background: (confirmed ? Theme.acc : Theme.warn).with-alpha(0.16);
+    HorizontalLayout {
+        padding-left: 9px; padding-right: 9px;
+        spacing: 6px;
+        Rectangle { width: 7px; height: 7px; y: (parent.height - 7px) / 2; border-radius: 3.5px;
+                    background: confirmed ? Theme.acc : Theme.warn; }
+        Text { text: root.text; color: confirmed ? Theme.acc : Theme.warn;
+               font-size: 12px; font-weight: 600; font-family: Theme.font; vertical-alignment: center; }
+    }
+}
+
+export component Popup inherits Window {
+    public function force-light() { Palette.color-scheme = ColorScheme.light; }
+    in property <string> host: "api.example.com";
+    in property <string> addr: "192.168.1.50";
+    in property <string> process: "chrome.exe";
+    in property <int> pid: 12480;
+    in property <int> count: 3;
+    in property <bool> confirmed: true;
+    callback dismiss();
+    callback mute(int);
+    callback mute-session();
+    title: "hostspd: hosts answered " + host;
+    icon: @image-url("../../../assets/icons/svg/app.svg");
+    no-frame: true;
+    always-on-top: true;
+    width: 380px;
+    background: Theme.bg;
+    default-font-family: Theme.font;
+    forward-focus: first;
+    public function unfocus() { first.clear-focus(); }
+    Rectangle {
+        border-width: 1px; border-color: Theme.line;
+        VerticalLayout {
+            padding: 16px; padding-left: 18px; padding-right: 18px; padding-bottom: 18px; spacing: 0px;
+            HorizontalLayout {
+                spacing: 8px; height: 28px;
+                Image { source: Theme.dark ? @image-url("../../../assets/icons/svg/tray-active-dark.svg") : @image-url("../../../assets/icons/svg/tray-active-light.svg"); width: 18px; height: 18px; y: 5px; }
+                Text { text: "hostspd"; color: Theme.fg2; font-size: 13px; vertical-alignment: center; }
+                Rectangle {}
+                x := Rectangle {
+                    width: 28px; height: 28px; border-radius: 6px;
+                    background: xa.has-hover ? Theme.btnh : transparent;
+                    accessible-role: button; accessible-label: "Dismiss";
+                    accessible-action-default => { root.dismiss(); }
+                    xa := TouchArea { clicked => { root.dismiss(); } }
+                    Text { text: "\u{E8BB}"; font-family: "Segoe Fluent Icons"; color: Theme.fg2; font-size: 11px; }
+                }
+            }
+            Rectangle { height: 14px; }
+            HorizontalLayout { alignment: start;
+                Badge { confirmed: root.confirmed; text: root.confirmed ? "Confirmed — answered from the hosts file" : "Inferred — probably from the hosts file"; }
+            }
+            Rectangle { height: 10px; }
+            HorizontalLayout { spacing: 8px; alignment: start;
+                Text { text: root.host; color: Theme.fg; font-size: 18px; font-weight: 600; }
+                if root.count > 1: Text { text: "×" + root.count; color: Theme.fg2; font-size: 12px; vertical-alignment: center; }
+            }
+            Rectangle { height: 4px; }
+            HorizontalLayout { spacing: 6px; alignment: start;
+                Text { text: "→"; color: Theme.fg2; font-size: 14px; accessible-role: none; }
+                Text { text: root.addr; color: Theme.acc; font-size: 14px; font-family: Theme.mono; }
+            }
+            Rectangle { height: 10px; }
+            Text { text: root.confirmed ? root.process + " · PID " + root.pid : "Process unknown";
+                   color: Theme.fg; font-size: 12.5px; }
+            Text { text: root.confirmed ? "Windows' own events show the answer came from hosts." : "The address matches a hosts entry, but Windows did not confirm the source.";
+                   color: Theme.fg2; font-size: 12.5px; wrap: word-wrap; }
+            Rectangle { height: 16px; }
+            Rectangle { height: 1px; background: Theme.line; }
+            Rectangle { height: 14px; }
+            HorizontalLayout { spacing: 8px;
+                first := ComboBox { model: ["Mute for 5 minutes", "Mute for 15 minutes", "Mute for 30 minutes", "Mute for 60 minutes"]; current-index: 1; height: 34px; accessible-label: "Mute duration"; }
+                Btn { text: "Mute"; width: 64px; clicked => { root.mute([5, 15, 30, 60][first.current-index]); } }
+            }
+            Rectangle { height: 8px; }
+            Btn { text: "Mute for this session"; ghost: true; clicked => { root.mute-session(); } }
+        }
+    }
+}
+
+export struct Row { time: string, host: string, addr: string, process: string, confirmed: bool }
+
+export component History inherits Window {
+    public function force-light() { Palette.color-scheme = ColorScheme.light; }
+    in property <[Row]> rows;
+    in-out property <string> filter;
+    callback clear();
+    title: "hostspd: recent detections";
+    icon: @image-url("../../../assets/icons/svg/app.svg");
+    preferred-width: 620px;
+    preferred-height: 380px;
+    background: Theme.bg;
+    default-font-family: Theme.font;
+    forward-focus: search;
+    public function unfocus() { search.clear-focus(); }
+    VerticalLayout {
+        HorizontalLayout {
+            padding: 18px; padding-top: 14px; padding-bottom: 14px; spacing: 10px;
+            Text { text: "Recent detections"; color: Theme.fg; font-size: 20px; font-weight: 600; vertical-alignment: center; }
+            search := LineEdit { placeholder-text: "Filter by name"; accessible-label: "Filter by name"; width: 220px; text <=> root.filter; }
+        }
+        HorizontalLayout { padding-left: 18px; padding-right: 18px; height: 32px;
+            for h[i] in ["Time", "Name", "Address", "Process", "Source"]: Text {
+                text: h; color: Theme.fg2; font-size: 12px; vertical-alignment: center;
+                width: [64px, 170px, 130px, 110px, 90px][i];
+            }
+        }
+        Rectangle { height: 1px; background: Theme.line; }
+        for r in root.rows: Rectangle {
+            visible: root.filter == "" || r.host == root.filter;
+            height: self.visible ? 40px : 0px;
+            accessible-role: list-item;
+            accessible-label: r.time + " " + r.host + " " + r.addr + " " + r.process + " " + (r.confirmed ? "Confirmed" : "Inferred");
+            HorizontalLayout { padding-left: 18px; padding-right: 18px;
+                Text { text: r.time; color: Theme.fg2; width: 64px; vertical-alignment: center; font-size: 13px; }
+                Text { text: r.host; color: Theme.fg; width: 170px; vertical-alignment: center; font-size: 13px; }
+                Text { text: r.addr; color: Theme.acc; width: 130px; vertical-alignment: center; font-size: 13px; font-family: Theme.mono; }
+                Text { text: r.process; color: Theme.fg2; width: 110px; vertical-alignment: center; font-size: 13px; }
+                HorizontalLayout { alignment: start; padding-top: 9px; padding-bottom: 9px;
+                    Rectangle { border-radius: 11px; background: (r.confirmed ? Theme.acc : Theme.warn).with-alpha(0.16);
+                        HorizontalLayout { padding-left: 8px; padding-right: 8px;
+                            Text { text: r.confirmed ? "Confirmed" : "Inferred"; color: r.confirmed ? Theme.acc : Theme.warn; font-size: 11px; font-weight: 600; vertical-alignment: center; } } }
+                }
+            }
+            Rectangle { y: parent.height - 1px; height: 1px; background: Theme.line; }
+        }
+        Rectangle {}
+        HorizontalLayout { padding: 18px; padding-top: 12px; padding-bottom: 12px;
+            Text { text: "Kept in memory only · last 100 · cleared at sign-out"; color: Theme.fg2; font-size: 12px; vertical-alignment: center; }
+            Rectangle {}
+            Btn { text: "Clear"; width: 70px; clicked => { root.clear(); } }
+        }
+    }
+}
+
+component Item inherits Rectangle {
+    in property <string> text;
+    callback activated;
+    forward-focus: f;
+    height: 34px; border-radius: 6px;
+    background: a.has-hover || f.has-focus ? Theme.btnh : transparent;
+    accessible-role: button; accessible-label: text;
+    accessible-action-default => { activated(); }
+    f := FocusScope { key-pressed(e) => { if (e.text == "\n") { root.activated(); return accept; } reject } }
+    a := TouchArea { clicked => { root.activated(); } }
+    Text { x: 10px; text: root.text; color: Theme.fg; font-size: 13px; vertical-alignment: center; }
+}
+
+export component TrayMenu inherits Window {
+    public function force-light() { Palette.color-scheme = ColorScheme.light; }
+    callback history();
+    callback mute-all();
+    callback quit();
+    title: "hostspd menu";
+    icon: @image-url("../../../assets/icons/svg/app.svg");
+    no-frame: true;
+    always-on-top: true;
+    width: 250px;
+    background: Theme.bg;
+    default-font-family: Theme.font;
+    forward-focus: m1;
+    Rectangle { border-width: 1px; border-color: Theme.line;
+        VerticalLayout { padding: 6px;
+            VerticalLayout { padding: 10px; padding-bottom: 8px;
+                Text { text: "Monitoring"; color: Theme.fg; font-size: 13px; font-weight: 600; }
+                Text { text: "4 detections this session"; color: Theme.fg2; font-size: 12px; }
+            }
+            Rectangle { height: 1px; background: Theme.line; }
+            m1 := Item { text: "Recent detections"; activated => { root.history(); } }
+            Item { text: "Mute all"; activated => { root.mute-all(); } }
+            Item { text: "Settings…"; }
+            Rectangle { height: 1px; background: Theme.line; }
+            Item { text: "Quit"; activated => { root.quit(); } }
+        }
+    }
+}

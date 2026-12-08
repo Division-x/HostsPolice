@@ -1,4 +1,5 @@
 /target/
+/poc/*/target/
 **/*.rs.bk
 # Raw lab captures can be large or sensitive: commit only sanitized evidence (experiments/README.md).
 *.etl

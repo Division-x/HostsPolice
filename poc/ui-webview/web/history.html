@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<style>
+:root{--r:10px}
+*{box-sizing:border-box}
+body{margin:0;overflow:hidden;font-family:"Segoe UI Variable","Segoe UI","Noto Sans",sans-serif;background:#0d1117;color:#e6e8eb;padding:0}
+h2{font-weight:600;font-size:15px;color:#8b949e;margin:0 0 10px;letter-spacing:.2px}
+.row{display:flex;gap:28px;align-items:flex-start;margin-bottom:34px}
+.col{display:flex;flex-direction:column}
+/* themes */
+.dark{--bg:#1f2329;--bg2:#272c33;--line:#363c45;--fg:#e6e8eb;--fg2:#a3abb5;--acc:#16F0BF;--accfg:#0b1a16;--btn:#2b3139;--btnh:#333a43;--warn:#f5b84a}
+.light{--bg:#fbfbfc;--bg2:#f1f3f5;--line:#dde1e6;--fg:#1c2127;--fg2:#5b6570;--acc:#0A7D63;--accfg:#fff;--btn:#ffffff;--btnh:#f3f5f7;--warn:#9a6200}
+.card{background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:var(--r);box-shadow:0 8px 28px rgba(0,0,0,.35);width:380px;padding:16px 18px 18px}
+.hd{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--fg2)}
+.hd img{width:18px;height:18px}
+.hd .x{margin-left:auto;width:28px;height:28px;border-radius:6px;display:grid;place-items:center;font-size:16px;color:var(--fg2)}
+.hd .x:hover{background:var(--btnh)}
+.badge{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;padding:3px 9px;border-radius:999px;margin-top:14px}
+.ok{background:color-mix(in srgb,var(--acc) 16%,transparent);color:var(--acc)}
+.inf{background:color-mix(in srgb,var(--warn) 16%,transparent);color:var(--warn)}
+.host{font-size:18px;font-weight:600;margin:10px 0 4px;word-break:break-all}
+.ip{font-family:"Cascadia Mono",ui-monospace,monospace;font-size:14px;color:var(--acc)}
+.ip span{color:var(--fg2);margin-right:6px}
+.meta{font-size:12.5px;color:var(--fg2);margin-top:10px;line-height:1.6}
+.meta b{color:var(--fg);font-weight:500}
+.sep{height:1px;background:var(--line);margin:16px 0 14px}
+.actions{display:flex;gap:8px}
+.sel,.btn{height:34px;border-radius:6px;border:1px solid var(--line);background:var(--btn);color:var(--fg);font:inherit;font-size:13px;display:flex;align-items:center;padding:0 12px}
+.sel{flex:1;justify-content:space-between}
+.sel:after{content:"⌄";color:var(--fg2);margin-top:-6px}
+.btn.pri{background:var(--acc);color:var(--accfg);border-color:transparent;font-weight:600}
+.btn.wide{width:100%;justify-content:center;margin-top:8px;background:transparent}
+.count{font-size:12px;color:var(--fg2);margin-left:8px;font-weight:400}
+/* history */
+.win{width:620px;padding:0;overflow:hidden}
+.title{display:flex;align-items:center;gap:10px;padding:12px 14px;font-size:13px;color:var(--fg2)}
+.title img{width:16px}
+.title .ctl{margin-left:auto;display:flex;gap:18px;color:var(--fg2)}
+.tool{display:flex;gap:10px;padding:4px 18px 14px;align-items:center}
+.tool h1{font-size:20px;font-weight:600;margin:0;flex:1;color:var(--fg)}
+.search{height:32px;width:220px;border-radius:6px;border:1px solid var(--line);background:var(--bg2);color:var(--fg2);font-size:13px;display:flex;align-items:center;padding:0 10px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{font-weight:500;color:var(--fg2);text-align:left;padding:8px 18px;border-bottom:1px solid var(--line);font-size:12px}
+td{padding:10px 18px;border-bottom:1px solid var(--line)}
+tr.sel-row td{background:var(--bg2)}
+td.mono{font-family:"Cascadia Mono",ui-monospace,monospace;color:var(--acc)}
+td.dim{color:var(--fg2)}
+.pill{font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px}
+.foot{display:flex;justify-content:space-between;align-items:center;padding:12px 18px;font-size:12px;color:var(--fg2)}
+/* menu */
+.menu{width:250px;padding:6px}
+.mi{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:6px;font-size:13px}
+.mi.h{background:var(--btnh)}
+.mi .k{margin-left:auto;color:var(--fg2);font-size:12px}
+.mi .dot{width:8px;height:8px;border-radius:50%;background:var(--acc)}
+.msep{height:1px;background:var(--line);margin:5px 4px}
+.status{padding:10px 10px 8px;font-size:12px;color:var(--fg2)}
+.status b{display:block;color:var(--fg);font-size:13px;font-weight:600;margin-bottom:2px}
+.taskbar{margin-top:10px;width:380px;height:44px;border-radius:8px;display:flex;align-items:center;justify-content:flex-end;gap:16px;padding:0 14px;font-size:11px;color:var(--fg2);background:#1b1f24;border:1px solid #2a2f36}
+.taskbar img{width:18px}
+</style></head><style>.card{box-shadow:none;border-radius:0;border:none}.win{width:100%}</style></head><body class="dark" style="background:#1f2329"><div class="card dark win">
+  <div class="title"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMiAzMiIgd2lkdGg9IjMyIiBoZWlnaHQ9IjMyIj48ZGVmcz48L2RlZnM+PHBhdGggZD0iTTIuNCAxNy42IEM3IDEwLjIgMTMgNy4yIDIyLjIgNy44IiBmaWxsPSJub25lIiBzdHJva2U9IiMxNkYwQkYiIHN0cm9rZS13aWR0aD0iMy42Ii8+PHBhdGggZD0iTTIyLjYgMy4yIEwyOC42IDkuNCBMMjEuMiAxMi40IFoiIGZpbGw9IiMxNkYwQkYiLz48ZyB0cmFuc2Zvcm09InJvdGF0ZSgxODAgMTYgMTYpIj48cGF0aCBkPSJNMi40IDE3LjYgQzcgMTAuMiAxMyA3LjIgMjIuMiA3LjgiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzE2RjBCRiIgc3Ryb2tlLXdpZHRoPSIzLjYiLz48cGF0aCBkPSJNMjIuNiAzLjIgTDI4LjYgOS40IEwyMS4yIDEyLjQgWiIgZmlsbD0iIzE2RjBCRiIvPjwvZz48Y2lyY2xlIGN4PSIxNiIgY3k9IjE2IiByPSI0LjMiIGZpbGw9IiNGREZDRkMiLz48L3N2Zz4K">hostspd<div class="ctl"><span>─</span><span>☐</span><span>✕</span></div></div>
+  <div class="tool"><h1>Recent detections</h1><div class="search">⌕&nbsp; Filter by name</div></div>
+  <table>
+   <tr><th>Time</th><th>Name</th><th>Address</th><th>Process</th><th>Source</th></tr>
+   <tr class="sel-row"><td class="dim">20:24</td><td>api.example.com</td><td class="mono">192.168.1.50</td><td class="dim">chrome.exe</td><td><span class="pill ok">Confirmed</span></td></tr>
+   <tr><td class="dim">20:19</td><td>ads.example.net</td><td class="mono">0.0.0.0</td><td class="dim">—</td><td><span class="pill inf">Inferred</span></td></tr>
+   <tr><td class="dim">20:07</td><td>local.test</td><td class="mono">::1</td><td class="dim">curl.exe</td><td><span class="pill ok">Confirmed</span></td></tr>
+   <tr><td class="dim">19:58</td><td>intranet.example</td><td class="mono">10.0.0.12</td><td class="dim">msedge.exe</td><td><span class="pill ok">Confirmed</span></td></tr>
+  </table>
+  <div class="foot"><span>Kept in memory only · last 100 · cleared at sign-out</span><div class="btn">Clear</div></div>
+ </div>
+</body></html>
