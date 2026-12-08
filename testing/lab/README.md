@@ -49,8 +49,9 @@ anything is built.
 - A Windows **desktop** on a supported build (ADR-0014: 26H2, build 26300). The battery fails
   on Windows Server or another build.
 - Git for Windows, and `rustup` with the version in `rust-toolchain.toml`.
-  - The owner's lab builds with the `x86_64-pc-windows-gnu` host (LAB-002).
-  - The MSVC host with Build Tools works too.
+  - The owner's lab builds with the `x86_64-pc-windows-msvc` host and VS Build Tools 2022 since
+    2026-12-08 (LAB-002, [windows-lab §10](../../docs/lab/windows-lab.md#10-build-toolchain-lab-002)).
+  - The `x86_64-pc-windows-gnu` host works for the product workspace too.
   - The summary records which toolchain was used.
 - An elevated administrator, or a member of **Performance Log Users**, for the checks that start
   ETW sessions (FX-07). Under a standard user those checks are *not executed* and the run fails.
