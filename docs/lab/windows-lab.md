@@ -48,7 +48,7 @@ key) is the recovery path for everything else; nothing here changes it.
 | OS | Windows 11 **Home**, DisplayVersion **26H2**, build **26300.9974**, x64. Registry `ProductName` says "Windows 10 Home" (known quirk) |
 | Machine | Physical laptop, 4C/8T, 16 GB, VBS/Hyper-V on (`HypervisorPresent=True` does not mean VM). UI locale Spanish |
 | PowerShell | Windows PowerShell 5.1 over SSH; PowerShell 7 via MCP |
-| Rust / MSVC / Windows SDK / WPT | **Absent** (LAB-002) |
+| Rust / MSVC / Windows SDK | Rust 1.99.1, default host `x86_64-pc-windows-msvc` (the `-gnu` toolchain is still installed); VS Build Tools 2022 17.14 with MSVC 14.44 and Windows SDK 10.0.26100 (LAB-002, §10). WPT absent |
 | Other tools | git, Python, Zig, Sysinternals, built-in `wpr`, `logman`, `tracerpt`, `wevtutil`, `nslookup`, `Resolve-DnsName` |
 | ETW provider | `Microsoft-Windows-DNS-Client` present (schema: [FX-01](../../experiments/FX-01/README.md)); Operational channel disabled |
 | Active ETW sessions | About 40 system sessions; they count against session and provider limits |
@@ -73,8 +73,8 @@ real person's desktop: use them only when a task needs UI and release control wh
 | MCP connectivity / admin execution / PowerShell | Verified | |
 | File transfer | Verified (SCP, MCP FileSystem) | SFTP not exercised |
 | ETW provider listing | Verified | Real-time sessions not yet exercised by us |
-| Native Rust build | **Not available** | LAB-002 |
-| Second interactive user | Not available yet | LAB-002 |
+| Native Rust build | Verified (MSVC host, 2026-12-08): workspace fmt, clippy, release build, 91 tests | LAB-002, §10 |
+| Second interactive user | Two standard accounts with profiles; console sign-in not exercised | LAB-002, §9 |
 | RDP | **Impossible** (Windows 11 Home) | |
 | Other Windows versions | Not needed | Matrix is Windows 11 26H2 only (OD-06, ADR-0014) |
 | Reboot / recovery | **Unverified** | LAB-001 |
@@ -169,4 +169,35 @@ interactive session.
 - `Remove-CimInstance` on its `Win32_UserProfile` (removes the profile folder and registry);
 - `Remove-LocalUser -Name <n>`;
 - check that `C:\Users\<n>` and the `ProfileList` entry are gone.
+
+## 10. Build toolchain (LAB-002)
+
+Installed for the lab account on 2026-12-08, with owner approval:
+
+| Component | Version | Source |
+|---|---|---|
+| rustup | 1.29.3 | rustup-init, installed 2026-12-05 |
+| Rust toolchain | `1.99.1-x86_64-pc-windows-msvc` (default; rustfmt, clippy) | `rustup toolchain install` |
+| Rust toolchain | `1.99.1-x86_64-pc-windows-gnu` (kept; also has the `-msvc` target) | installed 2026-12-05 |
+| Visual Studio Build Tools 2022 | 17.14.37906.3; components `VC.Tools.x86.x64` (MSVC 14.44.35207) and `Windows11SDK.26100` | `https://aka.ms/vs/17/release/vs_buildtools.exe`, SHA-256 `8AAF70D164808D313EE6226AF5D1E3B2DB43C60BE551BFEB2B70CE139D792C37`, Authenticode valid, signer Microsoft Corporation; the installer was deleted after use |
+
+- Install: `vs_buildtools.exe --quiet --wait --norestart --nocache --add
+  Microsoft.VisualStudio.Component.VC.Tools.x86.x64 --add
+  Microsoft.VisualStudio.Component.Windows11SDK.26100`. It returned 3010 (restart suggested); the
+  only pending operations were temporary-file deletions, and builds work without a restart.
+- Then `rustup toolchain install 1.99.1-x86_64-pc-windows-msvc --profile minimal --component
+  rustfmt,clippy`, `rustup set default-host x86_64-pc-windows-msvc`, `rustup default
+  1.99.1-x86_64-pc-windows-msvc`.
+- Checked on commit `c216326`: `cargo fmt --all --check`, `cargo clippy --workspace --all-targets
+  --locked -- -D warnings`, `cargo build --workspace --release --locked` and `cargo test
+  --workspace --locked` (91 passed, 7 ignored) all pass. `poc/ui-slint` builds in release
+  (11.5 MB) with no `dlltool` or assembler stand-in.
+- With the `-gnu` host, crates that link through `raw-dylib` (`windows-link`) still need `dlltool`,
+  even when building for the `-msvc` target, because build scripts are compiled for the host.
+  The MSVC host removes that.
+- **Uninstall:** `rustup default 1.99.1-x86_64-pc-windows-gnu`, `rustup set default-host
+  x86_64-pc-windows-gnu`, `rustup toolchain uninstall 1.99.1-x86_64-pc-windows-msvc`; Build Tools
+  through `"%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\setup.exe" uninstall
+  --installPath "%ProgramFiles(x86)%\Microsoft Visual Studio\2022\BuildTools" --quiet`, then
+  the Windows SDK entry in Settings → Apps.
 

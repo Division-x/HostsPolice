@@ -14,7 +14,7 @@ everything is arranged to reach it as early as possible.
 |---|---|---|---|---|
 | 1 | [FX-01](items/FX-01.md) | DNS-Client provider schema inventory (read-only) | — | Done |
 | 2 | [LAB-001](items/LAB-001.md) | Lab access hardening and recovery validation | — | Blocked (owner: token rotation, reboot window) |
-| 3 | [LAB-002](items/LAB-002.md) | Lab provisioning: native Rust toolchain and test identities | — | In progress (Division-x): GNU toolchain and test accounts done; MSVC Build Tools not installed |
+| 3 | [LAB-002](items/LAB-002.md) | Lab provisioning: native Rust toolchain and test identities | — | Done |
 | 4 | [LAB-003](items/LAB-003.md) | Independent ground truth: controlled DNS zone and capture | — | Done |
 | 5 | [FX-07](items/FX-07.md) | Privileges needed to consume the provider | FX-01 | Done |
 | 6 | [FX-02](items/FX-02.md) | Discovery capture: hosts vs DNS, cold and warm cache | FX-01, LAB-003* | Done |
@@ -74,7 +74,7 @@ Both conditions are met, and the phase is closed (GOV-08, owner 2026-12-08): LAB
 Goal: the per-session agent of ADR-0016 (tray, custom popup, queue, mutes, history, EN/ES) and a
 minimal settings window, fed by the detector service over the ADR-0016 pipe. Plan:
 [PLAN-02](items/PLAN-02.md). The hosts editor and writer (Phase 3), installer and updater
-(Phases 4–5) and telemetry stay out. LAB-002's test accounts unblock FX-17 and LAB-007.
+(Phases 4–5) and telemetry stay out. LAB-002 (done: test accounts and MSVC toolchain) unblocks FX-17 and LAB-007.
 
 | Order | ID | Title | Depends on | Status |
 |---|---|---|---|---|
