@@ -1,7 +1,7 @@
 # DEP-02: Desktop UI binding (ADR-0010 review)
 
-- **Status:** Ready
-- **Owner:** —
+- **Status:** In progress
+- **Owner:** Division-x
 - **Type:** Decision (Phase 2)
 
 ## Objective
