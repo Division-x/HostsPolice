@@ -56,7 +56,7 @@ key) is the recovery path for everything else; nothing here changes it.
 | hosts | **No active entries**; baseline SHA-256 in the private notes |
 | Defender | Real-time on, **Tamper Protection on** (HostsFileHijack detection matters for hosts edits) |
 | UAC | Enabled, default admin prompt |
-| Test identities | **None yet** (LAB-002) |
+| Test identities | `hostspd-user-a`, `hostspd-user-b`: standard local users, created 2026-12-08 (LAB-002, §9) |
 | Snapshots / restore points | **None** |
 
 ## 3. MCP tools
@@ -139,3 +139,34 @@ $fs=[IO.File]::Open($lock,[IO.FileMode]::CreateNew,[IO.FileAccess]::Write); $w=[
 4. Copy raw evidence back into `experiments/<ID>/raw/`, sanitized (`experiments/README.md`):
    no lab user, account, machine name, address or SID in tracked files.
 5. Clean up, verify, release the lock, and report what was and was not executed.
+
+## 9. Test accounts (LAB-002)
+
+Two standard local users exist only for cross-user tests (FX-17, LAB-007) and are used for
+nothing else. Owner approval: 2026-12-08.
+
+| Account | Groups | Profile | Password |
+|---|---|---|---|
+| `hostspd-user-a` | Users only | created | in the private notes, never in this repository |
+| `hostspd-user-b` | Users only | created | in the private notes, never in this repository |
+
+**Creation** (lab lock held, elevated PowerShell):
+- `New-LocalUser -Name <n> -Password <random 24 chars> -PasswordNeverExpires
+  -AccountNeverExpires -UserMayNotChangePassword -Description 'hostspd test identity (LAB-002)'`,
+  then `Add-LocalGroupMember` to the built-in Users group (`S-1-5-32-545`) if not already in it.
+- Check that neither account is in Administrators (`S-1-5-32-544`).
+- First logon without the console: `LogonUser(<n>, '.', <pw>, LOGON32_LOGON_INTERACTIVE)` and
+  `LoadUserProfile`, which creates the profile. A scheduled task cannot do it: standard users lack
+  the batch logon right (`0xC000015B`), and the lab's policy is not changed for that.
+- Passwords travel to the lab in a temporary file that is deleted in the same run; they never
+  appear on a command line or in a log.
+
+**Fast User Switching:** the owner signs in at the console once per account when a test needs an
+interactive session.
+
+**Removal:**
+- sign the account out if it has a session (`logoff <id>`);
+- `Remove-CimInstance` on its `Win32_UserProfile` (removes the profile folder and registry);
+- `Remove-LocalUser -Name <n>`;
+- check that `C:\Users\<n>` and the `ProfileList` entry are gone.
+
