@@ -10,7 +10,7 @@ $me = @($PID, (Get-CimInstance Win32_Process -Filter "ProcessId=$PID").ParentPro
 Get-CimInstance Win32_Process | Where-Object { $_.CommandLine -like '*\FX-17\*' -and $_.Name -ne 'sshd.exe' -and $me -notcontains $_.ProcessId } |
     ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }
 if (Get-Service $svc -ErrorAction SilentlyContinue) { sc.exe stop $svc | Out-Null; Start-Sleep 2; sc.exe delete $svc | Out-Null }
-Unregister-ScheduledTask 'hostspd-fx17-run' -Confirm:$false -ErrorAction SilentlyContinue
+Get-ScheduledTask 'hostspd-fx17-*' -ErrorAction SilentlyContinue | Unregister-ScheduledTask -Confirm:$false
 Get-Process fx17, fx17-harness -ErrorAction SilentlyContinue | Stop-Process -Force
 Start-Sleep 1
 Remove-Item $Root -Recurse -Force
