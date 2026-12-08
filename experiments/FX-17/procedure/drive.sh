@@ -5,6 +5,7 @@
 # cleanup, and releases the lock. Raw logs land in experiments/FX-17/raw/<run-name>/.
 set -euo pipefail
 RUN=${1:?run name}
+SCRIPT=${2:-run.ps1}   # run.ps1, or diag-scm.ps1 for run 4
 LAB='C:\AgentLab\Workspace'
 ROOT="$LAB\\hostspd\\FX-17"
 W="$ROOT\\$RUN"
@@ -39,11 +40,18 @@ scp -q $HERE/procedure/*.ps1 "winlab:$WS/"
 ps "powershell -NoProfile -ExecutionPolicy Bypass -File '$W\\setup.ps1' -W '$W' -Exe '$ROOT\\harness\\target\\release\\fx17-harness.exe'" | tee /dev/stderr | grep -q 'setup ok'
 
 echo "== run (SYSTEM task)"
-ps "\$a=New-ScheduledTaskAction -Execute powershell.exe -Argument '-NoProfile -ExecutionPolicy Bypass -File $W\\run.ps1 -W $W'; Register-ScheduledTask hostspd-fx17-run -Action \$a -User 'NT AUTHORITY\\SYSTEM' -RunLevel Highest -Force | Out-Null; Start-ScheduledTask hostspd-fx17-run; 'started'"
+ps "\$a=New-ScheduledTaskAction -Execute powershell.exe -Argument '-NoProfile -ExecutionPolicy Bypass -File $W\\$SCRIPT -W $W'; Register-ScheduledTask hostspd-fx17-run -Action \$a -User 'NT AUTHORITY\\SYSTEM' -RunLevel Highest -Force | Out-Null; Start-ScheduledTask hostspd-fx17-run; 'started'"
 for _ in $(seq 1 120); do
     sleep 5
     [ "$(ps "Test-Path '$W\\out\\run.done'" | tr -d '\r')" = True ] && break
 done
+
+if [ "$SCRIPT" = diag-scm.ps1 ]; then
+    echo "== owner's own session-1 tokens (MCP: elevated, then limited through runas /trustlevel)"
+    ps "icacls '$W\\out' /grant '*S-1-5-32-545:(OI)(CI)M' | Out-Null"
+    CMD="& '$W\\bin\\fx17.exe' scm Dnscache '$W\\out\\scm-owner-elevated-s1.log'; runas /trustlevel:0x20000 '$W\\bin\\fx17.exe scm Dnscache $W\\out\\scm-owner-limited-s1.log'; Start-Sleep 3; 'mcp done'"
+    python3 scripts/lab/mcp_call.py call PowerShell "$(CMD=$CMD python3 -c 'import json,os; print(json.dumps({"command": os.environ["CMD"]}))')" | tail -3
+fi
 
 echo "== fetch"
 scp -q "winlab:$WS/out/*" "$OUT/"

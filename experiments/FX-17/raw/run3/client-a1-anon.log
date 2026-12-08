@@ -1,0 +1,4 @@
+1796761705099 pid=3396 client start user=hostspd-user-a session=1 pipe=\\.\pipe\hostspd-fx17 sqos=anon verify=verify claim=USER-A_1
+1796761705099 pid=3396 open ok server_pid=17256 expected_pid=Err("OpenSCManager:5") pid_match=false owner=service trusted=true
+1796761705099 pid=3396 recv ERR identity
+1796761705099 pid=3396 client done

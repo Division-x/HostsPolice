@@ -1,0 +1,57 @@
+2026-12-08T21:24:00.9959754+01:00 run start console_session=1
+2026-12-08T21:24:01.0633066+01:00 config: [SC] QueryServiceConfig CORRECTO NOMBRE_SERVICIO: hostspd-fx17 TIPO : 10 WIN32_OWN_PROCESS TIPO_INICIO : 3 DEMAND_START CONTROL_ERROR : 1 NORMAL NOMBRE_RUTA_BINARIO: C:\AgentLab\Workspace\hostspd\FX-17\run2\bin\fx17.exe service C:\AgentLab\Workspace\hostspd\FX-17\run2\cfg\server-prod.cfg GRUPO_ORDEN_CARGA : ETIQUETA : 0 NOMBRE_MOSTRAR : hostspd-fx17 DEPENDENCIAS : NOMBRE_INICIO_SERVICIO: NT AUTHORITY\LocalService sidtype: [SC] QueryServiceConfig2 CORRECTO NOMBRE_DE_SERVICIO: hostspd-fx17 TIPO_DE_SID_DE_SERVICIO: NO_RESTRINGIDO privs: [SC] QueryServiceConfig2 CORRECTO NOMBRE_DE_SERVICIO: hostspd-fx17 PRIVILEGIOS : SeChangeNotifyPrivilege
+2026-12-08T21:24:02.1552123+01:00 service start server-prod ->  NOMBRE_SERVICIO: hostspd-fx17 TIPO : 10 WIN32_OWN_PROCESS ESTADO : 4 RUNNING (STOPPABLE, NOT_PAUSABLE, IGNORES_SHUTDOWN) CÓD_SALIDA_WIN32 : 0 (0x0) CÓD_SALIDA_SERVICIO: 0 (0x0) PUNTO_COMPROB. : 0x0 INDICACIÓN_INICIO : 0x0 PID : 10516 MARCAS : 
+2026-12-08T21:24:02.1998062+01:00 spawn[a s0] spawn user=hostspd-user-a session=0 pid=16692 exit=0
+2026-12-08T21:24:02.2497799+01:00 spawn[a s1] spawn user=hostspd-user-a session=1 pid=6112 exit=0
+2026-12-08T21:24:02.2816763+01:00 spawn[b s0] spawn user=hostspd-user-b session=0 pid=15236 exit=0
+2026-12-08T21:24:02.3131948+01:00 spawn[b s1] spawn user=hostspd-user-b session=1 pid=10636 exit=0
+2026-12-08T21:24:02.3475608+01:00 spawn[a s1] spawn user=hostspd-user-a session=1 pid=12020 exit=0
+2026-12-08T21:24:02.3768261+01:00 spawn[b s0] spawn user=hostspd-user-b session=0 pid=10264 exit=0
+2026-12-08T21:24:02.4080554+01:00 spawn[a s0] spawn user=hostspd-user-a session=0 pid=14680 exit=0
+2026-12-08T21:24:02.4399395+01:00 spawn[b s1] spawn user=hostspd-user-b session=1 pid=13620 exit=0
+2026-12-08T21:24:02.4869942+01:00 spawn[b s0] spawn user=hostspd-user-b session=0 pid=4404 exit=0
+2026-12-08T21:24:02.5229477+01:00 spawn[a s1] spawn user=hostspd-user-a session=1 pid=3044 exit=0
+2026-12-08T21:24:02.5509292+01:00 spawn[a s1] spawn user=hostspd-user-a session=1 pid=10460 exit=0
+2026-12-08T21:24:02.5912392+01:00 spawn[a s1] spawn user=hostspd-user-a session=1 pid=9076 exit=0
+2026-12-08T21:24:12.6611734+01:00 spawn[a s1] spawn user=hostspd-user-a session=1 pid=13064 exit=259
+2026-12-08T21:24:12.6611734+01:00 killed still-running pid 13064
+2026-12-08T21:24:22.7194325+01:00 spawn[b s0] spawn user=hostspd-user-b session=0 pid=15176 exit=259
+2026-12-08T21:24:22.7194325+01:00 killed still-running pid 15176
+2026-12-08T21:24:32.7821097+01:00 squat-sys-f0 still running: killed
+2026-12-08T21:24:32.7862055+01:00 squat-sys-f0 exit=-1
+2026-12-08T21:24:42.8110754+01:00 spawn[a s1] spawn user=hostspd-user-a session=1 pid=16724 exit=259
+2026-12-08T21:24:42.8187326+01:00 killed still-running pid 16724
+2026-12-08T21:24:52.8658496+01:00 spawn[b s0] spawn user=hostspd-user-b session=0 pid=15040 exit=259
+2026-12-08T21:24:52.8658496+01:00 killed still-running pid 15040
+2026-12-08T21:25:02.8860280+01:00 squat-sys-f1 still running: killed
+2026-12-08T21:25:02.8917342+01:00 squat-sys-f1 exit=-1
+2026-12-08T21:25:02.9178368+01:00 spawn[a s1] spawn user=hostspd-user-a session=1 pid=15108 exit=259
+2026-12-08T21:25:15.9626586+01:00 spawn[b s0] spawn user=hostspd-user-b session=0 pid=15344 exit=259
+2026-12-08T21:25:15.9646837+01:00 killed still-running pid 15344
+2026-12-08T21:25:24.0206512+01:00 spawn[a s1] spawn user=hostspd-user-a session=1 pid=5424 exit=0
+2026-12-08T21:25:24.0705335+01:00 spawn[a s1] spawn user=hostspd-user-a session=1 pid=8888 exit=0
+2026-12-08T21:25:24.0994394+01:00 spawn[a s1] spawn user=hostspd-user-a session=1 pid=11852 exit=0
+2026-12-08T21:25:34.4591663+01:00 service stop -> [SC] EnumQueryServicesStatus:OpenService ERROR 1060: El servicio especificado no existe como servicio instalado. 
+2026-12-08T21:25:45.7586959+01:00 service start server-remote-control -> [SC] EnumQueryServicesStatus:OpenService ERROR 1060: El servicio especificado no existe como servicio instalado. 
+2026-12-08T21:25:45.7926818+01:00 spawn[a s1] spawn user=hostspd-user-a session=1 pid=2692 exit=0
+2026-12-08T21:25:45.8387805+01:00 spawn[a s1] spawn user=hostspd-user-a session=1 pid=16952 exit=0
+2026-12-08T21:25:56.0936457+01:00 service stop -> [SC] EnumQueryServicesStatus:OpenService ERROR 1060: El servicio especificado no existe como servicio instalado. 
+2026-12-08T21:26:07.3669360+01:00 service start server-remote-flag -> [SC] EnumQueryServicesStatus:OpenService ERROR 1060: El servicio especificado no existe como servicio instalado. 
+2026-12-08T21:26:07.4071037+01:00 spawn[a s1] spawn user=hostspd-user-a session=1 pid=10072 exit=0
+2026-12-08T21:26:07.4453201+01:00 spawn[a s1] spawn user=hostspd-user-a session=1 pid=2784 exit=0
+2026-12-08T21:26:17.6784847+01:00 service stop -> [SC] EnumQueryServicesStatus:OpenService ERROR 1060: El servicio especificado no existe como servicio instalado. 
+2026-12-08T21:26:17.7104194+01:00 spawn[a s1] spawn user=hostspd-user-a session=1 pid=12168 exit=259
+2026-12-08T21:26:30.9980433+01:00 service start server-prod -> [SC] EnumQueryServicesStatus:OpenService ERROR 1060: El servicio especificado no existe como servicio instalado. 
+2026-12-08T21:26:31.0390112+01:00 spawn[b s0] spawn user=hostspd-user-b session=0 pid=15168 exit=0
+2026-12-08T21:26:31.0735049+01:00 spawn[b s1] spawn user=hostspd-user-b session=1 pid=3356 exit=0
+2026-12-08T21:26:31.1117011+01:00 spawn[b s0] spawn user=hostspd-user-b session=0 pid=6680 exit=0
+2026-12-08T21:26:41.3634966+01:00 service stop -> [SC] EnumQueryServicesStatus:OpenService ERROR 1060: El servicio especificado no existe como servicio instalado. 
+2026-12-08T21:26:52.6314603+01:00 service start server-prod-nofirst -> [SC] EnumQueryServicesStatus:OpenService ERROR 1060: El servicio especificado no existe como servicio instalado. 
+2026-12-08T21:26:52.6695884+01:00 spawn[b s0] spawn user=hostspd-user-b session=0 pid=16932 exit=0
+2026-12-08T21:26:52.7094908+01:00 spawn[b s0] spawn user=hostspd-user-b session=0 pid=14792 exit=0
+2026-12-08T21:26:52.7427863+01:00 spawn[b s0] spawn user=hostspd-user-b session=0 pid=11880 exit=0
+2026-12-08T21:26:52.7829678+01:00 spawn[b s0] spawn user=hostspd-user-b session=0 pid=14260 exit=0
+2026-12-08T21:27:03.0347485+01:00 service stop -> [SC] EnumQueryServicesStatus:OpenService ERROR 1060: El servicio especificado no existe como servicio instalado. 
+2026-12-08T21:27:03.0347485+01:00 killed still-running pid 12168
+2026-12-08T21:27:03.0669538+01:00 service deleted: [SC] EnumQueryServicesStatus:OpenService ERROR 1060: El servicio especificado no existe como servicio instalado. 
+2026-12-08T21:27:03.0669538+01:00 run done

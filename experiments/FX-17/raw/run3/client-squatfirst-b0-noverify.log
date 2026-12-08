@@ -1,0 +1,6 @@
+1796761732342 pid=15388 client start user=hostspd-user-b session=0 pipe=\\.\pipe\hostspd-fx17 sqos=ident verify=noverify claim=USER-B_0
+1796761732343 pid=15388 open ok server_pid=7476 expected_pid=Ok(0) pid_match=false owner=not-service trusted=false
+1796761732343 pid=15388 recv EVT FAKE-1
+1796761732343 pid=15388 recv EVT FAKE-2
+1796761732343 pid=15388 recv END 2
+1796761732343 pid=15388 client done

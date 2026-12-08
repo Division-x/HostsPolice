@@ -5,6 +5,7 @@
 //! serve   <cfg>                                    pipe server in a console (also the squatter)
 //! service <cfg>                                    the same server under the SCM (hostspd-fx17)
 //! client  <pipe> <out> <service> <ident|anon> <verify|noverify> <claim> <hold_s>
+//! scm     <service> <out>                          log whether this token can read the service PID
 //! spawn   <cred> <session> <wait_s> <cmdline>      run as SYSTEM: start cmdline as a user
 //!                                                  (LogonUser interactive) in a session
 //! ```
@@ -91,6 +92,10 @@ mod imp {
             ["service", _] => service_dispatch(),
             ["client", pipe, out, svc, sqos, verify, claim, hold] => {
                 client(pipe, out, svc, sqos, verify, claim, hold.parse().unwrap_or(0));
+                0
+            }
+            ["scm", svc, out] => {
+                Log::open(out).line(&format!("scm {} service_pid={:?}", own_identity(), service_pid(svc)));
                 0
             }
             ["spawn", cred, session, wait, cmd] => {
