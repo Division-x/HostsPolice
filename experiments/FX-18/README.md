@@ -115,4 +115,4 @@ For build 26300.9974:
 - **Refuted** that a documented API reports DND switched on by hand.
 - **Supported** for focus sessions (`FocusSessionManager`) and for full-screen
   (`SHQueryUserNotificationState` = `BUSY`).
-- F-17 needs an owner decision (above).
+- F-17: the owner chose option 1, documented signals only (2026-12-08, requirements T-03).

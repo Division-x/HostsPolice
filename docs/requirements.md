@@ -104,7 +104,7 @@ name-resolution API at all, including cache-only queries.
 |---|---|
 | T-01 | F-43 (per-user install) vs a Windows service (F-42): a service requires a per-machine MSI. **Resolved by OD-07 (2026-12-06): per-machine accepted.** |
 | T-02 | F-45 (install after confirmation) before v1.0 vs F-46 (signing only for stable) and the "no unauthenticated privileged updates" invariant. Decided by OD-05. |
-| T-03 | F-17 (respect DND): research reports no documented API for the Windows 11 Do Not Disturb state (LLM-01 §L). Needs a product-validation experiment after GO. |
+| T-03 | F-17 (respect DND): research reports no documented API for the Windows 11 Do Not Disturb state (LLM-01 §L). Needs a product-validation experiment after GO. **Decided 2026-12-08 (owner), from [FX-18](../experiments/FX-18/README.md): documented signals only.** The custom popup stays quiet during a focus session (`FocusSessionManager`) and while `SHQueryUserNotificationState` reports full-screen or presentation; Do Not Disturb turned on by hand is not detected, and the settings window says so and points to native notifications, which Windows holds back under DND. No undocumented DND signal. |
 | T-04 | R-01 vs "documented" mechanism: if the only provenance signal is undocumented but validated per build, does it satisfy R-01? **Resolved by OD-01 (2026-12-05): yes, with sufficient evidence.** |
 
 ## 5. Feasibility budget (OD-08, approved by the owner 2026-12-05)

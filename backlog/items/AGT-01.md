@@ -14,7 +14,7 @@ Shows what CORE-03 decides, fed by SVC-02 over IPC-01, drawn with DEP-02's choic
 P-04..P-06, F-01, F-03, F-04, F-10..F-21, R-08 / ADR-0004, ADR-0012, ADR-0016, DEP-02's ADR
 
 ## Constraints
-No privileges, no elevation, no network. Verifies the service end of the pipe (FX-17) before trusting it. Process names (F-03) only for PIDs in its own session. Nothing about detections written to disk. In Phase 2 start-at-logon is registered by a lab script; the installer is Phase 4.
+No privileges, no elevation, no network. Verifies the service end of the pipe (FX-17) before trusting it. Process names (F-03) only for PIDs in its own session. Nothing about detections written to disk. In Phase 2 start-at-logon is registered by a lab script; the installer is Phase 4. F-17 (T-03, owner 2026-12-08): the popup stays quiet during a focus session (`FocusSessionManager`) and while `SHQueryUserNotificationState` reports busy, D3D full-screen or presentation mode; no undocumented signal.
 
 ## Dependencies
 DEP-02, CORE-03, IPC-01, SVC-02, ART-01
