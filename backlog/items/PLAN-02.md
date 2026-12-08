@@ -1,6 +1,6 @@
 # PLAN-02: Phase 2 plan: desktop
 
-- **Status:** In review
+- **Status:** Done
 - **Owner:** Division-x
 - **Type:** Planning
 

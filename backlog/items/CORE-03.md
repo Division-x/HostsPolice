@@ -1,7 +1,7 @@
 # CORE-03: Presentation model in the core crate
 
-- **Status:** Ready
-- **Owner:** —
+- **Status:** In progress
+- **Owner:** Division-x
 - **Type:** Product (Phase 2)
 
 ## Objective
