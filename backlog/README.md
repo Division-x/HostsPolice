@@ -80,7 +80,7 @@ minimal settings window, fed by the detector service over the ADR-0016 pipe. Pla
 |---|---|---|---|---|
 | 1 | [PLAN-02](items/PLAN-02.md) | Phase 2 plan | GOV-08 | Done |
 | 2 | [FX-17](items/FX-17.md) | Named-pipe IPC security between agent and service | LAB-002 (test accounts) | Blocked (LAB-002) |
-| 3 | [DEP-02](items/DEP-02.md) | Desktop UI binding (ADR-0010 review); sets OD-14 | — | Ready |
+| 3 | [DEP-02](items/DEP-02.md) | Desktop UI binding (ADR-0010 review); sets OD-14 | — | In progress (Division-x) |
 | 4 | [CORE-03](items/CORE-03.md) | Presentation model in the core crate | — | Done |
 | 5 | [ART-01](items/ART-01.md) | Tray and application icons from the logo | — | In review (Division-x) |
 | 6 | [FX-18](items/FX-18.md) | Do Not Disturb state on 26H2 (T-03) | — | In review (Division-x) |
