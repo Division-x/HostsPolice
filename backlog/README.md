@@ -35,7 +35,7 @@ everything is arranged to reach it as early as possible.
 | 20 | [GOV-05](items/GOV-05.md) | Record owner acceptance of ADR-0002, 0010, 0011, 0012 | — | Done |
 | 21 | [GOV-06](items/GOV-06.md) | Scope the lab battery to Windows-facing changes (ADR-0017) | — | Done (ADR-0017 accepted 2026-12-07) |
 | 22 | [GOV-07](items/GOV-07.md) | merge-stack.sh merges stacks of three or more | — | Done (#26) |
-| 23 | [GOV-08](items/GOV-08.md) | Close Phase 1 | LAB-004 | In review (Division-x) |
+| 23 | [GOV-08](items/GOV-08.md) | Close Phase 1 | LAB-004 | Done (#30) |
 
 \* FX-02 may run its hosts-only/NXDOMAIN scenarios before LAB-003. DNS-side scenarios need LAB-003.
 
@@ -69,11 +69,36 @@ out (Phases 2–5).
 isolation re-run with 0 leaks; the 24 h soak is FX-11's, never repeated: owner 2026-12-07), and the CORE-02 replay gives 0 false `Confirmed`.
 Both conditions are met, and the phase is closed (GOV-08, owner 2026-12-08): LAB-004 runs 1 and 2 PASS ([evidence](../experiments/LAB-004/README.md)), and #28's replay.
 
-## Later: product validation (Phase 2+)
+## Phase 2: desktop (authorized 2026-12-08)
+
+Goal: the per-session agent of ADR-0016 (tray, custom popup, queue, mutes, history, EN/ES) and a
+minimal settings window, fed by the detector service over the ADR-0016 pipe. Plan:
+[PLAN-02](items/PLAN-02.md). The hosts editor and writer (Phase 3), installer and updater
+(Phases 4–5) and telemetry stay out. LAB-002's test accounts unblock FX-17 and LAB-007.
+
+| Order | ID | Title | Depends on | Status |
+|---|---|---|---|---|
+| 1 | [PLAN-02](items/PLAN-02.md) | Phase 2 plan | GOV-08 | In review (Division-x) |
+| 2 | [FX-17](items/FX-17.md) | Named-pipe IPC security between agent and service | LAB-002 (test accounts) | Blocked (LAB-002) |
+| 3 | [DEP-02](items/DEP-02.md) | Desktop UI binding (ADR-0010 review); sets OD-14 | — | Ready |
+| 4 | [CORE-03](items/CORE-03.md) | Presentation model in the core crate | — | Ready |
+| 5 | [ART-01](items/ART-01.md) | Tray and application icons from the logo | — | Ready |
+| 6 | [FX-18](items/FX-18.md) | Do Not Disturb state on 26H2 (T-03) | — | Ready |
+| 7 | [FX-19](items/FX-19.md) | Native notifications without an installer (F-11) | — | Ready |
+| 8 | [IPC-01](items/IPC-01.md) | Agent–service protocol (ADR) | FX-17 | Blocked |
+| 9 | [SVC-02](items/SVC-02.md) | Service: per-session routing and hosts change notice | IPC-01, FX-17 | Blocked |
+| 10 | [AGT-01](items/AGT-01.md) | Per-session agent: tray, popup, history, EN/ES | DEP-02, CORE-03, IPC-01, SVC-02, ART-01 | Blocked |
+| 11 | [AGT-02](items/AGT-02.md) | Minimal settings window (owner 2026-12-08) | AGT-01, FX-19 | Blocked |
+| 12 | [LAB-007](items/LAB-007.md) | Phase 2 exit run: two users, one machine | AGT-01, AGT-02, SVC-02, LAB-002 | Blocked |
+
+**Phase 2 exit:** LAB-007 passes twice (two interactive users, 0 leaks, F-11..F-21 checks, LAB-004
+still PASS, agent within OD-14), and the owner approves the icons (ART-01).
+
+## Later: product validation (Phase 3+)
 
 Candidates only, listed so they are not forgotten. Each becomes a full item when its phase is planned:
-session/power transitions and Modern Standby (F-21), DND detection (F-17, T-03), hosts writer
+Modern Standby behaviour of the agent, hosts writer
 safety (ReplaceFileW, ACL/attributes, reparse points, Defender HostsFileHijack; F-32..F-35), event
 loss and saturation behaviour, LLMNR/mDNS/NetBIOS classification, resource benchmarks (F-40),
-installer per-user vs per-machine (T-01), toast notifications with AppUserModelID (F-11).
-Editor, tray, installer and updater work is **not** scheduled in Phase 1.
+installer per-user vs per-machine (T-01).
+Editor, installer and updater work is **not** scheduled in Phase 2.

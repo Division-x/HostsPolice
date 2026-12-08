@@ -142,4 +142,5 @@ proposals in `docs/research/consolidated.md` §8.
 | OD-09 | Phase 0 time box | Planning |
 | OD-10 | RDP disconnect/reconnect: does it end the monitoring session? | Post-GO session design |
 | OD-11 | MSI tooling (WiX v6 Open Source Maintenance Fee terms) | Installer phase |
+| OD-14 | Agent resource budget (P-04, F-40): working set and idle CPU of the per-session agent. Set by the owner from DEP-02's measurements | AGT-01, LAB-007 |
 | OD-12 | Restore `windows-lab` MCP authentication (Bearer token). **Addressed 2026-12-05:** the 401 came from sessions started without `WINLAB_MCP_TOKEN`; `scripts/lab/winlab.sh` fetches the current token per session, supervises the tunnel and rotates the token with rollback (owner to run `install-tunnel` and `rotate`) | — |

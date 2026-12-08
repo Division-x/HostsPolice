@@ -1,6 +1,6 @@
 # GOV-08: Close Phase 1
 
-- **Status:** In review
+- **Status:** Done (#30)
 - **Owner:** Division-x
 - **Type:** Governance
 
