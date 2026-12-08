@@ -84,7 +84,8 @@ leave no gap for them to close.
 - LAB✓ [DEP-02](../../experiments/DEP-02/README.md), build 26300.9974:
   - idle cost of both candidates with all three surfaces shown;
   - binary sizes;
-  - DPI at 100, 125, 150 and 200 % (per-monitor `WM_DPICHANGED` in A, none in B);
+  - DPI at 100, 125, 150 and 175 % (per-monitor `WM_DPICHANGED` in A, none in B; 200 % is not
+    offered on the lab display);
   - UI Automation names of the controls;
   - keyboard activation.
 - DOC: crates.io metadata, `cargo tree`, `cargo deny check`, `winsafe` 0.0.29 source (`gui::dpi`
