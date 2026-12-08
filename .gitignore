@@ -13,3 +13,5 @@ docs/lab/private/
 
 __pycache__/
 *.pyc
+/experiments/*/harness/target/
+/experiments/*/harness/Cargo.lock

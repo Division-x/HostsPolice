@@ -1,0 +1,19 @@
+# FX-17 cleanup, run over SSH by the lab account after the logs were copied back.
+# Removes the service, the task, any harness process and the whole FX-17 work folder
+# (credentials, events, ACLs go with it), then prints the final state for comparison.
+param([Parameter(Mandatory)][string]$Root)   # <LAB_ROOT>\Workspace\hostspd\FX-17
+$svc = 'hostspd-fx17'
+if (Get-Service $svc -ErrorAction SilentlyContinue) { sc.exe stop $svc | Out-Null; Start-Sleep 2; sc.exe delete $svc | Out-Null }
+Unregister-ScheduledTask 'hostspd-fx17-run' -Confirm:$false -ErrorAction SilentlyContinue
+Get-Process fx17, fx17-harness -ErrorAction SilentlyContinue | Stop-Process -Force
+Start-Sleep 1
+Remove-Item $Root -Recurse -Force
+[ordered]@{
+    services         = @(Get-Service 'hostspd*' -ErrorAction SilentlyContinue | ForEach-Object Name)
+    tasks            = @(Get-ScheduledTask 'hostspd*' -ErrorAction SilentlyContinue | ForEach-Object TaskName)
+    pipes            = @(Get-ChildItem '\\.\pipe\' | Where-Object Name -like 'hostspd*' | ForEach-Object Name)
+    fx17_processes   = @(Get-Process fx17 -ErrorAction SilentlyContinue).Count
+    test_accounts    = @(Get-LocalUser 'hostspd-user-*' | ForEach-Object { "$($_.Name) enabled=$($_.Enabled)" })
+    lanmanserver     = "$((Get-Service LanmanServer).Status)"
+    work_folder_gone = -not (Test-Path $Root)
+} | ConvertTo-Json
