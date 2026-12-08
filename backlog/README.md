@@ -55,7 +55,7 @@ out (Phases 2–5).
 | 5 | [CORE-02](items/CORE-02.md) | Replay corpus from the lab captures | — | Done (#21, #28; 2,783 negatives, 0 false `Confirmed`) |
 | 5a | [FX-16](items/FX-16.md) | Event-level capture of the negative set for the replay corpus | LAB-003 | Done (#28) |
 | 6 | [DEP-01](items/DEP-01.md) | ETW binding choice (ADR-0010 review) | — | Done (ADR-0018 accepted 2026-12-07: own `windows-sys` bindings) |
-| 7 | [LAB-004](items/LAB-004.md) | Repeatable lab regression run per build and release | LAB-003 | In progress (Division-x) |
+| 7 | [LAB-004](items/LAB-004.md) | Repeatable lab regression run per build and release | LAB-003 | In review (Division-x; PASS twice on 26300.9974) |
 | 7a | [LAB-006](items/LAB-006.md) | Per-change lab test battery (ADR-0017 rule 10) | LAB-003 | Done (#24; `testing/lab/battery.ps1`, `winlab.sh battery`) |
 | 7b | [LAB-005](items/LAB-005.md) | Remove leftover profiles of earlier test identities | — | Done |
 | 8 | [ADR-DET](items/ADR-DET.md) | Accept ADR-0004/0005/0006 with the measured evidence | FEAS-001, FX-13 (done) | Done (ADR-0004/0005/0006 Accepted) |
@@ -66,6 +66,7 @@ out (Phases 2–5).
 
 **Phase 1 exit:** SVC-01 under the chosen identity passes the LAB-004 run (OD-08 budget, FX-06
 isolation re-run with 0 leaks; the 24 h soak is FX-11's, never repeated: owner 2026-12-07), and the CORE-02 replay gives 0 false `Confirmed`.
+Both conditions are met: LAB-004 runs 1 and 2 PASS ([evidence](../experiments/LAB-004/README.md)), and #28's replay.
 
 ## Later: product validation (Phase 2+)
 

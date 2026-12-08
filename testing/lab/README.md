@@ -95,4 +95,60 @@ Never print user names, SIDs, host names or addresses in a detail line: the summ
 - It runs under the caller's identity. A non-admin test identity per check needs LAB-002's test
   accounts.
 - It does not check `hosts`-writing or DNS behaviour: no such product code exists yet (Phase 1).
-  LAB-004 is the long per-build run; it is expected to reuse this harness.
+  LAB-004 is the long per-build run (below).
+
+## Per-build regression run (LAB-004)
+
+`regression.ps1` validates **a Windows build** (a new UBR, ADR-0014) or **a release candidate**
+(ADR-0015 rule 4) against the OD-08 budget (`docs/requirements.md` §5). It is not a per-change
+check: the battery above is.
+
+It builds `hostspd-service` (`--features lab-sink`) from one commit and runs that commit's
+[SVC-01 procedure](../../experiments/SVC-01/procedure/run.ps1), unchanged:
+
+1. the service installed as ADR-0016 says (LocalService, unrestricted service SID,
+   `SeChangeNotifyPrivilege` only, SCM recovery);
+2. the [FX-11 protocol](../../experiments/FX-11/procedure/fx11.ps1) against the running service,
+   with the LAB-003 DNS server and NRPT rule as ground truth: 2,062 negatives (550 same-name,
+   same-IP collisions), 550 positives, a 600 s idle window;
+3. FX-06-style isolation: five identities in sessions 0 and 1 resolve at once;
+4. Dnscache restart, service crash with SCM recovery, SCM stop;
+5. removal of everything it created and a comparison of the state before and after.
+
+[`verdict.py`](verdict.py) then scores the run with FX-11's
+[`budget.py`](../../experiments/FX-11/analysis/budget.py), unchanged, and prints:
+
+| Check | Fails when |
+|---|---|
+| false `Confirmed` | any negative is `Confirmed`, or fewer than 2,000 negatives / 500 collisions ran |
+| recall of `Confirmed` | below 95 % |
+| detection-to-report P95 | above 500 ms |
+| working set | above 15 MB at the end of the idle window |
+| CPU while idle | 1 % of one core or more |
+| isolation | an identity has no detection, a detection carries another identity, or a sink line has an unknown SID |
+| service stop | not exit 0, a 7031/7034 after the stop, or an ETW session left |
+| restore | anything differs from the state before (`hosts`, NRPT, UDP/53, service, user, profile, tasks, sessions, Dnscache) |
+
+Three OD-08 rows are listed as `not measured`: failed resolutions and added latency need the
+FX-08 harness, and the 24 h soak is FX-11's, never repeated (owner 2026-12-07). The last line is
+`RESULT: PASS|FAIL against OD-08`; the script exits 0 only on PASS. A missing or unreadable
+output file fails its check.
+
+**On the owner's lab** (from Linux): `scripts/lab/winlab.sh regression <commit> [local-dir]`.
+- It takes the lab lock (3 h), sends the commit as a bundle and runs **this checkout's**
+  `regression.ps1` and `verdict.py`. The procedures (`run.ps1`, `fx11.ps1`, `budget.py`, the
+  ground-truth server) come from the tested commit, so only commits from `dev` or a release
+  branch are run this way.
+- It copies the run's evidence and `summary.txt` back to `<local-dir>` (default
+  `experiments/LAB-004/raw/<run>`). The raw sink and the stimulus records hold SIDs: they stay on
+  the lab, in the work folder's `private\`.
+- It releases the lock only if the restore check passed, or if a precondition failed before
+  anything was changed.
+- `-Quick` after the local dir runs a short FX-11 to try the procedure; its verdict is FAIL on
+  the trial counts by design.
+
+**Prerequisites:** an elevated administrator, an interactive owner logon (the isolation tasks run
+in that session), AC power, `hosts` at the lab baseline, the build tools of the battery, and
+Python (`-Python`, default the lab's). It takes about 25 minutes.
+
+Summaries of runs: [experiments/LAB-004](../../experiments/LAB-004/README.md).
