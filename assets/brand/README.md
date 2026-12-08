@@ -1,7 +1,7 @@
 # Brand assets
 
 `logo.png`: the project logo, provided by the owner on 2026-12-08 (PLAN-02). Licensed under the
-repository's licence, GPL-3.0. It is the source for the tray and application icons (ART-01).
+repository's licence, GPL-3.0. It is the source for the tray and application icons ([assets/icons](../icons/README.md), ART-01).
 
 | Property | Value |
 |---|---|
