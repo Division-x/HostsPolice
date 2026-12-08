@@ -76,6 +76,16 @@ jobs:
         run: cargo clippy --workspace --all-targets --locked -- -D warnings
       - name: cargo test (x86_64-pc-windows-msvc)
         run: cargo test --workspace --locked
+      - name: No C runtime DLL imports (WIN-02)
+        shell: pwsh
+        run: |
+          cargo build -p hostspd-service --release --locked
+          $vs = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -products * -property installationPath
+          $dumpbin = (Get-ChildItem "$vs\VC\Tools\MSVC\*\bin\Hostx64\x64\dumpbin.exe" | Select-Object -First 1).FullName
+          $deps = & $dumpbin /dependents target\release\hostspd-service.exe
+          $bad = $deps | Select-String -Pattern 'vcruntime|msvcp|ucrtbase|api-ms-win-crt'
+          if ($bad) { $bad; exit 1 }
+          $deps | Select-String -Pattern '\.dll'
 
   cargo-deny:
     name: cargo-deny · advisories, licenses, bans, sources
