@@ -18,7 +18,7 @@ everything is arranged to reach it as early as possible.
 | 4 | [LAB-003](items/LAB-003.md) | Independent ground truth: controlled DNS zone and capture | — | Done |
 | 5 | [FX-07](items/FX-07.md) | Privileges needed to consume the provider | FX-01 | Done |
 | 6 | [FX-02](items/FX-02.md) | Discovery capture: hosts vs DNS, cold and warm cache | FX-01, LAB-003* | Done |
-| 7 | [FX-03](items/FX-03.md) | Does the resolver cache record origin? | FX-02 | Done |
+| 7 | [FX-03](items/FX-03.md) | Does the resolver cache record origin? | FX-02 | Cancelled (never run; not needed: GOV-08) |
 | 8 | [FX-04](items/FX-04.md) | Deliberate hostname/IP collisions (decisive for GATE-001) | FX-02, LAB-003 | Done |
 | 9 | [FX-05](items/FX-05.md) | Request↔result correlation | FX-02 | Done |
 | 10 | [FX-06](items/FX-06.md) | User, session and process attribution and isolation | FX-05, LAB-002 | Done |
@@ -35,10 +35,11 @@ everything is arranged to reach it as early as possible.
 | 20 | [GOV-05](items/GOV-05.md) | Record owner acceptance of ADR-0002, 0010, 0011, 0012 | — | Done |
 | 21 | [GOV-06](items/GOV-06.md) | Scope the lab battery to Windows-facing changes (ADR-0017) | — | Done (ADR-0017 accepted 2026-12-07) |
 | 22 | [GOV-07](items/GOV-07.md) | merge-stack.sh merges stacks of three or more | — | Done (#26) |
+| 23 | [GOV-08](items/GOV-08.md) | Close Phase 1 | LAB-004 | In review (Division-x) |
 
 \* FX-02 may run its hosts-only/NXDOMAIN scenarios before LAB-003. DNS-side scenarios need LAB-003.
 
-## Phase 1: detection core (authorized 2026-12-06)
+## Phase 1: detection core (authorized 2026-12-06, done 2026-12-08)
 
 Goal: the detection pipeline as product code (core crate, Windows ETW crate, headless service),
 on accepted ADRs, regression-tested on Linux and validated in the lab against OD-08.
@@ -55,7 +56,7 @@ out (Phases 2–5).
 | 5 | [CORE-02](items/CORE-02.md) | Replay corpus from the lab captures | — | Done (#21, #28; 2,783 negatives, 0 false `Confirmed`) |
 | 5a | [FX-16](items/FX-16.md) | Event-level capture of the negative set for the replay corpus | LAB-003 | Done (#28) |
 | 6 | [DEP-01](items/DEP-01.md) | ETW binding choice (ADR-0010 review) | — | Done (ADR-0018 accepted 2026-12-07: own `windows-sys` bindings) |
-| 7 | [LAB-004](items/LAB-004.md) | Repeatable lab regression run per build and release | LAB-003 | In review (Division-x; PASS twice on 26300.9974) |
+| 7 | [LAB-004](items/LAB-004.md) | Repeatable lab regression run per build and release | LAB-003 | Done (#29; PASS twice on 26300.9974) |
 | 7a | [LAB-006](items/LAB-006.md) | Per-change lab test battery (ADR-0017 rule 10) | LAB-003 | Done (#24; `testing/lab/battery.ps1`, `winlab.sh battery`) |
 | 7b | [LAB-005](items/LAB-005.md) | Remove leftover profiles of earlier test identities | — | Done |
 | 8 | [ADR-DET](items/ADR-DET.md) | Accept ADR-0004/0005/0006 with the measured evidence | FEAS-001, FX-13 (done) | Done (ADR-0004/0005/0006 Accepted) |
@@ -66,7 +67,7 @@ out (Phases 2–5).
 
 **Phase 1 exit:** SVC-01 under the chosen identity passes the LAB-004 run (OD-08 budget, FX-06
 isolation re-run with 0 leaks; the 24 h soak is FX-11's, never repeated: owner 2026-12-07), and the CORE-02 replay gives 0 false `Confirmed`.
-Both conditions are met: LAB-004 runs 1 and 2 PASS ([evidence](../experiments/LAB-004/README.md)), and #28's replay.
+Both conditions are met, and the phase is closed (GOV-08, owner 2026-12-08): LAB-004 runs 1 and 2 PASS ([evidence](../experiments/LAB-004/README.md)), and #28's replay.
 
 ## Later: product validation (Phase 2+)
 
