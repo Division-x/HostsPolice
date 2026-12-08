@@ -44,7 +44,7 @@ States, in order, changed with the notification centre (Win+N) through the lab M
 7. after it;
 8. final.
 
-FX-19 used the same DND-on state to raise toasts (FX-19, next in the stack).
+FX-19 used the same DND-on state to raise toasts ([FX-19](../FX-19/README.md)).
 
 ## Expected observations
 `quns` stays `ACCEPTS_NOTIFICATIONS` under DND. `focus_active` follows focus sessions.
