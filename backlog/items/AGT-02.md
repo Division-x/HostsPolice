@@ -14,7 +14,7 @@ Owner decision 2026-12-08: minimal settings in Phase 2; the hosts editor stays i
 F-10, F-11, F-18, F-30, F-31 / ADR-0012, DEP-02's ADR
 
 ## Constraints
-The settings file holds preferences only: no hostnames, mutes, history, SIDs or paths (ADR-0012; test). A missing or corrupt file falls back to defaults and is not overwritten silently. Native notifications only if FX-19 found a way.
+The settings file holds preferences only: no hostnames, mutes, history, SIDs or paths (ADR-0012; test). A missing or corrupt file falls back to defaults and is not overwritten silently. Native notifications only if FX-19 found a way. The settings window says that Do Not Disturb turned on by hand is not detected by the custom popup and that native notifications respect it (T-03, owner 2026-12-08).
 
 ## Dependencies
 AGT-01, FX-19
