@@ -544,7 +544,10 @@ mod imp {
         let Ok((sid, sess, _)) = token_identity(t.0) else { return "unknown".into() };
         let name = account_name(&sid);
         let name = if name.starts_with("hostspd-") || name == "SYSTEM" { name } else { "other".into() };
-        format!("user={name} session={sess}")
+        let (mut elevated, mut ret) = (0u32, 0u32);
+        // SAFETY: elevated is a valid u32 out-buffer (TOKEN_ELEVATION is one DWORD).
+        unsafe { GetTokenInformation(t.0, windows_sys::Win32::Security::TokenElevation, (&raw mut elevated).cast(), 4, &mut ret) };
+        format!("user={name} session={sess} elevated={elevated}")
     }
 
     fn account_name(sid_str: &str) -> String {
