@@ -26,7 +26,7 @@ An ADR (next free number), Proposed then Accepted by the owner; prototype measur
 - [x] At least two candidates prototyped on the lab: tray icon with menu, one popup, one small window; working set, idle CPU, binary size and per-monitor DPI measured.
 - [x] ADR-0010 review for every new crate (maintenance, `unsafe`, licence, transitive tree, `cargo deny`).
 - [x] The ADR names which crate holds `unsafe` and how screen-reader names and keyboard access are provided.
-- [ ] The owner sets the agent's resource budget (OD-14) from the measurements. **Pending: owner.**
+- [ ] The owner sets the agent's resource budget (OD-14) from the measurements. Memory: 128 MB at most (owner, 2026-12-08). Idle CPU: **pending, owner**.
 
 ## Result
 [experiments/DEP-02](../../experiments/DEP-02/README.md), [ADR-0019](../../docs/adr/0019-desktop-ui-binding.md) (Proposed).
@@ -38,7 +38,7 @@ An ADR (next free number), Proposed then Accepted by the owner; prototype measur
 - A follows per-monitor DPI changes. B is bitmap-scaled. An existing popup in A got no `WM_DPICHANGED`, so the popup is created when it is shown.
 - Both have UIA names from the control text; Tab and Enter work in both.
 - ADR-0019 proposes A, with the `unsafe` in `hostspd-win::ui` behind a `ui` feature.
-- Waiting for the owner: acceptance of ADR-0019 and the OD-14 budget.
+- Waiting for the owner: acceptance of ADR-0019 and OD-14's idle CPU budget. Memory is set at 128 MB.
 
 ## Definition of Done
 See `AGENTS.md` → Definition of Done.
