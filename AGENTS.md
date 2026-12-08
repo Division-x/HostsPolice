@@ -4,19 +4,22 @@
 that tells the user when a name resolution came from the Windows `hosts` file. These rules bind
 **humans and AI agents alike**. `CLAUDE.md` and any other agent-specific file only point here.
 
-## Project phase: Phase 1 done, next phase not authorized
+## Project phase: desktop (Phase 2)
 
 Feasibility is **GO** (`docs/feasibility-decision.md`, owner approval 2026-12-06). Phase 1 built
-the detection pipeline as product code and closed on 2026-12-08 (GOV-08). Phases 2 and 3 start
-only with the owner's approval (`docs/roadmap.md`, `backlog/README.md`).
+the detection pipeline and closed on 2026-12-08 (GOV-08). Phase 2, authorized by the owner on
+2026-12-08, builds what the user sees: the per-session agent of ADR-0016 and a minimal settings
+window (`docs/roadmap.md`, `backlog/README.md`, PLAN-02).
 
-- Allowed: experiments and PoC harnesses, test infrastructure, documentation, governance, CI, and
-  fixes to the Phase 1 product crates: the platform-independent core crate (CORE-01), the
-  Windows ETW crate (WIN-01) and the headless detector service (SVC-01).
+- Allowed: experiments and PoC harnesses, test infrastructure, documentation, governance, CI,
+  fixes to the Phase 1 crates, and the Phase 2 product items: presentation model (CORE-03),
+  agent–service protocol (IPC-01), service routing (SVC-02), icons (ART-01), the agent with tray,
+  popup and history (AGT-01) and the minimal settings window (AGT-02).
 - A product crate or binary is written only when its item is eligible: the ADRs it depends on
   are **Accepted** (not Proposed or Conditional).
-- **Forbidden until the owner authorizes a later phase:** tray, popup, hosts editor or writer,
-  installer, updater, settings UI, telemetry. Do not bypass the phase gate.
+- **Forbidden in Phase 2:** hosts editor or writer, installer, updater, telemetry, and any
+  settings beyond AGT-02's. Start at logon is registered by a lab script until the installer
+  (Phase 4). Do not bypass the phase gate.
 - PoC code stays under `poc/` in `poc-*` crates, and product crates never depend on it. Product
   code is written fresh against the ADRs; the PoC is a reference, not a source to copy.
 

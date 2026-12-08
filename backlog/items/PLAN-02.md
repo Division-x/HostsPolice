@@ -1,6 +1,6 @@
 # PLAN-02: Phase 2 plan: desktop
 
-- **Status:** In progress
+- **Status:** In review
 - **Owner:** Division-x
 - **Type:** Planning
 
@@ -34,7 +34,7 @@ GOV-08
 Phase 2 table in `backlog/README.md`; one file per item; `AGENTS.md` phase section; roadmap row.
 
 ## Acceptance criteria
-- [ ] Every Phase 2 item has scope, dependencies and acceptance criteria.
-- [ ] The ADRs Phase 2 needs are named, with the item that writes each one.
-- [ ] Owner decisions needed during Phase 2 are listed (OD-02 name, OD-14 agent budget, T-03).
-- [ ] `AGENTS.md` says exactly what Phase 2 allows and forbids.
+- [x] Every Phase 2 item has scope, dependencies and acceptance criteria.
+- [x] The ADRs Phase 2 needs are named, with the item that writes each one.
+- [x] Owner decisions needed during Phase 2 are listed (OD-02 name, OD-14 agent budget, T-03).
+- [x] `AGENTS.md` says exactly what Phase 2 allows and forbids.
