@@ -27,7 +27,7 @@ Sources (SVG) and generated files are versioned; the generator is a script in th
 - [x] Distinct states that do not rely on colour alone: active, muted (F-16), degraded (service unavailable or events lost).
 - [x] Application icon for the settings window and future installer.
 - [x] Previews at 100 %, 150 % and 200 % scale checked on the lab, screenshots in the PR. Done at 100, 125 and 150 % (dark taskbar) and 125 % (light). 200 % is not offered on the lab display (175 % maximum), and the 175 % capture was blocked (`assets/icons/README.md`).
-- [ ] The owner approves the set. **Pending: owner.**
+- [x] The owner approves the set (2026-12-08).
 
 ## Result
 [`assets/icons/`](../../assets/icons/README.md):
