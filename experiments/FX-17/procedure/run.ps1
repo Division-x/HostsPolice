@@ -7,6 +7,7 @@ $ErrorActionPreference = 'Continue'
 $exe = "$W\bin\fx17.exe"; $out = "$W\out"; $cfg = "$W\cfg"; $cred = "$W\cred"
 $pipe = '\\.\pipe\hostspd-fx17'; $svc = 'hostspd-fx17'
 $S1 = (Get-Process explorer | Select-Object -First 1).SessionId
+if (-not (Test-Path $exe)) { exit 1 }   # never act on a run folder that is gone
 function Log($m) { "$(Get-Date -Format o) $m" | Add-Content "$out\run.log" }
 
 function Spawn($u, $sess, $wait, $cmd) {

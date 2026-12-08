@@ -235,18 +235,18 @@ mod imp {
         s
     }
 
-    fn service_pid(name: &str) -> Result<u32, u32> {
+    fn service_pid(name: &str) -> Result<u32, String> {
         // SAFETY: SCM calls with valid wide strings; handles closed before return.
         unsafe {
             let scm = OpenSCManagerW(null(), null(), SC_MANAGER_CONNECT);
             if scm.is_null() {
-                return Err(last_err());
+                return Err(format!("OpenSCManager:{}", last_err()));
             }
             let svc = OpenServiceW(scm, wide(name).as_ptr(), SERVICE_QUERY_STATUS);
             if svc.is_null() {
                 let e = last_err();
                 CloseServiceHandle(scm);
-                return Err(e);
+                return Err(format!("OpenService:{e}"));
             }
             let mut st: SERVICE_STATUS_PROCESS = std::mem::zeroed();
             let mut need = 0u32;
@@ -260,7 +260,7 @@ mod imp {
             let e = last_err();
             CloseServiceHandle(svc);
             CloseServiceHandle(scm);
-            if ok == 0 { Err(e) } else { Ok(st.dwProcessId) }
+            if ok == 0 { Err(format!("QueryServiceStatusEx:{e}")) } else { Ok(st.dwProcessId) }
         }
     }
 
@@ -610,7 +610,7 @@ mod imp {
         // SAFETY: h is a connected client end.
         let spid_ok = unsafe { GetNamedPipeServerProcessId(h.0, &mut spid) } != 0;
         let expected_pid = service_pid(svc);
-        let pid_match = spid_ok && expected_pid == Ok(spid) && spid != 0;
+        let pid_match = spid_ok && expected_pid.as_ref() == Ok(&spid) && spid != 0;
         let svc_sid = lookup_sid(&format!("NT SERVICE\\{svc}"));
         let owner = pipe_owner(h.0);
         let owner_match = matches!((&owner, &svc_sid), (Ok(o), Some(s)) if o == s);

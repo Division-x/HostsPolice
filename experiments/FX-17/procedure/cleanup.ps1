@@ -3,6 +3,11 @@
 # (credentials, events, ACLs go with it), then prints the final state for comparison.
 param([Parameter(Mandatory)][string]$Root)   # <LAB_ROOT>\Workspace\hostspd\FX-17
 $svc = 'hostspd-fx17'
+# Stop the task's running instance first: unregistering a task does not stop it (run 1 left an
+# orphan run.ps1 that later reconfigured and stopped run 2's service).
+Stop-ScheduledTask 'hostspd-fx17-run' -ErrorAction SilentlyContinue
+Get-CimInstance Win32_Process | Where-Object { $_.CommandLine -like '*\FX-17\*' -and $_.ProcessId -ne $PID } |
+    ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }
 if (Get-Service $svc -ErrorAction SilentlyContinue) { sc.exe stop $svc | Out-Null; Start-Sleep 2; sc.exe delete $svc | Out-Null }
 Unregister-ScheduledTask 'hostspd-fx17-run' -Confirm:$false -ErrorAction SilentlyContinue
 Get-Process fx17, fx17-harness -ErrorAction SilentlyContinue | Stop-Process -Force

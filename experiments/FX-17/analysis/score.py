@@ -8,7 +8,7 @@ import sys
 from pathlib import Path
 
 raw = Path(sys.argv[1])
-s1 = int(re.search(r"console_session=(\d+)", (raw / "run.log").read_text()).group(1))
+s1 = int(re.search(r"console_session=(\d+)", (raw / "run.log").read_text(errors="replace")).group(1))
 
 
 def own(user, sess):
