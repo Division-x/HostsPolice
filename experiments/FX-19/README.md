@@ -65,7 +65,9 @@ Raw: [`raw/toast.txt`](raw/toast.txt), [`raw/shots/`](raw/shots/), `raw/SHA256SU
   reminder. So for native mode:
   - with default toasts, DND is respected by Windows itself;
   - with reminder toasts, DND is broken through.
-  - F-14 and F-17 conflict here. The owner decides together with FX-18's F-17 question.
+  - F-14 and F-17 conflict here. The owner's F-17 decision (2026-12-08, documented signals only)
+    relies on Windows holding back native toasts under DND, which holds for default toasts only.
+    Whether native mode uses reminder toasts (F-14) or default ones (DND) is left to AGT-02.
 - **Not shown:** a button that reaches the app (`Mute 15 min` with foreground or background
   activation). That needs a COM activator (`CustomActivator` value under the AUMID key and a
   registered CLSID) or a protocol. It is left to AGT-02 or the installer.
