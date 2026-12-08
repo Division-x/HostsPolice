@@ -1,6 +1,6 @@
 # CORE-03: Presentation model in the core crate
 
-- **Status:** In review
+- **Status:** Done
 - **Owner:** Division-x
 - **Type:** Product (Phase 2)
 

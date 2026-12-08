@@ -1,7 +1,7 @@
 # ART-01: Tray and application icons from the logo
 
-- **Status:** Ready
-- **Owner:** —
+- **Status:** In progress
+- **Owner:** Division-x
 - **Type:** Product asset (Phase 2)
 
 ## Objective
