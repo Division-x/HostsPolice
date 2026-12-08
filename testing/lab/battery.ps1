@@ -44,8 +44,27 @@ function Get-TestCounts([string]$Name) {
     return $c
 }
 
+# hostspd-* ETW sessions. logman's exit code is checked (LAB-008): an empty list means "no
+# session", never "logman failed". After three failed tries the list is one 'logman-failed:<code>'
+# entry, which fails the checks and the restore comparison instead of passing them.
 function Get-HostspdSessions {
-    @(logman query -ets 2>$null | Where-Object { $_ -match '^\s*hostspd' } | ForEach-Object { ($_.Trim() -split '\s+')[0] } | Sort-Object)
+    for ($i = 1; $i -le 3; $i++) {
+        $out = logman query -ets 2>&1; $code = $LASTEXITCODE
+        if ($code -eq 0) { return @($out | Where-Object { "$_" -match '^\s*hostspd' } | ForEach-Object { ("$_".Trim() -split '\s+')[0] } | Sort-Object) }
+        Start-Sleep -Milliseconds 500
+    }
+    return @("logman-failed:$code")
+}
+
+# Waits up to $Seconds for an ETW session; returns found (bool), seconds waited, last session list.
+function Wait-HostspdSession([string]$Name, [int]$Seconds) {
+    $t = Get-Date
+    do {
+        $ss = Get-HostspdSessions
+        if ($ss -contains $Name) { return $true, ((Get-Date) - $t).TotalSeconds, $ss }
+        Start-Sleep -Milliseconds 500
+    } while (((Get-Date) - $t).TotalSeconds -lt $Seconds)
+    return $false, ((Get-Date) - $t).TotalSeconds, $ss
 }
 
 function Get-HostspdProcesses {
@@ -79,7 +98,9 @@ $SmokeChecks = @(
                 if ($LASTEXITCODE -ne 0) { return 'failed', "$mode exit $LASTEXITCODE" }
                 try { $j = $out | ConvertFrom-Json } catch { return 'failed', "$mode output is not JSON" }
                 if ($j.query_error -ne 0) { return 'failed', "$mode ControlTraceW QUERY error $($j.query_error)" }
-                if ((Get-HostspdSessions) -contains 'hostspd-dep01') { return 'failed', "$mode left its session running" }
+                $ss = Get-HostspdSessions
+                if ($ss -contains 'hostspd-dep01') { return 'failed', "$mode left its session running" }
+                if ("$ss" -match 'logman-failed') { return 'failed', "after $mode, ETW sessions could not be listed ($ss)" }
             }
             return 'passed', '3 modes; QUERY ok; session gone after each'
         }
@@ -90,7 +111,9 @@ $SmokeChecks = @(
         Run     = {
             $svc = 'hostspd-battery-svc'; $exe = Join-Path $Bin 'hostspd-service.exe'; $ssid = $null
             if (-not $isAdmin) { return 'not executed', 'creating a service needs an elevated admin' }
-            if ((Get-HostspdSessions) -contains 'hostspd-detector') { return 'failed', 'an ETW session hostspd-detector already exists (not ours to stop)' }
+            $ss = Get-HostspdSessions
+            if ($ss -contains 'hostspd-detector') { return 'failed', 'an ETW session hostspd-detector already exists (not ours to stop)' }
+            if ("$ss" -match 'logman-failed') { return 'failed', "ETW sessions could not be listed ($ss)" }
             $wait = { param($state) $t = Get-Date; do { Start-Sleep -Milliseconds 200; $s = Get-CimInstance Win32_Service -Filter "Name='$svc'" } while ($s.State -ne $state -and ((Get-Date) - $t).TotalSeconds -lt 30); $s }
             try {
                 # ADR-0016 identity: LocalService, unrestricted service SID, SeChangeNotifyPrivilege only.
@@ -102,13 +125,20 @@ $SmokeChecks = @(
                 sc.exe start $svc | Out-Null
                 $s = & $wait 'Running'
                 if ($s.State -ne 'Running') { return 'failed', "state $($s.State), exit $($s.ExitCode)/$($s.ServiceSpecificExitCode)" }
-                Start-Sleep 2
-                if ((Get-HostspdSessions) -notcontains 'hostspd-detector') { return 'failed', 'running, but no ETW session' }
+                # The service starts its session before it reports Running; the wait only absorbs
+                # a slow listing. On failure, say what the service and logman showed (LAB-008).
+                $found, $took, $ss = Wait-HostspdSession 'hostspd-detector' 15
+                if (-not $found) {
+                    $s = Get-CimInstance Win32_Service -Filter "Name='$svc'"
+                    return 'failed', ("no ETW session after {0:N1} s; service {1}, exit {2}/{3}; sessions [{4}]" -f $took, $s.State, $s.ExitCode, $s.ServiceSpecificExitCode, ($ss -join ','))
+                }
                 sc.exe stop $svc | Out-Null
                 $s = & $wait 'Stopped'
                 if ($s.State -ne 'Stopped' -or $s.ExitCode -ne 0) { return 'failed', "stop: state $($s.State), exit $($s.ExitCode)/$($s.ServiceSpecificExitCode)" }
-                if ((Get-HostspdSessions) -contains 'hostspd-detector') { return 'failed', 'stopped, but its ETW session is still running' }
-                return 'passed', 'Running as LocalService with its session; Stopped with exit 0 and no session left'
+                $ss = Get-HostspdSessions
+                if ($ss -contains 'hostspd-detector') { return 'failed', 'stopped, but its ETW session is still running' }
+                if ("$ss" -match 'logman-failed') { return 'failed', "stopped, but ETW sessions could not be listed ($ss)" }
+                return 'passed', ('Running as LocalService with its session (listed after {0:N1} s); Stopped with exit 0 and no session left' -f $took)
             } finally {
                 if ((Get-Service $svc -ErrorAction SilentlyContinue).Status -eq 'Running') { sc.exe stop $svc | Out-Null; & $wait 'Stopped' | Out-Null }
                 sc.exe delete $svc | Out-Null
@@ -208,7 +238,7 @@ try {
 } finally {
     # --- Restore: stop what the battery started, then compare with the state before ----------
     foreach ($s in (Get-HostspdSessions)) {
-        if ($startedSessions -notcontains $s) { logman stop $s -ets 2>&1 | Out-Null }
+        if ($s -like 'hostspd*' -and $startedSessions -notcontains $s) { logman stop $s -ets 2>&1 | Out-Null }
     }
     foreach ($p in (Get-HostspdProcesses)) {
         if ($startedProcesses -notcontains $p) { Stop-Process -Id $p -Force -ErrorAction SilentlyContinue }
@@ -218,7 +248,10 @@ try {
     $changed = @($before.Keys | Where-Object { $before[$_] -ne $after[$_] })
     New-Item -ItemType Directory -Force $Logs | Out-Null
     "before $($before | ConvertTo-Json -Compress)", "after  $($after | ConvertTo-Json -Compress)" | Set-Content (Join-Path $Logs 'restore.log')
-    if ($changed.Count -eq 0) {
+    $unlisted = @($before.sessions, $after.sessions | Where-Object { "$_" -match 'logman-failed' })
+    if ($unlisted.Count -gt 0) {
+        Add-Result 'failed' 'restore (state after == state before)' 'ETW sessions could not be listed (logman failed); state not verified'
+    } elseif ($changed.Count -eq 0) {
         Add-Result 'passed' 'restore (state after == state before)' "unchanged: $($before.Keys -join ', ')"
     } else {
         Add-Result 'failed' 'restore (state after == state before)' "changed: $($changed -join ', ') (logs\restore.log)"
