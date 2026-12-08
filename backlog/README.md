@@ -78,10 +78,10 @@ minimal settings window, fed by the detector service over the ADR-0016 pipe. Pla
 
 | Order | ID | Title | Depends on | Status |
 |---|---|---|---|---|
-| 1 | [PLAN-02](items/PLAN-02.md) | Phase 2 plan | GOV-08 | In review (Division-x) |
+| 1 | [PLAN-02](items/PLAN-02.md) | Phase 2 plan | GOV-08 | Done |
 | 2 | [FX-17](items/FX-17.md) | Named-pipe IPC security between agent and service | LAB-002 (test accounts) | Blocked (LAB-002) |
 | 3 | [DEP-02](items/DEP-02.md) | Desktop UI binding (ADR-0010 review); sets OD-14 | — | Ready |
-| 4 | [CORE-03](items/CORE-03.md) | Presentation model in the core crate | — | Ready |
+| 4 | [CORE-03](items/CORE-03.md) | Presentation model in the core crate | — | In review (Division-x) |
 | 5 | [ART-01](items/ART-01.md) | Tray and application icons from the logo | — | Ready |
 | 6 | [FX-18](items/FX-18.md) | Do Not Disturb state on 26H2 (T-03) | — | Ready |
 | 7 | [FX-19](items/FX-19.md) | Native notifications without an installer (F-11) | — | Ready |
@@ -90,7 +90,7 @@ minimal settings window, fed by the detector service over the ADR-0016 pipe. Pla
 | 10 | [AGT-01](items/AGT-01.md) | Per-session agent: tray, popup, history, EN/ES | DEP-02, CORE-03, IPC-01, SVC-02, ART-01 | Blocked |
 | 11 | [AGT-02](items/AGT-02.md) | Minimal settings window (owner 2026-12-08) | AGT-01, FX-19 | Blocked |
 | 12 | [LAB-007](items/LAB-007.md) | Phase 2 exit run: two users, one machine | AGT-01, AGT-02, SVC-02, LAB-002 | Blocked |
-| — | [DOC-01](items/DOC-01.md) | Public README with the logo | PLAN-02 | In review (Division-x) |
+| — | [DOC-01](items/DOC-01.md) | Public README with the logo | PLAN-02 | Done |
 
 **Phase 2 exit:** LAB-007 passes twice (two interactive users, 0 leaks, F-11..F-21 checks, LAB-004
 still PASS, agent within OD-14), and the owner approves the icons (ART-01).

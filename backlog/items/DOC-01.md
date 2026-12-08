@@ -1,6 +1,6 @@
 # DOC-01: Public README with the logo
 
-- **Status:** In review
+- **Status:** Done
 - **Owner:** Division-x
 - **Type:** Documentation
 
