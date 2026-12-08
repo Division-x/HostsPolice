@@ -5,6 +5,7 @@
 #   winlab.sh rotate           new token on the lab, verified, automatic rollback; then check
 #   winlab.sh install-tunnel   install/enable the supervised tunnel (systemd --user)
 #   winlab.sh battery <commit> [item]  lab battery (testing/lab/battery.ps1) under the lab lock
+#   winlab.sh regression <commit> [dir] [-Quick]  per-build OD-08 run (testing/lab/regression.ps1), LAB-004
 # The token only ever lives in process environments: never printed, never written on Linux.
 set -euo pipefail
 set +x
@@ -56,6 +57,39 @@ New-Item -ItemType Directory -Force '$dir' | Out-Null" || { rm -rf "$tmp"; die "
   return "$rc"
 }
 
+# LAB-004: per-build regression run (testing/lab/regression.ps1) under the lab lock, as battery()
+# does. The run's evidence (no SIDs: the raw sink stays on the lab) is copied back to <local-dir>.
+# The lock is released only if the restore check passed, or nothing was changed (precondition).
+regression() {
+  local commit run dir tmp rc dest extra
+  commit=$(git rev-parse --verify "${1:?usage: winlab.sh regression <commit> [local-dir] [-Quick]}^{commit}")
+  extra=${3:-}; [[ "$extra" =~ ^(-Quick)?$ ]] || die "only -Quick may follow the local dir"
+  run=$(date +%Y%m%dT%H%M%S)-${commit:0:12}
+  dest=${2:-experiments/LAB-004/raw/$run}
+  dir="$lab_root\\hostspd\\LAB-004\\$run"
+  tmp=$(mktemp -d)
+  git update-ref refs/regression/tmp "$commit"
+  git bundle create -q "$tmp/src.bundle" refs/regression/tmp; git update-ref -d refs/regression/tmp
+  labps "\$lock='$lab_root\\hostspd.lab.lock'
+if (Test-Path \$lock) { 'lab busy: ' + (Get-Content \$lock); exit 3 }
+\$info=@{owner='$(git config user.name) regression';item='LAB-004';branch='$(git branch --show-current)';commit='$commit';started=(Get-Date).ToString('o');expires=(Get-Date).AddHours(3).ToString('o');changes='LAB-004 run: hostspd-detector service, hosts fixture, NRPT rule + DNS server on 127.0.0.53, temporary user and tasks, Dnscache restart'} | ConvertTo-Json -Compress
+\$fs=[IO.File]::Open(\$lock,[IO.FileMode]::CreateNew,[IO.FileAccess]::Write); \$w=[IO.StreamWriter]::new(\$fs); \$w.Write(\$info); \$w.Close()
+New-Item -ItemType Directory -Force '$dir\\tools' | Out-Null" || { rm -rf "$tmp"; die "lock not acquired: regression run not executed"; }
+  scp -q -o LogLevel=ERROR "$tmp/src.bundle" "$here/../../testing/lab/regression.ps1" "$here/../../testing/lab/verdict.py" "winlab:${dir//\\//}/tools/"
+  rm -rf "$tmp"
+  set +e
+  labps "& '$dir\\tools\\regression.ps1' -Source '$dir\\tools\\src.bundle' -Commit $commit -WorkDir '$dir\\work' $extra; exit \$LASTEXITCODE" | tr -d '\r'
+  rc=${PIPESTATUS[0]}; set -e
+  mkdir -p "$dest"
+  scp -q -r -o LogLevel=ERROR "winlab:${dir//\\//}/work/run" "winlab:${dir//\\//}/work/summary.txt" "$dest/" || echo "winlab: evidence not fully copied to $dest" >&2
+  if labps "if (Select-String -Quiet -Path '$dir\\work\\summary.txt' -Pattern '^(passed +restore|precondition failed)') { Remove-Item '$dir\\tools\\src.bundle'; Remove-Item '$lab_root\\hostspd.lab.lock'; exit 0 } else { exit 1 }"; then
+    echo "winlab: lock released (restore passed or nothing changed); evidence in $dest"
+  else
+    die "restore not verified: lock KEPT, recover by hand (docs/lab/windows-lab.md §6)"
+  fi
+  return "$rc"
+}
+
 check() {
   ensure_tunnel
   local code tok n
@@ -76,6 +110,7 @@ case "${1:-}" in
     exec "$@" ;;
   check) check ;;
   battery) shift; battery "$@" ;;
+  regression) shift; regression "$@" ;;
   rotate)
     scp -q "$here/Rotate-McpToken.ps1" 'winlab:C:/AgentLab/Workspace/hostspd/Rotate-McpToken.ps1'
     set +e
@@ -92,5 +127,5 @@ case "${1:-}" in
     pkill -f 'ssh .*-L 127.0.0.1:8000:127.0.0.1:8000 winlab' || true
     systemctl --user enable --now "$unit"
     check ;;
-  *) sed -n '2,7p' "$0"; exit 2 ;;
+  *) sed -n '2,8p' "$0"; exit 2 ;;
 esac

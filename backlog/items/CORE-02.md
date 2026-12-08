@@ -1,6 +1,6 @@
 # CORE-02: Replay corpus from the lab captures
 
-- **Status:** In review (corpus and replay merged with #21; criterion 1 met with FX-16)
+- **Status:** Done (#21, #28)
 - **Owner:** Division-x
 - **Type:** Test infrastructure
 
