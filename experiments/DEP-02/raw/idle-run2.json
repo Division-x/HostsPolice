@@ -1,0 +1,24 @@
+[
+    {
+        "name":  "poc-ui-win32",
+        "idle_s":  300,
+        "cpu_ms":  0,
+        "cpu_pct":  0,
+        "ws_mb":  16.18,
+        "private_mb":  2.25,
+        "peak_ws_mb":  16.18,
+        "handles":  192,
+        "threads":  3
+    },
+    {
+        "name":  "poc-ui-winsafe",
+        "idle_s":  300,
+        "cpu_ms":  0,
+        "cpu_pct":  0,
+        "ws_mb":  16.13,
+        "private_mb":  2.39,
+        "peak_ws_mb":  16.67,
+        "handles":  201,
+        "threads":  4
+    }
+]

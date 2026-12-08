@@ -1,0 +1,40 @@
+# DEP-02 prototype logs, as written by the binaries (<exe>.log), copied from the lab console.
+
+## Scale sweep (both started at 125 %, then 100 -> 150 -> 175 -> 125 % with the apps running)
+== poc-ui-win32.log
+per-monitor-v2 ok=true
+create hostspd: hosts answered dpi=120
+create hostspd history dpi=120
+tray op=0 ok=true icon_px=20
+dpichanged hwnd=history dpi=96
+dpichanged hwnd=history dpi=144
+dpichanged hwnd=history dpi=168
+dpichanged hwnd=history dpi=120
+== poc-ui-winsafe.log
+system-aware ok=true
+tray ok=true icon_px=20
+create history dpi=120
+
+## Started at 150 % (scale set first, then launched)
+== poc-ui-win32.log
+per-monitor-v2 ok=true
+create hostspd: hosts answered dpi=144
+create hostspd history dpi=144
+tray op=0 ok=true icon_px=24
+
+## Keyboard (window brought to the foreground, keys sent with the lab MCP Shortcut tool)
+# A popup, Enter -> default button "Dismiss" (id 10); A history, Tab + Enter -> "Close" hid it.
+== poc-ui-win32.log (tail)
+popup command 10
+# B history, Tab + Enter -> "Close" hid it (window no longer listed as visible).
+# B popup, Enter -> nothing (no focus on a button). Alt+M on either popup -> nothing.
+
+## Window rectangles (DWM extended frame, physical pixels) reported by GetDpiForWindow / rects.ps1
+start 125 %: A popup dpi 120 450x165; B popup dpi 120 450x165; A history dpi 120 484x367; B history dpi 120 482x346
+100 %:       A popup dpi 120 450x165; B popup 360x132; A history dpi 96 386x293;  B history 385x276
+150 %:       A popup dpi 120 450x165; B popup 540x198 (off screen); A history dpi 144 582x441; B history 579x416
+175 %:       A popup dpi 120 450x165; B popup 630x231 (off screen); A history dpi 168 680x515; B history 674x484
+
+## Binaries (cargo build --release, x86_64-pc-windows-gnu, rustc 1.99.1)
+poc-ui-win32.exe   1250749 bytes  sha256 3c3d530a864a31ff3225c82ba283a94322a33cc68371f422b8866acb30e74703
+poc-ui-winsafe.exe 2406855 bytes  sha256 506972f47ea0556938978a301aef47992e9639396c880635cb76605d2b54f87d
