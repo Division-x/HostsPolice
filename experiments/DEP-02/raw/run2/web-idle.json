@@ -1,0 +1,9 @@
+{
+    "name":  "poc-ui-webview (+msedgewebview2 tree)",
+    "idle_s":  120,
+    "procs":  8,
+    "cpu_ms":  593.8,
+    "cpu_pct":  0.495,
+    "ws_mb":  334.6,
+    "private_mb":  168.2
+}

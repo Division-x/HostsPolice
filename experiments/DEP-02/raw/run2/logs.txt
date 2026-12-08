@@ -1,0 +1,48 @@
+# DEP-02 run 2 (2026-12-08, build 26300.9974): prototype logs and console output, copied from the lab.
+# Slint = poc/ui-slint (Slint 1.19.1, software renderer); WebView2 = poc/ui-webview (wry 0.58.2 + tao 0.38.0).
+
+## Slint, first build (default features: femtovg OpenGL renderer), all surfaces shown
+working set 103.9 MB (Get-Process, 4 s after start)
+## Same binary with SLINT_BACKEND=winit-software
+ws_mb 28.0 priv_mb 7.3
+## Software renderer only (default-features = false), strip + thin LTO + opt-level "s"
+poc-ui-slint.exe 11,174,400 bytes (first OpenGL build: 31,651,042 bytes)
+poc-ui-slint.log:
+tray ok=true icon_px=20
+started scale popup=1.25 history=1.25
+
+## Keyboard (window brought to the foreground, keys sent with the lab MCP Shortcut tool)
+popup: Tab, Enter                 -> popup mute 15
+popup: Down, Tab, Enter           -> popup mute 30        (Down changed the duration list)
+menu: Enter                       -> menu history         (first item has focus)
+history: Tab x5, Enter            -> history clear
+Esc on the popup: not implemented in the prototype.
+
+## Display scale changed with the prototype running (window DPI from GetDpiForWindow, physical size)
+125 -> 100 %: history dpi 96  602x412;  popup and menu stay dpi 120 475x385 / 313x253
+100 -> 150 %: history dpi 144 904x617;  popup and menu stay dpi 120
+150 -> 175 %: history dpi 168 1054x719; popup and menu stay dpi 120
+175 -> 125 %: history dpi 120 752x514
+## Started at 150 %
+tray ok=true icon_px=24
+started scale popup=1.5 history=1.5
+popup dpi 144 570x462; menu dpi 144 375x303; history dpi 144 904x617
+
+## Taskbar (MCP Snapshot): before the tool-window fix "poc-ui-slint: 3 ventanas en ejecución",
+## after it "poc-ui-slint: 1 ventana en ejecución" (only the history window).
+
+## Idle CPU cause (25 s samples, CPU time granularity 15.6 ms)
+tray only, text field focused at creation: 15.6, 0, 0 ms; 300 s run: 468.8 ms (see JSON)
+tray only, focus cleared:                  0, 0, 0 ms;    300 s run: 0 ms (see JSON)
+cause: Slint's text-cursor blink timer (i-slint-core input.rs TextCursorBlinker) runs while the
+LineEdit has focus, even when its window is hidden; per-thread CPU showed only the main thread waking.
+
+## WebView2
+first start: system error box "no se encontró WebView2Loader.dll" (GNU build loads it dynamically);
+fixed by placing webview2-com-sys's x64 WebView2Loader.dll next to the exe.
+user data folder next to the exe (<LAB_ROOT>\...\bin\poc-ui-webview.exe.WebView2): browser process
+only, renderer never started, pages blank (2 processes, 56.7 MB working set).
+WEBVIEW2_USER_DATA_FOLDER under %LOCALAPPDATA%: renders.
+process tree 10 s after start: 8 processes, working set 420.5 MB, private 167.7 MB
+  poc-ui-webview 22.2/3.8, msedgewebview2 111.2/33.4, 13.1/2.6, 41.4/11.5, 93.2/64.1, 22.2/7.3, 57.2/21.1, 60.0/23.9 (ws/private MB)
+poc-ui-webview.exe 775,168 bytes (+ WebView2Loader.dll; Edge WebView2 runtime from Windows)

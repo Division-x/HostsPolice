@@ -1,0 +1,11 @@
+{
+    "name":  "poc-ui-slint",
+    "idle_s":  300,
+    "cpu_ms":  703.1,
+    "cpu_pct":  0.234,
+    "ws_mb":  16.09,
+    "private_mb":  6.75,
+    "peak_ws_mb":  27.67,
+    "handles":  251,
+    "threads":  5
+}

@@ -1,0 +1,19 @@
+[package]
+name = "poc-ui-winsafe"
+description = "EXPERIMENTAL DEP-02 candidate B: tray, popup and small window on winsafe (safe Win32 wrappers). Not product code."
+version = "0.0.0"
+edition = "2024"
+publish = false
+license = "GPL-3.0-only"
+
+# Outside the product workspace on purpose: DEP-02 prototypes only (experiments/DEP-02).
+[workspace]
+
+[lints.rust]
+unsafe_code = "allow" # winsafe still needs raw_copy() for the tray handles: counted in experiments/DEP-02
+
+[target.'cfg(windows)'.dependencies]
+winsafe = { version = "=0.0.29", features = ["gui", "shell"] }
+
+[profile.release]
+debug = false
