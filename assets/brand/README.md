@@ -14,3 +14,12 @@ Notes for small sizes (ART-01):
 - At 16 px the arrows are about 2 px thick, and the arrowheads merge.
 - The near-white pupil disappears on a light taskbar, and the mint has low contrast on white.
   The tray glyph needs its own simplified drawing and light and dark variants.
+
+## Derived files
+
+`logo-readme-light.png` and `logo-readme-dark.png` (480 px wide) are for the repository README,
+made from `logo.png` (DOC-01):
+- cropped to the drawing with a 40 px margin;
+- faint generation noise outside the drawing removed;
+- **light theme only:** the pupil drawn dark (`#1F2A2E`), because the original near-white
+  pupil is invisible on a white page. The dark-theme file keeps the original colours.
