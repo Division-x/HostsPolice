@@ -1,0 +1,730 @@
+// AGT-01: the per-session agent's windows, drawn after docs/design/agent-ui (ADR-0019).
+// Every visible string comes from `Strings` (crates/agent/src/text.rs, English and Spanish);
+// a test fails on any other string literal here (text::tests).
+import { ComboBox, LineEdit, ListView, Palette } from "std-widgets.slint";
+// Re-exported so the agent can force a theme (`--theme`); it follows Windows otherwise.
+export { Palette }
+
+export struct Strings {
+    app-name: string,
+    badge-confirmed: string,
+    badge-inferred: string,
+    explain-confirmed: string,
+    explain-inferred: string,
+    process-unknown: string,
+    mute-5: string,
+    mute-15: string,
+    mute-30: string,
+    mute-60: string,
+    mute: string,
+    mute-session: string,
+    mute-duration: string,
+    dismiss: string,
+    notice-down-badge: string,
+    notice-down-body: string,
+    notice-lost-badge: string,
+    notice-lost-body: string,
+    ok: string,
+    history-title: string,
+    filter: string,
+    col-time: string,
+    col-name: string,
+    col-address: string,
+    col-process: string,
+    col-source: string,
+    confirmed: string,
+    inferred: string,
+    history-note: string,
+    history-empty: string,
+    clear: string,
+    menu-mute-all: string,
+    on: string,
+    off: string,
+    menu-settings: string,
+    settings-later: string,
+    menu-quit: string,
+    menu-title: string,
+    status-monitoring: string,
+    status-detections: string,
+    status-detection-one: string,
+    status-muted: string,
+    status-muted-detail: string,
+    status-unavailable: string,
+    status-reconnecting: string,
+    status-connecting: string,
+    status-missing: string,
+    status-missing-detail: string,
+    more-addresses: string,
+}
+
+export global Theme {
+    // Follows the Windows app theme through the std-widgets palette (ADR-0019).
+    out property <bool> dark: Palette.color-scheme != ColorScheme.light;
+    out property <color> bg: dark ? #1f2329 : #fbfbfc;
+    out property <color> bg2: dark ? #272c33 : #f1f3f5;
+    out property <color> line: dark ? #363c45 : #dde1e6;
+    out property <color> fg: dark ? #e6e8eb : #1c2127;
+    out property <color> fg2: dark ? #a3abb5 : #5b6570;
+    out property <color> acc: dark ? #16F0BF : #0A7D63;
+    out property <color> warn: dark ? #f5b84a : #9a6200;
+    out property <color> btn: dark ? #2b3139 : #ffffff;
+    out property <color> btnh: dark ? #333a43 : #f3f5f7;
+    out property <string> font: "Segoe UI Variable Text";
+    out property <string> mono: "Cascadia Mono";
+    out property <string> icons: "Segoe Fluent Icons";
+    out property <string> symbols: "Segoe UI Symbol";
+}
+
+component Btn inherits Rectangle {
+    in property <string> text;
+    in property <bool> ghost;
+    in property <bool> primary;
+    callback clicked;
+    forward-focus: fs;
+    height: 34px;
+    border-radius: 6px;
+    border-width: 1px;
+    border-color: fs.has-focus ? Theme.acc : (primary ? transparent : Theme.line);
+    background: primary ? Theme.acc : (ta.has-hover ? Theme.btnh : (ghost ? transparent : Theme.btn));
+    accessible-role: button;
+    accessible-label: text;
+    accessible-action-default => { clicked(); }
+    fs := FocusScope {
+        key-pressed(e) => {
+            if (e.text == Key.Return || e.text == " ") {
+                root.clicked();
+                return accept;
+            }
+            reject
+        }
+    }
+    ta := TouchArea {
+        clicked => { root.clicked(); }
+    }
+    Text {
+        text: root.text;
+        color: primary ? (Theme.dark ? #0b1a16 : #ffffff) : Theme.fg;
+        font-size: 13px;
+        font-weight: primary ? 600 : 400;
+        accessible-role: none;
+    }
+}
+
+component Badge inherits Rectangle {
+    in property <color> tone;
+    in property <string> mark;
+    in property <string> text;
+    height: 24px;
+    border-radius: 12px;
+    background: tone.with-alpha(0.16);
+    HorizontalLayout {
+        padding-left: 9px;
+        padding-right: 9px;
+        spacing: 6px;
+        Text {
+            text: root.mark;
+            color: root.tone;
+            font-size: 12px;
+            font-weight: 700;
+            vertical-alignment: center;
+            accessible-role: none;
+        }
+        Text {
+            text: root.text;
+            color: root.tone;
+            font-size: 12px;
+            font-weight: 600;
+            vertical-alignment: center;
+        }
+    }
+}
+
+// The card's top row: app icon and name, close button.
+component Header inherits HorizontalLayout {
+    in property <string> name;
+    in property <string> close-label;
+    in property <bool> degraded;
+    callback close;
+    spacing: 8px;
+    height: 28px;
+    Image {
+        source: degraded ? (Theme.dark ? @image-url("../../../assets/icons/svg/tray-degraded-dark.svg") : @image-url("../../../assets/icons/svg/tray-degraded-light.svg")) : (Theme.dark ? @image-url("../../../assets/icons/svg/tray-active-dark.svg") : @image-url("../../../assets/icons/svg/tray-active-light.svg"));
+        width: 18px;
+        height: 18px;
+        y: 5px;
+        accessible-role: none;
+    }
+    Text {
+        text: root.name;
+        color: Theme.fg2;
+        font-size: 13px;
+        vertical-alignment: center;
+    }
+    Rectangle { }
+    Rectangle {
+        width: 28px;
+        height: 28px;
+        border-radius: 6px;
+        background: xa.has-hover ? Theme.btnh : transparent;
+        accessible-role: button;
+        accessible-label: root.close-label;
+        accessible-action-default => { root.close(); }
+        xa := TouchArea {
+            clicked => { root.close(); }
+        }
+        Text {
+            text: "\u{E8BB}";
+            font-family: Theme.icons;
+            color: Theme.fg2;
+            font-size: 11px;
+            accessible-role: none;
+        }
+    }
+}
+
+// F-11..F-15, F-04: one aggregated detection, until dismissed or muted.
+export component AlertPopup inherits Window {
+    in property <Strings> t;
+    in property <string> window-title;
+    in property <bool> confirmed;
+    in property <string> host;
+    in property <int> count;
+    in property <string> addr;
+    in property <string> extra;
+    in property <string> process;
+    in property <int> pid;
+    callback dismiss();
+    callback mute(int);
+    callback mute-session();
+    public function focus-first() { combo.focus(); }
+    title: window-title;
+    no-frame: true;
+    always-on-top: true;
+    width: 380px;
+    height: card.preferred-height;
+    background: Theme.bg;
+    default-font-family: Theme.font;
+    FocusScope {
+        key-pressed(e) => {
+            if (e.text == Key.Escape) {
+                root.dismiss();
+                return accept;
+            }
+            reject
+        }
+        card := Rectangle {
+            width: root.width;
+            border-width: 1px;
+            border-color: Theme.line;
+            VerticalLayout {
+                padding: 16px;
+                padding-left: 18px;
+                padding-right: 18px;
+                padding-bottom: 18px;
+                Header {
+                    name: root.t.app-name;
+                    close-label: root.t.dismiss;
+                    close => { root.dismiss(); }
+                }
+                Rectangle { height: 14px; }
+                HorizontalLayout {
+                    alignment: start;
+                    Badge {
+                        tone: root.confirmed ? Theme.acc : Theme.warn;
+                        mark: root.confirmed ? "●" : "◐";
+                        text: root.confirmed ? root.t.badge-confirmed : root.t.badge-inferred;
+                    }
+                }
+                Rectangle { height: 10px; }
+                HorizontalLayout {
+                    spacing: 8px;
+                    alignment: start;
+                    Text {
+                        text: root.host;
+                        color: Theme.fg;
+                        font-size: 18px;
+                        font-weight: 600;
+                        wrap: char-wrap;
+                        max-width: 300px;
+                        accessible-label: (root.confirmed ? root.t.confirmed : root.t.inferred) + ": " + root.host;
+                    }
+                    if root.count > 1: Text {
+                        text: "×" + root.count;
+                        color: Theme.fg2;
+                        font-size: 12px;
+                        vertical-alignment: center;
+                    }
+                }
+                Rectangle { height: 4px; }
+                HorizontalLayout {
+                    spacing: 6px;
+                    alignment: start;
+                    Text {
+                        text: "↳";
+                        font-family: Theme.symbols;
+                        color: Theme.fg2;
+                        font-size: 14px;
+                        accessible-role: none;
+                    }
+                    Text {
+                        text: root.addr;
+                        color: Theme.acc;
+                        font-size: 14px;
+                        font-family: Theme.mono;
+                    }
+                    if root.extra != "": Text {
+                        text: root.extra;
+                        color: Theme.fg2;
+                        font-size: 12.5px;
+                        vertical-alignment: center;
+                    }
+                }
+                Rectangle { height: 10px; }
+                HorizontalLayout {
+                    alignment: start;
+                    Text {
+                        text: root.process != "" ? root.process : root.t.process-unknown;
+                        color: Theme.fg;
+                        font-size: 12.5px;
+                        font-weight: 500;
+                    }
+                    if root.pid > 0: Text {
+                        text: " · PID " + root.pid;
+                        color: Theme.fg2;
+                        font-size: 12.5px;
+                    }
+                }
+                Text {
+                    text: root.confirmed ? root.t.explain-confirmed : root.t.explain-inferred;
+                    color: Theme.fg2;
+                    font-size: 12.5px;
+                    wrap: word-wrap;
+                }
+                Rectangle { height: 16px; }
+                Rectangle {
+                    height: 1px;
+                    background: Theme.line;
+                }
+                Rectangle { height: 14px; }
+                HorizontalLayout {
+                    spacing: 8px;
+                    combo := ComboBox {
+                        model: [root.t.mute-5, root.t.mute-15, root.t.mute-30, root.t.mute-60];
+                        current-index: 1;
+                        height: 34px;
+                        accessible-label: root.t.mute-duration;
+                    }
+                    Btn {
+                        text: root.t.mute;
+                        width: 72px;
+                        clicked => { root.mute(combo.current-index); }
+                    }
+                }
+                Rectangle { height: 8px; }
+                Btn {
+                    text: root.t.mute-session;
+                    ghost: true;
+                    clicked => { root.mute-session(); }
+                }
+            }
+        }
+    }
+}
+
+// Degraded state (design section 3): service unavailable or events lost. Never silent.
+export component NoticePopup inherits Window {
+    in property <Strings> t;
+    in property <string> window-title;
+    in property <string> badge;
+    in property <string> body;
+    callback dismiss();
+    public function focus-first() { ok.focus(); }
+    title: window-title;
+    no-frame: true;
+    always-on-top: true;
+    width: 380px;
+    height: card.preferred-height;
+    background: Theme.bg;
+    default-font-family: Theme.font;
+    FocusScope {
+        key-pressed(e) => {
+            if (e.text == Key.Escape) {
+                root.dismiss();
+                return accept;
+            }
+            reject
+        }
+        card := Rectangle {
+            width: root.width;
+            border-width: 1px;
+            border-color: Theme.line;
+            VerticalLayout {
+                padding: 16px;
+                padding-left: 18px;
+                padding-right: 18px;
+                padding-bottom: 18px;
+                Header {
+                    name: root.t.app-name;
+                    close-label: root.t.dismiss;
+                    degraded: true;
+                    close => { root.dismiss(); }
+                }
+                Rectangle { height: 14px; }
+                HorizontalLayout {
+                    alignment: start;
+                    Badge {
+                        tone: Theme.warn;
+                        mark: "!";
+                        text: root.badge;
+                    }
+                }
+                Rectangle { height: 12px; }
+                Text {
+                    text: root.body;
+                    color: Theme.fg2;
+                    font-size: 12.5px;
+                    wrap: word-wrap;
+                }
+                Rectangle { height: 16px; }
+                Rectangle {
+                    height: 1px;
+                    background: Theme.line;
+                }
+                Rectangle { height: 14px; }
+                ok := Btn {
+                    text: root.t.ok;
+                    ghost: true;
+                    clicked => { root.dismiss(); }
+                }
+            }
+        }
+    }
+}
+
+export struct Row {
+    time: string,
+    host: string,
+    addr: string,
+    process: string,
+    confirmed: bool,
+    label: string,
+}
+
+// F-20, R-08: the last 100 detections, in memory only.
+export component History inherits Window {
+    in property <Strings> t;
+    in property <string> window-title;
+    in property <[Row]> rows;
+    in-out property <string> filter;
+    callback filter-edited(string);
+    callback clear();
+    callback close-requested();
+    public function focus-first() { search.focus(); }
+    public function unfocus() { search.clear-focus(); }
+    title: window-title;
+    icon: @image-url("../../../assets/icons/svg/app.svg");
+    preferred-width: 640px;
+    preferred-height: 440px;
+    min-width: 520px;
+    min-height: 260px;
+    background: Theme.bg;
+    default-font-family: Theme.font;
+    FocusScope {
+        key-pressed(e) => {
+            if (e.text == Key.Escape) {
+                root.close-requested();
+                return accept;
+            }
+            reject
+        }
+        VerticalLayout {
+            HorizontalLayout {
+                padding: 18px;
+                padding-top: 14px;
+                padding-bottom: 14px;
+                spacing: 10px;
+                Text {
+                    text: root.t.history-title;
+                    color: Theme.fg;
+                    font-size: 20px;
+                    font-weight: 600;
+                    vertical-alignment: center;
+                }
+                search := LineEdit {
+                    placeholder-text: root.t.filter;
+                    accessible-label: root.t.filter;
+                    width: 220px;
+                    text <=> root.filter;
+                    edited(s) => { root.filter-edited(s); }
+                }
+            }
+            HorizontalLayout {
+                padding-left: 18px;
+                padding-right: 18px;
+                height: 32px;
+                spacing: 8px;
+                for h[i] in [root.t.col-time, root.t.col-name, root.t.col-address, root.t.col-process, root.t.col-source]: Text {
+                    text: h;
+                    color: Theme.fg2;
+                    font-size: 12px;
+                    vertical-alignment: center;
+                    width: i == 1 ? 180px : (i == 0 ? 56px : (i == 4 ? 96px : 124px));
+                    horizontal-stretch: i == 1 ? 1 : 0;
+                }
+            }
+            Rectangle {
+                height: 1px;
+                background: Theme.line;
+            }
+            if root.rows.length == 0: Rectangle {
+                vertical-stretch: 1;
+                Text {
+                    text: root.t.history-empty;
+                    color: Theme.fg2;
+                    font-size: 13px;
+                }
+            }
+            if root.rows.length > 0: ListView {
+                vertical-stretch: 1;
+                horizontal-scrollbar-policy: always-off;
+                for r in root.rows: Rectangle {
+                    height: 40px;
+                    accessible-role: list-item;
+                    accessible-label: r.label;
+                    HorizontalLayout {
+                        padding-left: 18px;
+                        padding-right: 18px;
+                        spacing: 8px;
+                        Text {
+                            text: r.time;
+                            color: Theme.fg2;
+                            width: 56px;
+                            vertical-alignment: center;
+                            font-size: 13px;
+                            accessible-role: none;
+                        }
+                        Text {
+                            text: r.host;
+                            color: Theme.fg;
+                            width: 180px;
+                            horizontal-stretch: 1;
+                            vertical-alignment: center;
+                            font-size: 13px;
+                            overflow: elide;
+                            accessible-role: none;
+                        }
+                        Text {
+                            text: r.addr;
+                            color: Theme.acc;
+                            width: 124px;
+                            vertical-alignment: center;
+                            font-size: 13px;
+                            font-family: Theme.mono;
+                            overflow: elide;
+                            accessible-role: none;
+                        }
+                        Text {
+                            text: r.process;
+                            color: Theme.fg2;
+                            width: 124px;
+                            vertical-alignment: center;
+                            font-size: 13px;
+                            overflow: elide;
+                            accessible-role: none;
+                        }
+                        HorizontalLayout {
+                            width: 96px;
+                            alignment: start;
+                            padding-top: 9px;
+                            padding-bottom: 9px;
+                            Rectangle {
+                                border-radius: 11px;
+                                background: (r.confirmed ? Theme.acc : Theme.warn).with-alpha(0.16);
+                                HorizontalLayout {
+                                    padding-left: 8px;
+                                    padding-right: 8px;
+                                    Text {
+                                        text: r.confirmed ? root.t.confirmed : root.t.inferred;
+                                        color: r.confirmed ? Theme.acc : Theme.warn;
+                                        font-size: 11px;
+                                        font-weight: 600;
+                                        vertical-alignment: center;
+                                        accessible-role: none;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    Rectangle {
+                        y: parent.height - 1px;
+                        height: 1px;
+                        background: Theme.line;
+                    }
+                }
+            }
+            HorizontalLayout {
+                padding: 18px;
+                padding-top: 12px;
+                padding-bottom: 12px;
+                Text {
+                    text: root.t.history-note;
+                    color: Theme.fg2;
+                    font-size: 12px;
+                    vertical-alignment: center;
+                }
+                Rectangle { }
+                Btn {
+                    text: root.t.clear;
+                    width: 72px;
+                    clicked => { root.clear(); }
+                }
+            }
+        }
+    }
+}
+
+component Item inherits Rectangle {
+    in property <string> text;
+    in property <string> label: text;
+    in property <string> state;
+    in property <bool> state-on;
+    in property <bool> enabled: true;
+    callback activated;
+    callback up;
+    callback down;
+    forward-focus: f;
+    height: 34px;
+    border-radius: 6px;
+    background: enabled && (a.has-hover || f.has-focus) ? Theme.btnh : transparent;
+    accessible-role: button;
+    accessible-label: state == "" ? label : label + ": " + state;
+    accessible-enabled: enabled;
+    accessible-action-default => {
+        if (enabled) { activated(); }
+    }
+    f := FocusScope {
+        enabled: root.enabled;
+        key-pressed(e) => {
+            if (e.text == Key.Return || e.text == " ") {
+                root.activated();
+                return accept;
+            }
+            if (e.text == Key.UpArrow) {
+                root.up();
+                return accept;
+            }
+            if (e.text == Key.DownArrow) {
+                root.down();
+                return accept;
+            }
+            reject
+        }
+    }
+    a := TouchArea {
+        enabled: root.enabled;
+        clicked => { root.activated(); }
+    }
+    Text {
+        x: 10px;
+        text: root.text;
+        color: root.enabled ? Theme.fg : Theme.fg2;
+        font-size: 13px;
+        vertical-alignment: center;
+        accessible-role: none;
+    }
+    if root.state != "": Text {
+        x: parent.width - self.width - 10px;
+        text: root.state;
+        color: root.state-on ? Theme.acc : Theme.fg2;
+        font-size: 12px;
+        font-weight: root.state-on ? 600 : 400;
+        vertical-alignment: center;
+        accessible-role: none;
+    }
+}
+
+// The tray menu, in the design's style (ADR-0019: not a TrackPopupMenu menu).
+export component TrayMenu inherits Window {
+    in property <Strings> t;
+    in property <string> status-title;
+    in property <string> status-detail;
+    in property <bool> status-warn;
+    in property <bool> global-mute;
+    callback history();
+    callback toggle-mute();
+    callback quit();
+    callback close-requested();
+    public function focus-first() { m1.focus(); }
+    title: root.t.menu-title;
+    no-frame: true;
+    always-on-top: true;
+    width: 250px;
+    height: card.preferred-height;
+    background: Theme.bg;
+    default-font-family: Theme.font;
+    FocusScope {
+        key-pressed(e) => {
+            if (e.text == Key.Escape) {
+                root.close-requested();
+                return accept;
+            }
+            reject
+        }
+        card := Rectangle {
+            width: root.width;
+            border-width: 1px;
+            border-color: Theme.line;
+            VerticalLayout {
+                padding: 6px;
+                VerticalLayout {
+                    padding: 10px;
+                    padding-bottom: 8px;
+                    Text {
+                        text: root.status-title;
+                        color: root.status-warn ? Theme.warn : Theme.fg;
+                        font-size: 13px;
+                        font-weight: 600;
+                    }
+                    Text {
+                        text: root.status-detail;
+                        color: Theme.fg2;
+                        font-size: 12px;
+                    }
+                }
+                Rectangle {
+                    height: 1px;
+                    background: Theme.line;
+                }
+                m1 := Item {
+                    text: root.t.history-title;
+                    activated => { root.history(); }
+                    up => { m4.focus(); }
+                    down => { m2.focus(); }
+                }
+                m2 := Item {
+                    text: root.t.menu-mute-all;
+                    state: root.global-mute ? root.t.on : root.t.off;
+                    state-on: root.global-mute;
+                    activated => { root.toggle-mute(); }
+                    up => { m1.focus(); }
+                    down => { m4.focus(); }
+                }
+                Item {
+                    text: root.t.menu-settings;
+                    label: root.t.settings-later;
+                    enabled: false;
+                }
+                Rectangle {
+                    height: 1px;
+                    background: Theme.line;
+                }
+                m4 := Item {
+                    text: root.t.menu-quit;
+                    activated => { root.quit(); }
+                    up => { m2.focus(); }
+                    down => { m1.focus(); }
+                }
+            }
+        }
+    }
+}

@@ -46,3 +46,4 @@ Rules:
 | [0018](0018-etw-binding.md) | ETW binding: own bindings on `windows-sys` 0.59.0, loss from `RT_LostEvent` + session counters; no `ferrisetw` | **Accepted** (owner, 2026-12-07) |
 | [0019](0019-desktop-ui-binding.md) | Desktop UI binding: Slint 1.19.1 with its software renderer, tray and window styles in `hostspd-win::ui` | **Accepted** (owner, 2026-12-08) |
 | [0020](0020-agent-service-protocol.md) | Agent–service protocol: version, kind and length frames, one protocol version, per-kind size limits, strict decoding, no identity on the wire; module `hostspd_core::ipc` | **Accepted** (owner, 2026-12-09) |
+| [0021](0021-agent-lint-and-tray-window.md) | Agent crate `unsafe` lint (`deny`, one `allow` on the generated Slint code) and the tray icon on a hidden top-level window; amends two sentences of ADR-0019 | **Accepted** (owner, 2026-12-09) |

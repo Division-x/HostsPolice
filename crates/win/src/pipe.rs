@@ -15,6 +15,8 @@
 //!
 //! Client side ([`connect`], for the agent and the lab client): opens with
 //! `SECURITY_IDENTIFICATION`, and [`Conn::owner`] gives the pipe owner to check before trusting.
+//! [`connect_service`] does both and refuses a pipe whose owner is not the named service's SID
+//! (FX-17's primary check against a squatter; the agent uses it).
 use crate::sys::Error;
 use hostspd_core::Identity;
 use std::ptr::{null, null_mut};
@@ -27,10 +29,10 @@ use windows_sys::Win32::Security::Authorization::{
     SDDL_REVISION_1, SE_KERNEL_OBJECT,
 };
 use windows_sys::Win32::Security::{
-    GetLengthSid, GetTokenInformation, OWNER_SECURITY_INFORMATION, PSECURITY_DESCRIPTOR, PSID,
-    RevertToSelf, SECURITY_ATTRIBUTES, SID_AND_ATTRIBUTES, SecurityIdentification, TOKEN_GROUPS,
-    TOKEN_INFORMATION_CLASS, TOKEN_QUERY, TOKEN_USER, TokenGroups, TokenImpersonationLevel,
-    TokenSessionId, TokenUser,
+    GetLengthSid, GetTokenInformation, LookupAccountNameW, OWNER_SECURITY_INFORMATION,
+    PSECURITY_DESCRIPTOR, PSID, RevertToSelf, SECURITY_ATTRIBUTES, SID_AND_ATTRIBUTES,
+    SID_NAME_USE, SecurityIdentification, TOKEN_GROUPS, TOKEN_INFORMATION_CLASS, TOKEN_QUERY,
+    TOKEN_USER, TokenGroups, TokenImpersonationLevel, TokenSessionId, TokenUser,
 };
 use windows_sys::Win32::Storage::FileSystem::{
     CreateFileW, FILE_FLAG_FIRST_PIPE_INSTANCE, OPEN_EXISTING, PIPE_ACCESS_DUPLEX, ReadFile,
@@ -291,6 +293,46 @@ pub fn connect(name: &str) -> Result<Conn, Error> {
         return Err(last("CreateFileW"));
     }
     Ok(Conn(Handle(h)))
+}
+
+/// The SID of the service `name` (`NT SERVICE\<name>`), as the system resolves it.
+pub fn service_sid(name: &str) -> Result<Vec<u8>, Error> {
+    let account = wide(&format!(r"NT SERVICE\{name}"));
+    let mut sid = [0u8; 68]; // SECURITY_MAX_SID_SIZE
+    let mut sid_len = sid.len() as u32;
+    let mut domain = [0u16; 256];
+    let mut domain_len = domain.len() as u32;
+    let mut use_: SID_NAME_USE = 0;
+    // SAFETY: NUL-terminated account name; `sid` and `domain` are writable for the lengths
+    // passed, which the call updates.
+    let ok = unsafe {
+        LookupAccountNameW(
+            null(),
+            account.as_ptr(),
+            sid.as_mut_ptr().cast(),
+            &mut sid_len,
+            domain.as_mut_ptr(),
+            &mut domain_len,
+            &mut use_,
+        )
+    };
+    if ok == 0 {
+        return Err(last("LookupAccountNameW"));
+    }
+    // On success the call does not shrink `sid_len`: the SID's own length is the truth (AGT-01
+    // found the agent comparing 68 bytes against the pipe owner's 32 on the lab).
+    Ok(sid_bytes(sid.as_mut_ptr().cast()))
+}
+
+/// [`connect`], then trust the pipe only if its owner is the SID of `service` (ADR-0016 rule
+/// 3, FX-17). A squatter's pipe gives [`Error::NotService`] and nothing is sent to it.
+pub fn connect_service(name: &str, service: &str) -> Result<Conn, Error> {
+    let expected = service_sid(service)?;
+    let conn = connect(name)?;
+    if conn.owner()? != expected {
+        return Err(Error::NotService);
+    }
+    Ok(conn)
 }
 
 /// One end of a connected pipe instance. Shareable between threads: [`Conn::cancel`] from

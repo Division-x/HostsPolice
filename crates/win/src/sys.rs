@@ -78,6 +78,8 @@ pub enum Error {
     Win32 { call: &'static str, code: u32 },
     /// The pump thread could not be started.
     Thread,
+    /// The pipe's owner is not the expected service: refused before anything was sent.
+    NotService,
 }
 
 impl std::fmt::Display for Error {
@@ -86,6 +88,7 @@ impl std::fmt::Display for Error {
             Error::Name => write!(f, "session name must start with hostspd- (max 200 chars)"),
             Error::Win32 { call, code } => write!(f, "{call} failed: Win32 error {code}"),
             Error::Thread => write!(f, "cannot start the ETW pump thread"),
+            Error::NotService => write!(f, "the pipe's owner is not the detector service"),
         }
     }
 }

@@ -12,6 +12,8 @@
 //! - **F-21.** Every [`Reset`] clears all mutes.
 //! - **F-01 / F-04.** Addresses (loopback and null included) and the class are carried as
 //!   received. An aggregated popup shows its latest detection's class, never a stronger one.
+//! - **F-03.** Each detection carries the [`Origin`] the agent gives it: the requesting PID, the
+//!   process name if the agent could read it, and the local time of day, for display only.
 use crate::Class;
 use std::collections::{HashMap, VecDeque};
 use std::net::IpAddr;
@@ -48,15 +50,27 @@ pub enum Reset {
     Reboot,
 }
 
+/// Where and when a detection was seen, as the agent reports it (display only).
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct Origin {
+    /// Requesting process ID.
+    pub pid: u32,
+    /// Its image name, if the agent could read it for a PID of its own session (F-03).
+    pub process: Option<String>,
+    /// Local time of day, minutes since midnight (`0..1440`).
+    pub minute: u16,
+}
+
 /// One hostname in the popup queue, aggregated.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Alert {
     pub name: String,
     /// Detections since it was queued, saturating.
     pub count: u32,
-    /// Class and addresses of the latest detection.
+    /// Class, addresses and origin of the latest detection.
     pub class: Class,
     pub addrs: Vec<IpAddr>,
+    pub origin: Origin,
     pub last_ms: u64,
 }
 
@@ -66,6 +80,7 @@ pub struct Entry {
     pub name: String,
     pub class: Class,
     pub addrs: Vec<IpAddr>,
+    pub origin: Origin,
     pub at_ms: u64,
     /// It raised no popup: a per-hostname or global mute was on.
     pub muted: bool,
@@ -92,8 +107,20 @@ impl View {
         Self::default()
     }
 
-    /// One detection of this user. `Unknown` is not a detection and is ignored.
+    /// One detection of this user, without an origin (tests and callers that have none).
     pub fn detect(&mut self, name: &str, class: Class, addrs: &[IpAddr], now_ms: u64) {
+        self.detect_from(name, class, addrs, Origin::default(), now_ms);
+    }
+
+    /// One detection of this user. `Unknown` is not a detection and is ignored.
+    pub fn detect_from(
+        &mut self,
+        name: &str,
+        class: Class,
+        addrs: &[IpAddr],
+        origin: Origin,
+        now_ms: u64,
+    ) {
         if class == Class::Unknown {
             return;
         }
@@ -105,6 +132,7 @@ impl View {
             name: name.into(),
             class,
             addrs: addrs.to_vec(),
+            origin: origin.clone(),
             at_ms: now_ms,
             muted,
         });
@@ -115,6 +143,7 @@ impl View {
             a.count = a.count.saturating_add(1);
             a.class = class;
             a.addrs = addrs.to_vec();
+            a.origin = origin;
             a.last_ms = now_ms;
         } else if self.queue.len() < MAX_QUEUE {
             self.queue.push_back(Alert {
@@ -122,6 +151,7 @@ impl View {
                 count: 1,
                 class,
                 addrs: addrs.to_vec(),
+                origin,
                 last_ms: now_ms,
             });
         } else {
@@ -187,8 +217,13 @@ impl View {
     }
 
     /// F-20: oldest first.
-    pub fn history(&self) -> impl Iterator<Item = &Entry> {
+    pub fn history(&self) -> impl DoubleEndedIterator<Item = &Entry> {
         self.history.iter()
+    }
+
+    /// The history window's "Clear" (F-20). Queue and mutes are kept.
+    pub fn clear_history(&mut self) {
+        self.history.clear();
     }
 
     /// Hostnames dropped because the queue was full.
@@ -394,6 +429,31 @@ mod tests {
             "aggregation must not keep the stronger class"
         );
         assert_eq!(v.history().last().unwrap().class, Class::Inferred);
+    }
+
+    #[test]
+    fn origin_follows_the_latest_detection() {
+        let mut v = View::new();
+        let o = |pid, p: Option<&str>, minute| Origin {
+            pid,
+            process: p.map(Into::into),
+            minute,
+        };
+        v.detect_from("a.test", C, &a("10.0.0.1"), o(7, Some("x.exe"), 60), 1);
+        v.detect_from("a.test", C, &a("10.0.0.1"), o(9, None, 61), 2);
+        assert_eq!(v.popup().unwrap().origin, o(9, None, 61));
+        let h: Vec<_> = v.history().map(|e| e.origin.pid).collect();
+        assert_eq!(h, [7, 9]);
+    }
+
+    #[test]
+    fn clear_history_keeps_queue_and_mutes() {
+        let mut v = View::new();
+        v.detect("a.test", C, &a("10.0.0.1"), 1);
+        v.mute("b.test", MuteFor::Session, 1);
+        v.clear_history();
+        assert!(v.history().next().is_none());
+        assert!(v.popup().is_some() && v.is_muted("b.test", 2));
     }
 
     #[test]

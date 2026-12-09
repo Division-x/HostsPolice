@@ -6,7 +6,7 @@
 - **Related requirements:** P-04, P-05, F-11, F-12, F-30, OD-14
 - **Related experiments / work items:** DEP-02, AGT-01, AGT-02, ART-01
 - **Supersedes:** —
-- **Superseded by:** —
+- **Superseded by:** [ADR-0021](0021-agent-lint-and-tray-window.md) (in part: the `crates/agent` lint and the tray window kind)
 
 ## Context
 The per-session agent (ADR-0016) draws a tray icon with a menu, a custom popup (F-11, F-12), a
