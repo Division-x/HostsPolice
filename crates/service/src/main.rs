@@ -9,12 +9,18 @@
 //!   timestamps (FX-14: 8.5 s off after one hibernation).
 //! - A stop or shutdown stops the session and reports `SERVICE_STOPPED`. A session that ends on
 //!   its own exits with code 2, so the SCM records a failure and its recovery actions apply.
-//! - Output in Phase 1: nothing in a product build. A `lab-sink` build writes to the file named
-//!   by `--sink` ([`sink`]). Per-session routing to the agent is Phase 2.
+//! - Output (SVC-02): the agent pipe of ADR-0016 rule 3 ([`hostspd_win::pipe`]), protocol
+//!   ADR-0020. Each detection goes only to the agent connected for its `(SID, session)`; with
+//!   none it is dropped and counted ([`route`]). Lost events and `hosts` changes are announced
+//!   to every agent, without content. The pipe runs on its own threads and never blocks the ETW
+//!   loop. If the pipe cannot be created (name taken) or stops accepting, the service exits with
+//!   code 3, so the SCM records it and its recovery actions apply.
+//! - A `lab-sink` build also writes detections to the file named by `--sink` ([`sink`]).
 //! - Nothing here resolves a name, opens a user process or writes `hosts` (R-04, R-05).
 // Off Windows only the tests use these; the service itself is Windows-only.
 #![cfg_attr(not(windows), allow(dead_code))]
 
+mod route;
 mod sink;
 
 use std::process::ExitCode;
@@ -69,15 +75,61 @@ fn transition(c: hostspd_win::control::Control) -> Option<hostspd_core::Transiti
 
 #[cfg(windows)]
 mod service {
+    use crate::route::{Link, Notice, Router};
     use crate::sink::Sink;
-    use hostspd_core::{Detector, Hosts};
+    use hostspd_core::{Detector, Event, Hosts, Identity};
+    use hostspd_win::pipe::{self, Conn};
     use hostspd_win::service::Service;
-    use hostspd_win::{Config, Input, Session};
+    use hostspd_win::{Config, Error, Input, Session};
+    use std::sync::Arc;
+    use std::thread::{Builder, JoinHandle};
     use std::time::{Duration, Instant, SystemTime};
 
     /// Exit codes the SCM records (`dwServiceSpecificExitCode`).
     const EXIT_SESSION_START: u32 = 1;
     const EXIT_SESSION_ENDED: u32 = 2;
+    const EXIT_PIPE: u32 = 3;
+
+    /// The Windows pipe as the router's [`Link`].
+    struct Pipe(Conn);
+
+    impl Link for Pipe {
+        fn available(&self) -> Option<usize> {
+            self.0.available().ok()
+        }
+        fn read(&self, buf: &mut [u8]) -> Option<usize> {
+            self.0.read(buf).ok()
+        }
+        fn write_all(&self, buf: &[u8]) -> Option<()> {
+            self.0.write_all(buf).ok()
+        }
+        fn identity(&self) -> Option<Identity> {
+            self.0.client_identity().ok()
+        }
+        fn cancel(&self) {
+            self.0.cancel();
+        }
+    }
+
+    /// Accepts agents until the pipe fails; one thread per admitted connection. Returns the
+    /// error that stopped it. Threads still running end with the process.
+    fn accept(mut server: pipe::Server, router: Arc<Router>, instance: u64) -> Error {
+        loop {
+            let conn = match server.accept() {
+                Ok(c) => c,
+                Err(e) => return e,
+            };
+            // No slot: `conn` is dropped here, which closes it (counted as refused).
+            let Some(slot) = router.slot() else { continue };
+            let r = Arc::clone(&router);
+            let link: Arc<dyn Link> = Arc::new(Pipe(conn));
+            // A failed spawn drops the closure, its connection and its slot.
+            let _ = Builder::new().name("agent".into()).spawn(move || {
+                r.serve(link, instance);
+                drop(slot);
+            });
+        }
+    }
 
     fn read_hosts(path: &str) -> (Hosts, Option<SystemTime>) {
         let mtime = std::fs::metadata(path).and_then(|m| m.modified()).ok();
@@ -96,6 +148,25 @@ mod service {
                 return EXIT_SESSION_START;
             }
         };
+        let server = match pipe::Server::create(pipe::NAME) {
+            Ok(s) => s,
+            Err(e) => {
+                sink.note(&format!("pipe create failed: {e}"));
+                return EXIT_PIPE;
+            }
+        };
+        let router = Arc::new(Router::default());
+        let instance = crate::route::new_instance();
+        let acceptor: JoinHandle<Error> = match Builder::new().name("pipe".into()).spawn({
+            let r = Arc::clone(&router);
+            move || accept(server, r, instance)
+        }) {
+            Ok(h) => h,
+            Err(_) => {
+                sink.note("pipe thread failed to start");
+                return EXIT_PIPE;
+            }
+        };
         svc.running();
         let build = hostspd_win::build();
         sink.note(&format!("running; build {build:?}"));
@@ -111,7 +182,12 @@ mod service {
         while !svc.stopping() {
             let now = start.elapsed().as_millis() as u64;
             let mut found = match session.next(Duration::from_millis(50)) {
-                Some(Input::Event(e)) => detector.feed(e, now, &hosts),
+                Some(Input::Event(e)) => {
+                    if e == Event::Lost {
+                        router.broadcast(Notice::EventsLost);
+                    }
+                    detector.feed(e, now, &hosts)
+                }
                 Some(Input::Resolver(pid)) => {
                     resolver_changes += 1;
                     sink.note(&format!("resolver {pid:?}"));
@@ -134,13 +210,23 @@ mod service {
             found.extend(detector.tick(now, &hosts));
             for d in &found {
                 sink.detection(d);
+                router.route(d);
+            }
+            if acceptor.is_finished() {
+                match acceptor.join() {
+                    Ok(e) => sink.note(&format!("pipe stopped: {e}")),
+                    Err(_) => sink.note("pipe thread ended"),
+                }
+                exit = EXIT_PIPE;
+                break;
             }
             if Instant::now() >= next_counters {
                 next_counters = Instant::now() + Duration::from_secs(10);
                 sink.note(&format!(
-                    "counters {:?} {:?} resolver_changes {resolver_changes} controls_dropped {}",
+                    "counters {:?} {:?} {:?} resolver_changes {resolver_changes} controls_dropped {}",
                     session.counters(),
                     detector.counters(),
+                    router.counters(),
                     svc.dropped()
                 ));
             }
@@ -150,13 +236,15 @@ mod service {
                 if m != mtime {
                     hosts = h;
                     mtime = m;
+                    router.broadcast(Notice::HostsChanged);
                 }
             }
         }
         let (sc, dc) = (session.counters(), detector.counters());
         drop(session);
         sink.note(&format!(
-            "stopped; counters {sc:?} {dc:?} resolver_changes {resolver_changes} controls_dropped {}",
+            "stopped; counters {sc:?} {dc:?} {:?} resolver_changes {resolver_changes} controls_dropped {}",
+            router.counters(),
             svc.dropped()
         ));
         exit

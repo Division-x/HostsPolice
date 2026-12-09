@@ -17,8 +17,11 @@
 //! - **Service** (SVC-01): the SCM dispatcher, control handler and status ([`service`]); the
 //!   power and session controls are mapped by [`control`].
 //!
+//! - **Pipe** (SVC-02): the agent–service named pipe with FX-17's security, server and client
+//!   ends ([`pipe`]).
+//!
 //! [`decode`] and [`control`] are platform-independent and tested on Linux. The Windows part is
-//! in the private `sys` and `svc` modules, the only places with `unsafe` (ADR-0011).
+//! in the `sys`, `svc` and `pipe` modules, the only places with `unsafe` (ADR-0011).
 pub mod control;
 pub mod decode;
 
@@ -29,6 +32,11 @@ mod sys;
 #[cfg(windows)]
 #[allow(unsafe_code)]
 mod svc;
+
+/// The agent–service named pipe (SVC-02, ADR-0016 rule 3, FX-17).
+#[cfg(windows)]
+#[allow(unsafe_code)]
+pub mod pipe;
 
 #[cfg(windows)]
 pub use sys::{Config, Error, Input, Session, build, dnscache_pid, windows_build};

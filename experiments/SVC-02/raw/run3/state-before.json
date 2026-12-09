@@ -1,0 +1,27 @@
+{
+    "build":  "26300.10248",
+    "display_version":  "26H2",
+    "console_session":  1,
+    "service_sha256":  "E6D1A0AA0237F5A98F16222585F9FE23491F42ED9499B7FB293C68B88FB57FD8",
+    "client_sha256":  "7CEDEF35C05DFA6B8649714B8A1A7DC7F783FB6405F7F72B1C6DAA5DA5160E8B",
+    "state":  {
+                  "hosts":  "2D6BDFB341BE3A6234B24742377F93AA7C7CFB0D9FD64EFA9282C87852E57085",
+                  "services":  [
+
+                               ],
+                  "tasks":  [
+
+                            ],
+                  "pipes":  [
+
+                            ],
+                  "sessions":  [
+
+                               ],
+                  "test_accounts":  [
+                                        "hostspd-user-a enabled=True",
+                                        "hostspd-user-b enabled=True"
+                                    ],
+                  "dnscache":  "Running"
+              }
+}

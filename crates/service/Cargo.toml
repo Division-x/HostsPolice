@@ -1,6 +1,6 @@
 [package]
 name = "hostspd-service"
-description = "Headless detector service (SVC-01, ADR-0016): runs the DNS-Client session and the detector as LocalService."
+description = "Headless detector service (SVC-01, SVC-02, ADR-0016): runs the DNS-Client session and the detector as LocalService and serves the agent pipe."
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true

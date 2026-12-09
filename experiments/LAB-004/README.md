@@ -1,4 +1,4 @@
-# LAB-004: per-build regression run, first two runs
+# LAB-004: per-build regression run, runs 1–3
 
 | Field | Value |
 |---|---|
@@ -75,6 +75,31 @@ The machine was checked again after run 2, outside the script: lock gone, `hosts
 baseline, no NRPT rule, nothing on UDP/53, no `hostspd*` service, process, ETW session, user,
 profile or task, Dnscache running.
 
+## Run 3: SVC-02's pipe server, build 26300.10248
+Run for SVC-02's criterion "LAB-004 still PASS with the pipe server active", on its branch head
+`c3558107f8333bddf235d942bd3b0d1781c40bff` (stacked on FX-20, which validated 26300.10248). Same
+command, same unchanged procedure; the service now also serves the agent pipe, with no agent
+connected. Summary: [`raw/run3/summary.txt`](raw/run3/summary.txt).
+
+| OD-08 metric | Run 3 | Budget |
+|---|---|---|
+| False `Confirmed` | **0** in 2,062 negatives (550 collisions) | 0 in ≥ 2,000, ≥ 500 collisions |
+| Recall of `Confirmed` | **550 / 550** | ≥ 95 % |
+| Detection-to-report P95 | **65 ms** | ≤ 500 ms |
+| Working set | **7.6 MB** | ≤ 15 MB |
+| CPU while idle | 1,594 ms in 600 s = **0.27 %** | < 1 % |
+| Isolation, 5 identities in sessions 0 and 1 | **0 leaks**, 0 unknown SIDs | 0 leaks |
+| Service stop | exit 0, no 7031/7034 after it, no session left | — |
+| Restore | `changed=[] ok=True` | — |
+| **Verdict** | **PASS** | |
+
+- The figures match runs 1 and 2 on 26300.9974: the pipe server costs no measurable working set
+  or idle CPU (its accept thread blocks in `ConnectNamedPipe`).
+- Router counters, last line of the restarted instance: `delivered 0, no_agent 20` and every
+  other counter 0. With no agent connected each detection is dropped and counted, as SVC-02
+  requires.
+- Detector counters: 0 unattributed, 0 ambiguous, 0 lost.
+
 ## Raw evidence
 `raw/runN/`: `summary.txt` and `run/` as `run.ps1` writes them, with `SHA256SUMS`. As in SVC-01,
 the raw sink and the stimulus records hold SIDs and stayed on the lab, in each run's
@@ -105,4 +130,5 @@ the DNS server, and compares the state before and after (`ok=True` in both runs)
 
 ## Verdict
 **Supported** for build 26300.9974: the service meets OD-08 and keeps 0 leaks, and the
-regression run gives the same verdict (PASS) twice.
+regression run gives the same verdict (PASS) twice. Run 3: **PASS** on 26300.10248 with SVC-02's
+pipe server active.

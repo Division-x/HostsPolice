@@ -28,11 +28,20 @@ hostspd-core = { path = "../core" }
 [target.'cfg(windows)'.dependencies]
 # ADR-0018: own bindings, pinned. Features as used: ETW/TDH session and decoding, Time for
 # EVENT_TRACE_LOGFILEW, Services for the Dnscache PID (ADR-0016 rule 5), Registry for the build
-# number (ADR-0014) and the service's SCM dispatcher (SVC-01).
+# number (ADR-0014) and the service's SCM dispatcher (SVC-01). SVC-02's pipe (ADR-0016 rule 3,
+# FX-17): Pipes, Storage_FileSystem (ReadFile/WriteFile/CreateFileW, pipe flags), IO
+# (CancelIoEx), Security and Security_Authorization (token identity, SDDL, pipe owner),
+# Threading (process and thread tokens). Declarations only: no new crate.
 windows-sys = { version = "=0.59.0", features = [
     "Win32_Foundation",
+    "Win32_Security",
+    "Win32_Security_Authorization",
+    "Win32_Storage_FileSystem",
     "Win32_System_Diagnostics_Etw",
+    "Win32_System_IO",
+    "Win32_System_Pipes",
     "Win32_System_Registry",
     "Win32_System_Services",
+    "Win32_System_Threading",
     "Win32_System_Time",
 ] }
