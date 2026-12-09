@@ -1,7 +1,7 @@
 # IPC-01: Agent–service protocol
 
-- **Status:** Ready
-- **Owner:** —
+- **Status:** In progress
+- **Owner:** Division-x
 - **Type:** Product (Phase 2)
 
 ## Objective
