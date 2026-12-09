@@ -45,3 +45,4 @@ Rules:
 | [0017](0017-testing-strategy-battery-scope.md) | Testing strategy (supersedes 0009): lab battery only for Windows-facing changes, decided by `scripts/check_platform_independent.py` | **Accepted** (owner, 2026-12-07) |
 | [0018](0018-etw-binding.md) | ETW binding: own bindings on `windows-sys` 0.59.0, loss from `RT_LostEvent` + session counters; no `ferrisetw` | **Accepted** (owner, 2026-12-07) |
 | [0019](0019-desktop-ui-binding.md) | Desktop UI binding: Slint 1.19.1 with its software renderer, tray and window styles in `hostspd-win::ui` | **Accepted** (owner, 2026-12-08) |
+| [0020](0020-agent-service-protocol.md) | Agent–service protocol: version, kind and length frames, one protocol version, per-kind size limits, strict decoding, no identity on the wire; module `hostspd_core::ipc` | **Accepted** (owner, 2026-12-09) |

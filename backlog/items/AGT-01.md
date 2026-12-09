@@ -1,6 +1,6 @@
 # AGT-01: Per-session agent: tray, popup, history, EN/ES
 
-- **Status:** Blocked (DEP-02, CORE-03, IPC-01, SVC-02, ART-01)
+- **Status:** Blocked (SVC-02)
 - **Owner:** —
 - **Type:** Product (Phase 2)
 

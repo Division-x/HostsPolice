@@ -4,7 +4,8 @@
 //! is used here: the ETW crate (WIN-01) decodes events into [`Event`] and the service (SVC-01)
 //! feeds them to a [`Detector`] and routes each [`Detection`] by its [`Identity`].
 //!
-//! The agent's presentation state (CORE-03) is in [`view`].
+//! The agent's presentation state (CORE-03) is in [`view`]; the agent–service protocol (IPC-01,
+//! ADR-0020) is in [`ipc`].
 //!
 //! Rules implemented (Accepted ADRs, lab build 26300.9974):
 //! - **ADR-0004, evidence model.** Per returned address, `Confirmed` needs:
@@ -30,6 +31,7 @@
 #![forbid(unsafe_code)]
 
 mod hosts;
+pub mod ipc;
 pub mod view;
 
 pub use hosts::Hosts;
