@@ -221,6 +221,11 @@ the lock (4 h), sends the commit as a bundle, runs **this checkout's** `two-user
 evidence to `<local-dir>` (default `experiments/LAB-007/raw/<run>`) and releases the lock only if
 the restore passed or a precondition failed. The raw sinks hold SIDs and stay on the lab.
 `-NoRegression` after the local dir skips LAB-004 for a trial; the run then fails by design.
+`-Rehearse` needs nobody at the console: the console user's own session is the only account (its
+agent started by a task, its profile not inspected beyond the tray entry removed), there is no
+switching, the lock and logoff checks are skipped, nobody is signed out and LAB-004 runs with
+`-Quick`. It ends with `RESULT: REHEARSAL` and is never a LAB-007 verdict: run it before asking
+anyone to the console, so that the console trip is for a run expected to pass.
 
 **Prerequisites:** those of LAB-004, the two test accounts signed out, and their first
 interactive sign-in already done (Windows' first-run setup is not part of the run). About 1 h, of

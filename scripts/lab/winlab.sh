@@ -6,7 +6,7 @@
 #   winlab.sh install-tunnel   install/enable the supervised tunnel (systemd --user)
 #   winlab.sh battery <commit> [item]  lab battery (testing/lab/battery.ps1) under the lab lock
 #   winlab.sh regression <commit> [dir] [-Quick]  per-build OD-08 run (testing/lab/regression.ps1), LAB-004
-#   winlab.sh two-users <commit> [dir] [-NoRegression]  Phase 2 exit run (testing/lab/two-users.ps1), LAB-007
+#   winlab.sh two-users <commit> [dir] [-NoRegression|-Rehearse]  Phase 2 exit run (testing/lab/two-users.ps1), LAB-007
 # The token only ever lives in process environments: never printed, never written on Linux.
 set -euo pipefail
 set +x
@@ -98,8 +98,8 @@ New-Item -ItemType Directory -Force '$dir\\tools' | Out-Null" || { rm -rf "$tmp"
 # Progress is line-buffered, so the OWNER lines show as they come.
 two_users() {
   local commit run dir tmp rc dest extra
-  commit=$(git rev-parse --verify "${1:?usage: winlab.sh two-users <commit> [local-dir] [-NoRegression]}^{commit}")
-  extra=${3:-}; [[ "$extra" =~ ^(-NoRegression)?$ ]] || die "only -NoRegression may follow the local dir"
+  commit=$(git rev-parse --verify "${1:?usage: winlab.sh two-users <commit> [local-dir] [-NoRegression|-Rehearse]}^{commit}")
+  extra=${3:-}; [[ "$extra" =~ ^(-NoRegression|-Rehearse)?$ ]] || die "only -NoRegression or -Rehearse may follow the local dir"
   run=$(date +%Y%m%dT%H%M%S)-${commit:0:12}
   dest=${2:-experiments/LAB-007/raw/$run}
   dir="$lab_root\\hostspd\\LAB-007\\$run"
@@ -122,7 +122,7 @@ New-Item -ItemType Directory -Force '$dir\\tools' | Out-Null" || { rm -rf "$tmp"
   for f in progress.log state-before.txt state-after.txt od14-lab004.csv; do
     scp -q -o LogLevel=ERROR "winlab:${dir//\\//}/work/logs/$f" "$dest/logs/" 2>/dev/null || true
   done
-  if [ -z "$extra" ]; then
+  if [ "$extra" != -NoRegression ]; then
     mkdir -p "$dest/lab004"
     scp -q -r -o LogLevel=ERROR "winlab:${dir//\\//}/work/lab004/run" "winlab:${dir//\\//}/work/lab004/summary.txt" "$dest/lab004/" || echo "winlab: LAB-004 evidence not fully copied" >&2
   fi

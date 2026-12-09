@@ -16,7 +16,7 @@
 # Then it restores everything, the test profiles' keys included, and compares the state before
 # and after. Prints one verdict per check and RESULT: PASS|FAIL; exits 0 only on PASS.
 # Needs an elevated admin, an owner signed in at the console, the two accounts signed out, AC
-# power, Python for LAB-004. Never prints SIDs, user names of the machine or session numbers.
+# power, Python for LAB-004. -Rehearse tries everything that needs no switching first (above). Never prints SIDs, user names of the machine or session numbers.
 # ASCII only (PowerShell 5.1).
 param(
     [Parameter(Mandatory)][string]$Source,
@@ -26,7 +26,11 @@ param(
     [string[]]$Accounts = @('hostspd-user-a', 'hostspd-user-b'),
     [string]$Python = 'C:\AgentLab\Tools\python\cpython-3.14.10-windows-x86_64-none\python.exe',
     [int]$WaitMinutes = 30,
-    [switch]$NoRegression   # trial runs only: LAB-004 is then 'not executed' and the run fails
+    [switch]$NoRegression,  # trial runs only: LAB-004 is then 'not executed' and the run fails
+    # Rehearsal without anyone at the console: the console user's own session is the only
+    # account (agent started by a task), no switching, no lock or logoff checks, nobody signed
+    # out, LAB-004 with -Quick. It proves the script's plumbing; it is never a LAB-007 verdict.
+    [switch]$Rehearse
 )
 $ErrorActionPreference = 'Continue'
 $Src = Join-Path $WorkDir 'src'; $Logs = Join-Path $WorkDir 'logs'; $Priv = Join-Path $WorkDir 'private'
@@ -93,12 +97,13 @@ function Get-ProfileState([string]$u) {
     }
     "profile=$([bool]$p) loaded=$($p.Loaded) $keys appdata=$(Test-Path "$($p.LocalPath)\AppData\Roaming\hostspd") files=$(@(Get-ChildItem -Recurse -Force -ErrorAction SilentlyContinue "$($p.LocalPath)" -Filter '*hostspd*').Count)"
 }
-function Remove-AgentKeys([string]$u) {
+function Remove-AgentKeys([string]$u, [switch]$TrayOnly) {
     Use-Hive $u {
         param($h)
-        Remove-ItemProperty "$h\$RunKey" -Name 'hostspd-agent' -ErrorAction SilentlyContinue
         Get-ChildItem "$h\Control Panel\NotifyIconSettings" -ErrorAction SilentlyContinue |
             Where-Object { "$((Get-ItemProperty $_.PSPath).ExecutablePath)" -like '*\hostspd-lab007\bin\hostspd-agent.exe' } | Remove-Item -Recurse -Force
+        if ($TrayOnly) { return }
+        Remove-ItemProperty "$h\$RunKey" -Name 'hostspd-agent' -ErrorAction SilentlyContinue
         Remove-Item "$h\Software\Classes\AppUserModelId\hostspd.agent" -Recurse -ErrorAction SilentlyContinue
         Remove-Item "$h\Software\Microsoft\Windows\CurrentVersion\Notifications\Settings\hostspd.agent" -Recurse -ErrorAction SilentlyContinue
     } | Out-Null
@@ -192,7 +197,8 @@ if ($os.ProductType -ne 1) { $problems += 'not a Windows desktop' }
 if ([int]$os.BuildNumber -ne 26300) { $problems += "build $($os.BuildNumber) not supported (ADR-0014)" }
 if (-not $isAdmin) { $problems += 'needs an elevated admin' }
 if (-not $Owner) { $problems += 'nobody signed in at the console' }
-foreach ($u in $Accounts) {
+if ($Rehearse -and $Owner) { $Accounts = @(($Owner -split '\\')[-1]); $Tag = @{ $Accounts[0] = 'A' } }
+foreach ($u in $(if ($Rehearse) { @() } else { $Accounts })) {
     $lu = Get-LocalUser $u -ErrorAction SilentlyContinue
     if (-not $lu -or -not (Get-Profile $u)) { $problems += "$($Tag[$u]): account or profile missing (LAB-002)"; continue }
     if (@(Get-LocalGroupMember -SID 'S-1-5-32-544' -ErrorAction SilentlyContinue | Where-Object { $_.SID.Value -eq $lu.SID.Value }).Count) { $problems += "$($Tag[$u]): is an administrator" }
@@ -203,11 +209,12 @@ if (Test-Path $Shared) { $problems += "$Shared already exists" }
 if (Get-Process hostspd-agent -ErrorAction SilentlyContinue) { $problems += 'an agent is already running' }
 if (-not $NoRegression -and -not (Test-Path $Python)) { $problems += 'Python not found (LAB-004)' }
 if ((Get-CimInstance Win32_Battery -ErrorAction SilentlyContinue | Where-Object BatteryStatus -eq 1)) { $problems += 'on battery' }
-$header = @('hostspd Phase 2 exit run: two users (LAB-007)', "script    sha256 $((Get-FileHash $PSCommandPath).Hash.ToLower())", "commit    $Commit", "windows   $windows", "operator  $Operator", "date      $((Get-Date).ToString('yyyy-MM-ddTHH:mm:ssK'))", '')
+$header = @("hostspd Phase 2 exit run: two users (LAB-007)$(if ($Rehearse) { ', REHEARSAL' })", "script    sha256 $((Get-FileHash $PSCommandPath).Hash.ToLower())", "commit    $Commit", "windows   $windows", "operator  $Operator", "date      $((Get-Date).ToString('yyyy-MM-ddTHH:mm:ssK'))", '')
 if ($problems.Count) { $l = $header + "precondition failed: $($problems -join '; ')"; $l | Set-Content -Encoding ASCII (Join-Path $WorkDir 'summary.txt'); $l; exit 1 }
 
 $Before = Get-LabState
-$ProfBefore = @{}; foreach ($u in $Accounts) { $ProfBefore[$u] = Get-ProfileState $u }
+# The console user's profile is not inspected in a rehearsal (only its tray entry is removed).
+$ProfBefore = @{}; if (-not $Rehearse) { foreach ($u in $Accounts) { $ProfBefore[$u] = Get-ProfileState $u } }
 $Before.GetEnumerator() | ForEach-Object { "$($_.Key)=$($_.Value)" } | Set-Content "$Logs\state-before.txt"
 $ProfBefore.GetEnumerator() | ForEach-Object { "$($Tag[$_.Key]) $($_.Value)" } | Add-Content "$Logs\state-before.txt"
 $hostsOrig = [IO.File]::ReadAllBytes($HostsFile)
@@ -216,7 +223,8 @@ $ssid = $null; $tStart = Get-Date
 # Fixture: three names per account, one both resolve, one for the owner, one for SYSTEM.
 $Names = [ordered]@{}
 foreach ($k in 'a1', 'a2', 'a3', 'b1', 'b2', 'b3', 'shared', 'owner', 'system') { $Names[$k] = "lab007-$k.hostspd.test" }
-$Own = @{ $Accounts[0] = @($Names.a1, $Names.a2, $Names.a3, $Names.shared); $Accounts[1] = @($Names.b1, $Names.b2, $Names.b3, $Names.shared) }
+$Own = @{ $Accounts[0] = @($Names.a1, $Names.a2, $Names.a3, $Names.shared) }
+if (-not $Rehearse) { $Own[$Accounts[1]] = @($Names.b1, $Names.b2, $Names.b3, $Names.shared) }
 
 try {
     # --- Build and set up -------------------------------------------------------------------
@@ -257,31 +265,42 @@ try {
     if ((Get-Service $Svc).Status -ne 'Running') { throw 'service did not start' }
 
     # Start at sign-in (F-10, ADR-0022): the agent's own Run value, with a test settings file.
-    foreach ($u in $Accounts) {
+    foreach ($u in $(if ($Rehearse) { @() } else { $Accounts })) {
         $v = "`"$AgentExe`" --lang en --settings `"$Shared\cfg-$($Tag[$u])\settings.ini`""
         $w = Use-Hive $u { param($h) New-Item -Force "$h\$RunKey" -ErrorAction SilentlyContinue | Out-Null; Set-ItemProperty "$h\$RunKey" -Name 'hostspd-agent' -Value $v; 'ok' }
         if ($w -ne 'ok') { throw "$($Tag[$u]): Run value not written ($w)" }
     }
 
     # --- Owner step 1: both accounts sign in ------------------------------------------------
-    $ok = Wait-Owner "1: switch user to $($Accounts[0]), then switch user to $($Accounts[1]), then switch back to your own account" {
+    if ($Rehearse) {
+        $a = New-ScheduledTaskAction -Execute $AgentExe -Argument "--lang en --settings `"$Shared\cfg-A\settings.ini`""
+        $pr = New-ScheduledTaskPrincipal -UserId $Owner -LogonType Interactive -RunLevel Limited
+        Register-ScheduledTask -TaskName 'hostspd-lab007-agent' -Action $a -Principal $pr -Settings (New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -ExecutionTimeLimit 0) -Force | Out-Null
+        icacls "$Shared\cfg-A" /grant "${Owner}:(OI)(CI)M" | Out-Null
+        Start-ScheduledTask -TaskName 'hostspd-lab007-agent'
+        $t = Get-Date; while (-not (Get-Agent $Accounts[0]) -and ((Get-Date) - $t).TotalSeconds -lt 30) { Start-Sleep -Seconds 1 }
+        $ok = [bool](Get-Agent $Accounts[0])
+    } else { $ok = Wait-Owner "1: switch user to $($Accounts[0]), then switch user to $($Accounts[1]), then switch back to your own account" {
         param($seen)
         $s = Get-UserSessions
         (Get-Agent $Accounts[0]) -and (Get-Agent $Accounts[1]) -and $s[($Owner -split '\\')[-1]] -eq (Get-Console)
-    }
+    } }
     if (-not $ok) { throw 'owner step 1 not observed' }
     $Ag = @{}; foreach ($u in $Accounts) { $Ag[$u] = Get-Agent $u }
-    Add-Result 'passed' 'start at sign-in (F-10)' 'both agents started from their Run value at a real Fast User Switching sign-in'
+    if ($Rehearse) { Add-Result 'skipped' 'start at sign-in (F-10)' 'rehearsal: agent started by a task' }
+    else { Add-Result 'passed' 'start at sign-in (F-10)' 'both agents started from their Run value at a real Fast User Switching sign-in' }
     # Connected: the service registered both (the agent retries every 10 s at most).
     $t = Get-Date
-    do { Start-Sleep -Seconds 2; $reg = 0; $c = @(Get-Content "$Priv\sink.txt.notes" -ErrorAction SilentlyContinue | Select-String 'registered: (\d+)' | Select-Object -Last 1); if ($c) { $reg = [int]$c.Matches[0].Groups[1].Value } } while ($reg -lt 2 -and ((Get-Date) - $t).TotalSeconds -lt 40)
+    do { Start-Sleep -Seconds 2; $reg = 0; $c = @(Get-Content "$Priv\sink.txt.notes" -ErrorAction SilentlyContinue | Select-String 'registered: (\d+)' | Select-Object -Last 1); if ($c) { $reg = [int]$c.Matches[0].Groups[1].Value } } while ($reg -lt $Accounts.Count -and ((Get-Date) - $t).TotalSeconds -lt 40)
     Say "service registered $reg agents"
 
     # --- Concurrent resolution and isolation (invariant 4) ----------------------------------
     $h = @(
         Start-Probe $Accounts[0] 'resolve' "$($Names.a1)*10|$($Names.shared)*5"
-        Start-Probe $Accounts[1] 'resolve' "$($Names.b1)*10|$($Names.shared)*7"
-        Start-Probe $Owner 'resolve' "$($Names.owner)*5|$($Names.shared)*3"
+        if (-not $Rehearse) {
+            Start-Probe $Accounts[1] 'resolve' "$($Names.b1)*10|$($Names.shared)*7"
+            Start-Probe $Owner 'resolve' "$($Names.owner)*5|$($Names.shared)*3"
+        }
         Start-Probe 'SYSTEM' 'resolve' "$($Names.system)*5|$($Names.shared)*2"
     )
     $res = @($h | ForEach-Object { Wait-Probe $_ 90 })
@@ -289,8 +308,8 @@ try {
     $bad = @($res | Where-Object { $_['failed'] -ne '0' -or -not $_['ran'] })
     $iso = @(foreach ($u in $Accounts) { , (Test-History $u $Own[$u]) })
     $fail = @($iso | Where-Object { -not $_[0] })
-    $d = "4 identities resolved at once ($(($res | ForEach-Object { $_['ran'] }) -join '/') lookups, $($bad.Count) probes with failures); $(($iso | ForEach-Object { $_[1] }) -join '; ')"
-    Add-Result $(if ($fail.Count -or $bad.Count -or $reg -lt 2) { 'failed' } else { 'passed' }) 'two sessions at once, 0 leaks (invariant 4)' "$d; service registered $reg"
+    $d = "$($h.Count) identities resolved at once ($(($res | ForEach-Object { $_['ran'] }) -join '/') lookups, $($bad.Count) probes with failures); $(($iso | ForEach-Object { $_[1] }) -join '; ')"
+    Add-Result $(if ($fail.Count -or $bad.Count -or $reg -lt $Accounts.Count) { 'failed' } else { 'passed' }) 'two sessions at once, 0 leaks (invariant 4)' "$d; service registered $reg"
 
     # --- Popup and aggregation (F-12..F-14), per account ------------------------------------
     $problems = @(); $passed = @()
@@ -369,6 +388,7 @@ try {
     Add-Result $(if ($problems.Count) { 'failed' } else { 'passed' }) 'F-21 reset: service restart' $(if ($problems.Count) { $problems -join '; ' } else { $passed -join '; ' })
 
     # --- F-21: logoff of B (script), then lock of A and logon of B (owner) -------------------
+    if ($Rehearse) { Add-Result 'skipped' 'F-21 reset: lock' 'rehearsal'; Add-Result 'skipped' 'F-21 reset: logoff and logon' 'rehearsal' } else {
     foreach ($u in $Accounts) { if (-not (Set-Mutes $u)) { Say "$($Tag[$u]): mutes not set before lock/logoff" } }
     $svcPid = (Get-CimInstance Win32_Service -Filter "Name='$Svc'").ProcessId
     $bSess = (Get-UserSessions)[$Accounts[1]]
@@ -391,6 +411,7 @@ try {
     $r = Test-Reset $Accounts[1]
     Add-Result $(if ($gone -and $r[0]) { 'passed' } else { 'failed' }) 'F-21 reset: logoff and logon' "B: agent and session ended at logoff $gone; after signing in again $($r[1])"
     $Ag[$Accounts[1]] = Get-Agent $Accounts[1]
+    }
 
     # --- History after everything, and OD-14 idle ------------------------------------------
     $hist = @(foreach ($u in $Accounts) { , (Test-History $u $Own[$u]) })
@@ -423,7 +444,8 @@ while (`$true) {
 "@ | Set-Content "$Logs\sampler.ps1"
         $sampler = Start-Process powershell -PassThru -WindowStyle Hidden -ArgumentList "-NoProfile -ExecutionPolicy Bypass -File `"$Logs\sampler.ps1`""
         $s0 = @{}; foreach ($u in $Accounts) { $s0[$u] = Sample-Agent $Ag[$u] }
-        & "$PSScriptRoot\regression.ps1" -Source $Source -Commit $Commit -WorkDir "$WorkDir\lab004" -Python $Python *>&1 | Set-Content "$Logs\lab004.log"
+        $quick = if ($Rehearse) { @{ Quick = $true } } else { @{} }
+        & "$PSScriptRoot\regression.ps1" -Source $Source -Commit $Commit -WorkDir "$WorkDir\lab004" -Python $Python @quick *>&1 | Set-Content "$Logs\lab004.log"
         $rc = $LASTEXITCODE
         Stop-Process -Id $sampler.Id -Force -ErrorAction SilentlyContinue
         $lab004 = (Get-Content "$WorkDir\lab004\summary.txt" -ErrorAction SilentlyContinue | Select-String '^RESULT') -join ''
@@ -436,8 +458,11 @@ while (`$true) {
             $s1 = Sample-Agent $Ag[$u]; $cpu = 100 * ($s1.Cpu - $s0[$u].Cpu) / (($s1.At - $s0[$u].At).TotalSeconds * [Environment]::ProcessorCount); $mb = [math]::Round($s1.Peak / 1MB, 1)
             $idle += ('{0} through LAB-004: peak {1} MB, mean CPU {2:N2} %' -f $Tag[$u], $mb, $cpu); if ($mb -gt 128 -or $cpu -gt 3) { $over += $Tag[$u] }
         }
-        $ok = $rc -eq 0 -and $lab004 -match 'PASS' -and $regMax -ge 2 -and $alive -eq 2 -and $leak.Count -eq 0
-        Add-Result $(if ($ok) { 'passed' } else { 'failed' }) 'LAB-004 with the agents connected' "$lab004; its service registered up to $regMax agents per instance; agents alive $alive/2; histories unchanged by LAB-004's resolutions: $($leak.Count -eq 0)"
+        $n = $Accounts.Count
+        # A rehearsal runs LAB-004 -Quick (FAIL on its trial counts by design), and the console
+        # user is one of LAB-004's identities, so its history does change.
+        $ok = $regMax -ge $n -and $alive -eq $n -and ($Rehearse -or ($rc -eq 0 -and $lab004 -match 'PASS' -and $leak.Count -eq 0))
+        Add-Result $(if ($ok) { 'passed' } else { 'failed' }) 'LAB-004 with the agents connected' "$(if ($Rehearse) { 'rehearsal, -Quick: ' })$lab004; its service registered up to $regMax agents per instance; agents alive $alive/$n; histories unchanged by LAB-004's resolutions: $($leak.Count -eq 0)"
     }
     Add-Result $(if ($over.Count) { 'failed' } else { 'passed' }) 'agent resources (OD-14: 128 MB, 3 % idle CPU)' ($idle -join '; ')
     $fail = @($hist | Where-Object { -not $_[0] })
@@ -451,9 +476,12 @@ while (`$true) {
     Start-Sleep -Seconds 2
     $quit = @($Accounts | Where-Object { Get-Agent $_ }).Count -eq 0
     Get-Process hostspd-agent -ErrorAction SilentlyContinue | Where-Object { $_.Path -like "$Bin\*" } | Stop-Process -Force
-    foreach ($u in $Accounts) { $s = (Get-UserSessions)[$u]; if ($null -ne $s) { Invoke-Logoff $s } }
-    $t = Get-Date; do { Start-Sleep -Seconds 2 } while (@($Accounts | Where-Object { (Get-UserSessions).ContainsKey($_) -or (Get-Profile $_).Loaded }).Count -and ((Get-Date) - $t).TotalSeconds -lt 120)
-    foreach ($u in $Accounts) { Remove-AgentKeys $u }
+    # Never the console user's own session (a rehearsal's only account).
+    if (-not $Rehearse) {
+        foreach ($u in $Accounts) { $s = (Get-UserSessions)[$u]; if ($null -ne $s) { Invoke-Logoff $s } }
+        $t = Get-Date; do { Start-Sleep -Seconds 2 } while (@($Accounts | Where-Object { (Get-UserSessions).ContainsKey($_) -or (Get-Profile $_).Loaded }).Count -and ((Get-Date) - $t).TotalSeconds -lt 120)
+    }
+    foreach ($u in $Accounts) { Remove-AgentKeys $u -TrayOnly:$Rehearse }
     Get-ScheduledTask -TaskName 'hostspd-lab007-*' -ErrorAction SilentlyContinue | ForEach-Object { Stop-ScheduledTask -TaskName $_.TaskName -ErrorAction SilentlyContinue; Unregister-ScheduledTask -TaskName $_.TaskName -Confirm:$false }
     if (Get-Service $Svc -ErrorAction SilentlyContinue) { sc.exe stop $Svc | Out-Null; Start-Sleep -Seconds 3; sc.exe delete $Svc | Out-Null }
     if ($ssid) { icacls $Priv /remove "*$ssid" | Out-Null }
@@ -462,17 +490,19 @@ while (`$true) {
     Remove-Item -Recurse -Force $Shared -ErrorAction SilentlyContinue
     $After = Get-LabState
     $changed = @($Before.Keys | Where-Object { "$($Before[$_])" -ne "$($After[$_])" })
-    $profChanged = @($Accounts | Where-Object { (Get-ProfileState $_) -ne $ProfBefore[$_] } | ForEach-Object { $Tag[$_] })
+    $profChanged = @($(if ($Rehearse) { @() } else { $Accounts }) | Where-Object { (Get-ProfileState $_) -ne $ProfBefore[$_] } | ForEach-Object { $Tag[$_] })
     $After.GetEnumerator() | ForEach-Object { "$($_.Key)=$($_.Value)" } | Set-Content "$Logs\state-after.txt"
-    foreach ($u in $Accounts) { "$($Tag[$u]) $(Get-ProfileState $u)" | Add-Content "$Logs\state-after.txt" }
-    Add-Result $(if ($changed.Count -or $profChanged.Count) { 'failed' } else { 'passed' }) 'restore' "machine changed=[$($changed -join ',')]; test profiles changed=[$($profChanged -join ',')]; agents quit from their menu $quit; both accounts signed out"
+    if (-not $Rehearse) { foreach ($u in $Accounts) { "$($Tag[$u]) $(Get-ProfileState $u)" | Add-Content "$Logs\state-after.txt" } }
+    Add-Result $(if ($changed.Count -or $profChanged.Count) { 'failed' } else { 'passed' }) 'restore' "machine changed=[$($changed -join ',')]; test profiles changed=[$($profChanged -join ',')]; agents quit from their menu $quit; $(if ($Rehearse) { 'rehearsal: nobody signed out' } else { 'both accounts signed out' })"
     Remove-Item -Recurse -Force $Src, (Join-Path $WorkDir 'target'), "$WorkDir\lab004\src" -ErrorAction SilentlyContinue
 }
 
 $failed = @($Results | Where-Object { $_.Verdict -ne 'passed' })
 $lines0 = @($Results | ForEach-Object { '{0,-13} {1} :: {2}' -f $_.Verdict, $_.Check, $_.Detail })
-$result = if ($failed.Count -eq 0 -and $Results.Count -gt 0) { 'RESULT: PASS' } else { 'RESULT: FAIL' }
+$result = if ($Rehearse) { "RESULT: REHEARSAL (not a LAB-007 verdict), failed $(@($Results | Where-Object { $_.Verdict -eq 'failed' }).Count)" }
+elseif ($failed.Count -eq 0 -and $Results.Count -gt 0) { 'RESULT: PASS' } else { 'RESULT: FAIL' }
 $lines = $header + $lines0 + '' + ("duration  {0:N0} min" -f ((Get-Date) - $tStart).TotalMinutes) + $result
 $lines | Set-Content -Encoding ASCII (Join-Path $WorkDir 'summary.txt')
 $lines
+if ($Rehearse) { if (@($Results | Where-Object { $_.Verdict -eq 'failed' }).Count) { exit 1 } else { exit 0 } }
 if ($failed.Count -eq 0) { exit 0 } else { exit 1 }
