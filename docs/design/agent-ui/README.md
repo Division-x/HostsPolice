@@ -14,7 +14,8 @@ The agreed visual direction for the per-session agent (AGT-01, AGT-02). The owne
   light in Spanish. Language, alert kind (hostspd popup or Windows notification) with the
   Do Not Disturb note (T-03), sound, start at sign-in. Changes are saved at once; a footer says
   where and that only preferences are kept. A settings file that cannot be read shows an amber
-  banner; the menu's `Settings…` opens the window.
+  banner; the menu's `Settings…` opens the window. The maximize button is greyed: Windows draws
+  it disabled while the window keeps its minimize button (seen on the lab, AGT-02).
 
 Rules the design carries:
 - **Plain and calm:** one flat card, rounded corners, a thin border, one accent colour (the
