@@ -34,7 +34,8 @@ $Shared = 'C:\ProgramData\hostspd-lab007'; $Bin = Join-Path $Shared 'bin'
 $Svc = 'hostspd-detector'   # the agent's default service name; LAB-004 installs the same
 $HostsFile = "$env:SystemRoot\System32\drivers\etc\hosts"
 $Results = New-Object System.Collections.ArrayList
-$L = @{ $Accounts[0] = 'A'; $Accounts[1] = 'B' }   # labels used in every output line
+$Tag = @{ $Accounts[0] = 'A'; $Accounts[1] = 'B' }   # labels used in every output line
+# Variable names are case-insensitive: script-level names here must not match a loop variable.
 # Progress goes to the console, never to the pipeline: functions that call it return values.
 function Say([string]$t) { $l = "$((Get-Date).ToString('HH:mm:ss')) $t"; $l | Add-Content (Join-Path $WorkDir 'progress.log'); [Console]::Out.WriteLine($l); [Console]::Out.Flush() }
 function Add-Result([string]$Verdict, [string]$Check, [string]$Detail) {
@@ -86,9 +87,9 @@ function Get-ProfileState([string]$u) {
     $keys = Use-Hive $u {
         param($h)
         $run = Get-ItemProperty "$h\$RunKey" -ErrorAction SilentlyContinue
-        $names = @($run.PSObject.Properties | Where-Object { $_.Name -notlike 'PS*' } | ForEach-Object { $_.Name } | Sort-Object) -join ','
+        $runNames = @($run.PSObject.Properties | Where-Object { $_.Name -notlike 'PS*' } | ForEach-Object { $_.Name } | Sort-Object) -join ','
         $tray = @(Get-ChildItem "$h\Control Panel\NotifyIconSettings" -ErrorAction SilentlyContinue | Where-Object { "$((Get-ItemProperty $_.PSPath).ExecutablePath)" -like '*\hostspd-agent.exe' }).Count
-        "run=[$names] tray=$tray aumid=$(Test-Path "$h\Software\Classes\AppUserModelId\hostspd.agent") sender=$(Test-Path "$h\Software\Microsoft\Windows\CurrentVersion\Notifications\Settings\hostspd.agent")"
+        "run=[$runNames] tray=$tray aumid=$(Test-Path "$h\Software\Classes\AppUserModelId\hostspd.agent") sender=$(Test-Path "$h\Software\Microsoft\Windows\CurrentVersion\Notifications\Settings\hostspd.agent")"
     }
     "profile=$([bool]$p) loaded=$($p.Loaded) $keys appdata=$(Test-Path "$($p.LocalPath)\AppData\Roaming\hostspd") files=$(@(Get-ChildItem -Recurse -Force -ErrorAction SilentlyContinue "$($p.LocalPath)" -Filter '*hostspd*').Count)"
 }
@@ -118,7 +119,7 @@ function Get-LabState {
 # --- Probes in a session ---------------------------------------------------------------------
 # Starts agent-probe.ps1 by a task as $u (an account, the owner, or SYSTEM) in its session.
 function Start-Probe([string]$u, [string]$Mode, [string]$Arg = '', [string]$Act = '') {
-    $k = if ($L[$u]) { $L[$u] } elseif ($u -eq 'SYSTEM') { 'S' } else { 'O' }
+    $k = if ($Tag[$u]) { $Tag[$u] } elseif ($u -eq 'SYSTEM') { 'S' } else { 'O' }
     $out = Join-Path $Shared "out-$k\$Mode.txt"; Remove-Item $out -ErrorAction SilentlyContinue
     $task = "hostspd-lab007-probe-$k"
     $a = New-ScheduledTaskAction -Execute 'powershell.exe' -Argument "-NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File `"$Bin\agent-probe.ps1`" -Mode $Mode -Arg `"$Arg`" -Act `"$Act`" -Out `"$out`""
@@ -146,7 +147,7 @@ $AgentExe = Join-Path $Bin 'hostspd-agent.exe'
 # (SID, session) since the agent started: equal, and no name of anyone else (invariant 4).
 function Test-History([string]$u, [string[]]$Own) {
     $r = Probe $u 'history' $AgentExe
-    if ($r['window'] -eq 'none' -or $r['error']) { return $false, "$($L[$u]): history did not open [$($r['error'])$($r['titles'])]" }
+    if ($r['window'] -eq 'none' -or $r['error']) { return $false, "$($Tag[$u]): history did not open [$($r['error'])$($r['titles'])]" }
     $got = @{}; foreach ($x in @($r['names'] -split ';' | Where-Object { $_ })) { $n, $c = $x -split '='; $got[$n] = [int]$c }
     $sid = Get-Sid $u; $sess = (Get-UserSessions)[$u]; $agent = Get-Agent $u
     $since = [DateTimeOffset]::new($agent.StartTime).ToUnixTimeMilliseconds()
@@ -156,7 +157,7 @@ function Test-History([string]$u, [string[]]$Own) {
     }
     $foreign = @($got.Keys | Where-Object { $Own -notcontains $_ })
     $diff = @(($got.Keys + $want.Keys) | Sort-Object -Unique | Where-Object { $got[$_] -ne $want[$_] })
-    $d = "$($L[$u]): rows $($r['rows']), attributed $(($want.Values | Measure-Object -Sum).Sum), foreign $($foreign.Count)"
+    $d = "$($Tag[$u]): rows $($r['rows']), attributed $(($want.Values | Measure-Object -Sum).Sum), foreign $($foreign.Count)"
     if ($foreign.Count -gt 0 -or $diff.Count -gt 0 -or [int]$r['rows'] -eq 0) { return $false, "$d, differing names $($diff.Count)" }
     return $true, $d
 }
@@ -193,9 +194,9 @@ if (-not $isAdmin) { $problems += 'needs an elevated admin' }
 if (-not $Owner) { $problems += 'nobody signed in at the console' }
 foreach ($u in $Accounts) {
     $lu = Get-LocalUser $u -ErrorAction SilentlyContinue
-    if (-not $lu -or -not (Get-Profile $u)) { $problems += "$($L[$u]): account or profile missing (LAB-002)"; continue }
-    if (@(Get-LocalGroupMember -SID 'S-1-5-32-544' -ErrorAction SilentlyContinue | Where-Object { $_.SID.Value -eq $lu.SID.Value }).Count) { $problems += "$($L[$u]): is an administrator" }
-    if ((Get-UserSessions).ContainsKey($u)) { $problems += "$($L[$u]): already signed in" }
+    if (-not $lu -or -not (Get-Profile $u)) { $problems += "$($Tag[$u]): account or profile missing (LAB-002)"; continue }
+    if (@(Get-LocalGroupMember -SID 'S-1-5-32-544' -ErrorAction SilentlyContinue | Where-Object { $_.SID.Value -eq $lu.SID.Value }).Count) { $problems += "$($Tag[$u]): is an administrator" }
+    if ((Get-UserSessions).ContainsKey($u)) { $problems += "$($Tag[$u]): already signed in" }
 }
 if (Get-Service $Svc -ErrorAction SilentlyContinue) { $problems += "service $Svc already exists" }
 if (Test-Path $Shared) { $problems += "$Shared already exists" }
@@ -208,14 +209,14 @@ if ($problems.Count) { $l = $header + "precondition failed: $($problems -join ';
 $Before = Get-LabState
 $ProfBefore = @{}; foreach ($u in $Accounts) { $ProfBefore[$u] = Get-ProfileState $u }
 $Before.GetEnumerator() | ForEach-Object { "$($_.Key)=$($_.Value)" } | Set-Content "$Logs\state-before.txt"
-$ProfBefore.GetEnumerator() | ForEach-Object { "$($L[$_.Key]) $($_.Value)" } | Add-Content "$Logs\state-before.txt"
+$ProfBefore.GetEnumerator() | ForEach-Object { "$($Tag[$_.Key]) $($_.Value)" } | Add-Content "$Logs\state-before.txt"
 $hostsOrig = [IO.File]::ReadAllBytes($HostsFile)
 $ssid = $null; $tStart = Get-Date
 
 # Fixture: three names per account, one both resolve, one for the owner, one for SYSTEM.
-$N = [ordered]@{}
-foreach ($k in 'a1', 'a2', 'a3', 'b1', 'b2', 'b3', 'shared', 'owner', 'system') { $N[$k] = "lab007-$k.hostspd.test" }
-$Own = @{ $Accounts[0] = @($N.a1, $N.a2, $N.a3, $N.shared); $Accounts[1] = @($N.b1, $N.b2, $N.b3, $N.shared) }
+$Names = [ordered]@{}
+foreach ($k in 'a1', 'a2', 'a3', 'b1', 'b2', 'b3', 'shared', 'owner', 'system') { $Names[$k] = "lab007-$k.hostspd.test" }
+$Own = @{ $Accounts[0] = @($Names.a1, $Names.a2, $Names.a3, $Names.shared); $Accounts[1] = @($Names.b1, $Names.b2, $Names.b3, $Names.shared) }
 
 try {
     # --- Build and set up -------------------------------------------------------------------
@@ -239,10 +240,10 @@ try {
     # own output folder, each agent's test settings file is its own (never the user's AppData).
     icacls $Shared /inheritance:r /grant:r '*S-1-5-18:(OI)(CI)F' '*S-1-5-32-544:(OI)(CI)F' '*S-1-5-32-545:(OI)(CI)RX' | Out-Null
     foreach ($k in 'A', 'B', 'O', 'S') { New-Item -ItemType Directory -Force "$Shared\out-$k" | Out-Null }
-    foreach ($u in $Accounts) { icacls "$Shared\out-$($L[$u])" /grant "${u}:(OI)(CI)M" | Out-Null; New-Item -ItemType Directory -Force "$Shared\cfg-$($L[$u])" | Out-Null; icacls "$Shared\cfg-$($L[$u])" /grant "${u}:(OI)(CI)M" | Out-Null }
+    foreach ($u in $Accounts) { icacls "$Shared\out-$($Tag[$u])" /grant "${u}:(OI)(CI)M" | Out-Null; New-Item -ItemType Directory -Force "$Shared\cfg-$($Tag[$u])" | Out-Null; icacls "$Shared\cfg-$($Tag[$u])" /grant "${u}:(OI)(CI)M" | Out-Null }
     icacls "$Shared\out-O" /grant "${Owner}:(OI)(CI)M" | Out-Null
 
-    $fix = ''; $i = 71; foreach ($n in $N.Values) { $fix += "192.0.2.$i $n # hostspd LAB-007`r`n"; $i++ }
+    $fix = ''; $i = 71; foreach ($nm in $Names.Values) { $fix += "192.0.2.$i $nm # hostspd LAB-007`r`n"; $i++ }
     [IO.File]::WriteAllBytes($HostsFile, $hostsOrig + [Text.Encoding]::ASCII.GetBytes("`r`n$fix"))
     ipconfig /flushdns | Out-Null
 
@@ -257,9 +258,9 @@ try {
 
     # Start at sign-in (F-10, ADR-0022): the agent's own Run value, with a test settings file.
     foreach ($u in $Accounts) {
-        $v = "`"$AgentExe`" --lang en --settings `"$Shared\cfg-$($L[$u])\settings.ini`""
+        $v = "`"$AgentExe`" --lang en --settings `"$Shared\cfg-$($Tag[$u])\settings.ini`""
         $w = Use-Hive $u { param($h) New-Item -Force "$h\$RunKey" -ErrorAction SilentlyContinue | Out-Null; Set-ItemProperty "$h\$RunKey" -Name 'hostspd-agent' -Value $v; 'ok' }
-        if ($w -ne 'ok') { throw "$($L[$u]): Run value not written ($w)" }
+        if ($w -ne 'ok') { throw "$($Tag[$u]): Run value not written ($w)" }
     }
 
     # --- Owner step 1: both accounts sign in ------------------------------------------------
@@ -278,10 +279,10 @@ try {
 
     # --- Concurrent resolution and isolation (invariant 4) ----------------------------------
     $h = @(
-        Start-Probe $Accounts[0] 'resolve' "$($N.a1)*10|$($N.shared)*5"
-        Start-Probe $Accounts[1] 'resolve' "$($N.b1)*10|$($N.shared)*7"
-        Start-Probe $Owner 'resolve' "$($N.owner)*5|$($N.shared)*3"
-        Start-Probe 'SYSTEM' 'resolve' "$($N.system)*5|$($N.shared)*2"
+        Start-Probe $Accounts[0] 'resolve' "$($Names.a1)*10|$($Names.shared)*5"
+        Start-Probe $Accounts[1] 'resolve' "$($Names.b1)*10|$($Names.shared)*7"
+        Start-Probe $Owner 'resolve' "$($Names.owner)*5|$($Names.shared)*3"
+        Start-Probe 'SYSTEM' 'resolve' "$($Names.system)*5|$($Names.shared)*2"
     )
     $res = @($h | ForEach-Object { Wait-Probe $_ 90 })
     Start-Sleep -Seconds 3
@@ -294,7 +295,7 @@ try {
     # --- Popup and aggregation (F-12..F-14), per account ------------------------------------
     $problems = @(); $passed = @()
     foreach ($u in $Accounts) {
-        $x = $L[$u]; $first = $Own[$u][0]; $want = @{ $first = 10; $N.shared = if ($x -eq 'A') { 5 } else { 7 } }
+        $x = $Tag[$u]; $first = $Own[$u][0]; $want = @{ $first = 10; $Names.shared = if ($x -eq 'A') { 5 } else { 7 } }
         $seen = @()
         foreach ($k in 1, 2) {
             $c = $null
@@ -306,14 +307,14 @@ try {
             $null = Probe $u 'invoke' 'Dismiss'; $seen += $c
         }
         if ((Probe $u 'windows')['titles']) { $problems += "${x}: a window is left after two Dismiss" }
-        $passed += "${x}: one card at a time, counts x10 and x$($want[$N.shared]), stays 12 s until Dismiss"
+        $passed += "${x}: one card at a time, counts x10 and x$($want[$Names.shared]), stays 12 s until Dismiss"
     }
     Add-Result $(if ($problems.Count) { 'failed' } else { 'passed' }) 'popup and aggregation (F-12..F-14)' $(if ($problems.Count) { $problems -join '; ' } else { $passed -join '; ' })
 
     # --- Per-name mutes (F-15) and global mute (F-16), per account --------------------------
     $problems = @(); $passed = @()
     foreach ($u in $Accounts) {
-        $x = $L[$u]; $n2 = $Own[$u][1]; $n3 = $Own[$u][2]; $n1 = $Own[$u][0]
+        $x = $Tag[$u]; $n2 = $Own[$u][1]; $n3 = $Own[$u][2]; $n1 = $Own[$u][0]
         $r = Probe $u 'alert' $n2
         if ($r['card'] -notlike "*$n2*") { $problems += "${x}: no card for name 2 [$($r['card'])]"; continue }
         $r = Probe $u 'invoke' 'Mute for this session'
@@ -353,22 +354,22 @@ try {
         $r = Probe $u 'alert' $n2
         $card = $r['card'] -like "*$n2*"
         if ($card) { $null = Probe $u 'invoke' 'Dismiss' }
-        if ($m -eq 'Off' -and $card) { return $true, "$($L[$u]): Mute all off, name shown again" }
-        return $false, "$($L[$u]): Mute all $m, card [$($r['card'])]"
+        if ($m -eq 'Off' -and $card) { return $true, "$($Tag[$u]): Mute all off, name shown again" }
+        return $false, "$($Tag[$u]): Mute all $m, card [$($r['card'])]"
     }
 
     # --- F-21: service restart ----------------------------------------------------------------
     $problems = @(); $passed = @()
-    foreach ($u in $Accounts) { if (-not (Set-Mutes $u)) { $problems += "$($L[$u]): mutes not set" } }
+    foreach ($u in $Accounts) { if (-not (Set-Mutes $u)) { $problems += "$($Tag[$u]): mutes not set" } }
     sc.exe stop $Svc | Out-Null; $t = Get-Date; do { Start-Sleep -Milliseconds 300 } while ((Get-Service $Svc).Status -ne 'Stopped' -and ((Get-Date) - $t).TotalSeconds -lt 30)
-    foreach ($u in $Accounts) { $w = Wait-Titles $u '*Not monitoring*' $true 30; if (-not $w[0]) { $problems += "$($L[$u]): no Not monitoring notice" } else { $passed += ('{0}: notice after {1:N0} s' -f $L[$u], $w[1]) } }
+    foreach ($u in $Accounts) { $w = Wait-Titles $u '*Not monitoring*' $true 30; if (-not $w[0]) { $problems += "$($Tag[$u]): no Not monitoring notice" } else { $passed += ('{0}: notice after {1:N0} s' -f $Tag[$u], $w[1]) } }
     sc.exe start $Svc | Out-Null; $t = Get-Date; do { Start-Sleep -Milliseconds 300 } while ((Get-Service $Svc).Status -ne 'Running' -and ((Get-Date) - $t).TotalSeconds -lt 30)
-    foreach ($u in $Accounts) { $w = Wait-Titles $u '*Not monitoring*' $false 30; if (-not $w[0]) { $problems += "$($L[$u]): notice still shown" } else { $passed += ('{0}: cleared after {1:N0} s' -f $L[$u], $w[1]) } }
+    foreach ($u in $Accounts) { $w = Wait-Titles $u '*Not monitoring*' $false 30; if (-not $w[0]) { $problems += "$($Tag[$u]): notice still shown" } else { $passed += ('{0}: cleared after {1:N0} s' -f $Tag[$u], $w[1]) } }
     foreach ($u in $Accounts) { $r = Test-Reset $u; if ($r[0]) { $passed += $r[1] } else { $problems += $r[1] } }
     Add-Result $(if ($problems.Count) { 'failed' } else { 'passed' }) 'F-21 reset: service restart' $(if ($problems.Count) { $problems -join '; ' } else { $passed -join '; ' })
 
     # --- F-21: logoff of B (script), then lock of A and logon of B (owner) -------------------
-    foreach ($u in $Accounts) { if (-not (Set-Mutes $u)) { Say "$($L[$u]): mutes not set before lock/logoff" } }
+    foreach ($u in $Accounts) { if (-not (Set-Mutes $u)) { Say "$($Tag[$u]): mutes not set before lock/logoff" } }
     $svcPid = (Get-CimInstance Win32_Service -Filter "Name='$Svc'").ProcessId
     $bSess = (Get-UserSessions)[$Accounts[1]]
     Invoke-Logoff $bSess
@@ -399,7 +400,7 @@ try {
     $idle = @(); $over = @()
     foreach ($u in $Accounts) {
         $s1 = Sample-Agent $Ag[$u]; $cpu = 100 * ($s1.Cpu - $s0[$u].Cpu) / (($s1.At - $s0[$u].At).TotalSeconds * [Environment]::ProcessorCount); $mb = [math]::Round($s1.Peak / 1MB, 1)
-        $idle += ('{0}: peak {1} MB, idle CPU {2:N2} %' -f $L[$u], $mb, $cpu); if ($mb -gt 128 -or $cpu -gt 3) { $over += $L[$u] }
+        $idle += ('{0}: peak {1} MB, idle CPU {2:N2} %' -f $Tag[$u], $mb, $cpu); if ($mb -gt 128 -or $cpu -gt 3) { $over += $Tag[$u] }
     }
 
     # --- LAB-004 with both agents connected ---------------------------------------------------
@@ -410,7 +411,7 @@ try {
     else {
         Say 'LAB-004 (about 25 min)'
         $samples = "$Logs\od14-lab004.csv"; 'time,account,working_set_mb,cpu_s' | Set-Content $samples
-        $ids = ($Accounts | ForEach-Object { "$($L[$_])=$($Ag[$_].Id)" }) -join ','
+        $ids = ($Accounts | ForEach-Object { "$($Tag[$_])=$($Ag[$_].Id)" }) -join ','
         @"
 while (`$true) {
     foreach (`$x in '$ids'.Split(',')) {
@@ -425,18 +426,18 @@ while (`$true) {
         & "$PSScriptRoot\regression.ps1" -Source $Source -Commit $Commit -WorkDir "$WorkDir\lab004" -Python $Python *>&1 | Set-Content "$Logs\lab004.log"
         $rc = $LASTEXITCODE
         Stop-Process -Id $sampler.Id -Force -ErrorAction SilentlyContinue
-        $verdict = (Get-Content "$WorkDir\lab004\summary.txt" -ErrorAction SilentlyContinue | Select-String '^RESULT') -join ''
+        $lab004 = (Get-Content "$WorkDir\lab004\summary.txt" -ErrorAction SilentlyContinue | Select-String '^RESULT') -join ''
         $notes = "$WorkDir\lab004\run\svc\sink.txt.notes"
         $regMax = (@(Get-Content $notes -ErrorAction SilentlyContinue | Select-String 'registered: (\d+)' | ForEach-Object { [int]$_.Matches[0].Groups[1].Value }) + 0 | Measure-Object -Maximum).Maximum
         $alive = @($Accounts | Where-Object { (Get-Agent $_).Id -eq $Ag[$_].Id }).Count
-        $after = @{}; foreach ($u in $Accounts) { $after[$u] = (Probe $u 'history' $AgentExe)['names'] }
-        $leak = @($Accounts | Where-Object { $after[$_] -ne $rows[$_] })
+        $histAfter = @{}; foreach ($u in $Accounts) { $histAfter[$u] = (Probe $u 'history' $AgentExe)['names'] }
+        $leak = @($Accounts | Where-Object { $histAfter[$_] -ne $rows[$_] })
         foreach ($u in $Accounts) {
             $s1 = Sample-Agent $Ag[$u]; $cpu = 100 * ($s1.Cpu - $s0[$u].Cpu) / (($s1.At - $s0[$u].At).TotalSeconds * [Environment]::ProcessorCount); $mb = [math]::Round($s1.Peak / 1MB, 1)
-            $idle += ('{0} through LAB-004: peak {1} MB, mean CPU {2:N2} %' -f $L[$u], $mb, $cpu); if ($mb -gt 128 -or $cpu -gt 3) { $over += $L[$u] }
+            $idle += ('{0} through LAB-004: peak {1} MB, mean CPU {2:N2} %' -f $Tag[$u], $mb, $cpu); if ($mb -gt 128 -or $cpu -gt 3) { $over += $Tag[$u] }
         }
-        $ok = $rc -eq 0 -and $verdict -match 'PASS' -and $regMax -ge 2 -and $alive -eq 2 -and $leak.Count -eq 0
-        Add-Result $(if ($ok) { 'passed' } else { 'failed' }) 'LAB-004 with the agents connected' "$verdict; its service registered up to $regMax agents per instance; agents alive $alive/2; histories unchanged by LAB-004's resolutions: $($leak.Count -eq 0)"
+        $ok = $rc -eq 0 -and $lab004 -match 'PASS' -and $regMax -ge 2 -and $alive -eq 2 -and $leak.Count -eq 0
+        Add-Result $(if ($ok) { 'passed' } else { 'failed' }) 'LAB-004 with the agents connected' "$lab004; its service registered up to $regMax agents per instance; agents alive $alive/2; histories unchanged by LAB-004's resolutions: $($leak.Count -eq 0)"
     }
     Add-Result $(if ($over.Count) { 'failed' } else { 'passed' }) 'agent resources (OD-14: 128 MB, 3 % idle CPU)' ($idle -join '; ')
     $fail = @($hist | Where-Object { -not $_[0] })
@@ -461,17 +462,17 @@ while (`$true) {
     Remove-Item -Recurse -Force $Shared -ErrorAction SilentlyContinue
     $After = Get-LabState
     $changed = @($Before.Keys | Where-Object { "$($Before[$_])" -ne "$($After[$_])" })
-    $profChanged = @($Accounts | Where-Object { (Get-ProfileState $_) -ne $ProfBefore[$_] } | ForEach-Object { $L[$_] })
+    $profChanged = @($Accounts | Where-Object { (Get-ProfileState $_) -ne $ProfBefore[$_] } | ForEach-Object { $Tag[$_] })
     $After.GetEnumerator() | ForEach-Object { "$($_.Key)=$($_.Value)" } | Set-Content "$Logs\state-after.txt"
-    foreach ($u in $Accounts) { "$($L[$u]) $(Get-ProfileState $u)" | Add-Content "$Logs\state-after.txt" }
+    foreach ($u in $Accounts) { "$($Tag[$u]) $(Get-ProfileState $u)" | Add-Content "$Logs\state-after.txt" }
     Add-Result $(if ($changed.Count -or $profChanged.Count) { 'failed' } else { 'passed' }) 'restore' "machine changed=[$($changed -join ',')]; test profiles changed=[$($profChanged -join ',')]; agents quit from their menu $quit; both accounts signed out"
     Remove-Item -Recurse -Force $Src, (Join-Path $WorkDir 'target'), "$WorkDir\lab004\src" -ErrorAction SilentlyContinue
 }
 
 $failed = @($Results | Where-Object { $_.Verdict -ne 'passed' })
-$body = @($Results | ForEach-Object { '{0,-13} {1} :: {2}' -f $_.Verdict, $_.Check, $_.Detail })
+$lines0 = @($Results | ForEach-Object { '{0,-13} {1} :: {2}' -f $_.Verdict, $_.Check, $_.Detail })
 $result = if ($failed.Count -eq 0 -and $Results.Count -gt 0) { 'RESULT: PASS' } else { 'RESULT: FAIL' }
-$lines = $header + $body + '' + ("duration  {0:N0} min" -f ((Get-Date) - $tStart).TotalMinutes) + $result
+$lines = $header + $lines0 + '' + ("duration  {0:N0} min" -f ((Get-Date) - $tStart).TotalMinutes) + $result
 $lines | Set-Content -Encoding ASCII (Join-Path $WorkDir 'summary.txt')
 $lines
 if ($failed.Count -eq 0) { exit 0 } else { exit 1 }
