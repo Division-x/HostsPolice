@@ -936,8 +936,11 @@ export component SettingsWindow inherits Window {
     public function focus-first() { lang.focus(); }
     title: window-title;
     icon: @image-url("../../../assets/icons/svg/app.svg");
-    width: 460px;
-    height: body.preferred-height;
+    preferred-width: 460px;
+    min-width: 460px;
+    max-width: 460px;
+    preferred-height: body.preferred-height;
+    min-height: body.preferred-height;
     background: Theme.bg;
     default-font-family: Theme.font;
     FocusScope {
