@@ -45,7 +45,7 @@ key) is the recovery path for everything else; nothing here changes it.
 
 | Item | Value |
 |---|---|
-| OS | Windows 11 **Home**, DisplayVersion **26H2**, build **26300.9974**, x64. Registry `ProductName` says "Windows 10 Home" (known quirk) |
+| OS | Windows 11 **Home**, DisplayVersion **26H2**, build **26300.9974**, x64; updated itself to **26300.10248** by 2026-12-09, validated by [FX-20](../../experiments/FX-20/README.md). Registry `ProductName` says "Windows 10 Home" (known quirk) |
 | Machine | Physical laptop, 4C/8T, 16 GB, VBS/Hyper-V on (`HypervisorPresent=True` does not mean VM). UI locale Spanish |
 | PowerShell | Windows PowerShell 5.1 over SSH; PowerShell 7 via MCP |
 | Rust / MSVC / Windows SDK | Rust 1.99.1, default host `x86_64-pc-windows-msvc` (the `-gnu` toolchain is still installed); VS Build Tools 2022 17.14 with MSVC 14.44 and Windows SDK 10.0.26100 (LAB-002, §10). WPT absent |

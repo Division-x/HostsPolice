@@ -391,6 +391,8 @@ fn loss_tracker_reports_any_change() {
 #[test]
 fn only_the_validated_ubr_is_validated() {
     assert_eq!(build_status(26300, 9974), Build::Validated);
+    assert_eq!(build_status(26300, 10248), Build::Validated); // FX-20
+    assert_eq!(build_status(26300, 10247), Build::Unvalidated);
     assert_eq!(build_status(26300, 9975), Build::Unvalidated);
     assert_eq!(build_status(26100, 9974), Build::Unvalidated);
 }
