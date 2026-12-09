@@ -23,10 +23,15 @@ function Add-Result([string]$Verdict, [string]$Check, [string]$Detail) {
 }
 
 # Runs a native command in $Src with output to logs\<name>.log; returns the exit code.
+# Waits for the process itself, not with -Wait: that waits for every descendant too, and MSVC's
+# linker can leave VCTIP.EXE running for many minutes (LAB-009). The handle is read at once so
+# that ExitCode is still available after the process exits.
 function Invoke-Logged([string]$Name, [string]$Exe, [string]$ArgLine) {
     $log = Join-Path $Logs "$Name.log"
     $p = Start-Process -FilePath $Exe -ArgumentList $ArgLine -WorkingDirectory $Src -NoNewWindow `
-        -Wait -PassThru -RedirectStandardOutput $log -RedirectStandardError "$log.err"
+        -PassThru -RedirectStandardOutput $log -RedirectStandardError "$log.err"
+    $null = $p.Handle
+    $p.WaitForExit()
     return $p.ExitCode
 }
 
