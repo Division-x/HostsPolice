@@ -15,5 +15,12 @@
 /.github/                   @Division-x
 /scripts/                   @Division-x
 /.mcp.json                  @Division-x
-/crates/core/                @Division-x
-# Future: FFI, privileged writer, IPC and updater paths.
+/crates/core/               @Division-x
+# FFI and IPC (crates/win: the only crate with Win32 FFI, pipe and tray), the detector service,
+# and the agent (its one allow(unsafe_code) in mod markup is left to review, ADR-0021). The PoC
+# crate also calls Win32 directly (GOV-09).
+/crates/win/                @Division-x
+/crates/service/            @Division-x
+/crates/agent/              @Division-x
+/poc/                       @Division-x
+# Future: privileged writer and updater paths.
