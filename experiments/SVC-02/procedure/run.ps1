@@ -7,7 +7,9 @@ $S1 = (Get-Process explorer | Select-Object -First 1).SessionId
 $owner = (Get-CimInstance Win32_ComputerSystem).UserName
 $fx17 = "$W\bin\fx17.exe"
 # Each client connects, then resolves its own fixture name 20 times (pipe_client --resolve).
-function ClientCmd($label, $name) { "cmd.exe /c `"$W\bin\pipe_client.exe 45 --resolve $name 20 > $W\out\$label.txt 2>&1`"" }
+# No quotes inside: PowerShell 5.1 splits a native argument at embedded quotes (run 2). The
+# work folder path has no spaces.
+function ClientCmd($label, $name) { "cmd.exe /c $W\bin\pipe_client.exe 45 --resolve $name 20 > $W\out\$label.txt 2>&1" }
 $ids = @(
     @{ Label = 'A-S0'; Cred = 'a'; Session = 0; Name = 'a0.svc02.hostspd.test' }
     @{ Label = 'A-S1'; Cred = 'a'; Session = $S1; Name = 'a1.svc02.hostspd.test' }
