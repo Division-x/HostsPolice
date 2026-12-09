@@ -1,7 +1,7 @@
 # AGT-02: Minimal settings window
 
-- **Status:** Ready
-- **Owner:** —
+- **Status:** In progress
+- **Owner:** Division-x
 - **Type:** Product (Phase 2)
 
 ## Objective
