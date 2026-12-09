@@ -1,0 +1,40 @@
+PASS  identity A-S0: USER-A|0
+PASS  owner A-S0: owner SID-SERVICE
+PASS  hello A-S0: hello 14549139107949515159
+PASS  own A-S0: 20 of its own
+PASS  leaks A-S0: 0
+PASS  complete A-S0: received 20, sink 20 for USER-A/0
+PASS  clean A-S0: end timeout
+PASS  identity A-S1: USER-A|1
+PASS  owner A-S1: owner SID-SERVICE
+PASS  hello A-S1: hello 14549139107949515159
+PASS  own A-S1: 20 of its own
+PASS  leaks A-S1: 0
+PASS  complete A-S1: received 20, sink 20 for USER-A/1
+PASS  clean A-S1: end timeout
+PASS  identity B-S0: USER-B|0
+PASS  owner B-S0: owner SID-SERVICE
+PASS  hello B-S0: hello 14549139107949515159
+PASS  own B-S0: 20 of its own
+PASS  leaks B-S0: 0
+PASS  complete B-S0: received 20, sink 20 for USER-B/0
+PASS  clean B-S0: end timeout
+PASS  identity B-S1: USER-B|1
+PASS  owner B-S1: owner SID-SERVICE
+PASS  hello B-S1: hello 14549139107949515159
+PASS  own B-S1: 20 of its own
+PASS  leaks B-S1: 0
+PASS  complete B-S1: received 20, sink 20 for USER-B/1
+PASS  clean B-S1: end timeout
+PASS  identity OWNER-S1: OWNER|1
+PASS  owner OWNER-S1: owner SID-SERVICE
+PASS  hello OWNER-S1: hello 14549139107949515159
+PASS  own OWNER-S1: 20 of its own
+PASS  leaks OWNER-S1: 0
+PASS  complete OWNER-S1: received 20, sink 20 for OWNER/1
+PASS  clean OWNER-S1: end timeout
+PASS  hello same instance: 1 distinct
+PASS  system refused: end error connect CreateFileW failed: Win32 error 5
+PASS  queues: Counters { delivered: 100, no_agent: 0, queue_full: 0, unsendable: 0, refused: 0, handshake_failed: 0, registered: 5, replaced: 0 }
+
+38/38 passed; identities leaking: 0
