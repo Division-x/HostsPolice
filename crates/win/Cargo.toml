@@ -24,8 +24,10 @@ wildcard_enum_match_arm = "deny"
 
 [features]
 # ADR-0019: the agent's Windows helpers (tray, window style, quiet state, process names). Off for
-# the service.
+# the service. ADR-0022 (AGT-02): native toasts through `windows`, the alert sound (Media_Audio).
 ui = [
+    "dep:windows",
+    "windows-sys/Win32_Media_Audio",
     "windows-sys/Win32_Globalization",
     "windows-sys/Win32_Graphics_Dwm",
     "windows-sys/Win32_Graphics_Gdi",
@@ -65,3 +67,6 @@ windows-sys = { version = "=0.59.0", features = [
     "Win32_System_Threading",
     "Win32_System_Time",
 ] }
+# ADR-0022 (AGT-02): WinRT toasts for the agent only (`ui` feature). The same version Slint's
+# dependencies already bring (`accesskit_windows`, `fontique`): no new crate in the tree.
+windows = { version = "=0.62.2", optional = true, features = ["UI_Notifications", "Data_Xml_Dom"] }
