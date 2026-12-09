@@ -1,6 +1,6 @@
 # AGT-02: Minimal settings window
 
-- **Status:** Blocked (AGT-01, FX-19)
+- **Status:** Ready
 - **Owner:** —
 - **Type:** Product (Phase 2)
 
