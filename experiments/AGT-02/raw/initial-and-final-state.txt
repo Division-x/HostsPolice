@@ -1,0 +1,4 @@
+# AGT-02 manual runs: state recorded before the first change and after teardown (2026-12-09).
+# Console user's hive and profile; values not printed. hosts: first 12 hex of SHA-256.
+before: run=False aumid=False sender=0 appdata-hostspd=False trayicons=0 hosts=2D6BDFB341BE agent=False services=0
+after:  run=False aumid=False sender=0 appdata-hostspd=False trayicons=0 hosts=2D6BDFB341BE services=0 tasks=0 processes=0 pipe=False etw=0 dnscache=Running

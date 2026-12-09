@@ -5,12 +5,12 @@ The agreed visual direction for the per-session agent (AGT-01, AGT-02). The owne
 
 - [`mockup.html`](mockup.html): the reference page (open it in a browser);
   [`mockup.png`](mockup.png) is its rendering.
-- Shown: the popup (`Confirmed`, `Inferred`, light theme), the history window and the tray menu.
+- Shown: the popup (`Confirmed`, `Inferred`, light theme), the history window, the tray menu and the settings window.
 - Section 3 (owner, 2026-12-09, AGT-01): the degraded state. When the service is unavailable
   for more than 10 s, or events were lost, an amber notice card appears in the popup, on top of
   the degraded tray icon, because Windows 11 hides new tray icons in the overflow by default.
   The global mute is an on/off item; `Settings…` stays disabled until AGT-02.
-- Sections 4 and 5 (AGT-02, pending owner approval): the settings window, dark in English and
+- Sections 4 and 5 (AGT-02, approved by the owner 2026-12-09): the settings window, dark in English and
   light in Spanish. Language, alert kind (hostspd popup or Windows notification) with the
   Do Not Disturb note (T-03), sound, start at sign-in. Changes are saved at once; a footer says
   where and that only preferences are kept. A settings file that cannot be read shows an amber

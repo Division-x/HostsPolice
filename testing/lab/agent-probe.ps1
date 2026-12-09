@@ -15,9 +15,9 @@
 #           when it loses the foreground, as a tray menu should, and starting a task takes it
 #   settings start the agent at Arg again with --show menu, invoke Settings... (AGT-02); report the
 #           window title, controls without a name, the unreadable-settings banner and the states;
-#           toggle or select each control named in Act ('|'-separated) and report the states again;
-#           then hand the window the foreground (this probe may: it was just started) and report
-#           which controls Tab focuses. Keys go only to that window, only while it is in front
+#           hand the window the foreground (this probe may: it was just started) and report which
+#           controls Tab focuses (keys go only to that window, only while it is in front); then
+#           toggle or select each control named in Act ('|'-separated) and report the states again
 #   toasts  resolve Arg; report this user's toasts for the agent's AUMID (ADR-0022) that name it,
 #           the first text line of the latest, and the agent's window titles
 param([Parameter(Mandatory)][string]$Mode, [string]$Arg = '', [string]$Act = '', [Parameter(Mandatory)][string]$Out)
@@ -124,15 +124,7 @@ switch ($Mode) {
         $o += "banner $(@($all | Where-Object { $_.Current.Name -like 'Your settings could not be read*' }).Count -gt 0)"
         $o += "dnd $(@($all | Where-Object { $_.Current.Name -like '*cannot see Do Not Disturb*' }).Count -gt 0)"
         $o += "before $(Get-States $w)"
-        foreach ($n in @($Act -split '\|' | Where-Object { $_ })) {
-            $e = $w.FindFirst($Scope::Descendants, (New-Object Windows.Automation.PropertyCondition($AE::NameProperty, $n)))
-            $tp = $null; $sp = $null
-            if (-not $e) { $o += "missing $n" }
-            elseif ($e.TryGetCurrentPattern([Windows.Automation.TogglePattern]::Pattern, [ref]$tp)) { $tp.Toggle() }
-            elseif ($e.TryGetCurrentPattern([Windows.Automation.SelectionItemPattern]::Pattern, [ref]$sp)) { $sp.Select() }
-            Start-Sleep -Milliseconds 400
-        }
-        $o += "after $(Get-States $w)"
+        # Keyboard first: acting through UI Automation moves the focus to the control acted on.
         Add-Type -AssemblyName System.Windows.Forms
         $h = [IntPtr]$w.Current.NativeWindowHandle
         [ProbeW]::SetForegroundWindow($h) | Out-Null; Start-Sleep -Milliseconds 400
@@ -143,6 +135,15 @@ switch ($Mode) {
             $f += [Windows.Automation.AutomationElement]::FocusedElement.Current.Name
         }
         $o += "tabs $($f -join ' > ')"
+        foreach ($n in @($Act -split '\|' | Where-Object { $_ })) {
+            $e = $w.FindFirst($Scope::Descendants, (New-Object Windows.Automation.PropertyCondition($AE::NameProperty, $n)))
+            $tp = $null; $sp = $null
+            if (-not $e) { $o += "missing $n" }
+            elseif ($e.TryGetCurrentPattern([Windows.Automation.TogglePattern]::Pattern, [ref]$tp)) { $tp.Toggle() }
+            elseif ($e.TryGetCurrentPattern([Windows.Automation.SelectionItemPattern]::Pattern, [ref]$sp)) { $sp.Select() }
+            Start-Sleep -Milliseconds 400
+        }
+        $o += "after $(Get-States $w)"
     }
     'toasts' {
         if ($Arg) { Resolve-Name $Arg }

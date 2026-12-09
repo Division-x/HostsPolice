@@ -59,6 +59,7 @@ switch ($Cmd) {
     "notif $(@(Get-ChildItem "$H\Software\Microsoft\Windows\CurrentVersion\Notifications\Settings" -EA 0 | ? { $_.PSChildName -like 'hostspd*' }).Count)"
   }
   'keys' { $o = Probe 'keys' $Arg; Get-Content $o -Encoding UTF8 -EA 0 }
+  'audio' { $o = Probe 'audio' $Arg; Get-Content $o -EA 0 }
   'rects' { $o = Probe 'rects' ''; Get-Content $o -Encoding UTF8 -EA 0 }
   'toasts' { $o = Probe 'toasts' $Arg; Get-Content $o -EA 0 }
   'capture' { $o = Probe 'capture' ''; Get-Content "$o.txt" -EA 0 }
