@@ -1,7 +1,7 @@
 # SVC-02: Service: per-session routing and hosts change notice
 
-- **Status:** Ready
-- **Owner:** —
+- **Status:** In progress
+- **Owner:** Division-x
 - **Type:** Product (Phase 2)
 
 ## Objective
