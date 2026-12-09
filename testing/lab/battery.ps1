@@ -67,6 +67,34 @@ function Wait-HostspdSession([string]$Name, [int]$Seconds) {
     return $false, ((Get-Date) - $t).TotalSeconds, $ss
 }
 
+# Installs the product service as $Name with ADR-0016's identity (LocalService, unrestricted
+# service SID, SeChangeNotifyPrivilege only) and grants its SID read access to $Bin. Returns the
+# service SID, which Remove-BatteryService needs.
+function Install-BatteryService([string]$Name) {
+    sc.exe create $Name binPath= "`"$(Join-Path $Bin 'hostspd-service.exe')`"" obj= 'NT AUTHORITY\LocalService' type= own start= demand | Out-Null
+    sc.exe sidtype $Name unrestricted | Out-Null
+    sc.exe privs $Name SeChangeNotifyPrivilege | Out-Null
+    $sid = (New-Object Security.Principal.NTAccount("NT SERVICE\$Name")).Translate([Security.Principal.SecurityIdentifier]).Value
+    icacls $Bin /grant "*${sid}:(OI)(CI)RX" | Out-Null
+    return $sid
+}
+
+# Waits up to 30 s for a service state; returns the Win32_Service object.
+function Wait-ServiceState([string]$Name, [string]$State) {
+    $t = Get-Date
+    do { Start-Sleep -Milliseconds 200; $s = Get-CimInstance Win32_Service -Filter "Name='$Name'" } while ($s.State -ne $State -and ((Get-Date) - $t).TotalSeconds -lt 30)
+    return $s
+}
+
+function Remove-BatteryService([string]$Name, [string]$Sid) {
+    if ((Get-Service $Name -ErrorAction SilentlyContinue).Status -eq 'Running') { sc.exe stop $Name | Out-Null; Wait-ServiceState $Name 'Stopped' | Out-Null }
+    sc.exe delete $Name | Out-Null
+    if ($Sid) { icacls $Bin /remove "*$Sid" | Out-Null }
+}
+
+# The product pipe exists (listed without opening it: opening would connect to it).
+function Test-HostspdPipe { @([IO.Directory]::GetFiles('\\.\pipe\')) -contains '\\.\pipe\hostspd-detector' }
+
 function Get-HostspdProcesses {
     @(Get-Process -ErrorAction SilentlyContinue | Where-Object { $_.ProcessName -like '*hostspd*' } | ForEach-Object { $_.Id } | Sort-Object)
 }
@@ -79,6 +107,8 @@ function Get-LabState {
         processes = (Get-HostspdProcesses) -join ','
         services  = @(Get-Service -ErrorAction SilentlyContinue | Where-Object { $_.Name -like '*hostspd*' } | ForEach-Object { $_.Name } | Sort-Object) -join ','
         dnscache  = [string](Get-Service Dnscache).Status
+        tasks     = @(Get-ScheduledTask -TaskName 'hostspd*' -ErrorAction SilentlyContinue | ForEach-Object { $_.TaskName } | Sort-Object) -join ','
+        pipe      = [string](Test-HostspdPipe)
     }
 }
 
@@ -109,21 +139,16 @@ $SmokeChecks = @(
         Name    = 'detector service (SVC-01): SCM start as LocalService, ETW session, SCM stop'
         Applies = { Test-Path "$Src\crates\service\src\main.rs" }
         Run     = {
-            $svc = 'hostspd-battery-svc'; $exe = Join-Path $Bin 'hostspd-service.exe'; $ssid = $null
+            $svc = 'hostspd-battery-svc'; $ssid = $null
             if (-not $isAdmin) { return 'not executed', 'creating a service needs an elevated admin' }
             $ss = Get-HostspdSessions
             if ($ss -contains 'hostspd-detector') { return 'failed', 'an ETW session hostspd-detector already exists (not ours to stop)' }
             if ("$ss" -match 'logman-failed') { return 'failed', "ETW sessions could not be listed ($ss)" }
-            $wait = { param($state) $t = Get-Date; do { Start-Sleep -Milliseconds 200; $s = Get-CimInstance Win32_Service -Filter "Name='$svc'" } while ($s.State -ne $state -and ((Get-Date) - $t).TotalSeconds -lt 30); $s }
+            if (Test-HostspdPipe) { return 'failed', 'the pipe hostspd-detector already exists (not ours)' }
             try {
-                # ADR-0016 identity: LocalService, unrestricted service SID, SeChangeNotifyPrivilege only.
-                sc.exe create $svc binPath= "`"$exe`"" obj= 'NT AUTHORITY\LocalService' type= own start= demand | Out-Null
-                sc.exe sidtype $svc unrestricted | Out-Null
-                sc.exe privs $svc SeChangeNotifyPrivilege | Out-Null
-                $ssid = (New-Object Security.Principal.NTAccount("NT SERVICE\$svc")).Translate([Security.Principal.SecurityIdentifier]).Value
-                icacls $Bin /grant "*${ssid}:(OI)(CI)RX" | Out-Null
+                $ssid = Install-BatteryService $svc
                 sc.exe start $svc | Out-Null
-                $s = & $wait 'Running'
+                $s = Wait-ServiceState $svc 'Running'
                 if ($s.State -ne 'Running') { return 'failed', "state $($s.State), exit $($s.ExitCode)/$($s.ServiceSpecificExitCode)" }
                 # The service starts its session before it reports Running; the wait only absorbs
                 # a slow listing. On failure, say what the service and logman showed (LAB-008).
@@ -133,16 +158,98 @@ $SmokeChecks = @(
                     return 'failed', ("no ETW session after {0:N1} s; service {1}, exit {2}/{3}; sessions [{4}]" -f $took, $s.State, $s.ExitCode, $s.ServiceSpecificExitCode, ($ss -join ','))
                 }
                 sc.exe stop $svc | Out-Null
-                $s = & $wait 'Stopped'
+                $s = Wait-ServiceState $svc 'Stopped'
                 if ($s.State -ne 'Stopped' -or $s.ExitCode -ne 0) { return 'failed', "stop: state $($s.State), exit $($s.ExitCode)/$($s.ServiceSpecificExitCode)" }
                 $ss = Get-HostspdSessions
                 if ($ss -contains 'hostspd-detector') { return 'failed', 'stopped, but its ETW session is still running' }
                 if ("$ss" -match 'logman-failed') { return 'failed', "stopped, but ETW sessions could not be listed ($ss)" }
                 return 'passed', ('Running as LocalService with its session (listed after {0:N1} s); Stopped with exit 0 and no session left' -f $took)
             } finally {
-                if ((Get-Service $svc -ErrorAction SilentlyContinue).Status -eq 'Running') { sc.exe stop $svc | Out-Null; & $wait 'Stopped' | Out-Null }
-                sc.exe delete $svc | Out-Null
-                if ($ssid) { icacls $Bin /remove "*$ssid" | Out-Null }
+                Remove-BatteryService $svc $ssid
+            }
+        }
+    }
+    @{
+        Name    = 'agent pipe (SVC-02): owner, no foreign instance, own detection, hosts notice'
+        Applies = { Test-Path "$Src\crates\win\src\pipe.rs" }
+        Run     = {
+            # The service with its pipe; a client started by a task in the interactive user's
+            # session (the pipe admits interactive users only) resolves a hosts fixture name and
+            # must receive it, then a hosts change. Names stay in the lab-only work folder.
+            $svc = 'hostspd-battery-svc'; $ssid = $null; $task = 'hostspd-battery-pipe'
+            $name = 'svc02-smoke.hostspd.test'; $addr = '192.0.2.123'
+            $hosts = "$env:SystemRoot\System32\drivers\etc\hosts"; $orig = $null
+            $dir = Join-Path $WorkDir 'pipe'; $out = Join-Path $dir 'client.txt'
+            $client = Join-Path $Bin 'examples\pipe_client.exe'
+            if (-not $isAdmin) { return 'not executed', 'creating a service and a task needs an elevated admin' }
+            $user = (Get-CimInstance Win32_ComputerSystem).UserName
+            if (-not $user) { return 'not executed', 'needs an interactive user logged on at the console' }
+            if (-not (Test-Path $client)) { return 'failed', 'examples\pipe_client.exe was not built' }
+            $ss = Get-HostspdSessions
+            if ($ss -contains 'hostspd-detector' -or "$ss" -match 'logman-failed') { return 'failed', "ETW sessions: [$($ss -join ',')]" }
+            if (Test-HostspdPipe) { return 'failed', 'the pipe hostspd-detector already exists (not ours)' }
+            try {
+                New-Item -ItemType Directory -Force $dir | Out-Null
+                Copy-Item $client $dir
+                # The client connects, then resolves the fixture 3 times, as the same user and session.
+                @"
+`$p = Start-Process -FilePath '$dir\pipe_client.exe' -ArgumentList 40 -NoNewWindow -PassThru -RedirectStandardOutput '$out'
+Start-Sleep 3
+1..3 | ForEach-Object { try { [Net.Dns]::GetHostAddresses('$name') | Out-Null } catch {}; Start-Sleep -Milliseconds 300 }
+`$p.WaitForExit()
+"@ | Set-Content -Encoding ASCII (Join-Path $dir 'client.ps1')
+                icacls $dir /grant "${user}:(OI)(CI)M" | Out-Null
+                $orig = [IO.File]::ReadAllBytes($hosts)
+                [IO.File]::WriteAllBytes($hosts, $orig + [Text.Encoding]::ASCII.GetBytes("`r`n$addr $name # hostspd battery`r`n"))
+                ipconfig /flushdns | Out-Null
+                $ssid = Install-BatteryService $svc
+                sc.exe start $svc | Out-Null
+                $s = Wait-ServiceState $svc 'Running'
+                if ($s.State -ne 'Running') { return 'failed', "service state $($s.State), exit $($s.ExitCode)/$($s.ServiceSpecificExitCode)" }
+                # Nobody else creates an instance: not even this elevated admin (no FILE_CREATE_PIPE_INSTANCE).
+                try {
+                    $squat = New-Object IO.Pipes.NamedPipeServerStream('hostspd-detector', [IO.Pipes.PipeDirection]::InOut, -1)
+                    $squat.Dispose(); return 'failed', 'an elevated admin could create a second pipe instance'
+                } catch [UnauthorizedAccessException] { } catch { return 'failed', "second instance: unexpected error $($_.Exception.GetType().Name)" }
+                $action = New-ScheduledTaskAction -Execute 'powershell.exe' -Argument "-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File `"$dir\client.ps1`""
+                $principal = New-ScheduledTaskPrincipal -UserId $user -LogonType Interactive -RunLevel Limited
+                Register-ScheduledTask -TaskName $task -Action $action -Principal $principal -Force | Out-Null
+                Start-ScheduledTask -TaskName $task
+                $t = Get-Date; $resolved = $false; $restored = $false
+                do {
+                    Start-Sleep -Milliseconds 500
+                    $lines = @(Get-Content $out -ErrorAction SilentlyContinue)
+                    $resolved = @($lines | Where-Object { $_ -match "^resolution $([regex]::Escape($name)) \S+ $([regex]::Escape($addr))$" }).Count -gt 0
+                    if ($resolved -and -not $restored) {
+                        # The hosts change the client must hear about.
+                        [IO.File]::WriteAllBytes($hosts, $orig); ipconfig /flushdns | Out-Null; $restored = $true
+                    }
+                } while (-not ($lines -match '^(hosts-changed|end )') -and ((Get-Date) - $t).TotalSeconds -lt 45)
+                $lines = @(Get-Content $out -ErrorAction SilentlyContinue)
+                $own = @($lines | Where-Object { $_ -like 'owner *' }) -contains "owner $ssid"
+                $hello = $lines.Count -gt 1 -and $lines[1] -match '^hello \d+$'
+                $other = @($lines | Where-Object { $_ -match '^resolution ' -and $_ -notmatch "^resolution $([regex]::Escape($name)) " }).Count
+                $notice = @($lines -match '^hosts-changed$').Count -gt 0
+                $broken = @($lines -match '^end (error|closed)').Count -gt 0
+                $problems = @()
+                if (-not $own) { $problems += 'pipe owner is not the service SID' }
+                if (-not $hello) { $problems += 'no Hello first' }
+                if (-not $resolved) { $problems += 'own detection not received' }
+                if (-not $notice) { $problems += 'no hosts-changed after the hosts change' }
+                if ($broken) { $problems += "client: $(@($lines -match '^end ')[0])" }
+                sc.exe stop $svc | Out-Null
+                $s = Wait-ServiceState $svc 'Stopped'
+                if ($s.State -ne 'Stopped' -or $s.ExitCode -ne 0) { $problems += "stop: state $($s.State), exit $($s.ExitCode)/$($s.ServiceSpecificExitCode)" }
+                if (Test-HostspdPipe) { $problems += 'pipe still listed after the stop' }
+                if ($problems.Count -gt 0) { return 'failed', ($problems -join '; ') }
+                return 'passed', "owner = service SID; second instance refused; own detection received; hosts-changed received; $other other resolutions; stopped with exit 0, pipe gone"
+            } finally {
+                Stop-ScheduledTask -TaskName $task -ErrorAction SilentlyContinue
+                Unregister-ScheduledTask -TaskName $task -Confirm:$false -ErrorAction SilentlyContinue
+                Get-Process pipe_client -ErrorAction SilentlyContinue | Where-Object { $_.Path -like "$dir*" } | Stop-Process -Force
+                Remove-BatteryService $svc $ssid
+                if ($orig) { [IO.File]::WriteAllBytes($hosts, $orig); ipconfig /flushdns | Out-Null }
+                Remove-Item -Recurse -Force $dir -ErrorAction SilentlyContinue
             }
         }
     }
