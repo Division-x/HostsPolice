@@ -149,13 +149,16 @@ function Probe([string]$u, [string]$Mode, [string]$Arg = '', [string]$Act = '') 
 $AgentExe = Join-Path $Bin 'hostspd-agent.exe'
 
 # History rows per name, read in the session, against the service's attributions to the same
-# (SID, session) since the agent started: equal, and no name of anyone else (invariant 4).
+# (SID, session) since the last reading: equal, and no name of anyone else (invariant 4). The
+# history list creates only the rows it shows (about 8), so each reading is cleared after it
+# (Clear, F-20; queue and mutes are kept) and 8 rows or more fail as possibly cut short.
+$HistSince = @{}
 function Test-History([string]$u, [string[]]$Own) {
-    $r = Probe $u 'history' $AgentExe
+    $r = Probe $u 'history' $AgentExe 'clear'
     if ($r['window'] -eq 'none' -or $r['error']) { return $false, "$($Tag[$u]): history did not open [$($r['error'])$($r['titles'])]" }
     $got = @{}; foreach ($x in @($r['names'] -split ';' | Where-Object { $_ })) { $n, $c = $x -split '='; $got[$n] = [int]$c }
-    $sid = Get-Sid $u; $sess = (Get-UserSessions)[$u]; $agent = Get-Agent $u
-    $since = [DateTimeOffset]::new($agent.StartTime).ToUnixTimeMilliseconds()
+    $sid = Get-Sid $u; $sess = (Get-UserSessions)[$u]
+    $since = $HistSince[$u]; $HistSince[$u] = [DateTimeOffset]::UtcNow.ToUnixTimeMilliseconds()
     $want = @{}
     foreach ($line in @(Get-Content "$Priv\sink.txt" -ErrorAction SilentlyContinue)) {
         if ($line -match '^(\d+) (\S+) -> .* \| session (\d+) pid \d+ sid (\S+)$' -and [int64]$Matches[1] -ge $since -and [int]$Matches[3] -eq $sess -and $Matches[4] -eq $sid) { $want[$Matches[2]] = 1 + [int]$want[$Matches[2]] }
@@ -163,7 +166,7 @@ function Test-History([string]$u, [string[]]$Own) {
     $foreign = @($got.Keys | Where-Object { $Own -notcontains $_ })
     $diff = @(($got.Keys + $want.Keys) | Sort-Object -Unique | Where-Object { $got[$_] -ne $want[$_] })
     $d = "$($Tag[$u]): rows $($r['rows']), attributed $(($want.Values | Measure-Object -Sum).Sum), foreign $($foreign.Count)"
-    if ($foreign.Count -gt 0 -or $diff.Count -gt 0 -or [int]$r['rows'] -eq 0) { return $false, "$d, differing names $($diff.Count)" }
+    if ($foreign.Count -gt 0 -or $diff.Count -gt 0 -or [int]$r['rows'] -eq 0 -or [int]$r['rows'] -ge 8) { return $false, "$d, differing names $($diff.Count)$(if ([int]$r['rows'] -ge 8) { ', 8 rows or more: possibly cut short' })" }
     return $true, $d
 }
 # Waits up to $Seconds until the account's agent windows match (or stop matching) $Like.
@@ -286,7 +289,7 @@ try {
         (Get-Agent $Accounts[0]) -and (Get-Agent $Accounts[1]) -and $s[($Owner -split '\\')[-1]] -eq (Get-Console)
     } }
     if (-not $ok) { throw 'owner step 1 not observed' }
-    $Ag = @{}; foreach ($u in $Accounts) { $Ag[$u] = Get-Agent $u }
+    $Ag = @{}; foreach ($u in $Accounts) { $Ag[$u] = Get-Agent $u; $HistSince[$u] = [DateTimeOffset]::new($Ag[$u].StartTime).ToUnixTimeMilliseconds() }
     if ($Rehearse) { Add-Result 'skipped' 'start at sign-in (F-10)' 'rehearsal: agent started by a task' }
     else { Add-Result 'passed' 'start at sign-in (F-10)' 'both agents started from their Run value at a real Fast User Switching sign-in' }
     # Connected: the service registered both (the agent retries every 10 s at most).
@@ -296,9 +299,9 @@ try {
 
     # --- Concurrent resolution and isolation (invariant 4) ----------------------------------
     $h = @(
-        Start-Probe $Accounts[0] 'resolve' "$($Names.a1)*10|$($Names.shared)*5"
+        Start-Probe $Accounts[0] 'resolve' "$($Names.a1)*4|$($Names.shared)*3"
         if (-not $Rehearse) {
-            Start-Probe $Accounts[1] 'resolve' "$($Names.b1)*10|$($Names.shared)*7"
+            Start-Probe $Accounts[1] 'resolve' "$($Names.b1)*4|$($Names.shared)*2"
             Start-Probe $Owner 'resolve' "$($Names.owner)*5|$($Names.shared)*3"
         }
         Start-Probe 'SYSTEM' 'resolve' "$($Names.system)*5|$($Names.shared)*2"
@@ -314,7 +317,7 @@ try {
     # --- Popup and aggregation (F-12..F-14), per account ------------------------------------
     $problems = @(); $passed = @()
     foreach ($u in $Accounts) {
-        $x = $Tag[$u]; $first = $Own[$u][0]; $want = @{ $first = 10; $Names.shared = if ($x -eq 'A') { 5 } else { 7 } }
+        $x = $Tag[$u]; $first = $Own[$u][0]; $want = @{ $first = 4; $Names.shared = if ($x -eq 'A') { 3 } else { 2 } }
         $seen = @()
         foreach ($k in 1, 2) {
             $c = $null
@@ -326,7 +329,7 @@ try {
             $null = Probe $u 'invoke' 'Dismiss'; $seen += $c
         }
         if ((Probe $u 'windows')['titles']) { $problems += "${x}: a window is left after two Dismiss" }
-        $passed += "${x}: one card at a time, counts x10 and x$($want[$Names.shared]), stays 12 s until Dismiss"
+        $passed += "${x}: one card at a time, counts x4 and x$($want[$Names.shared]), stays 12 s until Dismiss"
     }
     Add-Result $(if ($problems.Count) { 'failed' } else { 'passed' }) 'popup and aggregation (F-12..F-14)' $(if ($problems.Count) { $problems -join '; ' } else { $passed -join '; ' })
 
@@ -411,6 +414,7 @@ try {
     $r = Test-Reset $Accounts[1]
     Add-Result $(if ($gone -and $r[0]) { 'passed' } else { 'failed' }) 'F-21 reset: logoff and logon' "B: agent and session ended at logoff $gone; after signing in again $($r[1])"
     $Ag[$Accounts[1]] = Get-Agent $Accounts[1]
+    $HistSince[$Accounts[1]] = [DateTimeOffset]::new($Ag[$Accounts[1]].StartTime).ToUnixTimeMilliseconds()
     }
 
     # --- History after everything, and OD-14 idle ------------------------------------------

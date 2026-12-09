@@ -28,7 +28,9 @@
 #   card    wait up to 10 s, without resolving, for a card naming Arg; report its count (x1 when
 #           no count is shown), how many cards are on screen, and the titles
 #   history start the agent at Arg again (it asks the running one for its history), read the
-#           history rows and report 'name=rows' per name and the total; close the window
+#           history rows and report 'name=rows' per name and the total; with -Act clear invoke
+#           Clear (F-20) after reading; close the window. The list creates only the rows it
+#           shows (about 8), so callers keep each reading below that
 #   menu    start the agent at Arg again with --show menu; report the status line and the
 #           'Mute all' state; with -Act toggle invoke 'Mute all' (F-16)
 param([Parameter(Mandatory)][string]$Mode, [string]$Arg = '', [string]$Act = '', [Parameter(Mandatory)][string]$Out)
@@ -226,6 +228,11 @@ switch ($Mode) {
         $rows = @($w.FindAll($Scope::Descendants, $c) | ForEach-Object { ($_.Current.Name -split ' ')[1] })
         $o += "rows $($rows.Count)"
         $o += "names $(($rows | Group-Object | Sort-Object Name | ForEach-Object { "$($_.Name)=$($_.Count)" }) -join ';')"
+        if ($Act -eq 'clear' -and $rows.Count) {
+            $b = $w.FindFirst($Scope::Descendants, (New-Object Windows.Automation.PropertyCondition($AE::NameProperty, 'Clear')))
+            if ($b) { $b.GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke(); Start-Sleep -Milliseconds 300 }
+            $o += "cleared $([bool]$b)"
+        }
         [ProbeW]::PostMessage([IntPtr]$w.Current.NativeWindowHandle, 0x0010, [IntPtr]::Zero, [IntPtr]::Zero) | Out-Null   # WM_CLOSE
         Start-Sleep -Milliseconds 300
     }
