@@ -1,6 +1,6 @@
 # AGT-01: Per-session agent: tray, popup, history, EN/ES
 
-- **Status:** In progress
+- **Status:** Done (#47)
 - **Owner:** Division-x
 - **Type:** Product (Phase 2)
 
