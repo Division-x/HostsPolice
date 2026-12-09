@@ -47,3 +47,4 @@ Rules:
 | [0019](0019-desktop-ui-binding.md) | Desktop UI binding: Slint 1.19.1 with its software renderer, tray and window styles in `hostspd-win::ui` | **Accepted** (owner, 2026-12-08) |
 | [0020](0020-agent-service-protocol.md) | Agent–service protocol: version, kind and length frames, one protocol version, per-kind size limits, strict decoding, no identity on the wire; module `hostspd_core::ipc` | **Accepted** (owner, 2026-12-09) |
 | [0021](0021-agent-lint-and-tray-window.md) | Agent crate `unsafe` lint (`deny`, one `allow` on the generated Slint code) and the tray icon on a hidden top-level window; amends two sentences of ADR-0019 | **Accepted** (owner, 2026-12-09) |
+| [0022](0022-agent-settings.md) | Agent settings: strict `settings.ini` in `%APPDATA%` (no new crate), native default toasts through `windows` 0.62.2 (already in the tree) with an HKCU AUMID, start at sign-in by the agent's own `Run` value | **Accepted** (owner, 2026-12-09) |

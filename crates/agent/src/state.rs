@@ -30,6 +30,8 @@ pub enum Notice {
     Lost {
         minute: u16,
     },
+    /// The settings file could not be read: defaults in use, the file kept (AGT-02).
+    Settings,
 }
 
 /// The tray icon (ART-01).
@@ -101,6 +103,13 @@ impl Status {
         {
             Some(old) => *old = n,
             None => self.notices.push_back(n),
+        }
+    }
+
+    /// The settings file was unreadable at start: one notice, after any service notice.
+    pub fn settings_unreadable(&mut self) {
+        if !self.notices.contains(&Notice::Settings) {
+            self.notices.push_back(Notice::Settings);
         }
     }
 
@@ -244,5 +253,17 @@ mod tests {
         assert_eq!(s.notice(), Some(Notice::ServiceDown));
         s.dismiss_notice();
         assert_eq!(s.notice(), Some(Notice::Lost { minute: 0 }));
+    }
+
+    #[test]
+    fn settings_notice_once_and_never_degrades() {
+        let mut s = Status::new(0);
+        s.connected(1);
+        s.settings_unreadable();
+        s.settings_unreadable();
+        assert_eq!(s.notice(), Some(Notice::Settings));
+        assert_eq!(s.icon(1, false), Icon::Active);
+        s.dismiss_notice();
+        assert_eq!(s.notice(), None);
     }
 }

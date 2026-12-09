@@ -12,6 +12,9 @@
 //!   busy, D3D full screen or presentation mode.
 //! - **Process names** ([`process_name`], F-03, ADR-0016 rule 1): only for a PID in this
 //!   process's own session, opened with `PROCESS_QUERY_LIMITED_INFORMATION`.
+//! - **Settings** (AGT-02, ADR-0022): native toasts for a per-user AUMID ([`toast`],
+//!   [`set_aumid`], [`clear_toasts`]), the alert sound ([`alert_sound`]) and start at sign-in
+//!   ([`run_at_sign_in`], [`set_run_at_sign_in`]). Everything under HKCU; no elevation.
 use crate::sys::Error;
 use std::cell::RefCell;
 use std::ffi::c_void;
@@ -27,8 +30,12 @@ use windows_sys::Win32::Graphics::Dwm::{
     DwmSetWindowAttribute,
 };
 use windows_sys::Win32::Graphics::Gdi::{MONITOR_DEFAULTTOPRIMARY, MonitorFromPoint};
+use windows_sys::Win32::Media::Audio::{PlaySoundW, SND_ALIAS, SND_ASYNC, SND_NODEFAULT};
 use windows_sys::Win32::System::LibraryLoader::GetModuleHandleW;
-use windows_sys::Win32::System::Registry::{HKEY_CURRENT_USER, RRF_RT_REG_DWORD, RegGetValueW};
+use windows_sys::Win32::System::Registry::{
+    HKEY_CURRENT_USER, REG_SZ, RRF_RT_ANY, RRF_RT_REG_DWORD, RegDeleteKeyValueW, RegDeleteKeyW,
+    RegGetValueW, RegSetKeyValueW,
+};
 use windows_sys::Win32::System::RemoteDesktop::{
     NOTIFY_FOR_THIS_SESSION, ProcessIdToSessionId, WTSRegisterSessionNotification,
     WTSUnRegisterSessionNotification,
@@ -46,12 +53,13 @@ use windows_sys::Win32::UI::Shell::{
 };
 use windows_sys::Win32::UI::WindowsAndMessaging::{
     CreateIconFromResourceEx, CreateWindowExW, DefWindowProcW, DestroyIcon, DestroyWindow,
-    FindWindowW, GWL_EXSTYLE, GetForegroundWindow, GetWindowLongPtrW, HICON, IsWindowVisible,
-    LR_DEFAULTCOLOR, PBT_APMSUSPEND, PostMessageW, RegisterClassW, RegisterWindowMessageW,
-    SM_CXSMICON, SPI_GETWORKAREA, SW_HIDE, SW_SHOWNOACTIVATE, SetForegroundWindow,
-    SetWindowLongPtrW, ShowWindow, SystemParametersInfoW, WM_APP, WM_CONTEXTMENU,
+    FindWindowW, GWL_EXSTYLE, GWL_STYLE, GetForegroundWindow, GetWindowLongPtrW, HICON,
+    IsWindowVisible, LR_DEFAULTCOLOR, PBT_APMSUSPEND, PostMessageW, RegisterClassW,
+    RegisterWindowMessageW, SM_CXSMICON, SPI_GETWORKAREA, SW_HIDE, SW_SHOWNOACTIVATE,
+    SWP_FRAMECHANGED, SWP_NOACTIVATE, SWP_NOMOVE, SWP_NOSIZE, SWP_NOZORDER, SetForegroundWindow,
+    SetWindowLongPtrW, SetWindowPos, ShowWindow, SystemParametersInfoW, WM_APP, WM_CONTEXTMENU,
     WM_POWERBROADCAST, WM_SETTINGCHANGE, WM_WTSSESSION_CHANGE, WNDCLASSW, WS_EX_APPWINDOW,
-    WS_EX_TOOLWINDOW, WTS_SESSION_LOCK,
+    WS_EX_TOOLWINDOW, WS_MAXIMIZEBOX, WTS_SESSION_LOCK,
 };
 
 fn wide(s: &str) -> Vec<u16> {
@@ -80,6 +88,8 @@ pub enum TrayEvent {
 pub enum Surface {
     History,
     Menu,
+    /// The settings window (AGT-02).
+    Settings,
 }
 
 /// The tray icon's state (ART-01).
@@ -309,6 +319,7 @@ unsafe extern "system" fn proc_(h: HWND, msg: u32, wp: WPARAM, lp: LPARAM) -> LR
             match wp {
                 1 => emit(TrayEvent::Show(Surface::History)),
                 2 => emit(TrayEvent::Show(Surface::Menu)),
+                3 => emit(TrayEvent::Show(Surface::Settings)),
                 _ => {}
             }
             0
@@ -617,6 +628,7 @@ pub fn show_running(what: Surface) -> bool {
     let code: usize = match what {
         Surface::History => 1,
         Surface::Menu => 2,
+        Surface::Settings => 3,
     };
     // SAFETY: NUL-terminated class name; posting to a window of our class is harmless if it is
     // gone in between (the call fails).
@@ -650,4 +662,159 @@ pub fn single_instance(name: &str) -> Option<Instance> {
     }
     let i = Instance(h);
     (err != ERROR_ALREADY_EXISTS).then_some(i)
+}
+
+/// No maximize button (the settings window, AGT-02: it has one width and its content's height).
+pub fn no_maximize(hwnd: isize) {
+    let h = hwnd as HWND;
+    if h.is_null() {
+        return;
+    }
+    // SAFETY: `h` is a live window of this thread; only the style bits change, and the frame is
+    // redrawn in place (no move, size, z-order or activation change).
+    unsafe {
+        let style = GetWindowLongPtrW(h, GWL_STYLE);
+        let want = style & !(WS_MAXIMIZEBOX as isize);
+        if style != want {
+            SetWindowLongPtrW(h, GWL_STYLE, want);
+            SetWindowPos(
+                h,
+                null_mut(),
+                0,
+                0,
+                0,
+                0,
+                SWP_FRAMECHANGED | SWP_NOACTIVATE | SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER,
+            );
+        }
+    }
+}
+
+/// The agent's AppUserModelID for native toasts (ADR-0022).
+pub const AUMID: &str = "hostspd.agent";
+const AUMID_KEY: &str = r"Software\Classes\AppUserModelId\hostspd.agent";
+const RUN_KEY: &str = r"Software\Microsoft\Windows\CurrentVersion\Run";
+const RUN_VALUE: &str = "hostspd-agent";
+
+fn reg_set(key: &str, name: &str, data: &str) -> Result<(), Error> {
+    let (k, n, d) = (wide(key), wide(name), wide(data));
+    // SAFETY: NUL-terminated key and value names; `d` is a NUL-terminated UTF-16 string of
+    // `d.len() * 2` bytes, as REG_SZ requires.
+    let rc = unsafe {
+        RegSetKeyValueW(
+            HKEY_CURRENT_USER,
+            k.as_ptr(),
+            n.as_ptr(),
+            REG_SZ,
+            d.as_ptr().cast(),
+            (d.len() * 2) as u32,
+        )
+    };
+    match rc {
+        0 => Ok(()),
+        code => Err(Error::Win32 {
+            call: "RegSetKeyValueW",
+            code,
+        }),
+    }
+}
+
+/// `ERROR_FILE_NOT_FOUND`: already gone, which is what deleting wants.
+const GONE: u32 = 2;
+
+/// FX-19: the per-user key that lets Windows show this AUMID's toasts; `false` removes it.
+pub fn set_aumid(on: bool, display_name: &str) -> Result<(), Error> {
+    if on {
+        return reg_set(AUMID_KEY, "DisplayName", display_name);
+    }
+    let k = wide(AUMID_KEY);
+    // SAFETY: NUL-terminated subkey name; the key has values only, no subkeys.
+    match unsafe { RegDeleteKeyW(HKEY_CURRENT_USER, k.as_ptr()) } {
+        0 | GONE => Ok(()),
+        code => Err(Error::Win32 {
+            call: "RegDeleteKeyW",
+            code,
+        }),
+    }
+}
+
+fn hr(call: &'static str) -> impl Fn(windows::core::Error) -> Error {
+    move |e| Error::Win32 {
+        call,
+        code: e.code().0 as u32,
+    }
+}
+
+/// Shows a default toast (not a reminder: Windows holds it back under Do Not Disturb, FX-19)
+/// that expires on reboot. `xml` is built by the agent from escaped values.
+pub fn toast(xml: &str) -> Result<(), Error> {
+    use windows::Data::Xml::Dom::XmlDocument;
+    use windows::UI::Notifications::{ToastNotification, ToastNotificationManager};
+    use windows::core::HSTRING;
+    let doc = XmlDocument::new().map_err(hr("XmlDocument"))?;
+    doc.LoadXml(&HSTRING::from(xml)).map_err(hr("LoadXml"))?;
+    let t = ToastNotification::CreateToastNotification(&doc).map_err(hr("ToastNotification"))?;
+    t.SetExpiresOnReboot(true)
+        .map_err(hr("SetExpiresOnReboot"))?;
+    ToastNotificationManager::CreateToastNotifierWithId(&HSTRING::from(AUMID))
+        .and_then(|n| n.Show(&t))
+        .map_err(hr("ToastNotifier.Show"))
+}
+
+/// Removes this AUMID's toasts from the notification centre (ADR-0022, privacy).
+pub fn clear_toasts() -> Result<(), Error> {
+    use windows::UI::Notifications::ToastNotificationManager;
+    ToastNotificationManager::History()
+        .and_then(|h| h.ClearWithId(&windows::core::HSTRING::from(AUMID)))
+        .map_err(hr("ToastNotificationHistory.Clear"))
+}
+
+/// F-18: the Windows notification sound, asynchronously; nothing if the user set none.
+pub fn alert_sound() {
+    let alias = wide("Notification.Default");
+    // SAFETY: NUL-terminated alias, no module; SND_ASYNC copies what it needs.
+    unsafe {
+        PlaySoundW(
+            alias.as_ptr(),
+            null_mut(),
+            SND_ALIAS | SND_ASYNC | SND_NODEFAULT,
+        )
+    };
+}
+
+/// F-10: whether the `Run` value that starts the agent at sign-in exists for this user.
+pub fn run_at_sign_in() -> bool {
+    let (k, n) = (wide(RUN_KEY), wide(RUN_VALUE));
+    // SAFETY: NUL-terminated names; no data buffer is passed, only existence is asked.
+    unsafe {
+        RegGetValueW(
+            HKEY_CURRENT_USER,
+            k.as_ptr(),
+            n.as_ptr(),
+            RRF_RT_ANY,
+            null_mut(),
+            null_mut(),
+            null_mut(),
+        ) == 0
+    }
+}
+
+/// F-10, ADR-0022: writes the `Run` value (the running agent's quoted path) or deletes it.
+pub fn set_run_at_sign_in(on: bool) -> Result<(), Error> {
+    if on {
+        let exe = std::env::current_exe().map_err(|e| Error::Win32 {
+            call: "current_exe",
+            code: e.raw_os_error().unwrap_or(0) as u32,
+        })?;
+        return reg_set(RUN_KEY, RUN_VALUE, &format!("\"{}\"", exe.display()));
+    }
+    let (k, n) = (wide(RUN_KEY), wide(RUN_VALUE));
+    // SAFETY: NUL-terminated names.
+    match unsafe { RegDeleteKeyValueW(HKEY_CURRENT_USER, k.as_ptr(), n.as_ptr()) } {
+        0 | GONE => Ok(()),
+        code => Err(Error::Win32 {
+            call: "RegDeleteKeyValueW",
+            code,
+        }),
+    }
 }

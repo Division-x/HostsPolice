@@ -61,6 +61,32 @@ td.dim{color:var(--fg2)}
 .warnb{background:color-mix(in srgb,var(--warn) 16%,transparent);color:var(--warn)}
 .mi .k.on{color:var(--acc);font-weight:600}
 .mi.off{color:var(--fg2)}
+/* settings (AGT-02) */
+.set{width:460px;padding:0;overflow:hidden}
+.set .body{padding:2px 22px 18px}
+.set h1{font-size:20px;font-weight:600;margin:0 0 14px;color:var(--fg)}
+.grp{font-size:12px;font-weight:600;color:var(--fg2);margin:16px 0 6px}
+.tile{background:var(--bg2);border:1px solid var(--line);border-radius:8px;padding:12px 14px;display:flex;align-items:center;gap:12px;font-size:13px}
+.tile+.tile{margin-top:4px}
+.tile .tx{flex:1}
+.tile .sub{display:block;font-size:12px;color:var(--fg2);margin-top:2px;line-height:1.45}
+.tile .sel{flex:none;width:190px;background:var(--btn)}
+.tile.focus{outline:2px solid var(--acc);outline-offset:1px}
+.sw{width:40px;height:20px;border-radius:10px;border:1px solid var(--fg2);position:relative;flex:none}
+.sw:after{content:"";position:absolute;top:4px;left:4px;width:10px;height:10px;border-radius:50%;background:var(--fg2)}
+.sw.on{background:var(--acc);border-color:var(--acc)}
+.sw.on:after{left:24px;top:3px;width:12px;height:12px;background:var(--accfg)}
+.swl{font-size:12px;color:var(--fg2);width:24px;text-align:right}
+.rad{width:18px;height:18px;border-radius:50%;border:1px solid var(--fg2);flex:none;margin-top:1px;align-self:flex-start}
+.rad.on{border:5px solid var(--acc)}
+.tile.opt{align-items:flex-start;cursor:default}
+.note{display:flex;gap:10px;font-size:12px;color:var(--fg2);line-height:1.5;padding:10px 12px;border-radius:8px;margin-top:6px;background:color-mix(in srgb,var(--acc) 8%,transparent);border:1px solid color-mix(in srgb,var(--acc) 30%,transparent)}
+.note .i{color:var(--acc);font-weight:700}
+.banner{display:flex;gap:10px;font-size:12px;line-height:1.5;padding:10px 12px;border-radius:8px;margin-bottom:12px;background:color-mix(in srgb,var(--warn) 14%,transparent);color:var(--fg);border:1px solid color-mix(in srgb,var(--warn) 40%,transparent)}
+.banner b{color:var(--warn)}
+.sfoot{font-size:12px;color:var(--fg2);padding:12px 22px;border-top:1px solid var(--line);display:flex;align-items:center;gap:12px}
+.sfoot .btn{margin-left:auto}
+.cap{font-size:12px;color:#8b949e;margin-top:8px;width:460px;line-height:1.5}
 </style></head><body>
 
 <h2>1 · Popup — Confirmed, Inferred, and light theme</h2>
@@ -147,6 +173,80 @@ td.dim{color:var(--fg2)}
   <div class="mi">Recent detections</div>
   <div class="mi">Mute all<span class="k on">On</span></div>
   <div class="mi off">Settings…</div>
+  <div class="msep"></div>
+  <div class="mi">Quit</div>
+ </div>
+</div>
+
+<h2>4 · Settings window (AGT-02) — dark English, light Spanish</h2>
+<div class="row">
+ <div class="col"><div class="card dark set">
+  <div class="title"><img src="../../../assets/icons/svg/tray-active-dark.svg">hostspd — Settings<div class="ctl"><span>─</span><span style="opacity:.35">☐</span><span>✕</span></div></div>
+  <div class="body">
+   <h1>Settings</h1>
+   
+   <div class="grp">Language</div>
+   <div class="tile"><span class="tx">Show hostspd in<span class="sub">Applies at once to every hostspd window</span></span><div class="sel">Same as Windows</div></div>
+   <div class="grp">Alerts</div>
+   <div class="tile opt focus"><span class="rad on"></span><span class="tx">hostspd popup<span class="sub">Stays until you close it. Quiet during a focus session, full screen or a presentation.</span></span></div>
+   <div class="tile opt"><span class="rad"></span><span class="tx">Windows notification<span class="sub">Shown and stored by Windows. Leaves the screen after a few seconds; you find it in the notification centre.</span></span></div>
+   <div class="note"><span class="i">i</span><span>The hostspd popup cannot see <b>Do Not Disturb</b> turned on by hand, so it still appears. Windows notifications respect Do Not Disturb.</span></div>
+   <div class="grp">Sound</div>
+   <div class="tile"><span class="tx">Play a sound with each alert</span><span class="swl">Off</span><span class="sw"></span></div>
+   <div class="grp">Start</div>
+   <div class="tile"><span class="tx">Start hostspd when I sign in<span class="sub">For this Windows account only</span></span><span class="swl">On</span><span class="sw on"></span></div>
+  </div>
+  <div class="sfoot"><span>Saved as you change it, in your AppData folder. Preferences only: no names, history or mutes.</span><div class="btn">Close</div></div>
+ </div>
+ <div class="cap">Dark, English. Keyboard focus on the first alert option (accent ring). Defaults: same language as Windows, hostspd popup, no sound.</div></div>
+ <div class="col"><div class="card light set">
+  <div class="title"><img src="../../../assets/icons/svg/tray-active-light.svg">hostspd — Ajustes<div class="ctl"><span>─</span><span style="opacity:.35">☐</span><span>✕</span></div></div>
+  <div class="body">
+   <h1>Ajustes</h1>
+   
+   <div class="grp">Idioma</div>
+   <div class="tile"><span class="tx">Mostrar hostspd en<span class="sub">Se aplica al momento en todas las ventanas de hostspd</span></span><div class="sel">El de Windows</div></div>
+   <div class="grp">Avisos</div>
+   <div class="tile opt"><span class="rad on"></span><span class="tx">Ventana de hostspd<span class="sub">Se queda hasta que la cierras. No aparece durante una sesión de concentración, a pantalla completa ni en una presentación.</span></span></div>
+   <div class="tile opt"><span class="rad"></span><span class="tx">Notificación de Windows<span class="sub">La muestra y guarda Windows. Sale de la pantalla a los pocos segundos; queda en el centro de notificaciones.</span></span></div>
+   <div class="note"><span class="i">i</span><span>La ventana de hostspd no detecta el <b>No molestar</b> activado a mano, así que sigue apareciendo. Las notificaciones de Windows sí respetan No molestar.</span></div>
+   <div class="grp">Sonido</div>
+   <div class="tile"><span class="tx">Reproducir un sonido con cada aviso</span><span class="swl">No</span><span class="sw"></span></div>
+   <div class="grp">Inicio</div>
+   <div class="tile"><span class="tx">Iniciar hostspd al iniciar sesión<span class="sub">Solo para esta cuenta de Windows</span></span><span class="swl">Sí</span><span class="sw on"></span></div>
+  </div>
+  <div class="sfoot"><span>Se guarda al cambiarlo, en tu carpeta AppData. Solo preferencias: ni nombres, ni historial, ni silencios.</span><div class="btn">Cerrar</div></div>
+ </div>
+ <div class="cap">Light, Spanish. Same controls; every string comes from the EN/ES tables.</div></div>
+</div>
+
+<h2>5 · Settings that could not be read, and the menu with Settings enabled</h2>
+<div class="row">
+ <div class="col"><div class="card dark set">
+  <div class="title"><img src="../../../assets/icons/svg/tray-active-dark.svg">hostspd — Settings<div class="ctl"><span>─</span><span style="opacity:.35">☐</span><span>✕</span></div></div>
+  <div class="body">
+   <h1>Settings</h1>
+   <div class="banner"><span>!</span><span><b>Your settings could not be read.</b> hostspd is using the defaults. The file was kept; it is set aside as <i>settings.unreadable.ini</i> when you change a setting.</span></div>
+   <div class="grp">Language</div>
+   <div class="tile"><span class="tx">Show hostspd in<span class="sub">Applies at once to every hostspd window</span></span><div class="sel">Same as Windows</div></div>
+   <div class="grp">Alerts</div>
+   <div class="tile opt"><span class="rad on"></span><span class="tx">hostspd popup<span class="sub">Stays until you close it. Quiet during a focus session, full screen or a presentation.</span></span></div>
+   <div class="tile opt"><span class="rad"></span><span class="tx">Windows notification<span class="sub">Shown and stored by Windows. Leaves the screen after a few seconds; you find it in the notification centre.</span></span></div>
+   <div class="note"><span class="i">i</span><span>The hostspd popup cannot see <b>Do Not Disturb</b> turned on by hand, so it still appears. Windows notifications respect Do Not Disturb.</span></div>
+   <div class="grp">Sound</div>
+   <div class="tile"><span class="tx">Play a sound with each alert</span><span class="swl">Off</span><span class="sw"></span></div>
+   <div class="grp">Start</div>
+   <div class="tile"><span class="tx">Start hostspd when I sign in<span class="sub">For this Windows account only</span></span><span class="swl">On</span><span class="sw on"></span></div>
+  </div>
+  <div class="sfoot"><span>Saved as you change it, in your AppData folder. Preferences only: no names, history or mutes.</span><div class="btn">Close</div></div>
+ </div>
+ <div class="cap">Missing file: defaults, no banner. Corrupt or unknown version: defaults, this banner, and once at start the amber notice card (section 3) with the same text. The original is never overwritten silently.</div></div>
+ <div class="card dark menu">
+  <div class="status"><b>Monitoring</b>4 detections this session</div>
+  <div class="msep"></div>
+  <div class="mi">Recent detections</div>
+  <div class="mi">Mute all<span class="k">Off</span></div>
+  <div class="mi h">Settings…</div>
   <div class="msep"></div>
   <div class="mi">Quit</div>
  </div>

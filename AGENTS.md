@@ -18,8 +18,8 @@ window (`docs/roadmap.md`, `backlog/README.md`, PLAN-02).
 - A product crate or binary is written only when its item is eligible: the ADRs it depends on
   are **Accepted** (not Proposed or Conditional).
 - **Forbidden in Phase 2:** hosts editor or writer, installer, updater, telemetry, and any
-  settings beyond AGT-02's. Start at logon is registered by a lab script until the installer
-  (Phase 4). Do not bypass the phase gate.
+  settings beyond AGT-02's. Start at logon is registered per user by the agent's own setting
+  (AGT-02, ADR-0022, owner 2026-12-09); the installer is Phase 4. Do not bypass the phase gate.
 - PoC code stays under `poc/` in `poc-*` crates, and product crates never depend on it. Product
   code is written fresh against the ADRs; the PoC is a reference, not a source to copy.
 

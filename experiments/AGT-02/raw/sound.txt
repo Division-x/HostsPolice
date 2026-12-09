@@ -1,0 +1,4 @@
+# F-18 check (manual, commit b6bae5e): audio sessions of the agent's process on the default
+# render device (Core Audio), before resolving a fixture name and 1.5 s after; a card was shown.
+sound=on  card=Confirmed before=none after="session state=1" (1 = AudioSessionStateActive)
+sound=off card=Confirmed before=none after=none

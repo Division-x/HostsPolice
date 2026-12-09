@@ -1,4 +1,4 @@
-// AGT-01: the per-session agent's windows, drawn after docs/design/agent-ui (ADR-0019).
+// AGT-01, AGT-02: the per-session agent's windows, drawn after docs/design/agent-ui (ADR-0019).
 // Every visible string comes from `Strings` (crates/agent/src/text.rs, English and Spanish);
 // a test fails on any other string literal here (text::tests).
 import { ComboBox, LineEdit, ListView, Palette } from "std-widgets.slint";
@@ -41,7 +41,29 @@ export struct Strings {
     on: string,
     off: string,
     menu-settings: string,
-    settings-later: string,
+    settings-title: string,
+    set-language-group: string,
+    set-language: string,
+    set-language-sub: string,
+    lang-auto: string,
+    lang-en: string,
+    lang-es: string,
+    set-alerts-group: string,
+    set-popup: string,
+    set-popup-sub: string,
+    set-native: string,
+    set-native-sub: string,
+    set-dnd-note: string,
+    set-sound-group: string,
+    set-sound: string,
+    set-start-group: string,
+    set-start: string,
+    set-start-sub: string,
+    set-footer: string,
+    close: string,
+    set-unreadable-title: string,
+    set-unreadable-body: string,
+    set-save-failed: string,
     menu-quit: string,
     menu-title: string,
     status-monitoring: string,
@@ -651,6 +673,7 @@ export component TrayMenu inherits Window {
     in property <bool> status-warn;
     in property <bool> global-mute;
     callback history();
+    callback settings();
     callback toggle-mute();
     callback quit();
     callback close-requested();
@@ -707,12 +730,13 @@ export component TrayMenu inherits Window {
                     state-on: root.global-mute;
                     activated => { root.toggle-mute(); }
                     up => { m1.focus(); }
-                    down => { m4.focus(); }
+                    down => { m3.focus(); }
                 }
-                Item {
+                m3 := Item {
                     text: root.t.menu-settings;
-                    label: root.t.settings-later;
-                    enabled: false;
+                    activated => { root.settings(); }
+                    up => { m2.focus(); }
+                    down => { m4.focus(); }
                 }
                 Rectangle {
                     height: 1px;
@@ -721,8 +745,386 @@ export component TrayMenu inherits Window {
                 m4 := Item {
                     text: root.t.menu-quit;
                     activated => { root.quit(); }
-                    up => { m2.focus(); }
+                    up => { m3.focus(); }
                     down => { m1.focus(); }
+                }
+            }
+        }
+    }
+}
+
+// AGT-02 (ADR-0022): the settings window, after design sections 4 and 5.
+component Group inherits Text {
+    color: Theme.fg2;
+    font-size: 12px;
+    font-weight: 600;
+    accessible-role: none;
+}
+
+component Tile inherits Rectangle {
+    background: Theme.bg2;
+    border-width: 1px;
+    border-color: Theme.line;
+    border-radius: 8px;
+}
+
+// A labelled two-line text inside a tile; the control carries the same text as its name.
+component Label inherits VerticalLayout {
+    in property <string> text;
+    in property <string> sub;
+    alignment: center;
+    horizontal-stretch: 1;
+    spacing: 2px;
+    Text {
+        text: root.text;
+        color: Theme.fg;
+        font-size: 13px;
+        wrap: word-wrap;
+        accessible-role: none;
+    }
+    if root.sub != "": Text {
+        text: root.sub;
+        color: Theme.fg2;
+        font-size: 12px;
+        wrap: word-wrap;
+        accessible-role: none;
+    }
+}
+
+// One alert kind: a radio option drawn as a tile. Arrows move between options, as in a group.
+component Option inherits Tile {
+    in property <string> text;
+    in property <string> sub;
+    in property <bool> checked;
+    callback picked;
+    callback other;
+    forward-focus: fs;
+    border-color: fs.has-focus ? Theme.acc : Theme.line;
+    border-width: fs.has-focus ? 2px : 1px;
+    accessible-role: radio-button;
+    accessible-label: text;
+    accessible-description: sub;
+    accessible-checkable: true;
+    accessible-checked: checked;
+    accessible-action-default => { picked(); }
+    fs := FocusScope {
+        key-pressed(e) => {
+            if (e.text == Key.Return || e.text == " ") {
+                root.picked();
+                return accept;
+            }
+            if (e.text == Key.UpArrow || e.text == Key.DownArrow) {
+                root.other();
+                return accept;
+            }
+            reject
+        }
+    }
+    ta := TouchArea {
+        clicked => {
+            fs.focus();
+            root.picked();
+        }
+    }
+    HorizontalLayout {
+        padding: 12px;
+        padding-left: 14px;
+        padding-right: 14px;
+        spacing: 12px;
+        VerticalLayout {
+            alignment: start;
+            padding-top: 1px;
+            Rectangle {
+                width: 18px;
+                height: 18px;
+                border-radius: 9px;
+                border-width: root.checked ? 5px : 1px;
+                border-color: root.checked ? Theme.acc : Theme.fg2;
+            }
+        }
+        Label {
+            text: root.text;
+            sub: root.sub;
+        }
+    }
+}
+
+// An on/off switch in the design's style, with its state word.
+component Toggle inherits Tile {
+    in property <Strings> t;
+    in property <string> text;
+    in property <string> sub;
+    in property <bool> checked;
+    callback toggled(bool);
+    forward-focus: fs;
+    min-height: 46px;
+    border-color: fs.has-focus ? Theme.acc : Theme.line;
+    border-width: fs.has-focus ? 2px : 1px;
+    accessible-role: switch;
+    accessible-label: text;
+    accessible-description: sub;
+    accessible-checkable: true;
+    accessible-checked: checked;
+    accessible-action-default => { toggled(!checked); }
+    fs := FocusScope {
+        key-pressed(e) => {
+            if (e.text == Key.Return || e.text == " ") {
+                root.toggled(!root.checked);
+                return accept;
+            }
+            reject
+        }
+    }
+    TouchArea {
+        clicked => {
+            fs.focus();
+            root.toggled(!root.checked);
+        }
+    }
+    HorizontalLayout {
+        padding: 12px;
+        padding-left: 14px;
+        padding-right: 14px;
+        spacing: 12px;
+        Label {
+            text: root.text;
+            sub: root.sub;
+        }
+        Text {
+            text: root.checked ? root.t.on : root.t.off;
+            color: Theme.fg2;
+            font-size: 12px;
+            vertical-alignment: center;
+            accessible-role: none;
+        }
+        VerticalLayout {
+            alignment: center;
+            Rectangle {
+                width: 40px;
+                height: 20px;
+                border-radius: 10px;
+                border-width: 1px;
+                border-color: root.checked ? Theme.acc : Theme.fg2;
+                background: root.checked ? Theme.acc : transparent;
+                Rectangle {
+                    x: root.checked ? 24px : 4px;
+                    width: root.checked ? 12px : 10px;
+                    height: self.width;
+                    border-radius: self.width / 2;
+                    background: root.checked ? (Theme.dark ? #0b1a16 : #ffffff) : Theme.fg2;
+                }
+            }
+        }
+    }
+}
+
+export component SettingsWindow inherits Window {
+    in property <Strings> t;
+    in property <string> window-title;
+    in property <int> language;
+    in property <bool> native;
+    in property <bool> sound;
+    in property <bool> start;
+    // Empty: no banner. Unreadable file or a failed save (ADR-0022).
+    in property <string> banner-title;
+    in property <string> banner-body;
+    callback language-picked(int);
+    callback native-picked(bool);
+    callback sound-toggled(bool);
+    callback start-toggled(bool);
+    callback close-requested();
+    public function focus-first() { lang.focus(); }
+    title: window-title;
+    icon: @image-url("../../../assets/icons/svg/app.svg");
+    preferred-width: 460px;
+    min-width: 460px;
+    max-width: 460px;
+    preferred-height: body.preferred-height;
+    min-height: body.preferred-height;
+    background: Theme.bg;
+    default-font-family: Theme.font;
+    FocusScope {
+        key-pressed(e) => {
+            if (e.text == Key.Escape) {
+                root.close-requested();
+                return accept;
+            }
+            reject
+        }
+        body := VerticalLayout {
+            VerticalLayout {
+                padding: 22px;
+                padding-top: 14px;
+                padding-bottom: 18px;
+                Text {
+                    text: root.t.settings-title;
+                    color: Theme.fg;
+                    font-size: 20px;
+                    font-weight: 600;
+                }
+                Rectangle { height: 12px; }
+                if root.banner-title != "": VerticalLayout {
+                    padding-bottom: 4px;
+                    Rectangle {
+                        border-radius: 8px;
+                        border-width: 1px;
+                        border-color: Theme.warn.with-alpha(0.4);
+                        background: Theme.warn.with-alpha(0.14);
+                        accessible-role: text;
+                        accessible-label: root.banner-title + ". " + root.banner-body;
+                        HorizontalLayout {
+                            padding: 10px;
+                            padding-left: 12px;
+                            padding-right: 12px;
+                            spacing: 10px;
+                            Text {
+                                text: "!";
+                                color: Theme.warn;
+                                font-size: 12px;
+                                font-weight: 700;
+                                accessible-role: none;
+                            }
+                            VerticalLayout {
+                                horizontal-stretch: 1;
+                                Text {
+                                    text: root.banner-title;
+                                    color: Theme.warn;
+                                    font-size: 12px;
+                                    font-weight: 600;
+                                    wrap: word-wrap;
+                                    accessible-role: none;
+                                }
+                                Text {
+                                    text: root.banner-body;
+                                    color: Theme.fg;
+                                    font-size: 12px;
+                                    wrap: word-wrap;
+                                    accessible-role: none;
+                                }
+                            }
+                        }
+                    }
+                }
+                Group { text: root.t.set-language-group; }
+                Rectangle { height: 6px; }
+                Tile {
+                    HorizontalLayout {
+                        padding: 12px;
+                        padding-left: 14px;
+                        padding-right: 14px;
+                        spacing: 12px;
+                        Label {
+                            text: root.t.set-language;
+                            sub: root.t.set-language-sub;
+                        }
+                        VerticalLayout {
+                            alignment: center;
+                            lang := ComboBox {
+                                width: 190px;
+                                height: 34px;
+                                model: [root.t.lang-auto, root.t.lang-en, root.t.lang-es];
+                                current-index: root.language;
+                                accessible-label: root.t.set-language;
+                                selected => { root.language-picked(self.current-index); }
+                            }
+                        }
+                    }
+                }
+                Rectangle { height: 16px; }
+                Group { text: root.t.set-alerts-group; }
+                Rectangle { height: 6px; }
+                popup := Option {
+                    text: root.t.set-popup;
+                    sub: root.t.set-popup-sub;
+                    checked: !root.native;
+                    picked => { root.native-picked(false); }
+                    other => {
+                        nat.focus();
+                        root.native-picked(true);
+                    }
+                }
+                Rectangle { height: 4px; }
+                nat := Option {
+                    text: root.t.set-native;
+                    sub: root.t.set-native-sub;
+                    checked: root.native;
+                    picked => { root.native-picked(true); }
+                    other => {
+                        popup.focus();
+                        root.native-picked(false);
+                    }
+                }
+                Rectangle { height: 6px; }
+                Rectangle {
+                    border-radius: 8px;
+                    border-width: 1px;
+                    border-color: Theme.acc.with-alpha(0.3);
+                    background: Theme.acc.with-alpha(0.08);
+                    HorizontalLayout {
+                        padding: 10px;
+                        padding-left: 12px;
+                        padding-right: 12px;
+                        spacing: 10px;
+                        Text {
+                            text: "i";
+                            color: Theme.acc;
+                            font-size: 12px;
+                            font-weight: 700;
+                            accessible-role: none;
+                        }
+                        Text {
+                            text: root.t.set-dnd-note;
+                            color: Theme.fg2;
+                            font-size: 12px;
+                            wrap: word-wrap;
+                            horizontal-stretch: 1;
+                        }
+                    }
+                }
+                Rectangle { height: 16px; }
+                Group { text: root.t.set-sound-group; }
+                Rectangle { height: 6px; }
+                Toggle {
+                    t: root.t;
+                    text: root.t.set-sound;
+                    checked: root.sound;
+                    toggled(on) => { root.sound-toggled(on); }
+                }
+                Rectangle { height: 16px; }
+                Group { text: root.t.set-start-group; }
+                Rectangle { height: 6px; }
+                Toggle {
+                    t: root.t;
+                    text: root.t.set-start;
+                    sub: root.t.set-start-sub;
+                    checked: root.start;
+                    toggled(on) => { root.start-toggled(on); }
+                }
+            }
+            Rectangle {
+                height: 1px;
+                background: Theme.line;
+            }
+            HorizontalLayout {
+                padding: 12px;
+                padding-left: 22px;
+                padding-right: 22px;
+                spacing: 12px;
+                Text {
+                    text: root.t.set-footer;
+                    color: Theme.fg2;
+                    font-size: 12px;
+                    wrap: word-wrap;
+                    vertical-alignment: center;
+                    horizontal-stretch: 1;
+                }
+                VerticalLayout {
+                    alignment: center;
+                    Btn {
+                        text: root.t.close;
+                        width: 76px;
+                        clicked => { root.close-requested(); }
+                    }
                 }
             }
         }

@@ -19,6 +19,7 @@ mod markup {
 pub use markup::*;
 
 use crate::link::{self, Ev, Link};
+use crate::settings::{Alerts, Language, Loaded, Settings, Store};
 use crate::state::{self, Notice, Status, Summary};
 use crate::text::{self, Text};
 use hostspd_core::Class;
@@ -28,17 +29,20 @@ use raw_window_handle::{HasWindowHandle, RawWindowHandle};
 use slint::{CloseRequestResponse, ComponentHandle, ModelRc, PhysicalPosition, Timer, VecModel};
 use std::cell::RefCell;
 use std::net::IpAddr;
+use std::path::PathBuf;
 use std::process::ExitCode;
 use std::rc::Rc;
 use std::time::{Duration, Instant};
 
-/// Options from the command line. The settings window (AGT-02) replaces `--lang`.
+/// Options from the command line, for lab runs; the settings window (AGT-02) is the user's way.
 #[derive(Debug)]
 pub struct Options {
     /// Service whose SID must own the pipe (FX-17).
     pub service: String,
-    /// `Some(true)` Spanish, `Some(false)` English, `None` the Windows display language.
+    /// `--lang en|es`: the language for this run, over the saved one (not saved).
     pub spanish: Option<bool>,
+    /// `--settings <file>`: another settings file than `%APPDATA%\hostspd\settings.ini`.
+    pub settings: Option<PathBuf>,
     /// `Some(true)` light, `Some(false)` dark, `None` the Windows app theme (`--theme`).
     pub light: Option<bool>,
     /// What a second start asks the running agent to show (`--show menu`; history otherwise).
@@ -59,6 +63,7 @@ impl Options {
                 "en" => Some(false),
                 _ => None,
             }),
+            settings: value("--settings").map(PathBuf::from),
             light: value("--theme").and_then(|l| match l.as_str() {
                 "light" => Some(true),
                 "dark" => Some(false),
@@ -66,6 +71,7 @@ impl Options {
             }),
             show: match value("--show").map(String::as_str) {
                 Some("menu") => ui::Surface::Menu,
+                Some("settings") => ui::Surface::Settings,
                 _ => ui::Surface::History,
             },
         }
@@ -82,6 +88,14 @@ const DURATIONS: [MuteFor; 4] = [
     MuteFor::Min30,
     MuteFor::Min60,
 ];
+
+/// The settings window's warning banner (ADR-0022).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Banner {
+    None,
+    Unreadable,
+    SaveFailed,
+}
 
 /// What the popup shows now.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -108,6 +122,11 @@ struct App {
     menu_was_front: bool,
     history: Option<History>,
     filter: String,
+    prefs: Settings,
+    forced: Option<Language>,
+    store: Option<Store>,
+    banner: Banner,
+    settings_win: Option<SettingsWindow>,
     quiet_timer: Timer,
     check_timer: Timer,
     menu_timer: Timer,
@@ -152,7 +171,22 @@ pub fn run(opts: Options) -> ExitCode {
         ui::show_running(opts.show);
         return ExitCode::SUCCESS;
     };
-    let t = text::pick(opts.spanish, ui::spanish_ui());
+    // ADR-0022: defaults if missing; defaults, a notice and the file kept if unreadable.
+    let mut store = opts
+        .settings
+        .clone()
+        .or_else(Store::default_path)
+        .map(Store::new);
+    let loaded = store.as_mut().map_or(Loaded::Missing, Store::load);
+    let prefs = match loaded {
+        Loaded::Read(s) => s,
+        Loaded::Missing | Loaded::Unreadable => Settings::default(),
+    };
+    // `--lang`: this run only, never saved; picking a language in the window ends it.
+    let forced = opts
+        .spanish
+        .map(|es| if es { Language::Es } else { Language::En });
+    let t = language(forced.unwrap_or(prefs.language));
     // Creating a component initialises the Slint backend, which the pipe thread's wake-ups
     // need; the window itself is created only when shown.
     if TrayMenu::new().is_err() {
@@ -182,13 +216,40 @@ pub fn run(opts: Options) -> ExitCode {
         menu_was_front: false,
         history: None,
         filter: String::new(),
+        prefs,
+        forced,
+        store,
+        banner: if loaded == Loaded::Unreadable {
+            Banner::Unreadable
+        } else {
+            Banner::None
+        },
+        settings_win: None,
         quiet_timer: Timer::default(),
         check_timer: Timer::default(),
         menu_timer: Timer::default(),
     };
     APP.with(|a| *a.borrow_mut() = Some(app));
-    later(App::refresh);
+    later(move |a| {
+        if loaded == Loaded::Unreadable {
+            a.status.settings_unreadable();
+        }
+        if a.prefs.alerts == Alerts::Native {
+            // FX-19: the key must exist for Windows to show the toasts; earlier ones go (ADR-0022).
+            let _ = ui::set_aumid(true, a.t.app_name);
+            let _ = ui::clear_toasts();
+        }
+        a.refresh();
+    });
     let r = slint::run_event_loop_until_quit();
+    // ADR-0022: native toasts do not outlive the agent in the notification centre.
+    APP.with(|a| {
+        if let Some(a) = a.borrow().as_ref()
+            && a.prefs.alerts == Alerts::Native
+        {
+            let _ = ui::clear_toasts();
+        }
+    });
     // Drops the windows and removes the tray icon.
     APP.with(|a| a.borrow_mut().take());
     if r.is_ok() {
@@ -196,6 +257,15 @@ pub fn run(opts: Options) -> ExitCode {
     } else {
         ExitCode::FAILURE
     }
+}
+
+fn language(l: Language) -> &'static Text {
+    let forced = match l {
+        Language::Auto => None,
+        Language::En => Some(false),
+        Language::Es => Some(true),
+    };
+    text::pick(forced, ui::spanish_ui())
 }
 
 impl App {
@@ -316,6 +386,9 @@ impl App {
     /// F-12, F-17: one card at a time; a new card waits while Windows says the user is busy.
     /// `asked`: the user clicked the tray icon, so show even if quiet.
     fn update_popup(&mut self, asked: bool) {
+        if self.status.notice().is_none() {
+            self.toast_alerts();
+        }
         let want = match (self.status.notice(), self.view.popup()) {
             (Some(n), _) => Some(Shown::Notice(n)),
             (None, Some(a)) => Some(Shown::Alert(a.name.clone())),
@@ -344,6 +417,47 @@ impl App {
             Shown::Alert(_) => self.show_alert(),
         }
         self.shown = Some(want);
+    }
+
+    /// Native mode (ADR-0022): each queued alert becomes a Windows toast and leaves the queue;
+    /// Windows applies Do Not Disturb. A toast that fails falls back to the card: never silent.
+    fn toast_alerts(&mut self) {
+        if self.prefs.alerts != Alerts::Native {
+            return;
+        }
+        while let Some(a) = self.view.popup() {
+            let t = self.t;
+            let badge = if matches!(a.class, Class::Confirmed(_)) {
+                t.badge_confirmed
+            } else {
+                t.badge_inferred
+            };
+            let host = if a.count > 1 {
+                format!("{} ×{}", a.name, a.count)
+            } else {
+                a.name.clone()
+            };
+            let process = a
+                .origin
+                .process
+                .clone()
+                .unwrap_or_else(|| t.process_unknown.into());
+            let mut detail = first_addr(&a.addrs);
+            let extra = extra_addrs(t, &a.addrs);
+            if !extra.is_empty() {
+                detail = format!("{detail} {extra}");
+            }
+            let xml = text::toast_xml(
+                badge,
+                &host,
+                &format!("{detail} · {process}"),
+                self.prefs.sound,
+            );
+            if ui::toast(&xml).is_err() {
+                return;
+            }
+            self.view.dismiss();
+        }
     }
 
     fn hide_popups(&mut self) {
@@ -415,6 +529,9 @@ impl App {
             // Not focused here: a card appears without taking the keyboard from the user's
             // window, so a focus ring would be wrong. The tray icon (Enter) focuses it.
             show_card(p.window());
+            if self.prefs.sound {
+                ui::alert_sound();
+            }
         } else {
             later_place();
         }
@@ -451,6 +568,10 @@ impl App {
             Notice::Lost { minute } => (
                 t.notice_lost_badge.to_string(),
                 text::fill(t.notice_lost_body, 0, minute),
+            ),
+            Notice::Settings => (
+                t.set_unreadable_title.to_string(),
+                t.set_unreadable_body.into(),
             ),
         };
         p.set_t(t.to_slint());
@@ -513,6 +634,7 @@ impl App {
             ui::TrayEvent::Show(ui::Surface::Menu) => {
                 self.open_menu_in_corner();
             }
+            ui::TrayEvent::Show(ui::Surface::Settings) => self.open_settings(),
             ui::TrayEvent::Settings => {
                 let now = self.now();
                 self.update_tray(now);
@@ -537,6 +659,12 @@ impl App {
                 later(|a| {
                     a.close_menu();
                     a.open_history();
+                });
+            });
+            m.on_settings(|| {
+                later(|a| {
+                    a.close_menu();
+                    a.open_settings();
                 });
             });
             m.on_toggle_mute(|| {
@@ -708,6 +836,134 @@ impl App {
             })
             .collect();
         h.set_rows(ModelRc::from(Rc::new(VecModel::from(rows))));
+    }
+}
+
+impl App {
+    fn open_settings(&mut self) {
+        if let Some(w) = &self.settings_win {
+            let _ = w.show();
+            ui::activate(hwnd(w.window()));
+            return;
+        }
+        let Ok(w) = SettingsWindow::new() else { return };
+        self.theme(w.global::<Palette>());
+        w.on_language_picked(|i| {
+            later(move |a| {
+                let l = match i {
+                    1 => Language::En,
+                    2 => Language::Es,
+                    _ => Language::Auto,
+                };
+                a.forced = None;
+                a.change(|s| s.language = l);
+            });
+        });
+        w.on_native_picked(|native| {
+            later(move |a| {
+                let k = if native {
+                    Alerts::Native
+                } else {
+                    Alerts::Popup
+                };
+                a.change(|s| s.alerts = k);
+            });
+        });
+        w.on_sound_toggled(|on| later(move |a| a.change(|s| s.sound = on)));
+        w.on_start_toggled(|on| {
+            later(move |a| {
+                if ui::set_run_at_sign_in(on).is_err() {
+                    a.banner = Banner::SaveFailed;
+                }
+                a.update_settings();
+            });
+        });
+        w.on_close_requested(|| later(App::close_settings));
+        w.window().on_close_requested(|| {
+            later(App::close_settings);
+            CloseRequestResponse::HideWindow
+        });
+        self.settings_win = Some(w);
+        self.update_settings();
+        if let Some(w) = &self.settings_win {
+            let _ = w.show();
+            self.frame_settings();
+            // Again once the native window exists (see `show_card`).
+            Timer::single_shot(Duration::from_millis(60), || later(|a| a.frame_settings()));
+        }
+    }
+
+    fn frame_settings(&self) {
+        if let Some(w) = &self.settings_win {
+            let h = hwnd(w.window());
+            ui::style_frame(h, w.global::<Theme>().get_dark());
+            ui::no_maximize(h);
+            ui::activate(h);
+            w.invoke_focus_first();
+        }
+    }
+
+    fn close_settings(&mut self) {
+        if let Some(w) = self.settings_win.take() {
+            let _ = w.hide();
+        }
+    }
+
+    fn update_settings(&self) {
+        let Some(w) = &self.settings_win else { return };
+        let t = self.t;
+        w.set_t(t.to_slint());
+        w.set_window_title(format!("{} — {}", t.app_name, t.settings_title).into());
+        w.set_language(match self.forced.unwrap_or(self.prefs.language) {
+            Language::Auto => 0,
+            Language::En => 1,
+            Language::Es => 2,
+        });
+        w.set_native(self.prefs.alerts == Alerts::Native);
+        w.set_sound(self.prefs.sound);
+        // The `Run` value is the truth; the file never holds it (it would be a path).
+        w.set_start(ui::run_at_sign_in());
+        let (title, body) = match self.banner {
+            Banner::None => ("", ""),
+            Banner::Unreadable => (t.set_unreadable_title, t.set_unreadable_body),
+            Banner::SaveFailed => (t.set_save_failed, ""),
+        };
+        w.set_banner_title(title.into());
+        w.set_banner_body(body.into());
+    }
+
+    /// Applies a preference at once and saves it (ADR-0022).
+    fn change(&mut self, f: impl FnOnce(&mut Settings)) {
+        let old = self.prefs;
+        f(&mut self.prefs);
+        let t = language(self.forced.unwrap_or(self.prefs.language));
+        if self.prefs == old && std::ptr::eq(t, self.t) {
+            return;
+        }
+        if self.prefs.alerts != old.alerts {
+            let native = self.prefs.alerts == Alerts::Native;
+            let _ = ui::set_aumid(native, self.t.app_name);
+            if !native {
+                let _ = ui::clear_toasts();
+            }
+        }
+        if !std::ptr::eq(t, self.t) {
+            self.t = t;
+            if let Some(h) = &self.history {
+                h.set_t(self.t.to_slint());
+                h.set_window_title(
+                    format!("{} — {}", self.t.app_name, self.t.history_title).into(),
+                );
+            }
+        }
+        self.banner = match self.store.as_mut().map(|st| st.save(self.prefs)) {
+            Some(Ok(_)) => Banner::None,
+            Some(Err(_)) | None => Banner::SaveFailed,
+        };
+        self.update_settings();
+        // The tray tip, menu and cards follow the language; a queued alert follows the mode.
+        self.tray_now = None;
+        self.refresh();
     }
 }
 

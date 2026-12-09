@@ -1,0 +1,14 @@
+label,t,cpu_pct,ws_mb,private_mb,handles,threads
+settings-open,10,0.000,32.6,6.2,289,13
+settings-open,20,0.000,32.6,6.2,291,13
+settings-open,30,0.000,32.6,6.2,291,13
+settings-open,40,0.000,32.6,6.2,291,13
+settings-open,50,0.019,32.5,6.1,286,8
+settings-open,60,0.000,32.5,6.1,286,8
+settings-open,70,0.000,32.5,6.1,286,8
+settings-open,80,0.000,32.5,6.1,286,8
+settings-open,90,0.000,32.5,6.1,286,8
+settings-open,100,0.000,32.5,6.1,286,8
+settings-open,110,0.000,32.5,6.1,286,8
+settings-open,120,0.000,32.5,6.0,284,6
+# settings-open: mean cpu 0.002 % of 8 cores over 120 s; peak working set 32.6 MB

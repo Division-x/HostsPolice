@@ -60,7 +60,29 @@ text!(
     on,
     off,
     menu_settings,
-    settings_later,
+    settings_title,
+    set_language_group,
+    set_language,
+    set_language_sub,
+    lang_auto,
+    lang_en,
+    lang_es,
+    set_alerts_group,
+    set_popup,
+    set_popup_sub,
+    set_native,
+    set_native_sub,
+    set_dnd_note,
+    set_sound_group,
+    set_sound,
+    set_start_group,
+    set_start,
+    set_start_sub,
+    set_footer,
+    close,
+    set_unreadable_title,
+    set_unreadable_body,
+    set_save_failed,
     menu_quit,
     menu_title,
     status_monitoring,
@@ -112,7 +134,29 @@ pub const EN: Text = Text {
     on: "On",
     off: "Off",
     menu_settings: "Settings…",
-    settings_later: "Settings (not available in this version)",
+    settings_title: "Settings",
+    set_language_group: "Language",
+    set_language: "Show hostspd in",
+    set_language_sub: "Applies at once to every hostspd window",
+    lang_auto: "Same as Windows",
+    lang_en: "English",
+    lang_es: "Español",
+    set_alerts_group: "Alerts",
+    set_popup: "hostspd popup",
+    set_popup_sub: "Stays until you close it. Quiet during a focus session, full screen or a presentation.",
+    set_native: "Windows notification",
+    set_native_sub: "Shown and stored by Windows. Leaves the screen after a few seconds; you find it in the notification centre.",
+    set_dnd_note: "The hostspd popup cannot see Do Not Disturb turned on by hand, so it still appears. Windows notifications respect Do Not Disturb.",
+    set_sound_group: "Sound",
+    set_sound: "Play a sound with each alert",
+    set_start_group: "Start",
+    set_start: "Start hostspd when I sign in",
+    set_start_sub: "For this Windows account only",
+    set_footer: "Saved as you change it, in your AppData folder. Preferences only: no names, history or mutes.",
+    close: "Close",
+    set_unreadable_title: "Your settings could not be read",
+    set_unreadable_body: "hostspd is using the defaults. The file was kept; it is set aside as settings.unreadable.ini when you change a setting.",
+    set_save_failed: "The change could not be saved. It applies until hostspd closes.",
     menu_quit: "Quit",
     menu_title: "hostspd menu",
     status_monitoring: "Monitoring",
@@ -164,7 +208,29 @@ pub const ES: Text = Text {
     on: "Sí",
     off: "No",
     menu_settings: "Ajustes…",
-    settings_later: "Ajustes (no disponibles en esta versión)",
+    settings_title: "Ajustes",
+    set_language_group: "Idioma",
+    set_language: "Mostrar hostspd en",
+    set_language_sub: "Se aplica al momento en todas las ventanas de hostspd",
+    lang_auto: "El de Windows",
+    lang_en: "English",
+    lang_es: "Español",
+    set_alerts_group: "Avisos",
+    set_popup: "Ventana de hostspd",
+    set_popup_sub: "Se queda hasta que la cierras. No aparece durante una sesión de concentración, a pantalla completa ni en una presentación.",
+    set_native: "Notificación de Windows",
+    set_native_sub: "La muestra y guarda Windows. Sale de la pantalla a los pocos segundos; queda en el centro de notificaciones.",
+    set_dnd_note: "La ventana de hostspd no detecta el No molestar activado a mano, así que sigue apareciendo. Las notificaciones de Windows sí respetan No molestar.",
+    set_sound_group: "Sonido",
+    set_sound: "Reproducir un sonido con cada aviso",
+    set_start_group: "Inicio",
+    set_start: "Iniciar hostspd al iniciar sesión",
+    set_start_sub: "Solo para esta cuenta de Windows",
+    set_footer: "Se guarda al cambiarlo, en tu carpeta AppData. Solo preferencias: ni nombres, ni historial, ni silencios.",
+    close: "Cerrar",
+    set_unreadable_title: "No se pudieron leer tus ajustes",
+    set_unreadable_body: "hostspd usa los valores por defecto. El archivo se ha conservado; se aparta como settings.unreadable.ini cuando cambies un ajuste.",
+    set_save_failed: "No se pudo guardar el cambio. Se aplica hasta que se cierre hostspd.",
     menu_quit: "Salir",
     menu_title: "Menú de hostspd",
     status_monitoring: "Vigilando",
@@ -190,6 +256,38 @@ pub fn pick(forced: Option<bool>, spanish_ui: bool) -> &'static Text {
     }
 }
 
+/// A native toast (ADR-0022): classification first (security invariant 2), then the name and
+/// the detail line. Every value is escaped, so a name cannot add markup, actions or launch URIs.
+pub fn toast_xml(badge: &str, host: &str, detail: &str, sound: bool) -> String {
+    let audio = if sound {
+        ""
+    } else {
+        "<audio silent=\"true\"/>"
+    };
+    format!(
+        "<toast><visual><binding template=\"ToastGeneric\"><text>{}</text><text>{}</text><text>{}</text></binding></visual>{audio}</toast>",
+        xml(badge),
+        xml(host),
+        xml(detail)
+    )
+}
+
+fn xml(s: &str) -> String {
+    let mut o = String::with_capacity(s.len());
+    for c in s.chars() {
+        match c {
+            '&' => o.push_str("&amp;"),
+            '<' => o.push_str("&lt;"),
+            '>' => o.push_str("&gt;"),
+            '"' => o.push_str("&quot;"),
+            '\'' => o.push_str("&apos;"),
+            c if c.is_control() => o.push(' '),
+            c => o.push(c),
+        }
+    }
+    o
+}
+
 /// Replaces `{n}` and `{time}`.
 pub fn fill(template: &str, n: u64, minute: u16) -> String {
     template
@@ -213,9 +311,11 @@ mod tests {
         "",
         " ",
         ": ",
+        ". ",
         "●",
         "◐",
         "!",
+        "i",
         "↳",
         "×",
         " · PID ",
@@ -226,7 +326,7 @@ mod tests {
         "Segoe UI Symbol",
     ];
     /// Identical in both languages on purpose.
-    const SAME: &[&str] = &["app_name"];
+    const SAME: &[&str] = &["app_name", "lang_en", "lang_es"];
 
     #[test]
     fn both_languages_are_complete() {
@@ -295,6 +395,22 @@ mod tests {
         assert_eq!(pick(None, false).ok, EN.ok);
         assert_eq!(pick(Some(false), true).ok, EN.ok);
         assert_eq!(pick(Some(true), false).ok, ES.ok);
+    }
+
+    #[test]
+    fn toast_escapes_every_value() {
+        let x = toast_xml(
+            EN.badge_inferred,
+            "a<b>&\"'.test</text><action activationType=\"protocol\" arguments=\"x:\"/>",
+            "192.0.2.1\u{0}",
+            false,
+        );
+        assert!(x.starts_with("<toast><visual><binding template=\"ToastGeneric\"><text>Inferred"));
+        assert!(!x.contains("<action") && !x.contains("<b>") && !x.contains('\u{0}'));
+        assert!(x.contains("a&lt;b&gt;&amp;&quot;&apos;.test&lt;/text&gt;"));
+        assert_eq!(x.matches("<text>").count(), 3);
+        assert!(x.ends_with("<audio silent=\"true\"/></toast>"));
+        assert!(!toast_xml("a", "b", "c", true).contains("audio"));
     }
 
     #[test]
