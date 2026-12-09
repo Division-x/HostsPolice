@@ -39,11 +39,13 @@ function Say([string]$t) { $l = "$((Get-Date).ToString('HH:mm:ss')) $t"; $l | Ad
 function Add-Result([string]$Verdict, [string]$Check, [string]$Detail) {
     [void]$Results.Add([pscustomobject]@{ Verdict = $Verdict; Check = $Check; Detail = $Detail }); Say "$Verdict $Check"
 }
-Add-Type 'using System; using System.Runtime.InteropServices; public static class Lab7 { [DllImport("kernel32.dll")] public static extern uint WTSGetActiveConsoleSessionId(); }'
+Add-Type 'using System; using System.Runtime.InteropServices; public static class Lab7 { [DllImport("kernel32.dll")] public static extern uint WTSGetActiveConsoleSessionId(); [DllImport("wtsapi32.dll")] public static extern bool WTSLogoffSession(IntPtr server, int id, bool wait); }'
 
 # --- Sessions, agents, profiles -------------------------------------------------------------
 function Get-Sid([string]$u) { (New-Object Security.Principal.NTAccount($u)).Translate([Security.Principal.SecurityIdentifier]).Value }
 function Get-Console { [int][Lab7]::WTSGetActiveConsoleSessionId() }
+# Windows Home has no logoff.exe.
+function Invoke-Logoff([int]$Session) { [Lab7]::WTSLogoffSession([IntPtr]::Zero, $Session, $false) | Out-Null }
 # Session of each account's explorer.exe (signed in), keyed by account.
 function Get-UserSessions {
     $r = @{}
@@ -366,7 +368,7 @@ try {
     foreach ($u in $Accounts) { if (-not (Set-Mutes $u)) { Say "$($L[$u]): mutes not set before lock/logoff" } }
     $svcPid = (Get-CimInstance Win32_Service -Filter "Name='$Svc'").ProcessId
     $bSess = (Get-UserSessions)[$Accounts[1]]
-    logoff $bSess 2>&1 | Out-Null
+    Invoke-Logoff $bSess
     $t = Get-Date; do { Start-Sleep -Seconds 1 } while (((Get-Agent $Accounts[1]) -or (Get-UserSessions).ContainsKey($Accounts[1])) -and ((Get-Date) - $t).TotalSeconds -lt 90)
     $gone = -not (Get-Agent $Accounts[1]) -and -not (Get-UserSessions).ContainsKey($Accounts[1])
     $aSess = (Get-UserSessions)[$Accounts[0]]
@@ -445,7 +447,7 @@ while (`$true) {
     Start-Sleep -Seconds 2
     $quit = @($Accounts | Where-Object { Get-Agent $_ }).Count -eq 0
     Get-Process hostspd-agent -ErrorAction SilentlyContinue | Where-Object { $_.Path -like "$Bin\*" } | Stop-Process -Force
-    foreach ($u in $Accounts) { $s = (Get-UserSessions)[$u]; if ($null -ne $s) { logoff $s 2>&1 | Out-Null } }
+    foreach ($u in $Accounts) { $s = (Get-UserSessions)[$u]; if ($null -ne $s) { Invoke-Logoff $s } }
     $t = Get-Date; do { Start-Sleep -Seconds 2 } while (@($Accounts | Where-Object { (Get-UserSessions).ContainsKey($_) -or (Get-Profile $_).Loaded }).Count -and ((Get-Date) - $t).TotalSeconds -lt 120)
     foreach ($u in $Accounts) { Remove-AgentKeys $u }
     Get-ScheduledTask -TaskName 'hostspd-lab007-*' -ErrorAction SilentlyContinue | ForEach-Object { Stop-ScheduledTask -TaskName $_.TaskName -ErrorAction SilentlyContinue; Unregister-ScheduledTask -TaskName $_.TaskName -Confirm:$false }

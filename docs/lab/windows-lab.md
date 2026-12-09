@@ -162,10 +162,12 @@ nothing else. Owner approval: 2026-12-08.
   appear on a command line or in a log.
 
 **Fast User Switching:** the owner signs in at the console once per account when a test needs an
-interactive session.
+interactive session. First interactive sign-in of both accounts (Windows' first-run setup): done
+2026-12-09 for LAB-007. The same day the owner replaced the random passwords with short ones, for
+typing at the console; they are still only in the private notes.
 
 **Removal:**
-- sign the account out if it has a session (`logoff <id>`);
+- sign the account out if it has a session (`WTSLogoffSession`: Windows 11 Home has no `logoff.exe`, LAB-007);
 - `Remove-CimInstance` on its `Win32_UserProfile` (removes the profile folder and registry);
 - `Remove-LocalUser -Name <n>`;
 - check that `C:\Users\<n>` and the `ProfileList` entry are gone.
