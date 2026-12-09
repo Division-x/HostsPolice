@@ -28,8 +28,12 @@ import json, sys
 b = json.load(open(sys.argv[1], encoding="utf-8-sig"))["state"]
 a = json.load(open(sys.argv[2], encoding="utf-8-sig"))
 bad = [k for k in b if b[k] != a.get(k)]
-print("restore:", "ok" if not bad and a.get("work_folder_gone") else f"DIFFERS {bad}")
-sys.exit(1 if bad or not a.get("work_folder_gone") else 0)
+if not a.get("work_folder_gone"):
+    bad.append("work_folder")
+if not str(a.get("service_stop")).startswith(("Stopped exit 0/", "no service")):
+    bad.append("service_stop")
+print("restore:", "ok" if not bad else f"DIFFERS {bad}")
+sys.exit(1 if bad else 0)
 PY
     then
         ps "Remove-Item '$LAB\\hostspd.lab.lock' -Force; if(Test-Path '$LAB\\hostspd.lab.lock'){'LOCK STILL THERE'}else{'lock released'}"

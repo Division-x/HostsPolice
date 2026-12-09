@@ -9,9 +9,14 @@
 //! end <timeout|closed|error ...>
 //! ```
 //!
-//! `pipe_client <seconds> [<pipe name>]`. Exits 0 if it ran for `<seconds>` without a protocol
-//! error, 2 if it could not connect, 3 on a protocol error or a closed pipe. It prints the names
-//! it receives: its output belongs to the lab, never to a public summary.
+//! `pipe_client <seconds> [--resolve <name> <count>]`. Exits 0 if it ran for `<seconds>` without
+//! a protocol error, 2 if it could not connect, 3 on a protocol error or a closed pipe. It prints
+//! the names it receives: its output belongs to the lab, never to a public summary.
+//!
+//! `--resolve` is the lab stimulus (SVC-02's two-session run): 3 s after the Hello it resolves
+//! `<name>` `<count>` times, every 500 ms, as this process's user and session. It exists because
+//! a test account's process in session 0 cannot start PowerShell (no desktop access,
+//! 0xC0000142). The product agent never resolves anything (R-04).
 use std::process::ExitCode;
 
 #[cfg(not(windows))]
@@ -47,7 +52,12 @@ mod client {
             ServerMsg::Hello { instance } => format!("hello {instance}"),
             ServerMsg::Resolution(r) => {
                 let addrs: Vec<String> = r.addrs.iter().map(ToString::to_string).collect();
-                format!("resolution {} {} {}", r.name, class(r.class), addrs.join(","))
+                format!(
+                    "resolution {} {} {}",
+                    r.name,
+                    class(r.class),
+                    addrs.join(",")
+                )
             }
             ServerMsg::EventsLost => "events-lost".into(),
             ServerMsg::Dropped { count } => format!("dropped {count}"),
@@ -58,8 +68,13 @@ mod client {
     pub fn run() -> ExitCode {
         let args: Vec<String> = std::env::args().collect();
         let secs: u64 = args.get(1).and_then(|s| s.parse().ok()).unwrap_or(10);
-        let name = args.get(2).map_or(pipe::NAME, String::as_str);
-        let conn = match pipe::connect(name) {
+        let stimulus = match args.get(2..) {
+            Some([flag, name, count]) if flag == "--resolve" => {
+                Some((name.clone(), count.parse::<u32>().unwrap_or(0)))
+            }
+            _ => None,
+        };
+        let conn = match pipe::connect(pipe::NAME) {
             Ok(c) => c,
             Err(e) => {
                 println!("end error connect {e}");
@@ -67,13 +82,26 @@ mod client {
             }
         };
         match conn.owner() {
-            Ok(o) => println!("owner {}", pipe::sid_string(&o).unwrap_or_else(|| "?".into())),
+            Ok(o) => println!(
+                "owner {}",
+                pipe::sid_string(&o).unwrap_or_else(|| "?".into())
+            ),
             Err(e) => println!("owner ? {e}"),
         }
         let mut hello = Vec::new();
         if ClientMsg::Hello.encode(&mut hello).is_err() || conn.write_all(&hello).is_err() {
             println!("end error hello");
             return ExitCode::from(3);
+        }
+        if let Some((name, count)) = stimulus {
+            std::thread::spawn(move || {
+                use std::net::ToSocketAddrs;
+                std::thread::sleep(Duration::from_secs(3));
+                for _ in 0..count {
+                    let _ = (name.as_str(), 0).to_socket_addrs();
+                    std::thread::sleep(Duration::from_millis(500));
+                }
+            });
         }
         let deadline = Instant::now() + Duration::from_secs(secs);
         let mut buf: Vec<u8> = Vec::new();

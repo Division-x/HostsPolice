@@ -5,9 +5,7 @@
 param([Parameter(Mandatory)][string]$Root, [Parameter(Mandatory)][string]$W)
 $hosts = "$env:SystemRoot\System32\drivers\etc\hosts"
 foreach ($t in 'hostspd-svc02-run', 'hostspd-svc02-owner') { Stop-ScheduledTask $t -ErrorAction SilentlyContinue }
-$me = @($PID, (Get-CimInstance Win32_Process -Filter "ProcessId=$PID").ParentProcessId)
-Get-CimInstance Win32_Process | Where-Object { ($_.CommandLine -like '*\SVC-02\*' -or $_.ExecutablePath -like "$Root\*") -and $_.Name -ne 'sshd.exe' -and $me -notcontains $_.ProcessId } |
-    ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }
+# The service first, through the SCM: killing its process would leave its ETW session behind.
 $stop = 'no service'
 if (Get-Service hostspd-detector -ErrorAction SilentlyContinue) {
     sc.exe stop hostspd-detector | Out-Null
@@ -16,6 +14,9 @@ if (Get-Service hostspd-detector -ErrorAction SilentlyContinue) {
     $stop = "$($s.State) exit $($s.ExitCode)/$($s.ServiceSpecificExitCode)"
     sc.exe delete hostspd-detector | Out-Null
 }
+$me = @($PID, (Get-CimInstance Win32_Process -Filter "ProcessId=$PID").ParentProcessId)
+Get-CimInstance Win32_Process | Where-Object { ($_.CommandLine -like '*\SVC-02\*' -or $_.ExecutablePath -like "$Root\*") -and $_.Name -ne 'sshd.exe' -and $me -notcontains $_.ProcessId } |
+    ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }
 Get-ScheduledTask 'hostspd-svc02-*' -ErrorAction SilentlyContinue | Unregister-ScheduledTask -Confirm:$false
 if (Test-Path "$W\private\hosts.backup") { [IO.File]::WriteAllBytes($hosts, [IO.File]::ReadAllBytes("$W\private\hosts.backup")); ipconfig /flushdns | Out-Null }
 Start-Sleep 1

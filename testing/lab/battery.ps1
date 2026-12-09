@@ -191,13 +191,6 @@ $SmokeChecks = @(
             try {
                 New-Item -ItemType Directory -Force $dir | Out-Null
                 Copy-Item $client $dir
-                # The client connects, then resolves the fixture 3 times, as the same user and session.
-                @"
-`$p = Start-Process -FilePath '$dir\pipe_client.exe' -ArgumentList 40 -NoNewWindow -PassThru -RedirectStandardOutput '$out'
-Start-Sleep 3
-1..3 | ForEach-Object { try { [Net.Dns]::GetHostAddresses('$name') | Out-Null } catch {}; Start-Sleep -Milliseconds 300 }
-`$p.WaitForExit()
-"@ | Set-Content -Encoding ASCII (Join-Path $dir 'client.ps1')
                 icacls $dir /grant "${user}:(OI)(CI)M" | Out-Null
                 $orig = [IO.File]::ReadAllBytes($hosts)
                 [IO.File]::WriteAllBytes($hosts, $orig + [Text.Encoding]::ASCII.GetBytes("`r`n$addr $name # hostspd battery`r`n"))
@@ -211,7 +204,8 @@ Start-Sleep 3
                     $squat = New-Object IO.Pipes.NamedPipeServerStream('hostspd-detector', [IO.Pipes.PipeDirection]::InOut, -1)
                     $squat.Dispose(); return 'failed', 'an elevated admin could create a second pipe instance'
                 } catch [UnauthorizedAccessException] { } catch { return 'failed', "second instance: unexpected error $($_.Exception.GetType().Name)" }
-                $action = New-ScheduledTaskAction -Execute 'powershell.exe' -Argument "-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File `"$dir\client.ps1`""
+                # The client connects, then resolves the fixture 3 times as the same user and session.
+                $action = New-ScheduledTaskAction -Execute 'cmd.exe' -Argument "/c `"`"$dir\pipe_client.exe`" 40 --resolve $name 3 > `"$out`" 2>&1`""
                 $principal = New-ScheduledTaskPrincipal -UserId $user -LogonType Interactive -RunLevel Limited
                 Register-ScheduledTask -TaskName $task -Action $action -Principal $principal -Force | Out-Null
                 Start-ScheduledTask -TaskName $task
