@@ -123,6 +123,7 @@ struct App {
     history: Option<History>,
     filter: String,
     prefs: Settings,
+    forced: Option<Language>,
     store: Option<Store>,
     banner: Banner,
     settings_win: Option<SettingsWindow>,
@@ -177,16 +178,15 @@ pub fn run(opts: Options) -> ExitCode {
         .or_else(Store::default_path)
         .map(Store::new);
     let loaded = store.as_mut().map_or(Loaded::Missing, Store::load);
-    let mut prefs = match loaded {
+    let prefs = match loaded {
         Loaded::Read(s) => s,
         Loaded::Missing | Loaded::Unreadable => Settings::default(),
     };
-    match opts.spanish {
-        Some(true) => prefs.language = Language::Es,
-        Some(false) => prefs.language = Language::En,
-        None => {}
-    }
-    let t = language(prefs.language);
+    // `--lang`: this run only, never saved; picking a language in the window ends it.
+    let forced = opts
+        .spanish
+        .map(|es| if es { Language::Es } else { Language::En });
+    let t = language(forced.unwrap_or(prefs.language));
     // Creating a component initialises the Slint backend, which the pipe thread's wake-ups
     // need; the window itself is created only when shown.
     if TrayMenu::new().is_err() {
@@ -217,6 +217,7 @@ pub fn run(opts: Options) -> ExitCode {
         history: None,
         filter: String::new(),
         prefs,
+        forced,
         store,
         banner: if loaded == Loaded::Unreadable {
             Banner::Unreadable
@@ -854,6 +855,7 @@ impl App {
                     2 => Language::Es,
                     _ => Language::Auto,
                 };
+                a.forced = None;
                 a.change(|s| s.language = l);
             });
         });
@@ -912,7 +914,7 @@ impl App {
         let t = self.t;
         w.set_t(t.to_slint());
         w.set_window_title(format!("{} — {}", t.app_name, t.settings_title).into());
-        w.set_language(match self.prefs.language {
+        w.set_language(match self.forced.unwrap_or(self.prefs.language) {
             Language::Auto => 0,
             Language::En => 1,
             Language::Es => 2,
@@ -934,7 +936,8 @@ impl App {
     fn change(&mut self, f: impl FnOnce(&mut Settings)) {
         let old = self.prefs;
         f(&mut self.prefs);
-        if self.prefs == old {
+        let t = language(self.forced.unwrap_or(self.prefs.language));
+        if self.prefs == old && std::ptr::eq(t, self.t) {
             return;
         }
         if self.prefs.alerts != old.alerts {
@@ -944,8 +947,8 @@ impl App {
                 let _ = ui::clear_toasts();
             }
         }
-        if self.prefs.language != old.language {
-            self.t = language(self.prefs.language);
+        if !std::ptr::eq(t, self.t) {
+            self.t = t;
             if let Some(h) = &self.history {
                 h.set_t(self.t.to_slint());
                 h.set_window_title(
