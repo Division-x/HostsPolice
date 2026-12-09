@@ -58,6 +58,9 @@ td.dim{color:var(--fg2)}
 .status b{display:block;color:var(--fg);font-size:13px;font-weight:600;margin-bottom:2px}
 .taskbar{margin-top:10px;width:380px;height:44px;border-radius:8px;display:flex;align-items:center;justify-content:flex-end;gap:16px;padding:0 14px;font-size:11px;color:var(--fg2);background:#1b1f24;border:1px solid #2a2f36}
 .taskbar img{width:18px}
+.warnb{background:color-mix(in srgb,var(--warn) 16%,transparent);color:var(--warn)}
+.mi .k.on{color:var(--acc);font-weight:600}
+.mi.off{color:var(--fg2)}
 </style></head><body>
 
 <h2>1 · Popup — Confirmed, Inferred, and light theme</h2>
@@ -117,6 +120,33 @@ td.dim{color:var(--fg2)}
   <div class="mi h">Recent detections</div>
   <div class="mi">Mute all<span class="k">›</span></div>
   <div class="mi">Settings…</div>
+  <div class="msep"></div>
+  <div class="mi">Quit</div>
+ </div>
+</div>
+
+<h2>3 · Degraded state (AGT-01) — never silent</h2>
+<div class="row">
+ <div class="card dark">
+  <div class="hd"><img src="../../../assets/icons/svg/tray-degraded-dark.svg">hostspd<div class="x">✕</div></div>
+  <div class="badge warnb">! Not monitoring — the detector service is unavailable</div>
+  <div class="meta" style="margin-top:12px">Detections are not being shown. hostspd keeps trying to reconnect; this notice clears when the service is back.</div>
+  <div class="sep"></div>
+  <div class="btn wide" style="margin-top:0">OK</div>
+ </div>
+ <div class="card dark">
+  <div class="hd"><img src="../../../assets/icons/svg/tray-degraded-dark.svg">hostspd<div class="x">✕</div></div>
+  <div class="badge warnb">! Some detections may be missing</div>
+  <div class="meta" style="margin-top:12px">Windows dropped events at 20:31. A resolution from the hosts file may not have been shown.</div>
+  <div class="sep"></div>
+  <div class="btn wide" style="margin-top:0">OK</div>
+ </div>
+ <div class="card dark menu">
+  <div class="status"><b style="color:var(--warn)">Service unavailable</b>Reconnecting…</div>
+  <div class="msep"></div>
+  <div class="mi">Recent detections</div>
+  <div class="mi">Mute all<span class="k on">On</span></div>
+  <div class="mi off">Settings…</div>
   <div class="msep"></div>
   <div class="mi">Quit</div>
  </div>
