@@ -1,0 +1,20 @@
+hostspd per-build regression run (LAB-004)
+script    sha256 b2c7203c2c4f164a66926893e82043dc9e49929c23b2c23186c5cb944f67106d
+commit    c3558107f8333bddf235d942bd3b0d1781c40bff
+windows   Microsoft Windows 11 Home 26H2 26300.10248 64 bits
+service   sha256 0bc05713f5b2e56c5b6e7b6a033c0f7b1fec6a51a616212c9103e300810cd9f7
+date      2026-12-09T11:36:40+01:00
+
+passed       false Confirmed -- 0 in 2062 negatives, 550 collisions (0 in >= 2000, >= 500 collisions)
+passed       recall of Confirmed -- 550/550 = 100.00% (>= 95 %)
+passed       detection-to-report P95 -- 65 ms (<= 500 ms)
+passed       working set -- 7.6 MB (<= 15 MB)
+passed       CPU while idle -- 1594 ms in 600 s = 0.27% (< 1 %)
+passed       isolation (FX-06 identities) -- 5/5 identities detected, 0 leaks, 0 unknown SIDs (0 leaks)
+passed       service stop (SCM) -- exit 0, no 7031/7034 after stop, no ETW session left
+passed       restore (state after == state before) -- restore: changed=[] ok=True
+not measured resolutions failed because of the monitor -- FX-08 harness, not this protocol
+not measured added latency per cached resolution -- FX-08 harness, not this protocol
+not measured soak -- FX-11 24 h soak stands (owner 2026-12-07); SVC-01 load soak
+
+RESULT: PASS against OD-08 (0 failed)
