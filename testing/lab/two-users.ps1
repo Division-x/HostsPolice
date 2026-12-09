@@ -44,14 +44,16 @@ Add-Type 'using System; using System.Runtime.InteropServices; public static clas
 
 # --- Sessions, agents, profiles -------------------------------------------------------------
 function Get-Sid([string]$u) { (New-Object Security.Principal.NTAccount($u)).Translate([Security.Principal.SecurityIdentifier]).Value }
-function Get-Console { [int][Lab7]::WTSGetActiveConsoleSessionId() }
+# 0xFFFFFFFF (no session attached) while the console switches: kept as -1.
+function Get-Console { $c = [int64][Lab7]::WTSGetActiveConsoleSessionId(); if ($c -gt [int]::MaxValue) { -1 } else { [int]$c } }
 # Windows Home has no logoff.exe.
 function Invoke-Logoff([int]$Session) { [Lab7]::WTSLogoffSession([IntPtr]::Zero, $Session, $false) | Out-Null }
 # Session of each account's explorer.exe (signed in), keyed by account.
 function Get-UserSessions {
     $r = @{}
     foreach ($p in Get-CimInstance Win32_Process -Filter "Name = 'explorer.exe'") {
-        $u = (Invoke-CimMethod -InputObject $p -MethodName GetOwner).User
+        # A process may exit between the query and GetOwner.
+        $u = (Invoke-CimMethod -InputObject $p -MethodName GetOwner -ErrorAction SilentlyContinue).User
         if ($u) { $r[$u] = [int]$p.SessionId }
     }
     $r
@@ -59,7 +61,7 @@ function Get-UserSessions {
 # The agent process of an account (ours: started from $Bin), or $null.
 function Get-Agent([string]$u) {
     foreach ($p in Get-CimInstance Win32_Process -Filter "Name = 'hostspd-agent.exe'") {
-        if ((Invoke-CimMethod -InputObject $p -MethodName GetOwner).User -eq $u -and "$($p.ExecutablePath)" -like "$Bin\*") { return Get-Process -Id $p.ProcessId -ErrorAction SilentlyContinue }
+        if ((Invoke-CimMethod -InputObject $p -MethodName GetOwner -ErrorAction SilentlyContinue).User -eq $u -and "$($p.ExecutablePath)" -like "$Bin\*") { return Get-Process -Id $p.ProcessId -ErrorAction SilentlyContinue }
     }
     $null
 }
