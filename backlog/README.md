@@ -93,6 +93,7 @@ minimal settings window, fed by the detector service over the ADR-0016 pipe. Pla
 | 13 | [LAB-008](items/LAB-008.md) | Battery: ETW session listing that cannot pass by failing | — | Done |
 | 14 | [WIN-02](items/WIN-02.md) | Static C runtime on MSVC builds (no Visual C++ Redistributable) | — | Done |
 | 15 | [FX-20](items/FX-20.md) | Validate build 26300.10248 (ADR-0014); found by SVC-02 | — | Done (FX-02 capture identical) |
+| 16 | [LAB-009](items/LAB-009.md) | Battery hangs on a lingering MSVC child process; found by SVC-02 | — | Done |
 | — | [DOC-01](items/DOC-01.md) | Public README with the logo | PLAN-02 | Done |
 
 **Phase 2 exit:** LAB-007 passes twice (two interactive users, 0 leaks, F-11..F-21 checks, LAB-004

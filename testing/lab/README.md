@@ -74,7 +74,7 @@ anything is built.
 
 ETW sessions are listed with `logman query -ets`; its exit code is checked, with three tries. If it
 still fails, every check that looks at sessions fails, rather than reading the failure as "no session" (LAB-008).
-`battery-selftest.ps1` checks these helpers, with a simulated `logman` failure; run it after changing them.
+`battery-selftest.ps1` checks these helpers, with a simulated `logman` failure, and that a command returns when its own process exits even if a descendant lingers (LAB-009: MSVC's `VCTIP.EXE` hung a run that waited with `Start-Process -Wait`); run it after changing them.
 
 The tests run in release mode so that one build serves the tests and the smoke checks. CI runs
 them in debug mode on every PR.

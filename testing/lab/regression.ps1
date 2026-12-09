@@ -41,8 +41,10 @@ git -C $Src -c advice.detachedHead=false checkout -q --detach $Commit 2>&1 | Out
 if ((git -C $Src rev-parse HEAD 2>$null) -ne $Commit) { Fail 'commit not found in the source' }
 
 $env:CARGO_TARGET_DIR = Join-Path $WorkDir 'target'; $env:CARGO_TERM_COLOR = 'never'
+# Not -Wait: it also waits for descendants such as MSVC's lingering VCTIP.EXE (LAB-009).
 $p = Start-Process cargo -ArgumentList 'build -p hostspd-service --release --locked --features lab-sink' -WorkingDirectory $Src `
-    -NoNewWindow -Wait -PassThru -RedirectStandardOutput "$Logs\build.log" -RedirectStandardError "$Logs\build.log.err"
+    -NoNewWindow -PassThru -RedirectStandardOutput "$Logs\build.log" -RedirectStandardError "$Logs\build.log.err"
+$null = $p.Handle; $p.WaitForExit()
 if ($p.ExitCode -ne 0) { Fail "build exit $($p.ExitCode), logs\build.log.err" }
 Copy-Item "$env:CARGO_TARGET_DIR\release\hostspd-service.exe" $Bin
 
