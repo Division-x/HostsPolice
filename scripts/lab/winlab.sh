@@ -95,6 +95,7 @@ New-Item -ItemType Directory -Force '$dir\\tools' | Out-Null" || { rm -rf "$tmp"
 # line starting with OWNER asks), as regression() does: this checkout's scripts, the commit as a
 # bundle, the lock released only if the restore check passed or nothing was changed. The run's
 # summary, logs and LAB-004 evidence (no SIDs: the raw sinks stay on the lab) go to <local-dir>.
+# Progress is line-buffered, so the OWNER lines show as they come.
 two_users() {
   local commit run dir tmp rc dest extra
   commit=$(git rev-parse --verify "${1:?usage: winlab.sh two-users <commit> [local-dir] [-NoRegression]}^{commit}")
@@ -114,7 +115,7 @@ New-Item -ItemType Directory -Force '$dir\\tools' | Out-Null" || { rm -rf "$tmp"
     "$here/../../testing/lab/regression.ps1" "$here/../../testing/lab/verdict.py" "winlab:${dir//\\//}/tools/"
   rm -rf "$tmp"
   set +e
-  labps "& '$dir\\tools\\two-users.ps1' -Source '$dir\\tools\\src.bundle' -Commit $commit -WorkDir '$dir\\work' -Operator '$(git config user.name)' $extra; exit \$LASTEXITCODE" | tr -d '\r'
+  labps "& '$dir\\tools\\two-users.ps1' -Source '$dir\\tools\\src.bundle' -Commit $commit -WorkDir '$dir\\work' -Operator '$(git config user.name)' $extra; exit \$LASTEXITCODE" | stdbuf -oL tr -d '\r'
   rc=${PIPESTATUS[0]}; set -e
   mkdir -p "$dest/logs"
   scp -q -o LogLevel=ERROR "winlab:${dir//\\//}/work/summary.txt" "$dest/" || echo "winlab: summary not copied" >&2

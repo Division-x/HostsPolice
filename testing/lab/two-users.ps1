@@ -35,7 +35,8 @@ $Svc = 'hostspd-detector'   # the agent's default service name; LAB-004 installs
 $HostsFile = "$env:SystemRoot\System32\drivers\etc\hosts"
 $Results = New-Object System.Collections.ArrayList
 $L = @{ $Accounts[0] = 'A'; $Accounts[1] = 'B' }   # labels used in every output line
-function Say([string]$t) { $l = "$((Get-Date).ToString('HH:mm:ss')) $t"; $l | Add-Content (Join-Path $WorkDir 'progress.log'); Write-Output $l }
+# Progress goes to the console, never to the pipeline: functions that call it return values.
+function Say([string]$t) { $l = "$((Get-Date).ToString('HH:mm:ss')) $t"; $l | Add-Content (Join-Path $WorkDir 'progress.log'); [Console]::Out.WriteLine($l); [Console]::Out.Flush() }
 function Add-Result([string]$Verdict, [string]$Check, [string]$Detail) {
     [void]$Results.Add([pscustomobject]@{ Verdict = $Verdict; Check = $Check; Detail = $Detail }); Say "$Verdict $Check"
 }
