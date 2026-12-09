@@ -74,7 +74,7 @@ Both conditions are met, and the phase is closed (GOV-08, owner 2026-12-08): LAB
 Goal: the per-session agent of ADR-0016 (tray, custom popup, queue, mutes, history, EN/ES) and a
 minimal settings window, fed by the detector service over the ADR-0016 pipe. Plan:
 [PLAN-02](items/PLAN-02.md). The hosts editor and writer (Phase 3), installer and updater
-(Phases 4–5) and telemetry stay out. LAB-002 (done: test accounts and MSVC toolchain) unblocks FX-17 and LAB-007. FX-17 (done) unblocked IPC-01; IPC-01 (done, ADR-0020) unblocked SVC-02; SVC-02 (done) unblocked AGT-01; AGT-01 (done, #47) unblocks AGT-02.
+(Phases 4–5) and telemetry stay out. LAB-002 (done: test accounts and MSVC toolchain) unblocks FX-17 and LAB-007. FX-17 (done) unblocked IPC-01; IPC-01 (done, ADR-0020) unblocked SVC-02; SVC-02 (done) unblocked AGT-01; AGT-01 (done, #47) unblocked AGT-02; AGT-02 (done, #49) unblocks LAB-007.
 
 | Order | ID | Title | Depends on | Status |
 |---|---|---|---|---|
@@ -88,8 +88,8 @@ minimal settings window, fed by the detector service over the ADR-0016 pipe. Pla
 | 8 | [IPC-01](items/IPC-01.md) | Agent–service protocol (ADR) | FX-17 | Done |
 | 9 | [SVC-02](items/SVC-02.md) | Service: per-session routing and hosts change notice | IPC-01, FX-17 | Done (0 leaks on the lab; LAB-004 PASS) |
 | 10 | [AGT-01](items/AGT-01.md) | Per-session agent: tray, popup, history, EN/ES | DEP-02, CORE-03, IPC-01, SVC-02, ART-01 | Done (#47; battery PASS, OD-14 met) |
-| 11 | [AGT-02](items/AGT-02.md) | Minimal settings window (owner 2026-12-08) | AGT-01, FX-19 | In progress (PR: battery PASS, OD-14 met) |
-| 12 | [LAB-007](items/LAB-007.md) | Phase 2 exit run: two users, one machine | AGT-01, AGT-02, SVC-02, LAB-002 | Blocked |
+| 11 | [AGT-02](items/AGT-02.md) | Minimal settings window (owner 2026-12-08) | AGT-01, FX-19 | Done (#49; battery PASS, OD-14 met) |
+| 12 | [LAB-007](items/LAB-007.md) | Phase 2 exit run: two users, one machine | AGT-01, AGT-02, SVC-02, LAB-002 | Ready |
 | 13 | [LAB-008](items/LAB-008.md) | Battery: ETW session listing that cannot pass by failing | — | Done |
 | 14 | [WIN-02](items/WIN-02.md) | Static C runtime on MSVC builds (no Visual C++ Redistributable) | — | Done |
 | 15 | [FX-20](items/FX-20.md) | Validate build 26300.10248 (ADR-0014); found by SVC-02 | — | Done (FX-02 capture identical) |
