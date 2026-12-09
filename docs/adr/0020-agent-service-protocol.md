@@ -1,6 +1,6 @@
 # ADR-0020: Agent–service protocol: framing, versioning and messages
 
-- **Status:** Proposed
+- **Status:** Accepted (owner, 2026-12-09)
 - **Date:** 2026-12-09
 - **Decision owner:** project owner
 - **Related requirements:** F-02, F-21, R-03, R-08, invariants 2 and 4 (`AGENTS.md`)
@@ -101,7 +101,7 @@ agent parses bytes from the service, so decoding is an attack surface on both si
 
 ## Validation requirements
 - The IPC-01 tests pass in CI (Linux and Windows Server).
-- Owner acceptance.
+- Owner acceptance: given 2026-12-09.
 
 ## Conditions for reconsideration
 - The agent and the service ship or update separately.

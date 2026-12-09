@@ -1,6 +1,6 @@
 # SVC-02: Service: per-session routing and hosts change notice
 
-- **Status:** Blocked (IPC-01)
+- **Status:** Ready
 - **Owner:** —
 - **Type:** Product (Phase 2)
 

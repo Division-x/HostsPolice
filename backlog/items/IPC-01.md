@@ -1,6 +1,6 @@
 # IPC-01: Agent–service protocol
 
-- **Status:** In review
+- **Status:** Done
 - **Owner:** Division-x
 - **Type:** Product (Phase 2)
 
@@ -26,7 +26,7 @@ A crate (or core module) with encode/decode and fuzz-style tests; an ADR for fra
 - [x] Every message has a version and a maximum size; oversize, truncated or unknown messages are rejected with a typed error (negative tests).
 - [x] No request carries a SID, session or user name; identity is never read from a message (test on the type definitions).
 - [x] Round-trip tests for every message; a decoder fuzz run in CI time limits.
-- [ ] ADR Accepted by the owner ([ADR-0020](../../docs/adr/0020-agent-service-protocol.md), Proposed: pending).
+- [x] ADR Accepted by the owner ([ADR-0020](../../docs/adr/0020-agent-service-protocol.md), 2026-12-09).
 
 ## Result
 `hostspd_core::ipc` (`crates/core/src/ipc.rs`) and [ADR-0020](../../docs/adr/0020-agent-service-protocol.md). Tests inline: round trip of every message, every truncation, other versions, unknown and wrong-direction kinds, oversize from the header, malformed bodies, the request field list, no identity on the wire, and a fixed-seed decoder fuzz of 300,000 inputs (about 0.3 s in a debug build). Platform-independent: no lab run (ADR-0017).
