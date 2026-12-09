@@ -113,6 +113,17 @@ function Get-AgentTrayIcons {
         Where-Object { "$((Get-ItemProperty $_.PSPath).ExecutablePath)" -like '*\hostspd-agent.exe' }).Count
 }
 
+# What the agent's settings (AGT-02, ADR-0022) write in the console user's hive: the Run value,
+# the AUMID key and the sender entry Windows adds for it. Values are not printed (paths).
+function Get-AgentKeys {
+    $user = (Get-CimInstance Win32_ComputerSystem).UserName
+    if (-not $user) { return 'no console user' }
+    $sid = (New-Object Security.Principal.NTAccount($user)).Translate([Security.Principal.SecurityIdentifier]).Value
+    $h = "Registry::HKEY_USERS\$sid\Software"
+    $run = [bool](Get-ItemProperty "$h\Microsoft\Windows\CurrentVersion\Run" -Name 'hostspd-agent' -ErrorAction SilentlyContinue)
+    "run=$run aumid=$(Test-Path "$h\Classes\AppUserModelId\hostspd.agent") sender=$(Test-Path "$h\Microsoft\Windows\CurrentVersion\Notifications\Settings\hostspd.agent")"
+}
+
 # Everything the battery could change. Compared before and after (restore check).
 function Get-LabState {
     [ordered]@{
@@ -124,6 +135,7 @@ function Get-LabState {
         tasks     = @(Get-ScheduledTask -TaskName 'hostspd*' -ErrorAction SilentlyContinue | ForEach-Object { $_.TaskName } | Sort-Object) -join ','
         pipe      = [string](Test-HostspdPipe)
         trayicons = Get-AgentTrayIcons
+        agentkeys = Get-AgentKeys
     }
 }
 
@@ -263,7 +275,7 @@ $SmokeChecks = @(
         }
     }
     @{
-        Name    = 'agent GUI (AGT-01): card, mute, degraded notice, menu quit, OD-14 resources'
+        Name    = 'agent GUI (AGT-01, AGT-02): card, mute, degraded notice, settings window, menu quit, OD-14 resources'
         Applies = { Test-Path "$Src\crates\agent\src\app.rs" }
         Run     = {
             # The service, a hosts fixture name, and the agent started by a task in the interactive
@@ -274,6 +286,9 @@ $SmokeChecks = @(
             $hosts = "$env:SystemRoot\System32\drivers\etc\hosts"; $orig = $null
             $dir = Join-Path $WorkDir 'agent'
             $tasks = 'hostspd-battery-agent', 'hostspd-battery-probe'
+            # AGT-02: the agent's own test settings file, unreadable at the first start.
+            $cfg = Join-Path $dir 'cfg\settings.ini'; $bad = "version = 99`r`nlanguage = es`r`n"
+            $runKey = $null; $runWas = $null
             if (-not $isAdmin) { return 'not executed', 'creating a service and tasks needs an elevated admin' }
             $user = (Get-CimInstance Win32_ComputerSystem).UserName
             if (-not $user) { return 'not executed', 'needs an interactive user logged on at the console' }
@@ -282,6 +297,12 @@ $SmokeChecks = @(
             if ($ss -contains 'hostspd-detector' -or "$ss" -match 'logman-failed') { return 'failed', "ETW sessions: [$($ss -join ',')]" }
             if (Test-HostspdPipe) { return 'failed', 'the pipe hostspd-detector already exists (not ours)' }
             $usid = (New-Object Security.Principal.NTAccount($user)).Translate([Security.Principal.SecurityIdentifier]).Value
+            $hku = "Registry::HKEY_USERS\$usid\Software"
+            $aumidKey = "$hku\Classes\AppUserModelId\hostspd.agent"
+            if (Test-Path $aumidKey) { return 'failed', 'the AUMID key hostspd.agent already exists (not ours)' }
+            $runKey = "$hku\Microsoft\Windows\CurrentVersion\Run"
+            # A Run value the user already has is put back afterwards.
+            $runWas = (Get-ItemProperty $runKey -Name 'hostspd-agent' -ErrorAction SilentlyContinue).'hostspd-agent'
             function Start-InSession([string]$Task, [string]$Exe, [string]$ArgLine) {
                 $a = New-ScheduledTaskAction -Execute $Exe -Argument $ArgLine
                 $p = New-ScheduledTaskPrincipal -UserId $user -LogonType Interactive -RunLevel Limited
@@ -290,9 +311,9 @@ $SmokeChecks = @(
                 Start-ScheduledTask -TaskName $Task
             }
             # Runs the probe in the session; returns its lines as a hashtable (first word -> rest).
-            function Invoke-Probe([string]$Mode, [string]$Arg) {
+            function Invoke-Probe([string]$Mode, [string]$Arg, [string]$Act = '') {
                 $out = Join-Path $dir "probe-$Mode.txt"; Remove-Item $out -ErrorAction SilentlyContinue
-                Start-InSession 'hostspd-battery-probe' 'powershell.exe' "-NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File `"$dir\agent-probe.ps1`" -Mode $Mode -Arg `"$Arg`" -Out `"$out`""
+                Start-InSession 'hostspd-battery-probe' 'powershell.exe' "-NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File `"$dir\agent-probe.ps1`" -Mode $Mode -Arg `"$Arg`" -Act `"$Act`" -Out `"$out`""
                 $t = Get-Date
                 while (-not (Test-Path $out) -and ((Get-Date) - $t).TotalSeconds -lt 40) { Start-Sleep -Milliseconds 300 }
                 Start-Sleep -Milliseconds 200
@@ -305,6 +326,8 @@ $SmokeChecks = @(
                 New-Item -ItemType Directory -Force $dir | Out-Null
                 Copy-Item (Join-Path $Bin 'hostspd-agent.exe'), "$Src\testing\lab\agent-probe.ps1" $dir
                 icacls $dir /grant "${user}:(OI)(CI)M" | Out-Null
+                New-Item -ItemType Directory -Force (Split-Path $cfg) | Out-Null
+                [IO.File]::WriteAllText($cfg, $bad)
                 $orig = [IO.File]::ReadAllBytes($hosts)
                 [IO.File]::WriteAllBytes($hosts, $orig + [Text.Encoding]::ASCII.GetBytes("`r`n$addr $name # hostspd battery`r`n"))
                 ipconfig /flushdns | Out-Null
@@ -312,12 +335,20 @@ $SmokeChecks = @(
                 sc.exe start $svc | Out-Null
                 $s = Wait-ServiceState $svc 'Running'
                 if ($s.State -ne 'Running') { return 'failed', "service state $($s.State), exit $($s.ExitCode)/$($s.ServiceSpecificExitCode)" }
-                $agentArgs = "--service $svc --lang en"
+                $agentArgs = "--service $svc --lang en --settings `"$cfg`""
                 Start-InSession 'hostspd-battery-agent' "$dir\hostspd-agent.exe" $agentArgs
                 Start-Sleep -Seconds 3
                 $agent = Get-Process hostspd-agent -ErrorAction SilentlyContinue | Select-Object -First 1
                 if (-not $agent) { return 'failed', 'the agent did not start' }
                 $problems = @(); $passed = @()
+
+                # AGT-02: an unreadable settings file gives defaults and a notice; the file is kept.
+                $t = Get-Date
+                do { Start-Sleep -Seconds 1; $r = Invoke-Probe 'windows' '' } while ($r['titles'] -notlike '*Your settings could not be read*' -and ((Get-Date) - $t).TotalSeconds -lt 10)
+                if ($r['titles'] -notlike '*Your settings could not be read*') { $problems += "no unreadable-settings notice (titles [$($r['titles'])])" }
+                else { $null = Invoke-Probe 'invoke' 'OK' }
+                if ([IO.File]::ReadAllText($cfg) -ne $bad) { $problems += 'the unreadable settings file was changed at start' }
+                else { $passed += 'unreadable settings: notice, defaults, file kept' }
                 if ($agent.SessionId -ne (Get-Process -Id (Get-CimInstance Win32_Process -Filter "Name='explorer.exe'" | Select-Object -First 1).ProcessId).SessionId) { $problems += 'agent not in the console session' }
 
                 # A confirmed card: named controls, own process name (F-03), foreground kept.
@@ -366,12 +397,66 @@ $SmokeChecks = @(
                 if ($r['card'] -notlike "*$name*") { $problems += 'mute survived a service restart' }
                 else { $null = Invoke-Probe 'invoke' 'Dismiss'; $passed += 'mutes reset by a service restart' }
 
+                # AGT-02: Settings... from the menu opens the window: named controls, the banner,
+                # the Do Not Disturb note, keyboard; switch to native toasts, sound, start at sign-in.
+                $exe = "$dir\hostspd-agent.exe"
+                $acts = 'Play a sound with each alert|Windows notification|Start hostspd when I sign in'
+                $r = Invoke-Probe 'settings' $exe $acts
+                if ($r['window'] -notlike '*Settings') { $problems += "settings window did not open from the menu (titles [$($r['titles'])])" }
+                else {
+                    if ($r['unnamed'] -ne '0') { $problems += "settings: $($r['unnamed']) controls without a name" }
+                    if ($r['banner'] -ne 'True') { $problems += 'settings: no unreadable-settings banner' }
+                    if ($r['dnd'] -ne 'True') { $problems += 'settings: no Do Not Disturb note (T-03)' }
+                    if ($r['before'] -ne 'hostspd popup=True;Windows notification=False;Play a sound with each alert=Off;Start hostspd when I sign in=Off') { $problems += "settings: defaults not shown [$($r['before'])]" }
+                    if ($r['after'] -ne 'hostspd popup=False;Windows notification=True;Play a sound with each alert=On;Start hostspd when I sign in=On') { $problems += "settings: changes not applied [$($r['after'])]" }
+                    if ($r['tabs'] -notlike 'Show hostspd in > hostspd popup > Windows notification > Play a sound with each alert > Start hostspd when I sign in > Close*') { $problems += "settings: Tab order [$($r['tabs'])]" }
+                    $passed += 'settings window from the menu: named controls, banner, DND note, Tab order, changes applied'
+                }
+                $kept = Join-Path (Split-Path $cfg) 'settings.unreadable.ini'
+                $want = "# hostspd settings: preferences only`nversion = 1`nlanguage = auto`nalerts = native`nsound = on`n"
+                if (-not (Test-Path $cfg) -or [IO.File]::ReadAllText($cfg) -ne $want) { $problems += 'settings file content is not the expected preferences (or --lang was saved)' }
+                elseif (-not (Test-Path $kept) -or [IO.File]::ReadAllText($kept) -ne $bad) { $problems += 'the unreadable file was not kept aside' }
+                else { $passed += 'saved preferences only; unreadable file kept aside' }
+                if ((Get-ItemProperty $runKey -Name 'hostspd-agent' -ErrorAction SilentlyContinue).'hostspd-agent' -ne "`"$exe`"") { $problems += 'start at sign-in: Run value not written' }
+                if ((Get-ItemProperty $aumidKey -ErrorAction SilentlyContinue).DisplayName -ne 'hostspd') { $problems += 'native mode: AUMID key not written' }
+
+                # OD-14 with the settings window open.
+                $agent.Refresh(); $c0 = $agent.TotalProcessorTime.TotalSeconds; $t0 = Get-Date
+                Start-Sleep -Seconds 30
+                $agent.Refresh(); $cpu = 100 * ($agent.TotalProcessorTime.TotalSeconds - $c0) / (((Get-Date) - $t0).TotalSeconds * $cores)
+                $mb = [math]::Round($agent.PeakWorkingSet64 / 1MB, 1)
+                if ($mb -gt 128) { $problems += "settings open: peak working set $mb MB > 128" }
+                if ($cpu -gt 3) { $problems += ('settings open: CPU {0:N2} % > 3' -f $cpu) }
+                $passed += ('settings open: peak working set {0} MB, CPU {1:N2} %' -f $mb, $cpu)
+
+                # Native mode: a detection is a Windows toast, classification first, no card.
+                $r = Invoke-Probe 'toasts' $name
+                if ([int]$r['matching'] -lt 1 -or $r['first'] -notlike 'Confirmed*') { $problems += "native: no Confirmed toast (toasts $($r['toasts']), matching $($r['matching']), first [$($r['first'])])" }
+                elseif ($r['titles'] -like "*$name*") { $problems += 'native: a card was shown as well' }
+                else { $passed += 'native toast, Confirmed first, no card' }
+
                 # A second start opens the menu of the running one; Quit ends it.
                 $r = Invoke-Probe 'quit' "$dir\hostspd-agent.exe"
                 $t = Get-Date
                 while ((Get-Process hostspd-agent -ErrorAction SilentlyContinue) -and ((Get-Date) - $t).TotalSeconds -lt 5) { Start-Sleep -Milliseconds 200 }
                 if (Get-Process hostspd-agent -ErrorAction SilentlyContinue) { $problems += "Quit from the menu did not end the agent (invoked $($r['invoked']), titles [$($r['titles'])])" }
                 else { $passed += 'second start opened the menu, Quit ended the agent' }
+
+                # AGT-02: the settings persist across a restart; the toasts went with the agent.
+                $r = Invoke-Probe 'toasts' ''
+                if ($r['toasts'] -ne '0') { $problems += "native toasts left after Quit: $($r['toasts'])" }
+                Start-InSession 'hostspd-battery-agent' $exe $agentArgs
+                Start-Sleep -Seconds 3
+                $r = Invoke-Probe 'settings' $exe $acts.Replace('Windows notification', 'hostspd popup')
+                if ($r['before'] -ne 'hostspd popup=False;Windows notification=True;Play a sound with each alert=On;Start hostspd when I sign in=On' -or $r['banner'] -ne 'False') { $problems += "settings not kept across a restart [$($r['before'])], banner $($r['banner'])" }
+                else { $passed += 'settings kept across a restart' }
+                if ($r['after'] -ne 'hostspd popup=True;Windows notification=False;Play a sound with each alert=Off;Start hostspd when I sign in=Off') { $problems += "settings: switching back failed [$($r['after'])]" }
+                if (Get-ItemProperty $runKey -Name 'hostspd-agent' -ErrorAction SilentlyContinue) { $problems += 'start at sign-in off: Run value still there' }
+                if (Test-Path $aumidKey) { $problems += 'popup mode: AUMID key still there' }
+                $r = Invoke-Probe 'quit' $exe
+                $t = Get-Date
+                while ((Get-Process hostspd-agent -ErrorAction SilentlyContinue) -and ((Get-Date) - $t).TotalSeconds -lt 5) { Start-Sleep -Milliseconds 200 }
+                if (Get-Process hostspd-agent -ErrorAction SilentlyContinue) { $problems += 'the restarted agent did not quit' }
 
                 if ($problems.Count -gt 0) { return 'failed', ($problems -join '; ') }
                 return 'passed', ($passed -join '; ')
@@ -383,6 +468,13 @@ $SmokeChecks = @(
                 Get-Process hostspd-agent -ErrorAction SilentlyContinue | Where-Object { $_.Path -like "$dir*" } | Stop-Process -Force
                 Remove-BatteryService $svc $ssid
                 if ($orig) { [IO.File]::WriteAllBytes($hosts, $orig); ipconfig /flushdns | Out-Null }
+                # AGT-02: the Run value as it was, no AUMID key, no sender entry Windows added for it.
+                if ($runKey) {
+                    if ($runWas) { Set-ItemProperty $runKey -Name 'hostspd-agent' -Value $runWas }
+                    else { Remove-ItemProperty $runKey -Name 'hostspd-agent' -ErrorAction SilentlyContinue }
+                    Remove-Item $aumidKey -Recurse -ErrorAction SilentlyContinue
+                    Remove-Item "$hku\Microsoft\Windows\CurrentVersion\Notifications\Settings\hostspd.agent" -Recurse -ErrorAction SilentlyContinue
+                }
                 # The shell remembers every tray icon by executable path: forget this one.
                 Get-ChildItem "Registry::HKEY_USERS\$usid\Control Panel\NotifyIconSettings" -ErrorAction SilentlyContinue |
                     Where-Object { "$((Get-ItemProperty $_.PSPath).ExecutablePath)" -like "$dir*" } | Remove-Item -Recurse -Force
