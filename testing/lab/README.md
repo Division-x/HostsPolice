@@ -159,3 +159,74 @@ in that session), AC power, `hosts` at the lab baseline, the build tools of the 
 Python (`-Python`, default the lab's). It takes about 25 minutes.
 
 Summaries of runs: [experiments/LAB-004](../../experiments/LAB-004/README.md).
+
+## Phase 2 exit run: two users (LAB-007)
+
+`two-users.ps1` shows end to end that each signed-in user's agent sees only that user's
+detections and behaves as F-11..F-21 say, and that the detector still meets OD-08 with the
+agents connected. It is a per-build or per-release run like LAB-004, not a per-change check.
+
+It needs a person at the console: two standard test accounts (LAB-002,
+[windows-lab §9](../../docs/lab/windows-lab.md#9-test-accounts-lab-002)) sign in by **Fast User
+Switching**, which no documented API can do for them on Windows 11 Home (no RDP). When a line
+starting with `OWNER` appears, the person at the console does what it says; the script waits up
+to 30 minutes for each step and observes it (sessions, agent processes, console session).
+
+1. Builds `hostspd-service` (`--features lab-sink`) and `hostspd-agent` from the commit, installs
+   the service as `hostspd-detector` with ADR-0016's identity, adds nine fixture names to
+   `hosts`, and writes the agent's own `Run` value (ADR-0022) in each test profile, with a test
+   settings file under `C:\ProgramData\hostspd-lab007` (never the user's `%APPDATA%`).
+2. **OWNER 1**: switch to account A, then to account B, then back. Each agent must start from its
+   `Run` value at that real sign-in (F-10).
+3. `agent-probe.ps1` runs in each account's session through a scheduled task. The two accounts,
+   the owner (no agent) and SYSTEM resolve their names **at the same time**; a name all four
+   resolve is included. Each history must equal, name by name, what the service's sink
+   attributed to that account's `(SID, session)` since its agent started, with no name of anyone
+   else (invariant 4).
+4. Per account: one card at a time with the aggregated count, kept until *Dismiss* (F-12..F-14);
+   *Mute for this session* and the timed *Mute* keep the name quiet (F-15); *Mute all* on and off
+   (F-16); the history keeps recording while muted.
+5. F-21: the service is restarted (degraded notice, cleared, mutes and *Mute all* reset); account
+   B is signed out by the script (its agent and session end); **OWNER 2**: switch to A (unlock),
+   to B (sign in again), then back. A's mutes must be reset by the lock alone (same agent and
+   service processes), B's new agent must start with none.
+6. OD-14: each agent's peak working set and CPU over 30 s idle.
+7. The fixture and service are removed and **LAB-004** (`regression.ps1`, above) runs with both
+   agents connected: it must PASS, its service must register both agents, both agents must stay
+   up, and their histories must not change (LAB-004's identities are others). Each agent's
+   working set and CPU are sampled every 10 s through it (`logs\od14-lab004.csv`).
+8. Restore: both agents quit from their menu, both accounts are signed out, their `Run` value,
+   tray-icon entries, AUMID key and notification sender entry are removed, and each test
+   profile's state (unloaded, `Run` value names, those keys, `%APPDATA%\hostspd`, files named
+   `*hostspd*`) and the machine's (`hosts`, services, tasks, processes, ETW sessions, pipe,
+   Dnscache) must equal the state before.
+
+| Check | Fails when |
+|---|---|
+| start at sign-in (F-10) | an agent does not start from its `Run` value at the sign-in |
+| two sessions at once, 0 leaks | a lookup fails, the service did not register both agents, or a history differs from its own attributions or holds a name of another identity |
+| popup and aggregation | not exactly one card on screen, a count differs from the lookups, or a card closes before *Dismiss* |
+| mutes and global mute | a muted name, or any name under *Mute all*, shows a card; *Mute all* does not switch; the history stops matching |
+| F-21 reset: service restart | no *Not monitoring* notice, it does not clear, or a mute survives |
+| F-21 reset: lock | A's mute or *Mute all* survives the switch away, or its agent or the service restarted |
+| F-21 reset: logoff and logon | B's agent or session survives the logoff, or a mute shows after signing in again |
+| LAB-004 with the agents connected | LAB-004 is not PASS, its service registered fewer than 2 agents, an agent ended, or a history changed |
+| agent resources (OD-14) | a peak working set above 128 MB or CPU above 3 % (idle, or mean through LAB-004) |
+| histories at the end | as the concurrent check, after everything above |
+| restore | the machine or a test profile differs from before |
+
+**On the owner's lab** (from Linux): `scripts/lab/winlab.sh two-users <commit> [local-dir]`. It takes
+the lock (4 h), sends the commit as a bundle, runs **this checkout's** `two-users.ps1`,
+`agent-probe.ps1`, `regression.ps1` and `verdict.py`, copies `summary.txt`, `logs\` and the LAB-004
+evidence to `<local-dir>` (default `experiments/LAB-007/raw/<run>`) and releases the lock only if
+the restore passed or a precondition failed. The raw sinks hold SIDs and stay on the lab.
+`-NoRegression` after the local dir skips LAB-004 for a trial; the run then fails by design.
+
+**Prerequisites:** those of LAB-004, the two test accounts signed out, and their first
+interactive sign-in already done (Windows' first-run setup is not part of the run). About 1 h, of
+which the person at the console needs about 10 minutes.
+
+**On a code owner's own machine:** the same command line as `regression.ps1`, with `-Accounts` naming
+two standard local accounts with profiles, and `-Python`.
+
+Summaries of runs: [experiments/LAB-007](../../experiments/LAB-007/README.md).
