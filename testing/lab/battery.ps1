@@ -205,7 +205,7 @@ $SmokeChecks = @(
                     $squat.Dispose(); return 'failed', 'an elevated admin could create a second pipe instance'
                 } catch [UnauthorizedAccessException] { } catch { return 'failed', "second instance: unexpected error $($_.Exception.GetType().Name)" }
                 # The client connects, then resolves the fixture 3 times as the same user and session.
-                $action = New-ScheduledTaskAction -Execute 'cmd.exe' -Argument "/c `"`"$dir\pipe_client.exe`" 40 --resolve $name 3 > `"$out`" 2>&1`""
+                $action = New-ScheduledTaskAction -Execute "$dir\pipe_client.exe" -Argument "40 --resolve $name 3 --out `"$out`""
                 $principal = New-ScheduledTaskPrincipal -UserId $user -LogonType Interactive -RunLevel Limited
                 Register-ScheduledTask -TaskName $task -Action $action -Principal $principal -Force | Out-Null
                 Start-ScheduledTask -TaskName $task

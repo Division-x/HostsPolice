@@ -6,10 +6,11 @@ param([Parameter(Mandatory)][string]$W)
 $S1 = (Get-Process explorer | Select-Object -First 1).SessionId
 $owner = (Get-CimInstance Win32_ComputerSystem).UserName
 $fx17 = "$W\bin\fx17.exe"
-# Each client connects, then resolves its own fixture name 20 times (pipe_client --resolve).
-# No quotes inside: PowerShell 5.1 splits a native argument at embedded quotes (run 2). The
-# work folder path has no spaces.
-function ClientCmd($label, $name) { "cmd.exe /c $W\bin\pipe_client.exe 45 --resolve $name 20 > $W\out\$label.txt 2>&1" }
+# Each client connects, then resolves its own fixture name 20 times (pipe_client --resolve) and
+# writes what it receives to its file. Started directly, without a shell: a test account's cmd.exe
+# lost its output in session 0 and did not start in session 1 (run 3). No quotes inside: PowerShell
+# 5.1 splits a native argument at embedded quotes (run 2); the work folder has no spaces.
+function ClientCmd($label, $name) { "$W\bin\pipe_client.exe 45 --resolve $name 20 --out $W\out\$label.txt" }
 $ids = @(
     @{ Label = 'A-S0'; Cred = 'a'; Session = 0; Name = 'a0.svc02.hostspd.test' }
     @{ Label = 'A-S1'; Cred = 'a'; Session = $S1; Name = 'a1.svc02.hostspd.test' }
@@ -23,7 +24,7 @@ foreach ($i in $ids) {
     if ("$r" -match 'pid=(\d+)') { $pids[$i.Label] = [int]$Matches[1] }
 }
 # The owner in its own session, with its limited token (a task, as winlogon's logon gives it).
-$a = New-ScheduledTaskAction -Execute cmd.exe -Argument ((ClientCmd 'OWNER-S1' 'own.svc02.hostspd.test') -replace '^cmd\.exe ', '')
+$a = New-ScheduledTaskAction -Execute "$W\bin\pipe_client.exe" -Argument ((ClientCmd 'OWNER-S1' 'own.svc02.hostspd.test') -replace '^\S+ ', '')
 Register-ScheduledTask hostspd-svc02-owner -Action $a -Principal (New-ScheduledTaskPrincipal -UserId $owner -LogonType Interactive -RunLevel Limited) -Force | Out-Null
 Start-ScheduledTask hostspd-svc02-owner
 Start-Sleep 2
@@ -36,7 +37,7 @@ foreach ($k in $pids.Keys) {
     "$k|$sid|$($p.SessionId)" | Set-Content "$W\private\$k.who"
 }
 # SYSTEM is not an interactive user: the DACL must refuse it (negative case).
-& "$W\bin\pipe_client.exe" 5 *> "$W\out\SYS.txt"
+Start-Process -Wait -FilePath "$W\bin\pipe_client.exe" -ArgumentList "5 --out $W\out\SYS.txt"
 $labels = @($ids | ForEach-Object { $_.Label }) + 'OWNER-S1'
 $t = Get-Date
 function Missing { @($labels | Where-Object { -not (Select-String -Quiet -Path "$W\out\$_.txt" -Pattern '^end ' -ErrorAction SilentlyContinue) }) }

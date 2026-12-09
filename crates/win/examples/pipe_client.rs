@@ -9,9 +9,11 @@
 //! end <timeout|closed|error ...>
 //! ```
 //!
-//! `pipe_client <seconds> [--resolve <name> <count>]`. Exits 0 if it ran for `<seconds>` without
-//! a protocol error, 2 if it could not connect, 3 on a protocol error or a closed pipe. It prints
-//! the names it receives: its output belongs to the lab, never to a public summary.
+//! `pipe_client <seconds> [--resolve <name> <count>] [--out <file>]`. Exits 0 if it ran for
+//! `<seconds>` without a protocol error, 2 if it could not connect, 3 on a protocol error or a
+//! closed pipe. It prints the names it receives: its output belongs to the lab, never to a public
+//! summary. `--out` writes the lines to a file instead of stdout, for processes started without a
+//! console or a shell (the two-session run starts it directly, as FX-17's `spawn` does).
 //!
 //! `--resolve` is the lab stimulus (SVC-02's two-session run): 3 s after the Hello it resolves
 //! `<name>` `<count>` times, every 500 ms, as this process's user and session. It exists because
@@ -35,6 +37,7 @@ mod client {
     use hostspd_core::ipc::{ClientMsg, Error, ServerMsg};
     use hostspd_core::{Class, Signal};
     use hostspd_win::pipe;
+    use std::io::Write;
     use std::process::ExitCode;
     use std::time::{Duration, Instant};
 
@@ -68,29 +71,43 @@ mod client {
     pub fn run() -> ExitCode {
         let args: Vec<String> = std::env::args().collect();
         let secs: u64 = args.get(1).and_then(|s| s.parse().ok()).unwrap_or(10);
-        let stimulus = match args.get(2..) {
-            Some([flag, name, count]) if flag == "--resolve" => {
-                Some((name.clone(), count.parse::<u32>().unwrap_or(0)))
+        let opt = |flag: &str| args.iter().position(|a| a == flag).map(|i| i + 1);
+        let stimulus = opt("--resolve").and_then(|i| {
+            let name = args.get(i)?.clone();
+            Some((name, args.get(i + 1)?.parse::<u32>().ok()?))
+        });
+        let file = opt("--out")
+            .and_then(|i| args.get(i))
+            .map(std::fs::File::create);
+        let mut out: Box<dyn Write> = match file {
+            Some(Ok(f)) => Box::new(std::io::LineWriter::new(f)),
+            Some(Err(e)) => {
+                eprintln!("--out: {e}");
+                return ExitCode::from(2);
             }
-            _ => None,
+            None => Box::new(std::io::stdout()),
         };
+        // Output errors are ignored: a lab client has nowhere else to report them.
+        macro_rules! say {
+            ($($t:tt)*) => {{ let _ = writeln!(out, $($t)*); }};
+        }
         let conn = match pipe::connect(pipe::NAME) {
             Ok(c) => c,
             Err(e) => {
-                println!("end error connect {e}");
+                say!("end error connect {e}");
                 return ExitCode::from(2);
             }
         };
         match conn.owner() {
-            Ok(o) => println!(
+            Ok(o) => say!(
                 "owner {}",
                 pipe::sid_string(&o).unwrap_or_else(|| "?".into())
             ),
-            Err(e) => println!("owner ? {e}"),
+            Err(e) => say!("owner ? {e}"),
         }
         let mut hello = Vec::new();
         if ClientMsg::Hello.encode(&mut hello).is_err() || conn.write_all(&hello).is_err() {
-            println!("end error hello");
+            say!("end error hello");
             return ExitCode::from(3);
         }
         if let Some((name, count)) = stimulus {
@@ -114,32 +131,32 @@ mod client {
                 }
                 Ok(_) => {}
                 Err(_) => {
-                    println!("end closed");
+                    say!("end closed");
                     return ExitCode::from(3);
                 }
             }
             match conn.read(&mut chunk) {
                 Ok(n) if n > 0 => buf.extend_from_slice(chunk.get(..n).unwrap_or_default()),
                 Ok(_) | Err(_) => {
-                    println!("end closed");
+                    say!("end closed");
                     return ExitCode::from(3);
                 }
             }
             loop {
                 match ServerMsg::decode(&buf) {
                     Ok((m, used)) => {
-                        println!("{}", line(&m));
+                        say!("{}", line(&m));
                         buf.drain(..used);
                     }
                     Err(Error::Truncated) => break,
                     Err(e) => {
-                        println!("end error protocol {e:?}");
+                        say!("end error protocol {e:?}");
                         return ExitCode::from(3);
                     }
                 }
             }
         }
-        println!("end timeout");
+        say!("end timeout");
         ExitCode::SUCCESS
     }
 }

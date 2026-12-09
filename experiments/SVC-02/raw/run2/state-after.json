@@ -1,0 +1,22 @@
+{
+    "service_stop":  "Stopped exit 0/0",
+    "hosts":  "2D6BDFB341BE3A6234B24742377F93AA7C7CFB0D9FD64EFA9282C87852E57085",
+    "services":  [
+
+                 ],
+    "tasks":  [
+
+              ],
+    "pipes":  [
+
+              ],
+    "sessions":  [
+
+                 ],
+    "test_accounts":  [
+                          "hostspd-user-a enabled=True",
+                          "hostspd-user-b enabled=True"
+                      ],
+    "dnscache":  "Running",
+    "work_folder_gone":  true
+}
