@@ -1,0 +1,36 @@
+[package]
+name = "hostspd-agent"
+description = "Per-session agent (AGT-01, ADR-0016, ADR-0019): tray icon and menu, popup, history and mutes, English and Spanish."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+license.workspace = true
+
+# The workspace forbids `unsafe_code`; Slint's generated code carries `#[allow(unsafe_code)]`,
+# which `forbid` rejects (E0453). So: `deny` here, allowed only on `mod markup` in src/app.rs;
+# our own code has none (ADR-0021).
+[lints.rust]
+unsafe_code = "deny"
+missing_debug_implementations = "warn"
+
+[lints.clippy]
+unwrap_used = "deny"
+expect_used = "deny"
+panic = "deny"
+todo = "deny"
+unimplemented = "deny"
+dbg_macro = "deny"
+wildcard_enum_match_arm = "deny"
+
+[target.'cfg(windows)'.dependencies]
+hostspd-core = { path = "../core" }
+hostspd-win = { path = "../win", features = ["ui"] }
+# ADR-0019: Slint 1.19.1, software renderer only, winit backend, AccessKit; used under GPL-3.0-only.
+slint = { version = "=1.19.1", default-features = false, features = ["std", "compat-1-2", "backend-winit", "renderer-software", "accessibility", "raw-window-handle-06"] }
+# The native handle of Slint's windows, for the window style (owner approval 2026-12-09). The same
+# version Slint's `raw-window-handle-06` feature already brings: no new crate in the tree.
+raw-window-handle = "=0.6.2"
+
+[build-dependencies]
+slint-build = "=1.19.1"

@@ -22,6 +22,21 @@ unimplemented = "deny"
 dbg_macro = "deny"
 wildcard_enum_match_arm = "deny"
 
+[features]
+# ADR-0019: the agent's Windows helpers (tray, window style, quiet state, process names). Off for
+# the service.
+ui = [
+    "windows-sys/Win32_Globalization",
+    "windows-sys/Win32_Graphics_Dwm",
+    "windows-sys/Win32_Graphics_Gdi",
+    "windows-sys/Win32_System_LibraryLoader",
+    "windows-sys/Win32_System_RemoteDesktop",
+    "windows-sys/Win32_System_SystemInformation",
+    "windows-sys/Win32_UI_HiDpi",
+    "windows-sys/Win32_UI_Shell",
+    "windows-sys/Win32_UI_WindowsAndMessaging",
+]
+
 [dependencies]
 hostspd-core = { path = "../core" }
 
@@ -31,7 +46,12 @@ hostspd-core = { path = "../core" }
 # number (ADR-0014) and the service's SCM dispatcher (SVC-01). SVC-02's pipe (ADR-0016 rule 3,
 # FX-17): Pipes, Storage_FileSystem (ReadFile/WriteFile/CreateFileW, pipe flags), IO
 # (CancelIoEx), Security and Security_Authorization (token identity, SDDL, pipe owner),
-# Threading (process and thread tokens). Declarations only: no new crate.
+# Threading (process and thread tokens). AGT-01's `ui` feature adds, for the agent only:
+# Globalization (UI language), Graphics_Dwm (rounded corners, dark title bar), Graphics_Gdi and
+# UI_HiDpi (primary monitor DPI), LibraryLoader (module handle for the tray window class),
+# RemoteDesktop (lock notice for F-21, session of a PID for F-03), SystemInformation (local time
+# for history), UI_Shell (tray icon, SHQueryUserNotificationState for F-17) and
+# UI_WindowsAndMessaging (tray window, styles, work area). Declarations only: no new crate.
 windows-sys = { version = "=0.59.0", features = [
     "Win32_Foundation",
     "Win32_Security",

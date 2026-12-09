@@ -1,7 +1,7 @@
 # AGT-01: Per-session agent: tray, popup, history, EN/ES
 
-- **Status:** Ready
-- **Owner:** —
+- **Status:** In progress
+- **Owner:** Division-x
 - **Type:** Product (Phase 2)
 
 ## Objective
@@ -23,12 +23,16 @@ DEP-02, CORE-03, IPC-01, SVC-02, ART-01
 An agent binary crate.
 
 ## Acceptance criteria
-- [ ] Tray icon with states (ART-01), menu with global mute (F-16), history (F-20), settings, exit.
-- [ ] Custom popup: one at a time, aggregated, stays until dismissed, per-hostname mute menu (F-11..F-15); `Confirmed` and `Inferred` look different (F-04).
-- [ ] Every visible string exists in English and Spanish (test); language follows the Windows display language unless set.
-- [ ] Service unavailable or events lost is shown as a degraded state, never as silence.
-- [ ] Keyboard and screen-reader access for popup and menu.
-- [ ] Lab battery GUI check added (ADR-0017 rule 11); resource use within OD-14 (128 MB, 3 % idle CPU).
+- [x] Tray icon with states (ART-01), menu with global mute (F-16), history (F-20), settings, exit.
+- [x] Custom popup: one at a time, aggregated, stays until dismissed, per-hostname mute menu (F-11..F-15); `Confirmed` and `Inferred` look different (F-04).
+- [x] Every visible string exists in English and Spanish (test); language follows the Windows display language unless set.
+- [x] Service unavailable or events lost is shown as a degraded state, never as silence.
+- [x] Keyboard and screen-reader access for popup and menu.
+- [x] Lab battery GUI check added (ADR-0017 rule 11); resource use within OD-14 (128 MB, 3 % idle CPU).
+
+## Results
+Agent crate `crates/agent`, lab evidence in [experiments/AGT-01](../../experiments/AGT-01/README.md).
+The settings item of the menu is shown disabled until AGT-02 (owner, 2026-12-09).
 
 ## Definition of Done
 See `AGENTS.md` → Definition of Done.

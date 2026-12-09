@@ -1,0 +1,19 @@
+hostspd lab battery (ADR-0017 rule 10)
+battery   sha256 02913471194fa40600a24bc7b39f9a65b34dc54cde559756a0744ebefa98af06
+commit    4de4d8c951f525a8a8926bb1218ee011c4d2758d
+windows   Microsoft Windows 11 Home 26H2 26300.10248 64 bits
+operator  Division-x
+date      2026-12-09T15:50:55+01:00
+
+passed       preconditions -- desktop build 26300, elevated admin, 0 secret-like env vars removed
+passed       checkout -- 4de4d8c951f525a8a8926bb1218ee011c4d2758d
+passed       build (cargo build --workspace --release --locked) -- rustc 1.99.1 (58cf8f9c3 2026-10-13) / 1.99.1-x86_64-pc-windows-msvc
+passed       tests (cargo test --workspace) -- exit 0, 131 passed, 0 failed, 11 ignored
+passed       needs:windows-lab tests (-- --ignored) -- 11 passed
+passed       poc loss probe (DEP-01): session starts, reports, stops -- 3 modes; QUERY ok; session gone after each
+passed       detector service (SVC-01): SCM start as LocalService, ETW session, SCM stop -- Running as LocalService with its session (listed after 0,2 s); Stopped with exit 0 and no session left
+passed       agent pipe (SVC-02): owner, no foreign instance, own detection, hosts notice -- owner = service SID; second instance refused; own detection received; hosts-changed received; 0 other resolutions; stopped with exit 0, pipe gone
+passed       agent GUI (AGT-01): card, mute, degraded notice, menu quit, OD-14 resources -- Confirmed card with named controls and process name, foreground kept; session mute holds; peak working set 43,3 MB, idle CPU 0,00 % of 8 cores; degraded notice 12 s after the stop, cleared 4 s after the start; mutes reset by a service restart; second start opened the menu, Quit ended the agent
+passed       restore (state after == state before) -- unchanged: hosts, sessions, processes, services, dnscache, tasks, pipe, trayicons
+
+RESULT: PASS (10 passed)

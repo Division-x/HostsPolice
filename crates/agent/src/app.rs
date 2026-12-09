@@ -1,0 +1,750 @@
+//! The agent's windows and their wiring (Windows only). State lives in one [`App`] on the UI
+//! thread; every window callback and tray event is deferred to the event loop and handled
+//! there, so no handler runs while another holds the state.
+/// The code Slint generates from `ui/app.slint`. It does not follow our lints (it unwraps, has
+/// `todo!` and `unsafe` in its item tree), so they are relaxed for this module only.
+#[allow(
+    unsafe_code,
+    missing_debug_implementations,
+    clippy::unwrap_used,
+    clippy::expect_used,
+    clippy::panic,
+    clippy::todo,
+    clippy::unimplemented,
+    clippy::wildcard_enum_match_arm
+)]
+mod markup {
+    slint::include_modules!();
+}
+pub use markup::*;
+
+use crate::link::{self, Ev, Link};
+use crate::state::{self, Notice, Status, Summary};
+use crate::text::{self, Text};
+use hostspd_core::Class;
+use hostspd_core::view::{MuteFor, Origin, Reset, View};
+use hostspd_win::{pipe, ui};
+use raw_window_handle::{HasWindowHandle, RawWindowHandle};
+use slint::{CloseRequestResponse, ComponentHandle, ModelRc, PhysicalPosition, Timer, VecModel};
+use std::cell::RefCell;
+use std::net::IpAddr;
+use std::process::ExitCode;
+use std::rc::Rc;
+use std::time::{Duration, Instant};
+
+/// Options from the command line. The settings window (AGT-02) replaces `--lang`.
+#[derive(Debug)]
+pub struct Options {
+    /// Service whose SID must own the pipe (FX-17).
+    pub service: String,
+    /// `Some(true)` Spanish, `Some(false)` English, `None` the Windows display language.
+    pub spanish: Option<bool>,
+    /// `Some(true)` light, `Some(false)` dark, `None` the Windows app theme (`--theme`).
+    pub light: Option<bool>,
+    /// What a second start asks the running agent to show (`--show menu`; history otherwise).
+    pub show: ui::Surface,
+}
+
+impl Options {
+    pub fn parse(args: &[String]) -> Self {
+        let value = |flag: &str| {
+            args.iter()
+                .position(|a| a == flag)
+                .and_then(|i| args.get(i + 1))
+        };
+        Self {
+            service: value("--service").map_or_else(|| SERVICE.into(), Clone::clone),
+            spanish: value("--lang").and_then(|l| match l.as_str() {
+                "es" => Some(true),
+                "en" => Some(false),
+                _ => None,
+            }),
+            light: value("--theme").and_then(|l| match l.as_str() {
+                "light" => Some(true),
+                "dark" => Some(false),
+                _ => None,
+            }),
+            show: match value("--show").map(String::as_str) {
+                Some("menu") => ui::Surface::Menu,
+                _ => ui::Surface::History,
+            },
+        }
+    }
+}
+
+/// The detector service's name. The installer (Phase 4) creates it; lab procedures use the same.
+const SERVICE: &str = "hostspd-detector";
+const QUIET_POLL: Duration = Duration::from_secs(3);
+const MENU_POLL: Duration = Duration::from_millis(150);
+const DURATIONS: [MuteFor; 4] = [
+    MuteFor::Min5,
+    MuteFor::Min15,
+    MuteFor::Min30,
+    MuteFor::Min60,
+];
+
+/// What the popup shows now.
+#[derive(Debug, Clone, PartialEq, Eq)]
+enum Shown {
+    Alert(String),
+    Notice(Notice),
+}
+
+struct App {
+    t: &'static Text,
+    light: Option<bool>,
+    view: View,
+    status: Status,
+    start: Instant,
+    detections: u64,
+    overflow_seen: u64,
+    link: Link,
+    tray: ui::Tray,
+    tray_now: Option<(state::Icon, String, bool)>,
+    alert: Option<(AlertPopup, u32)>,
+    notice: Option<(NoticePopup, u32)>,
+    shown: Option<Shown>,
+    menu: Option<(TrayMenu, u32)>,
+    menu_was_front: bool,
+    history: Option<History>,
+    filter: String,
+    quiet_timer: Timer,
+    check_timer: Timer,
+    menu_timer: Timer,
+}
+
+thread_local!(static APP: RefCell<Option<App>> = const { RefCell::new(None) });
+
+/// Runs `f` on the state later, from the event loop (never inside another handler).
+fn later(f: impl FnOnce(&mut App) + Send + 'static) {
+    let _ = slint::invoke_from_event_loop(move || {
+        APP.with(|a| {
+            if let Ok(mut a) = a.try_borrow_mut()
+                && let Some(a) = a.as_mut()
+            {
+                f(a);
+            }
+        });
+    });
+}
+
+fn hwnd(w: &slint::Window) -> isize {
+    match w.window_handle().window_handle().map(|h| h.as_raw()) {
+        Ok(RawWindowHandle::Win32(h)) => h.hwnd.get(),
+        _ => 0,
+    }
+}
+
+/// Bottom-right of the primary work area, 12 px from its edges.
+fn place_corner(w: &slint::Window) {
+    let (_, _, right, bottom) = ui::work_area();
+    let s = w.size();
+    let m = (12.0 * w.scale_factor()) as i32;
+    w.set_position(PhysicalPosition::new(
+        right - s.width as i32 - m,
+        bottom - s.height as i32 - m,
+    ));
+}
+
+pub fn run(opts: Options) -> ExitCode {
+    // One agent per session: a second start asks the first to show its history (or menu).
+    let Some(_instance) = ui::single_instance("hostspd-agent") else {
+        ui::show_running(opts.show);
+        return ExitCode::SUCCESS;
+    };
+    let t = text::pick(opts.spanish, ui::spanish_ui());
+    // Creating a component initialises the Slint backend, which the pipe thread's wake-ups
+    // need; the window itself is created only when shown.
+    if TrayMenu::new().is_err() {
+        return ExitCode::FAILURE;
+    }
+    let Ok(tray) = ui::Tray::new(|e| later(move |a| a.tray_event(e))) else {
+        return ExitCode::FAILURE;
+    };
+    let link = link::start(pipe::NAME.into(), opts.service, || {
+        later(App::drain);
+    });
+    let app = App {
+        t,
+        light: opts.light,
+        view: View::new(),
+        status: Status::new(0),
+        start: Instant::now(),
+        detections: 0,
+        overflow_seen: 0,
+        link,
+        tray,
+        tray_now: None,
+        alert: None,
+        notice: None,
+        shown: None,
+        menu: None,
+        menu_was_front: false,
+        history: None,
+        filter: String::new(),
+        quiet_timer: Timer::default(),
+        check_timer: Timer::default(),
+        menu_timer: Timer::default(),
+    };
+    APP.with(|a| *a.borrow_mut() = Some(app));
+    later(App::refresh);
+    let r = slint::run_event_loop_until_quit();
+    // Drops the windows and removes the tray icon.
+    APP.with(|a| a.borrow_mut().take());
+    if r.is_ok() {
+        ExitCode::SUCCESS
+    } else {
+        ExitCode::FAILURE
+    }
+}
+
+impl App {
+    /// `--theme`: force the std-widgets palette; otherwise it follows the Windows app theme.
+    fn theme(&self, p: Palette<'_>) {
+        if let Some(light) = self.light {
+            p.set_color_scheme(if light {
+                slint::language::ColorScheme::Light
+            } else {
+                slint::language::ColorScheme::Dark
+            });
+        }
+    }
+
+    fn now(&self) -> u64 {
+        u64::try_from(self.start.elapsed().as_millis()).unwrap_or(u64::MAX)
+    }
+
+    fn drain(&mut self) {
+        let now = self.now();
+        for ev in self.link.drain() {
+            match ev {
+                Ev::Connected(instance) => {
+                    if self.status.connected(instance) {
+                        self.view.reset(Reset::ServiceRestart);
+                    }
+                }
+                Ev::Resolution(r, process) => {
+                    if r.class != Class::Unknown {
+                        self.detections += 1;
+                    }
+                    let origin = Origin {
+                        pid: r.pid,
+                        process,
+                        minute: ui::local_minute(),
+                    };
+                    self.view
+                        .detect_from(&r.name, r.class, &r.addrs, origin, now);
+                }
+                Ev::Lost => self.status.lost(now, ui::local_minute()),
+                Ev::Disconnected => self.status.disconnected(now),
+            }
+        }
+        let o = self.link.overflow();
+        if o > self.overflow_seen {
+            self.overflow_seen = o;
+            self.status.lost(now, ui::local_minute());
+        }
+        self.refresh();
+    }
+
+    /// Brings every surface in line with the state.
+    fn refresh(&mut self) {
+        let now = self.now();
+        self.status.tick(now);
+        self.update_tray(now);
+        self.update_popup(false);
+        self.update_menu(now);
+        self.update_history();
+        match self.status.next_check(now) {
+            Some(at) => self.check_timer.start(
+                slint::TimerMode::SingleShot,
+                Duration::from_millis(at.saturating_sub(now).max(1)),
+                || later(App::refresh),
+            ),
+            None => self.check_timer.stop(),
+        }
+    }
+
+    fn summary_text(&self, now: u64) -> (String, String, bool) {
+        let t = self.t;
+        match self.status.summary(now, self.view.global_mute()) {
+            Summary::Connecting => (
+                t.status_unavailable.into(),
+                t.status_connecting.into(),
+                true,
+            ),
+            Summary::Unavailable => (
+                t.status_unavailable.into(),
+                t.status_reconnecting.into(),
+                true,
+            ),
+            Summary::Missing { minute } => (
+                t.status_missing.into(),
+                text::fill(t.status_missing_detail, 0, minute),
+                true,
+            ),
+            Summary::Muted => (t.status_muted.into(), t.status_muted_detail.into(), false),
+            Summary::Monitoring => (
+                t.status_monitoring.into(),
+                if self.detections == 1 {
+                    t.status_detection_one.into()
+                } else {
+                    text::fill(t.status_detections, self.detections, 0)
+                },
+                false,
+            ),
+        }
+    }
+
+    fn update_tray(&mut self, now: u64) {
+        let icon = self.status.icon(now, self.view.global_mute());
+        let (title, _, _) = self.summary_text(now);
+        let tip = format!("{} — {title}", self.t.app_name);
+        let light = ui::light_taskbar();
+        let want = (icon, tip, light);
+        if self.tray_now.as_ref() != Some(&want) {
+            let ui_icon = match icon {
+                state::Icon::Active => ui::Icon::Active,
+                state::Icon::Muted => ui::Icon::Muted,
+                state::Icon::Degraded => ui::Icon::Degraded,
+            };
+            self.tray.set(ui_icon, &want.1);
+            self.tray_now = Some(want);
+        }
+    }
+
+    /// F-12, F-17: one card at a time; a new card waits while Windows says the user is busy.
+    /// `asked`: the user clicked the tray icon, so show even if quiet.
+    fn update_popup(&mut self, asked: bool) {
+        let want = match (self.status.notice(), self.view.popup()) {
+            (Some(n), _) => Some(Shown::Notice(n)),
+            (None, Some(a)) => Some(Shown::Alert(a.name.clone())),
+            (None, None) => None,
+        };
+        let Some(want) = want else {
+            self.hide_popups();
+            self.quiet_timer.stop();
+            return;
+        };
+        let changing_card =
+            self.shown.as_ref().map(std::mem::discriminant) != Some(std::mem::discriminant(&want));
+        if (self.shown.is_none() || changing_card) && !asked && ui::quiet() {
+            self.hide_popups();
+            if !self.quiet_timer.running() {
+                self.quiet_timer
+                    .start(slint::TimerMode::Repeated, QUIET_POLL, || {
+                        later(|a| a.update_popup(false));
+                    });
+            }
+            return;
+        }
+        self.quiet_timer.stop();
+        match &want {
+            Shown::Notice(n) => self.show_notice(*n),
+            Shown::Alert(_) => self.show_alert(),
+        }
+        self.shown = Some(want);
+    }
+
+    fn hide_popups(&mut self) {
+        if let Some((p, _)) = &self.alert {
+            let _ = p.hide();
+        }
+        if let Some((p, _)) = &self.notice {
+            let _ = p.hide();
+        }
+        self.shown = None;
+    }
+
+    fn show_alert(&mut self) {
+        let Some(a) = self.view.popup().cloned() else {
+            return;
+        };
+        if let Some((p, _)) = &self.notice {
+            let _ = p.hide();
+        }
+        let dpi = ui::primary_dpi();
+        let fresh = !matches!(self.shown, Some(Shown::Alert(_)));
+        if fresh && self.alert.as_ref().is_none_or(|(_, d)| *d != dpi) {
+            // ADR-0019: created when shown, at the DPI of its monitor.
+            let Ok(p) = AlertPopup::new() else { return };
+            self.theme(p.global::<Palette>());
+            p.on_dismiss(|| {
+                later(|a| {
+                    a.view.dismiss();
+                    a.refresh();
+                });
+            });
+            p.on_mute(|i| {
+                later(move |a| {
+                    let len = DURATIONS
+                        .get(usize::try_from(i).unwrap_or(1))
+                        .copied()
+                        .unwrap_or(MuteFor::Min15);
+                    a.mute_current(len);
+                });
+            });
+            p.on_mute_session(|| later(|a| a.mute_current(MuteFor::Session)));
+            p.window().on_close_requested(|| {
+                later(|a| {
+                    a.view.dismiss();
+                    a.refresh();
+                });
+                CloseRequestResponse::KeepWindowShown
+            });
+            self.alert = Some((p, dpi));
+        }
+        let Some((p, _)) = &self.alert else { return };
+        let t = self.t;
+        let confirmed = matches!(a.class, Class::Confirmed(_));
+        let badge = if confirmed {
+            t.badge_confirmed
+        } else {
+            t.badge_inferred
+        };
+        p.set_t(t.to_slint());
+        p.set_window_title(format!("{} — {badge}: {}", t.app_name, a.name).into());
+        p.set_confirmed(confirmed);
+        p.set_host(a.name.clone().into());
+        p.set_count(i32::try_from(a.count).unwrap_or(i32::MAX));
+        p.set_addr(first_addr(&a.addrs).into());
+        p.set_extra(extra_addrs(t, &a.addrs).into());
+        p.set_process(a.origin.process.clone().unwrap_or_default().into());
+        p.set_pid(i32::try_from(a.origin.pid).unwrap_or(0));
+        if fresh {
+            // Not focused here: a card appears without taking the keyboard from the user's
+            // window, so a focus ring would be wrong. The tray icon (Enter) focuses it.
+            show_card(p.window());
+        } else {
+            later_place();
+        }
+    }
+
+    fn show_notice(&mut self, n: Notice) {
+        if let Some((p, _)) = &self.alert {
+            let _ = p.hide();
+        }
+        let dpi = ui::primary_dpi();
+        let fresh = self.shown != Some(Shown::Notice(n));
+        if fresh && self.notice.as_ref().is_none_or(|(_, d)| *d != dpi) {
+            let Ok(p) = NoticePopup::new() else { return };
+            self.theme(p.global::<Palette>());
+            p.on_dismiss(|| {
+                later(|a| {
+                    a.status.dismiss_notice();
+                    a.refresh();
+                });
+            });
+            p.window().on_close_requested(|| {
+                later(|a| {
+                    a.status.dismiss_notice();
+                    a.refresh();
+                });
+                CloseRequestResponse::KeepWindowShown
+            });
+            self.notice = Some((p, dpi));
+        }
+        let Some((p, _)) = &self.notice else { return };
+        let t = self.t;
+        let (badge, body) = match n {
+            Notice::ServiceDown => (t.notice_down_badge.to_string(), t.notice_down_body.into()),
+            Notice::Lost { minute } => (
+                t.notice_lost_badge.to_string(),
+                text::fill(t.notice_lost_body, 0, minute),
+            ),
+        };
+        p.set_t(t.to_slint());
+        p.set_window_title(format!("{} — {badge}", t.app_name).into());
+        p.set_badge(badge.into());
+        p.set_body(body.into());
+        if fresh {
+            // Not focused here: a card appears without taking the keyboard from the user's
+            // window, so a focus ring would be wrong. The tray icon (Enter) focuses it.
+            show_card(p.window());
+        }
+    }
+
+    fn mute_current(&mut self, len: MuteFor) {
+        if let Some(Shown::Alert(name)) = self.shown.clone() {
+            let now = self.now();
+            if !self.view.mute(&name, len, now) {
+                // MAX_MUTES held: close it at least; it may come back (F-14).
+                self.view.dismiss();
+            }
+        }
+        self.refresh();
+    }
+
+    fn tray_event(&mut self, e: ui::TrayEvent) {
+        match e {
+            ui::TrayEvent::Select => {
+                // A card the quiet state held back, or the visible one, gets the keyboard;
+                // otherwise the menu opens.
+                if self.status.notice().is_some() || self.view.popup().is_some() {
+                    self.update_popup(true);
+                    let w = match &self.shown {
+                        Some(Shown::Alert(_)) => self.alert.as_ref().map(|(p, _)| {
+                            p.invoke_focus_first();
+                            hwnd(p.window())
+                        }),
+                        Some(Shown::Notice(_)) => self.notice.as_ref().map(|(p, _)| {
+                            p.invoke_focus_first();
+                            hwnd(p.window())
+                        }),
+                        None => None,
+                    };
+                    if let Some(w) = w {
+                        ui::activate(w);
+                    }
+                } else {
+                    self.open_menu_in_corner();
+                }
+            }
+            ui::TrayEvent::Menu { x, y } => self.open_menu(x, y),
+            ui::TrayEvent::Lock => {
+                self.view.reset(Reset::Lock);
+                self.refresh();
+            }
+            ui::TrayEvent::Suspend => {
+                self.view.reset(Reset::Suspend);
+                self.refresh();
+            }
+            ui::TrayEvent::Show(ui::Surface::History) => self.open_history(),
+            ui::TrayEvent::Show(ui::Surface::Menu) => {
+                self.open_menu_in_corner();
+            }
+            ui::TrayEvent::Settings => {
+                let now = self.now();
+                self.update_tray(now);
+            }
+        }
+    }
+
+    /// The menu without a click point (keyboard, second start): bottom-right, 12 px in.
+    fn open_menu_in_corner(&mut self) {
+        let (_, _, r, b) = ui::work_area();
+        let m = (12 * ui::primary_dpi() / 96) as i32;
+        self.open_menu(r - m, b - m);
+    }
+
+    fn open_menu(&mut self, x: i32, y: i32) {
+        let dpi = ui::primary_dpi();
+        let visible = self.menu_timer.running();
+        if !visible && self.menu.as_ref().is_none_or(|(_, d)| *d != dpi) {
+            let Ok(m) = TrayMenu::new() else { return };
+            self.theme(m.global::<Palette>());
+            m.on_history(|| {
+                later(|a| {
+                    a.close_menu();
+                    a.open_history();
+                });
+            });
+            m.on_toggle_mute(|| {
+                later(|a| {
+                    let on = !a.view.global_mute();
+                    a.view.set_global_mute(on);
+                    a.close_menu();
+                    a.refresh();
+                });
+            });
+            m.on_quit(|| {
+                let _ = slint::quit_event_loop();
+            });
+            m.on_close_requested(|| later(App::close_menu));
+            m.window().on_close_requested(|| {
+                later(App::close_menu);
+                CloseRequestResponse::KeepWindowShown
+            });
+            self.menu = Some((m, dpi));
+        }
+        let now = self.now();
+        self.update_menu(now);
+        let Some((m, _)) = &self.menu else { return };
+        let _ = m.show();
+        self.place_menu(x, y);
+        // Again once the native window exists (see `show_card`).
+        Timer::single_shot(Duration::from_millis(60), move || {
+            later(move |a| a.place_menu(x, y))
+        });
+        self.menu_was_front = false;
+        // Closes when another window takes the keyboard (click outside), like a menu.
+        self.menu_timer
+            .start(slint::TimerMode::Repeated, MENU_POLL, || {
+                later(|a| {
+                    let Some((m, _)) = &a.menu else { return };
+                    let front = ui::foreground() == hwnd(m.window());
+                    if front {
+                        a.menu_was_front = true;
+                    } else if a.menu_was_front {
+                        a.close_menu();
+                    }
+                });
+            });
+        // If it never got the keyboard, it still closes after a while.
+        Timer::single_shot(Duration::from_secs(10), || {
+            later(|a| {
+                if !a.menu_was_front {
+                    a.close_menu();
+                }
+            });
+        });
+    }
+
+    /// Tool-window style, bottom-right corner at the click (inside the work area), keyboard.
+    fn place_menu(&self, x: i32, y: i32) {
+        let Some((m, _)) = &self.menu else { return };
+        let h = hwnd(m.window());
+        ui::style_tool_window(h);
+        let (l, t, r, b) = ui::work_area();
+        let s = m.window().size();
+        let (w, hh) = (s.width as i32, s.height as i32);
+        let px = (x - w).clamp(l, (r - w).max(l));
+        let py = (y - hh).clamp(t, (b - hh).max(t));
+        m.window().set_position(PhysicalPosition::new(px, py));
+        ui::activate(h);
+        m.invoke_focus_first();
+    }
+
+    fn close_menu(&mut self) {
+        self.menu_timer.stop();
+        if let Some((m, _)) = &self.menu {
+            let _ = m.hide();
+        }
+    }
+
+    fn update_menu(&self, now: u64) {
+        let Some((m, _)) = &self.menu else { return };
+        let (title, detail, warn) = self.summary_text(now);
+        m.set_t(self.t.to_slint());
+        m.set_status_title(title.into());
+        m.set_status_detail(detail.into());
+        m.set_status_warn(warn);
+        m.set_global_mute(self.view.global_mute());
+    }
+
+    fn open_history(&mut self) {
+        if let Some(h) = &self.history {
+            let _ = h.show();
+            ui::activate(hwnd(h.window()));
+            return;
+        }
+        let Ok(h) = History::new() else { return };
+        self.theme(h.global::<Palette>());
+        h.set_t(self.t.to_slint());
+        h.set_window_title(format!("{} — {}", self.t.app_name, self.t.history_title).into());
+        h.on_filter_edited(|s| {
+            let s = s.to_string();
+            later(move |a| {
+                a.filter = s;
+                a.update_history();
+            });
+        });
+        h.on_clear(|| {
+            later(|a| {
+                a.view.clear_history();
+                a.update_history();
+            });
+        });
+        // Closed means gone: no focused text field stays behind (ADR-0019 idle rule).
+        h.on_close_requested(|| later(App::close_history));
+        h.window().on_close_requested(|| {
+            later(App::close_history);
+            CloseRequestResponse::HideWindow
+        });
+        self.filter.clear();
+        self.history = Some(h);
+        self.update_history();
+        if let Some(h) = &self.history {
+            let _ = h.show();
+            self.frame_history();
+            // Again once the native window exists (see `show_card`).
+            Timer::single_shot(Duration::from_millis(60), || later(|a| a.frame_history()));
+        }
+    }
+
+    /// Title bar in the Slint theme's colours, keyboard to the filter box.
+    fn frame_history(&self) {
+        if let Some(h) = &self.history {
+            let w = hwnd(h.window());
+            ui::style_frame(w, h.global::<Theme>().get_dark());
+            ui::activate(w);
+            h.invoke_focus_first();
+        }
+    }
+
+    fn close_history(&mut self) {
+        if let Some(h) = self.history.take() {
+            h.invoke_unfocus();
+            let _ = h.hide();
+        }
+    }
+
+    fn update_history(&self) {
+        let Some(h) = &self.history else { return };
+        let t = self.t;
+        let needle = self.filter.to_lowercase();
+        let rows: Vec<Row> = self
+            .view
+            .history()
+            .rev()
+            .filter(|e| needle.is_empty() || e.name.to_lowercase().contains(&needle))
+            .map(|e| {
+                let confirmed = matches!(e.class, Class::Confirmed(_));
+                let time = text::clock(e.origin.minute);
+                let mut addr = first_addr(&e.addrs);
+                if e.addrs.len() > 1 {
+                    addr = format!("{addr} +{}", e.addrs.len() - 1);
+                }
+                let process = e.origin.process.clone().unwrap_or_else(|| "—".into());
+                let class = if confirmed { t.confirmed } else { t.inferred };
+                Row {
+                    label: format!("{time} {} {addr} {process} {class}", e.name).into(),
+                    time: time.into(),
+                    host: e.name.clone().into(),
+                    addr: addr.into(),
+                    process: process.into(),
+                    confirmed,
+                }
+            })
+            .collect();
+        h.set_rows(ModelRc::from(Rc::new(VecModel::from(rows))));
+    }
+}
+
+/// Shows a card at the bottom-right corner as a tool window with rounded corners. Slint creates
+/// the native window, and gives it its scaled size, only once the event loop runs, so style and
+/// place are applied again a moment later (seen on the lab: without it the card kept a taskbar
+/// button and, placed by its unscaled size, ran off the right edge at 125 %).
+fn show_card(w: &slint::Window) {
+    let _ = w.show();
+    ui::style_tool_window(hwnd(w));
+    place_corner(w);
+    later_place();
+}
+
+fn later_place() {
+    Timer::single_shot(Duration::from_millis(60), || {
+        later(|a| {
+            let w = match &a.shown {
+                Some(Shown::Alert(_)) => a.alert.as_ref().map(|(p, _)| p.window()),
+                Some(Shown::Notice(_)) => a.notice.as_ref().map(|(p, _)| p.window()),
+                None => None,
+            };
+            if let Some(w) = w {
+                ui::style_tool_window(hwnd(w));
+                place_corner(w);
+            }
+        });
+    });
+}
+
+fn first_addr(addrs: &[IpAddr]) -> String {
+    addrs.first().map(ToString::to_string).unwrap_or_default()
+}
+
+fn extra_addrs(t: &Text, addrs: &[IpAddr]) -> String {
+    match addrs.len() {
+        0 | 1 => String::new(),
+        n => text::fill(t.more_addresses, (n - 1) as u64, 0),
+    }
+}

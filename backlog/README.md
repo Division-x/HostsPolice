@@ -87,13 +87,14 @@ minimal settings window, fed by the detector service over the ADR-0016 pipe. Pla
 | 7 | [FX-19](items/FX-19.md) | Native notifications without an installer (F-11) | — | Done |
 | 8 | [IPC-01](items/IPC-01.md) | Agent–service protocol (ADR) | FX-17 | Done |
 | 9 | [SVC-02](items/SVC-02.md) | Service: per-session routing and hosts change notice | IPC-01, FX-17 | Done (0 leaks on the lab; LAB-004 PASS) |
-| 10 | [AGT-01](items/AGT-01.md) | Per-session agent: tray, popup, history, EN/ES | DEP-02, CORE-03, IPC-01, SVC-02, ART-01 | Ready |
+| 10 | [AGT-01](items/AGT-01.md) | Per-session agent: tray, popup, history, EN/ES | DEP-02, CORE-03, IPC-01, SVC-02, ART-01 | In review (battery PASS) |
 | 11 | [AGT-02](items/AGT-02.md) | Minimal settings window (owner 2026-12-08) | AGT-01, FX-19 | Blocked |
 | 12 | [LAB-007](items/LAB-007.md) | Phase 2 exit run: two users, one machine | AGT-01, AGT-02, SVC-02, LAB-002 | Blocked |
 | 13 | [LAB-008](items/LAB-008.md) | Battery: ETW session listing that cannot pass by failing | — | Done |
 | 14 | [WIN-02](items/WIN-02.md) | Static C runtime on MSVC builds (no Visual C++ Redistributable) | — | Done |
 | 15 | [FX-20](items/FX-20.md) | Validate build 26300.10248 (ADR-0014); found by SVC-02 | — | Done (FX-02 capture identical) |
 | 16 | [LAB-009](items/LAB-009.md) | Battery hangs on a lingering MSVC child process; found by SVC-02 | — | Done |
+| 17 | [GOV-09](items/GOV-09.md) | CODEOWNERS covers every FFI and product crate; found by AGT-01 | — | Ready |
 | — | [DOC-01](items/DOC-01.md) | Public README with the logo | PLAN-02 | Done |
 
 **Phase 2 exit:** LAB-007 passes twice (two interactive users, 0 leaks, F-11..F-21 checks, LAB-004

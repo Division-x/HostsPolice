@@ -104,6 +104,15 @@ function Get-HostspdProcesses {
     @(Get-Process -ErrorAction SilentlyContinue | Where-Object { $_.ProcessName -like '*hostspd*' } | ForEach-Object { $_.Id } | Sort-Object)
 }
 
+# Tray icons the shell remembers for hostspd-agent executables, in the console user's hive.
+function Get-AgentTrayIcons {
+    $user = (Get-CimInstance Win32_ComputerSystem).UserName
+    if (-not $user) { return 'no console user' }
+    $sid = (New-Object Security.Principal.NTAccount($user)).Translate([Security.Principal.SecurityIdentifier]).Value
+    @(Get-ChildItem "Registry::HKEY_USERS\$sid\Control Panel\NotifyIconSettings" -ErrorAction SilentlyContinue |
+        Where-Object { "$((Get-ItemProperty $_.PSPath).ExecutablePath)" -like '*\hostspd-agent.exe' }).Count
+}
+
 # Everything the battery could change. Compared before and after (restore check).
 function Get-LabState {
     [ordered]@{
@@ -114,6 +123,7 @@ function Get-LabState {
         dnscache  = [string](Get-Service Dnscache).Status
         tasks     = @(Get-ScheduledTask -TaskName 'hostspd*' -ErrorAction SilentlyContinue | ForEach-Object { $_.TaskName } | Sort-Object) -join ','
         pipe      = [string](Test-HostspdPipe)
+        trayicons = Get-AgentTrayIcons
     }
 }
 
@@ -248,6 +258,135 @@ $SmokeChecks = @(
                 Get-Process pipe_client -ErrorAction SilentlyContinue | Where-Object { $_.Path -like "$dir*" } | Stop-Process -Force
                 Remove-BatteryService $svc $ssid
                 if ($orig) { [IO.File]::WriteAllBytes($hosts, $orig); ipconfig /flushdns | Out-Null }
+                Remove-Item -Recurse -Force $dir -ErrorAction SilentlyContinue
+            }
+        }
+    }
+    @{
+        Name    = 'agent GUI (AGT-01): card, mute, degraded notice, menu quit, OD-14 resources'
+        Applies = { Test-Path "$Src\crates\agent\src\app.rs" }
+        Run     = {
+            # The service, a hosts fixture name, and the agent started by a task in the interactive
+            # user's session with a limited token. testing/lab/agent-probe.ps1 drives it through UI
+            # Automation in that session. Names stay in the lab-only work folder.
+            $svc = 'hostspd-battery-svc'; $ssid = $null
+            $name = 'agt01-smoke.hostspd.test'; $addr = '192.0.2.124'
+            $hosts = "$env:SystemRoot\System32\drivers\etc\hosts"; $orig = $null
+            $dir = Join-Path $WorkDir 'agent'
+            $tasks = 'hostspd-battery-agent', 'hostspd-battery-probe'
+            if (-not $isAdmin) { return 'not executed', 'creating a service and tasks needs an elevated admin' }
+            $user = (Get-CimInstance Win32_ComputerSystem).UserName
+            if (-not $user) { return 'not executed', 'needs an interactive user logged on at the console' }
+            if (Get-Process hostspd-agent -ErrorAction SilentlyContinue) { return 'failed', 'an agent is already running (not ours)' }
+            $ss = Get-HostspdSessions
+            if ($ss -contains 'hostspd-detector' -or "$ss" -match 'logman-failed') { return 'failed', "ETW sessions: [$($ss -join ',')]" }
+            if (Test-HostspdPipe) { return 'failed', 'the pipe hostspd-detector already exists (not ours)' }
+            $usid = (New-Object Security.Principal.NTAccount($user)).Translate([Security.Principal.SecurityIdentifier]).Value
+            function Start-InSession([string]$Task, [string]$Exe, [string]$ArgLine) {
+                $a = New-ScheduledTaskAction -Execute $Exe -Argument $ArgLine
+                $p = New-ScheduledTaskPrincipal -UserId $user -LogonType Interactive -RunLevel Limited
+                $s = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries
+                Register-ScheduledTask -TaskName $Task -Action $a -Principal $p -Settings $s -Force | Out-Null
+                Start-ScheduledTask -TaskName $Task
+            }
+            # Runs the probe in the session; returns its lines as a hashtable (first word -> rest).
+            function Invoke-Probe([string]$Mode, [string]$Arg) {
+                $out = Join-Path $dir "probe-$Mode.txt"; Remove-Item $out -ErrorAction SilentlyContinue
+                Start-InSession 'hostspd-battery-probe' 'powershell.exe' "-NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File `"$dir\agent-probe.ps1`" -Mode $Mode -Arg `"$Arg`" -Out `"$out`""
+                $t = Get-Date
+                while (-not (Test-Path $out) -and ((Get-Date) - $t).TotalSeconds -lt 40) { Start-Sleep -Milliseconds 300 }
+                Start-Sleep -Milliseconds 200
+                $r = @{}
+                foreach ($l in @(Get-Content $out -ErrorAction SilentlyContinue)) { $k, $v = "$l" -split ' ', 2; $r[$k] = "$v" }
+                Unregister-ScheduledTask -TaskName 'hostspd-battery-probe' -Confirm:$false -ErrorAction SilentlyContinue
+                return $r
+            }
+            try {
+                New-Item -ItemType Directory -Force $dir | Out-Null
+                Copy-Item (Join-Path $Bin 'hostspd-agent.exe'), "$Src\testing\lab\agent-probe.ps1" $dir
+                icacls $dir /grant "${user}:(OI)(CI)M" | Out-Null
+                $orig = [IO.File]::ReadAllBytes($hosts)
+                [IO.File]::WriteAllBytes($hosts, $orig + [Text.Encoding]::ASCII.GetBytes("`r`n$addr $name # hostspd battery`r`n"))
+                ipconfig /flushdns | Out-Null
+                $ssid = Install-BatteryService $svc
+                sc.exe start $svc | Out-Null
+                $s = Wait-ServiceState $svc 'Running'
+                if ($s.State -ne 'Running') { return 'failed', "service state $($s.State), exit $($s.ExitCode)/$($s.ServiceSpecificExitCode)" }
+                $agentArgs = "--service $svc --lang en"
+                Start-InSession 'hostspd-battery-agent' "$dir\hostspd-agent.exe" $agentArgs
+                Start-Sleep -Seconds 3
+                $agent = Get-Process hostspd-agent -ErrorAction SilentlyContinue | Select-Object -First 1
+                if (-not $agent) { return 'failed', 'the agent did not start' }
+                $problems = @(); $passed = @()
+                if ($agent.SessionId -ne (Get-Process -Id (Get-CimInstance Win32_Process -Filter "Name='explorer.exe'" | Select-Object -First 1).ProcessId).SessionId) { $problems += 'agent not in the console session' }
+
+                # A confirmed card: named controls, own process name (F-03), foreground kept.
+                $r = Invoke-Probe 'alert' $name
+                if ($r['card'] -notlike "*Confirmed*$name*") { $problems += "no Confirmed card (card [$($r['card'])], titles [$($r['titles'])], error [$($r['error'])])" }
+                else {
+                    if ($r['unnamed'] -ne '0') { $problems += "$($r['unnamed']) unnamed focusable controls" }
+                    if ($r['process'] -ne 'True') { $problems += 'own-session process name not shown' }
+                    if ($r['foreground'] -ne 'False') { $problems += 'the card took the foreground' }
+                    $passed += 'Confirmed card with named controls and process name, foreground kept'
+                }
+                $r = Invoke-Probe 'windows' ''
+                if ($r['taskbar'] -ne '0') { $problems += 'the agent has a taskbar button' }
+
+                # Mute for this session: the card goes, and the name stays quiet.
+                $r = Invoke-Probe 'invoke' 'Mute for this session'
+                if ($r['invoked'] -ne 'True' -or $r['titles']) { $problems += "mute: invoked $($r['invoked']), titles [$($r['titles'])]" }
+                $r = Invoke-Probe 'quiet' $name
+                if ($r['titles']) { $problems += "muted name still shown [$($r['titles'])]" } else { $passed += 'session mute holds' }
+
+                # OD-14: idle resources (128 MB, 3 % CPU), sampled for 30 s with nothing shown.
+                $cores = [Environment]::ProcessorCount
+                $agent.Refresh(); $c0 = $agent.TotalProcessorTime.TotalSeconds; $t0 = Get-Date
+                Start-Sleep -Seconds 30
+                $agent.Refresh(); $cpu = 100 * ($agent.TotalProcessorTime.TotalSeconds - $c0) / (((Get-Date) - $t0).TotalSeconds * $cores)
+                $mb = [math]::Round($agent.PeakWorkingSet64 / 1MB, 1)
+                if ($mb -gt 128) { $problems += "peak working set $mb MB > 128" }
+                if ($cpu -gt 3) { $problems += ('idle CPU {0:N2} % > 3' -f $cpu) }
+                $passed += ('peak working set {0} MB, idle CPU {1:N2} % of {2} cores' -f $mb, $cpu, $cores)
+
+                # Service gone: a degraded notice, never silence; it clears when the service is back.
+                # The notice comes after a 10 s grace; the agent retries every 10 s at most.
+                sc.exe stop $svc | Out-Null; Wait-ServiceState $svc 'Stopped' | Out-Null
+                $t = Get-Date
+                do { Start-Sleep -Seconds 2; $r = Invoke-Probe 'windows' '' } while ($r['titles'] -notlike '*Not monitoring*' -and ((Get-Date) - $t).TotalSeconds -lt 25)
+                $down = ((Get-Date) - $t).TotalSeconds
+                if ($r['titles'] -notlike '*Not monitoring*') { $problems += "no degraded notice within 25 s of the service stop (titles [$($r['titles'])])" }
+                sc.exe start $svc | Out-Null; Wait-ServiceState $svc 'Running' | Out-Null
+                $t = Get-Date
+                do { Start-Sleep -Seconds 2; $r = Invoke-Probe 'windows' '' } while ($r['titles'] -like '*Not monitoring*' -and ((Get-Date) - $t).TotalSeconds -lt 25)
+                $up = ((Get-Date) - $t).TotalSeconds
+                if ($r['titles'] -like '*Not monitoring*') { $problems += 'degraded notice still shown 25 s after the service came back' }
+                else { $passed += ('degraded notice {0:N0} s after the stop, cleared {1:N0} s after the start' -f $down, $up) }
+                # A restarted service resets the mutes (F-21): the name shows again.
+                $r = Invoke-Probe 'alert' $name
+                if ($r['card'] -notlike "*$name*") { $problems += 'mute survived a service restart' }
+                else { $null = Invoke-Probe 'invoke' 'Dismiss'; $passed += 'mutes reset by a service restart' }
+
+                # A second start opens the menu of the running one; Quit ends it.
+                $r = Invoke-Probe 'quit' "$dir\hostspd-agent.exe"
+                $t = Get-Date
+                while ((Get-Process hostspd-agent -ErrorAction SilentlyContinue) -and ((Get-Date) - $t).TotalSeconds -lt 5) { Start-Sleep -Milliseconds 200 }
+                if (Get-Process hostspd-agent -ErrorAction SilentlyContinue) { $problems += "Quit from the menu did not end the agent (invoked $($r['invoked']), titles [$($r['titles'])])" }
+                else { $passed += 'second start opened the menu, Quit ended the agent' }
+
+                if ($problems.Count -gt 0) { return 'failed', ($problems -join '; ') }
+                return 'passed', ($passed -join '; ')
+            } finally {
+                foreach ($t in $tasks) {
+                    Stop-ScheduledTask -TaskName $t -ErrorAction SilentlyContinue
+                    Unregister-ScheduledTask -TaskName $t -Confirm:$false -ErrorAction SilentlyContinue
+                }
+                Get-Process hostspd-agent -ErrorAction SilentlyContinue | Where-Object { $_.Path -like "$dir*" } | Stop-Process -Force
+                Remove-BatteryService $svc $ssid
+                if ($orig) { [IO.File]::WriteAllBytes($hosts, $orig); ipconfig /flushdns | Out-Null }
+                # The shell remembers every tray icon by executable path: forget this one.
+                Get-ChildItem "Registry::HKEY_USERS\$usid\Control Panel\NotifyIconSettings" -ErrorAction SilentlyContinue |
+                    Where-Object { "$((Get-ItemProperty $_.PSPath).ExecutablePath)" -like "$dir*" } | Remove-Item -Recurse -Force
+                Start-Sleep -Milliseconds 500
                 Remove-Item -Recurse -Force $dir -ErrorAction SilentlyContinue
             }
         }

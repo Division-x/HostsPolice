@@ -20,10 +20,19 @@
 //! - **Pipe** (SVC-02): the agent–service named pipe with FX-17's security, server and client
 //!   ends ([`pipe`]).
 //!
-//! [`decode`] and [`control`] are platform-independent and tested on Linux. The Windows part is
-//! in the `sys`, `svc` and `pipe` modules, the only places with `unsafe` (ADR-0011).
+//! - **Agent UI** (AGT-01, ADR-0019, feature `ui`): tray icon, window style, quiet state,
+//!   process names ([`ui`]); [`icon`] picks a tray image out of an `.ico`.
+//!
+//! [`decode`], [`icon`] and [`control`] are platform-independent and tested on Linux. The Windows part is
+//! in the `sys`, `svc`, `pipe` and `ui` modules, the only places with `unsafe` (ADR-0011).
 pub mod control;
 pub mod decode;
+pub mod icon;
+
+/// What the agent needs from Windows beyond Slint (AGT-01, ADR-0019).
+#[cfg(all(windows, feature = "ui"))]
+#[allow(unsafe_code)]
+pub mod ui;
 
 #[cfg(windows)]
 #[allow(unsafe_code)]
