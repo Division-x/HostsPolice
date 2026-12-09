@@ -53,12 +53,13 @@ use windows_sys::Win32::UI::Shell::{
 };
 use windows_sys::Win32::UI::WindowsAndMessaging::{
     CreateIconFromResourceEx, CreateWindowExW, DefWindowProcW, DestroyIcon, DestroyWindow,
-    FindWindowW, GWL_EXSTYLE, GetForegroundWindow, GetWindowLongPtrW, HICON, IsWindowVisible,
-    LR_DEFAULTCOLOR, PBT_APMSUSPEND, PostMessageW, RegisterClassW, RegisterWindowMessageW,
-    SM_CXSMICON, SPI_GETWORKAREA, SW_HIDE, SW_SHOWNOACTIVATE, SetForegroundWindow,
-    SetWindowLongPtrW, ShowWindow, SystemParametersInfoW, WM_APP, WM_CONTEXTMENU,
+    FindWindowW, GWL_EXSTYLE, GWL_STYLE, GetForegroundWindow, GetWindowLongPtrW, HICON,
+    IsWindowVisible, LR_DEFAULTCOLOR, PBT_APMSUSPEND, PostMessageW, RegisterClassW,
+    RegisterWindowMessageW, SM_CXSMICON, SPI_GETWORKAREA, SW_HIDE, SW_SHOWNOACTIVATE,
+    SWP_FRAMECHANGED, SWP_NOACTIVATE, SWP_NOMOVE, SWP_NOSIZE, SWP_NOZORDER, SetForegroundWindow,
+    SetWindowLongPtrW, SetWindowPos, ShowWindow, SystemParametersInfoW, WM_APP, WM_CONTEXTMENU,
     WM_POWERBROADCAST, WM_SETTINGCHANGE, WM_WTSSESSION_CHANGE, WNDCLASSW, WS_EX_APPWINDOW,
-    WS_EX_TOOLWINDOW, WTS_SESSION_LOCK,
+    WS_EX_TOOLWINDOW, WS_MAXIMIZEBOX, WTS_SESSION_LOCK,
 };
 
 fn wide(s: &str) -> Vec<u16> {
@@ -661,6 +662,32 @@ pub fn single_instance(name: &str) -> Option<Instance> {
     }
     let i = Instance(h);
     (err != ERROR_ALREADY_EXISTS).then_some(i)
+}
+
+/// No maximize button (the settings window, AGT-02: it has one width and its content's height).
+pub fn no_maximize(hwnd: isize) {
+    let h = hwnd as HWND;
+    if h.is_null() {
+        return;
+    }
+    // SAFETY: `h` is a live window of this thread; only the style bits change, and the frame is
+    // redrawn in place (no move, size, z-order or activation change).
+    unsafe {
+        let style = GetWindowLongPtrW(h, GWL_STYLE);
+        let want = style & !(WS_MAXIMIZEBOX as isize);
+        if style != want {
+            SetWindowLongPtrW(h, GWL_STYLE, want);
+            SetWindowPos(
+                h,
+                null_mut(),
+                0,
+                0,
+                0,
+                0,
+                SWP_FRAMECHANGED | SWP_NOACTIVATE | SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER,
+            );
+        }
+    }
 }
 
 /// The agent's AppUserModelID for native toasts (ADR-0022).

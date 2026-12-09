@@ -895,6 +895,7 @@ impl App {
         if let Some(w) = &self.settings_win {
             let h = hwnd(w.window());
             ui::style_frame(h, w.global::<Theme>().get_dark());
+            ui::no_maximize(h);
             ui::activate(h);
             w.invoke_focus_first();
         }
