@@ -40,8 +40,9 @@ use windows_sys::Win32::Storage::FileSystem::{
 };
 use windows_sys::Win32::System::IO::CancelIoEx;
 use windows_sys::Win32::System::Pipes::{
-    ConnectNamedPipe, CreateNamedPipeW, ImpersonateNamedPipeClient, PIPE_READMODE_BYTE,
-    PIPE_REJECT_REMOTE_CLIENTS, PIPE_TYPE_BYTE, PIPE_UNLIMITED_INSTANCES, PIPE_WAIT, PeekNamedPipe,
+    ConnectNamedPipe, CreateNamedPipeW, GetNamedPipeClientProcessId, GetNamedPipeServerProcessId,
+    ImpersonateNamedPipeClient, PIPE_READMODE_BYTE, PIPE_REJECT_REMOTE_CLIENTS, PIPE_TYPE_BYTE,
+    PIPE_UNLIMITED_INSTANCES, PIPE_WAIT, PeekNamedPipe,
 };
 use windows_sys::Win32::System::Threading::{
     GetCurrentProcess, GetCurrentThread, OpenProcessToken, OpenThreadToken,
@@ -341,6 +342,55 @@ pub fn connect_service(name: &str, service: &str) -> Result<Conn, Error> {
 pub struct Conn(Handle);
 
 impl Conn {
+    /// Takes ownership of a pipe handle (the writer's pipe, WRT-01).
+    #[cfg(feature = "ui")]
+    pub(crate) fn from_raw(h: HANDLE) -> Self {
+        Self(Handle(h))
+    }
+
+    /// The raw handle, for calls on the pipe this connection owns.
+    #[cfg(feature = "ui")]
+    pub(crate) fn raw(&self) -> HANDLE {
+        self.0.0
+    }
+
+    /// Client side: the PID of the process serving the pipe (ADR-0023 rule 2).
+    pub fn server_pid(&self) -> Result<u32, Error> {
+        let mut pid = 0u32;
+        // SAFETY: valid pipe handle; `pid` is writable.
+        if unsafe { GetNamedPipeServerProcessId(self.0.0, &mut pid) } == 0 {
+            return Err(last("GetNamedPipeServerProcessId"));
+        }
+        Ok(pid)
+    }
+
+    /// Server side: the PID of the connected client (ADR-0023 rule 2).
+    pub fn client_pid(&self) -> Result<u32, Error> {
+        let mut pid = 0u32;
+        // SAFETY: valid pipe handle; `pid` is writable.
+        if unsafe { GetNamedPipeClientProcessId(self.0.0, &mut pid) } == 0 {
+            return Err(last("GetNamedPipeClientProcessId"));
+        }
+        Ok(pid)
+    }
+
+    /// Reads exactly `buf.len()` bytes; end of stream first is an error.
+    pub fn read_exact(&self, buf: &mut [u8]) -> Result<(), Error> {
+        let mut at = 0;
+        while let Some(rest) = buf.get_mut(at..).filter(|r| !r.is_empty()) {
+            match self.read(rest)? {
+                0 => {
+                    return Err(Error::Win32 {
+                        call: "ReadFile (end of stream)",
+                        code: 0,
+                    });
+                }
+                n => at += n,
+            }
+        }
+        Ok(())
+    }
+
     /// Bytes waiting to be read, without blocking. An error means the other end is gone.
     pub fn available(&self) -> Result<usize, Error> {
         let mut n = 0u32;

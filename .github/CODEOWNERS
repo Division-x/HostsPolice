@@ -23,4 +23,5 @@
 /crates/service/            @Division-x
 /crates/agent/              @Division-x
 /poc/                       @Division-x
-# Future: privileged writer and updater paths.
+# The privileged hosts writer (ADR-0023, WRT-01). Future: the updater.
+/crates/writer/             @Division-x
