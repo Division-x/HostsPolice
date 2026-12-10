@@ -2,18 +2,22 @@
 # Run elevated on the lab. Needs Sysinternals PsExec (signed by Microsoft) at -PsExec.
 #
 #   session.ps1 list                         interactive sessions: user, id, state, console
-#   session.ps1 switch <user> [-Password p]  bring <user>'s session to the console; a user with
+#   session.ps1 switch <user> [-PasswordFile f]  bring <user>'s session to the console; a user with
 #                                            no session is signed in through LogonUI (password
 #                                            typed by UI Automation as SYSTEM on the Winlogon
 #                                            desktop); an existing session is connected by
 #                                            WTSConnectSession as SYSTEM (no password needed)
 #   session.ps1 logoff <user>                sign <user> out (WTSLogoffSession)
 #
+# The password never appears on a command line or in a log (LAB-002): -PasswordFile names a file
+# holding it, which this script deletes after reading. Toward the SYSTEM child it travels in a
+# file readable only by SYSTEM and Administrators, which the child deletes after reading.
+#
 # Internal verbs, run as SYSTEM through PsExec: wts-connect, wts-disconnect, logonui.
 param(
     [Parameter(Mandatory)][ValidateSet('list', 'switch', 'logoff', 'wts-connect', 'wts-disconnect', 'logonui')][string]$Verb,
     [string]$User = '',
-    [string]$Password = '',
+    [string]$PasswordFile = '',
     [int]$Id = -1,
     [string]$Out = '',
     [string]$PsExec = 'C:\AgentLab\Tools\PSTools\PsExec64.exe'
@@ -71,7 +75,8 @@ switch ($Verb) {
             } else { $o += 'no tile (already selected?)' }
             $pw = Find { $_.Current.ControlType -eq [Windows.Automation.ControlType]::Edit -and $_.Current.IsPassword }
             if (-not $pw) { throw 'no password box' }
-            $pw.SetFocus(); (Pat $pw ([Windows.Automation.ValuePattern])).SetValue($Password); $o += 'password typed'
+            $secret = (Get-Content -Raw $PasswordFile).Trim(); Remove-Item -Force $PasswordFile
+            $pw.SetFocus(); (Pat $pw ([Windows.Automation.ValuePattern])).SetValue($secret); $secret = $null; $o += 'password typed'
             $sub = Find { $_.Current.ControlType -eq [Windows.Automation.ControlType]::Button -and $_.Current.AutomationId -match 'Submit' } 2
             if ($sub) { (Pat $sub ([Windows.Automation.InvokePattern])).Invoke(); $o += 'submitted' }
             else { [LabWts]::keybd_event(0x0D, 0, 0, [UIntPtr]::Zero); [LabWts]::keybd_event(0x0D, 0, 2, [UIntPtr]::Zero); $o += 'enter' }
@@ -94,10 +99,17 @@ switch ($Verb) {
         if ($null -ne $s) {
             Invoke-AsSystem @('wts-connect', '-Id', "$s")
         } else {
-            if (-not $Password) { throw "$User has no session: -Password needed" }
+            if (-not $PasswordFile -or -not (Test-Path $PasswordFile)) { throw "$User has no session: -PasswordFile needed" }
+            # Hand-over file for the SYSTEM child: SYSTEM and Administrators only.
+            $hand = Join-Path $env:ProgramData "labsess-$([guid]::NewGuid()).txt"
+            New-Item -ItemType File $hand | Out-Null
+            icacls $hand /inheritance:r /grant:r '*S-1-5-18:F' '*S-1-5-32-544:F' | Out-Null
+            [IO.File]::WriteAllText($hand, (Get-Content -Raw $PasswordFile).Trim())
+            Remove-Item -Force $PasswordFile
             if ($c -ge 0 -and (@((Get-Sessions).Values) -contains $c)) { Invoke-AsSystem @('wts-disconnect', '-Id', "$c"); Start-Sleep 5 }
             $t = Get-Date; do { Start-Sleep 1; $c = Get-Console } while ($c -lt 0 -and ((Get-Date) - $t).TotalSeconds -lt 15)
-            Invoke-AsSystem @('logonui', '-User', $User, '-Password', $Password) -Session $c -Winlogon
+            try { Invoke-AsSystem @('logonui', '-User', $User, '-PasswordFile', $hand) -Session $c -Winlogon }
+            finally { Remove-Item -Force $hand -ErrorAction SilentlyContinue }
         }
         $t = Get-Date; do { Start-Sleep 2; $now = Get-Sessions } while (-not ($now.ContainsKey($User) -and $now[$User] -eq (Get-Console)) -and ((Get-Date) - $t).TotalSeconds -lt 90)
         "at console: $($now.ContainsKey($User) -and $now[$User] -eq (Get-Console)) (session $($now[$User]), console $(Get-Console))"
