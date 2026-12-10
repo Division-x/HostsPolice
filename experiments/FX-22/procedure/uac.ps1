@@ -53,7 +53,7 @@ try {
             $item = @($AE::RootElement.FindAll($Sc::Descendants, (New-Object Windows.Automation.PropertyCondition($AE::ControlTypeProperty, $CT::ListItem))) |
                 Where-Object { $_.FindFirst($Sc::Descendants, $nameCond) }) | Select-Object -First 1
             if (-not $item) { throw "no list item for $AdminUser" }
-            $sc = Pat $item ([Windows.Automation.ScrollItemPattern]); if ($sc) { $sc.ScrollIntoView() }
+            $scroll = Pat $item ([Windows.Automation.ScrollItemPattern]); if ($scroll) { $scroll.ScrollIntoView() }
             $si = Pat $item ([Windows.Automation.SelectionItemPattern]); if ($si) { $si.Select() } else { [void](Press $item) }
             $o += 'admin item selected'; Start-Sleep 2
             $shown = @(Visible | Where-Object { $_.Current.AutomationId -eq 'StaticTextField_0' } | ForEach-Object { $_.Current.Name })
