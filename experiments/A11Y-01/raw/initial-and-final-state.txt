@@ -1,0 +1,22 @@
+A11Y-01 lab state, 2026-12-10 (console user's hive; values compared, not committed)
+
+Before the first change (lock taken 11:2x local):
+  hosts SHA-256          2D6BDFB341BE3A6234B24742377F93AA7C7CFB0D9FD64EFA9282C87852E57085
+  hostspd services/tasks/processes/ETW sessions: none
+  Narrator running: 0; default render endpoint muted: False
+  HKCU\Software\Microsoft\Narrator: only NoRoam\RunningState
+  HKCU\...\Accessibility: Configuration, NarratorAfterSigninResetCompleted
+  HKCU\...\AccessibilityTemp: absent
+  HKCU\Control Panel\Accessibility: 36 values (dumped before and after)
+  Run\hostspd-agent, AppUserModelId\hostspd.agent, tray-icon entry, %APPDATA%\hostspd: absent
+
+After the runs, before the key restore:
+  Narrator had added 37 default values under HKCU\Software\Microsoft\Narrator (+ NarratorHome,
+  NoRoam) and created HKCU\...\AccessibilityTemp\narrator = 0. Nothing else differed.
+
+After teardown and key restore (lock released afterwards):
+  hosts SHA-256          2D6BDFB341BE3A6234B24742377F93AA7C7CFB0D9FD64EFA9282C87852E57085 (equal)
+  hostspd services 0, tasks 0, processes 0, ETW sessions none; Narrator 0
+  Run value False, AUMID key False, tray-icon entry 0, %APPDATA%\hostspd False; Dnscache Running
+  Narrator and accessibility keys: diff against the before dump empty
+  Endpoint mute: False, as before (each run restored it only after Narrator had exited)
