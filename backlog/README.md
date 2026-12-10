@@ -97,6 +97,7 @@ minimal settings window, fed by the detector service over the ADR-0016 pipe. Pla
 | 17 | [GOV-09](items/GOV-09.md) | CODEOWNERS covers every FFI and product crate; found by AGT-01 | — | Done (#51) |
 | 18 | [A11Y-01](items/A11Y-01.md) | Screen-reader pass of the agent's windows; focusable radio and switch controls; found by AGT-02 | AGT-02 | Ready |
 | 19 | [AGT-03](items/AGT-03.md) | Service-down notice in a session not at the console; found by LAB-007 | LAB-007 | Ready |
+| 20 | [LAB-010](items/LAB-010.md) | Switch users on the lab without anyone at the console (owner 2026-12-10) | LAB-002 | In progress |
 | — | [DOC-01](items/DOC-01.md) | Public README with the logo | PLAN-02 | Done |
 
 **Phase 2 exit:** LAB-007 passes twice (two interactive users, 0 leaks, F-11..F-21 checks, LAB-004
