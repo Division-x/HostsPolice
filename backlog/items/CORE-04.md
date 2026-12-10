@@ -1,7 +1,7 @@
 # CORE-04: Lossless hosts document model
 
-- **Status:** Ready
-- **Owner:** —
+- **Status:** In progress
+- **Owner:** Division-x
 - **Type:** Product (Phase 3)
 
 ## Objective
