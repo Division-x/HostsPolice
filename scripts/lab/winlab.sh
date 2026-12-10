@@ -102,7 +102,8 @@ two_users() {
   local commit run dir tmp rc dest extra
   commit=$(git rev-parse --verify "${1:?usage: winlab.sh two-users <commit> [local-dir] [-NoRegression|-Rehearse|-Remote]}^{commit}")
   extra=${3:-}; [[ "$extra" =~ ^(-NoRegression|-Rehearse|-Remote)?$ ]] || die "only -NoRegression, -Rehearse or -Remote may follow the local dir"
-  local pwfile="$here/../../docs/lab/private/test-accounts.txt"
+  # Git-ignored, so it lives in the main checkout even when this runs from a worktree.
+  local pwfile="${WINLAB_ACCOUNTS:-$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)")/docs/lab/private/test-accounts.txt}"
   if [ "$extra" = -Remote ]; then [ -s "$pwfile" ] || die "-Remote needs $pwfile"; fi
   run=$(date +%Y%m%dT%H%M%S)-${commit:0:12}
   dest=${2:-experiments/LAB-007/raw/$run}
