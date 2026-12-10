@@ -1,6 +1,6 @@
 # WRT-01: Hosts writer executable
 
-- **Status:** Blocked
+- **Status:** Blocked (CORE-04; WRT-00 done: ADR-0023 Accepted 2026-12-10)
 - **Owner:** —
 - **Type:** Product (Phase 3)
 

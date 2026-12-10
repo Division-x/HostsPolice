@@ -1,6 +1,6 @@
 # ADR-0023: Hosts writer: location, channel, operations, write sequence, backups
 
-- **Status:** Proposed
+- **Status:** Accepted (owner, 2026-12-10)
 - **Date:** 2026-12-10
 - **Decision owner:** project owner
 - **Related requirements:** F-32, F-33, F-34, F-35, R-05, R-07, R-09, OD-15, OD-16, OD-17, OD-18, OD-20
