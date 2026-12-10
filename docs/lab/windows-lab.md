@@ -161,8 +161,14 @@ nothing else. Owner approval: 2026-12-08.
 - Passwords travel to the lab in a temporary file that is deleted in the same run; they never
   appear on a command line or in a log.
 
-**Fast User Switching:** the owner signs in at the console once per account when a test needs an
-interactive session. First interactive sign-in of both accounts (Windows' first-run setup): done
+**Fast User Switching:** done remotely with
+[`testing/lab/session.ps1`](../../testing/lab/session.ps1) (LAB-010, 2026-12-10): nobody needs to
+be at the console. It needs Sysinternals PsExec (signed by Microsoft) at
+`<LAB_ROOT>\Tools\PSTools\PsExec64.exe`, installed 2026-12-10. A new sign-in is typed into
+LogonUI by UI Automation, as SYSTEM, on the console session's Winlogon desktop. An existing session
+is brought to the console with `WTSConnectSession` as SYSTEM, which needs no password; returning to
+the console user's own session works the same way. Sign-out uses `WTSLogoffSession`. Before
+LAB-010, the owner signed in at the console by hand. First interactive sign-in of both accounts (Windows' first-run setup): done
 2026-12-09 for LAB-007. The same day the owner replaced the random passwords with short ones, for
 typing at the console; they are still only in the private notes.
 
