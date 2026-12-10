@@ -69,7 +69,7 @@ out (Phases 2–5).
 isolation re-run with 0 leaks; the 24 h soak is FX-11's, never repeated: owner 2026-12-07), and the CORE-02 replay gives 0 false `Confirmed`.
 Both conditions are met, and the phase is closed (GOV-08, owner 2026-12-08): LAB-004 runs 1 and 2 PASS ([evidence](../experiments/LAB-004/README.md)), and #28's replay.
 
-## Phase 2: desktop (authorized 2026-12-08)
+## Phase 2: desktop (done 2026-12-10, GOV-10)
 
 Goal: the per-session agent of ADR-0016 (tray, custom popup, queue, mutes, history, EN/ES) and a
 minimal settings window, fed by the detector service over the ADR-0016 pipe. Plan:
@@ -100,13 +100,15 @@ minimal settings window, fed by the detector service over the ADR-0016 pipe. Pla
 | 19 | [AGT-03](items/AGT-03.md) | Service-down notice in a session not at the console; found by LAB-007 | LAB-007 | Done (not the agent: notice shown in every session state) |
 | 20 | [LAB-010](items/LAB-010.md) | Switch users on the lab without anyone at the console (owner 2026-12-10) | LAB-002 | Done (#54) |
 | 21 | [LAB-011](items/LAB-011.md) | Finish the Phase 2 exit run with remote switching (owner 2026-12-10) | LAB-007, LAB-010 | Done (two runs PASS 11/11) |
+| 22 | [GOV-10](items/GOV-10.md) | Close Phase 2 (owner 2026-12-10) | LAB-011, AGT-03 | Done |
 | — | [DOC-01](items/DOC-01.md) | Public README with the logo | PLAN-02 | Done |
 
 **Phase 2 exit:** LAB-007 passes twice (two interactive users, 0 leaks, F-11..F-21 checks, LAB-004
 still PASS, agent within OD-14), and the owner approves the icons (ART-01). LAB-007 was closed by
 the owner on 2026-12-10 after one run, accepting its limitations (`experiments/LAB-007/`);
 LAB-011 then ran it twice with remote switching, both PASS 11/11 (`experiments/LAB-011/`). The
-exit decision itself stays the owner's.
+owner closed Phase 2 on 2026-12-10 ([GOV-10](items/GOV-10.md)); Phase 3 is not authorized
+(PLAN-03 awaits the owner).
 
 ## Phase 3: hosts management (proposed, not authorized)
 

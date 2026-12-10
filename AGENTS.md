@@ -4,21 +4,20 @@
 that tells the user when a name resolution came from the Windows `hosts` file. These rules bind
 **humans and AI agents alike**. `CLAUDE.md` and any other agent-specific file only point here.
 
-## Project phase: desktop (Phase 2)
+## Project phase: between phases (Phase 2 done, Phase 3 not authorized)
 
 Feasibility is **GO** (`docs/feasibility-decision.md`, owner approval 2026-12-06). Phase 1 built
-the detection pipeline and closed on 2026-12-08 (GOV-08). Phase 2, authorized by the owner on
-2026-12-08, builds what the user sees: the per-session agent of ADR-0016 and a minimal settings
-window (`docs/roadmap.md`, `backlog/README.md`, PLAN-02).
+the detection pipeline and closed on 2026-12-08 (GOV-08). Phase 2 built what the user sees, the
+per-session agent of ADR-0016 and a minimal settings window (PLAN-02), and closed on 2026-12-10
+(GOV-10). Phase 3 (hosts management) is **not authorized**: PLAN-03 is a draft awaiting the owner
+(`docs/roadmap.md`, `backlog/README.md`).
 
 - Allowed: experiments and PoC harnesses, test infrastructure, documentation, governance, CI,
-  fixes to the Phase 1 crates, and the Phase 2 product items: presentation model (CORE-03),
-  agent–service protocol (IPC-01), service routing (SVC-02), icons (ART-01), the agent with tray,
-  popup and history (AGT-01) and the minimal settings window (AGT-02).
+  and fixes to the Phase 1 and Phase 2 crates. No new product feature until a phase is authorized.
 - A product crate or binary is written only when its item is eligible: the ADRs it depends on
   are **Accepted** (not Proposed or Conditional).
-- **Forbidden in Phase 2:** hosts editor or writer, installer, updater, telemetry, and any
-  settings beyond AGT-02's. Start at logon is registered per user by the agent's own setting
+- **Forbidden until Phase 3 is authorized:** hosts editor or writer, installer, updater,
+  telemetry, and any settings beyond AGT-02's. Start at logon is registered per user by the agent's own setting
   (AGT-02, ADR-0022, owner 2026-12-09); the installer is Phase 4. Do not bypass the phase gate.
 - PoC code stays under `poc/` in `poc-*` crates, and product crates never depend on it. Product
   code is written fresh against the ADRs; the PoC is a reference, not a source to copy.
