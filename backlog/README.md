@@ -95,7 +95,7 @@ minimal settings window, fed by the detector service over the ADR-0016 pipe. Pla
 | 15 | [FX-20](items/FX-20.md) | Validate build 26300.10248 (ADR-0014); found by SVC-02 | — | Done (FX-02 capture identical) |
 | 16 | [LAB-009](items/LAB-009.md) | Battery hangs on a lingering MSVC child process; found by SVC-02 | — | Done |
 | 17 | [GOV-09](items/GOV-09.md) | CODEOWNERS covers every FFI and product crate; found by AGT-01 | — | Done (#51) |
-| 18 | [A11Y-01](items/A11Y-01.md) | Screen-reader pass of the agent's windows; focusable radio and switch controls; found by AGT-02 | AGT-02 | Ready |
+| 18 | [A11Y-01](items/A11Y-01.md) | Screen-reader pass of the agent's windows; focusable radio and switch controls; found by AGT-02 | AGT-02 | In progress |
 | 19 | [AGT-03](items/AGT-03.md) | Service-down notice in a session not at the console; found by LAB-007 | LAB-007 | Ready |
 | — | [DOC-01](items/DOC-01.md) | Public README with the logo | PLAN-02 | Done |
 
