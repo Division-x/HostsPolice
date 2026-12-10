@@ -6,7 +6,8 @@
 #   winlab.sh install-tunnel   install/enable the supervised tunnel (systemd --user)
 #   winlab.sh battery <commit> [item]  lab battery (testing/lab/battery.ps1) under the lab lock
 #   winlab.sh regression <commit> [dir] [-Quick]  per-build OD-08 run (testing/lab/regression.ps1), LAB-004
-#   winlab.sh two-users <commit> [dir] [-NoRegression|-Rehearse]  Phase 2 exit run (testing/lab/two-users.ps1), LAB-007
+#   winlab.sh two-users <commit> [dir] [-NoRegression|-Rehearse|-Remote]  Phase 2 exit run (testing/lab/two-users.ps1), LAB-007;
+#                                    -Remote: the script switches users itself (LAB-010, docs/lab/private/test-accounts.txt)
 # The token only ever lives in process environments: never printed, never written on Linux.
 set -euo pipefail
 set +x
@@ -98,8 +99,10 @@ New-Item -ItemType Directory -Force '$dir\\tools' | Out-Null" || { rm -rf "$tmp"
 # Progress is line-buffered, so the OWNER lines show as they come.
 two_users() {
   local commit run dir tmp rc dest extra
-  commit=$(git rev-parse --verify "${1:?usage: winlab.sh two-users <commit> [local-dir] [-NoRegression|-Rehearse]}^{commit}")
-  extra=${3:-}; [[ "$extra" =~ ^(-NoRegression|-Rehearse)?$ ]] || die "only -NoRegression or -Rehearse may follow the local dir"
+  commit=$(git rev-parse --verify "${1:?usage: winlab.sh two-users <commit> [local-dir] [-NoRegression|-Rehearse|-Remote]}^{commit}")
+  extra=${3:-}; [[ "$extra" =~ ^(-NoRegression|-Rehearse|-Remote)?$ ]] || die "only -NoRegression, -Rehearse or -Remote may follow the local dir"
+  local pwfile="$here/../../docs/lab/private/test-accounts.txt"
+  if [ "$extra" = -Remote ]; then [ -s "$pwfile" ] || die "-Remote needs $pwfile"; fi
   run=$(date +%Y%m%dT%H%M%S)-${commit:0:12}
   dest=${2:-experiments/LAB-007/raw/$run}
   dir="$lab_root\\hostspd\\LAB-007\\$run"
@@ -112,11 +115,17 @@ if (Test-Path \$lock) { 'lab busy: ' + (Get-Content \$lock); exit 3 }
 \$fs=[IO.File]::Open(\$lock,[IO.FileMode]::CreateNew,[IO.FileAccess]::Write); \$w=[IO.StreamWriter]::new(\$fs); \$w.Write(\$info); \$w.Close()
 New-Item -ItemType Directory -Force '$dir\\tools' | Out-Null" || { rm -rf "$tmp"; die "lock not acquired: two-users run not executed"; }
   scp -q -o LogLevel=ERROR "$tmp/src.bundle" "$here/../../testing/lab/two-users.ps1" "$here/../../testing/lab/agent-probe.ps1" \
-    "$here/../../testing/lab/regression.ps1" "$here/../../testing/lab/verdict.py" "winlab:${dir//\\//}/tools/"
+    "$here/../../testing/lab/regression.ps1" "$here/../../testing/lab/verdict.py" "$here/../../testing/lab/session.ps1" "winlab:${dir//\\//}/tools/"
   rm -rf "$tmp"
+  if [ "$extra" = -Remote ]; then
+    # The passwords travel in a file (never a command line); two-users.ps1 deletes it on reading.
+    scp -q -o LogLevel=ERROR "$pwfile" "winlab:${dir//\\//}/tools/pw.txt"
+    extra="-PasswordFile '$dir\\tools\\pw.txt'"
+  fi
   set +e
   labps "& '$dir\\tools\\two-users.ps1' -Source '$dir\\tools\\src.bundle' -Commit $commit -WorkDir '$dir\\work' -Operator '$(git config user.name)' $extra; exit \$LASTEXITCODE" | stdbuf -oL tr -d '\r'
   rc=${PIPESTATUS[0]}; set -e
+  labps "Remove-Item -Force '$dir\\tools\\pw.txt' -ErrorAction SilentlyContinue" >/dev/null || true
   mkdir -p "$dest/logs"
   scp -q -o LogLevel=ERROR "winlab:${dir//\\//}/work/summary.txt" "$dest/" || echo "winlab: summary not copied" >&2
   for f in progress.log state-before.txt state-after.txt od14-lab004.csv; do

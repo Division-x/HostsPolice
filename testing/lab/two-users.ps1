@@ -3,8 +3,9 @@
 #   powershell -NoProfile -ExecutionPolicy Bypass -File two-users.ps1 `
 #     -Source <git URL, repo path or bundle> -Commit <40-hex sha> -WorkDir <new dir> [-Operator <name>]
 #
-# Two standard test accounts sign in at the console by Fast User Switching; the person at the
-# console does the switching when the script asks (lines starting with OWNER). Each account's
+# Two standard test accounts sign in at the console by Fast User Switching. With -PasswordFile
+# the script switches users itself through session.ps1 (LAB-010, nobody at the console);
+# otherwise the person at the console does it when asked (lines starting with OWNER). Each account's
 # agent starts from its Run value at sign-in. The script then drives both agents through
 # agent-probe.ps1, run in each account's own session by a scheduled task (UI Automation does not
 # cross sessions), and checks:
@@ -30,7 +31,11 @@ param(
     # Rehearsal without anyone at the console: the console user's own session is the only
     # account (agent started by a task), no switching, no lock or logoff checks, nobody signed
     # out, LAB-004 with -Quick. It proves the script's plumbing; it is never a LAB-007 verdict.
-    [switch]$Rehearse
+    [switch]$Rehearse,
+    # Remote switching (LAB-010): a file with one 'account password' line per test account (the
+    # private notes). Read once, deleted at once; each sign-in gets its own short-lived file,
+    # readable only by SYSTEM and Administrators, that session.ps1 deletes. Never logged.
+    [string]$PasswordFile = ''
 )
 $ErrorActionPreference = 'Continue'
 $Src = Join-Path $WorkDir 'src'; $Logs = Join-Path $WorkDir 'logs'; $Priv = Join-Path $WorkDir 'private'
@@ -38,6 +43,11 @@ $Shared = 'C:\ProgramData\hostspd-lab007'; $Bin = Join-Path $Shared 'bin'
 $Svc = 'hostspd-detector'   # the agent's default service name; LAB-004 installs the same
 $HostsFile = "$env:SystemRoot\System32\drivers\etc\hosts"
 $Results = New-Object System.Collections.ArrayList
+$Pw = @{}
+if ($PasswordFile) {
+    foreach ($l in @(Get-Content $PasswordFile -ErrorAction SilentlyContinue)) { $k, $v = "$l".Trim() -split '\s+', 2; if ($k -and $v) { $Pw[$k] = $v } }
+    Remove-Item -Force $PasswordFile -ErrorAction SilentlyContinue
+}
 $Tag = @{ $Accounts[0] = 'A'; $Accounts[1] = 'B' }   # labels used in every output line
 # Variable names are case-insensitive: script-level names here must not match a loop variable.
 # Progress goes to the console, never to the pipeline: functions that call it return values.
@@ -176,10 +186,26 @@ function Wait-Titles([string]$u, [string]$Like, [bool]$Present, [int]$Seconds) {
     # Failed: the last look, for diagnosis (titles are the agent's own, no hostnames here).
     return $false, ((Get-Date) - $t).TotalSeconds, "titles [$($r['titles'])] quns $($r['quns']) toplevel $($r['toplevel'])"
 }
-# Asks the person at the console for a switching step and waits until $Done is true.
-function Wait-Owner([string]$Text, [scriptblock]$Done) {
-    Say "OWNER $Text"
+# Remote switch (LAB-010). -New: the account has no session, so its password is handed over.
+function Switch-To([string]$u, [hashtable]$seen, [switch]$New) {
+    $a = @('switch', $u)
+    if ($New) {
+        $f = Join-Path $env:ProgramData "labpw-$([guid]::NewGuid()).txt"
+        New-Item -ItemType File $f | Out-Null
+        icacls $f /inheritance:r /grant:r '*S-1-5-18:F' '*S-1-5-32-544:F' | Out-Null
+        [IO.File]::WriteAllText($f, "$($Pw[$u])")
+        $a += @('-PasswordFile', $f)
+    }
+    $r = & "$PSScriptRoot\session.ps1" @a 2>&1 | Select-Object -Last 1
+    if ($f) { Remove-Item -Force $f -ErrorAction SilentlyContinue }
+    $seen[(Get-Console)] = $true
+    Say "switch to $(if ($Tag.ContainsKey($u)) { $Tag[$u] } else { 'console user' }): $("$r" -replace '\(session.*$', '')"
+}
+# A switching step: done by the script with -PasswordFile ($Act), otherwise asked of the person
+# at the console. Either way it waits until $Done is true.
+function Wait-Owner([string]$Text, [scriptblock]$Done, [scriptblock]$Act) {
     $t = Get-Date; $seen = @{}
+    if ($PasswordFile) { Say "SWITCH $Text (remote)"; & $Act $seen } else { Say "OWNER $Text" }
     do {
         $seen[(Get-Console)] = $true
         if (& $Done $seen) { Say 'OWNER step observed'; return $true }
@@ -207,6 +233,11 @@ foreach ($u in $(if ($Rehearse) { @() } else { $Accounts })) {
     if (-not $lu -or -not (Get-Profile $u)) { $problems += "$($Tag[$u]): account or profile missing (LAB-002)"; continue }
     if (@(Get-LocalGroupMember -SID 'S-1-5-32-544' -ErrorAction SilentlyContinue | Where-Object { $_.SID.Value -eq $lu.SID.Value }).Count) { $problems += "$($Tag[$u]): is an administrator" }
     if ((Get-UserSessions).ContainsKey($u)) { $problems += "$($Tag[$u]): already signed in" }
+}
+if ($PasswordFile) {
+    foreach ($u in $Accounts) { if (-not $Pw[$u]) { $problems += "$($Tag[$u]): no password in -PasswordFile" } }
+    if (-not (Test-Path "$PSScriptRoot\session.ps1")) { $problems += 'session.ps1 missing (LAB-010)' }
+    if (-not (Test-Path 'C:\AgentLab\Tools\PSTools\PsExec64.exe')) { $problems += 'PsExec missing (LAB-010)' }
 }
 if (Get-Service $Svc -ErrorAction SilentlyContinue) { $problems += "service $Svc already exists" }
 if (Test-Path $Shared) { $problems += "$Shared already exists" }
@@ -288,6 +319,11 @@ try {
         param($seen)
         $s = Get-UserSessions
         (Get-Agent $Accounts[0]) -and (Get-Agent $Accounts[1]) -and $s[($Owner -split '\\')[-1]] -eq (Get-Console)
+    } {
+        param($seen)
+        Switch-To $Accounts[0] $seen -New; Start-Sleep -Seconds 20
+        Switch-To $Accounts[1] $seen -New; Start-Sleep -Seconds 20
+        Switch-To ($Owner -split '\\')[-1] $seen
     } }
     if (-not $ok) { throw 'owner step 1 not observed' }
     $Ag = @{}; foreach ($u in $Accounts) { $Ag[$u] = Get-Agent $u; $HistSince[$u] = [DateTimeOffset]::new($Ag[$u].StartTime).ToUnixTimeMilliseconds() }
@@ -408,6 +444,11 @@ try {
         param($seen)
         $s = Get-UserSessions
         $seen[$aSess] -and (Get-Agent $Accounts[1]) -and $s[($Owner -split '\\')[-1]] -eq (Get-Console)
+    } {
+        param($seen)
+        Switch-To $Accounts[0] $seen; Start-Sleep -Seconds 5
+        Switch-To $Accounts[1] $seen -New; Start-Sleep -Seconds 20
+        Switch-To ($Owner -split '\\')[-1] $seen
     }
     if (-not $ok) { throw 'owner step 2 not observed' }
     Start-Sleep -Seconds 5
