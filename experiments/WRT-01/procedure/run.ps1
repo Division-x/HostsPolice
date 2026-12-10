@@ -17,7 +17,7 @@ $Hosts = "$env:SystemRoot\System32\drivers\etc\hosts"
 $PsExec = 'C:\AgentLab\Tools\PSTools\PsExec64.exe'
 function Get-Sess([string]$u) { foreach ($p in Get-CimInstance Win32_Process -Filter "Name = 'explorer.exe'") { if ((Invoke-CimMethod -InputObject $p -MethodName GetOwner -ErrorAction SilentlyContinue).User -eq $u) { return [int]$p.SessionId } }; $null }
 function Run-Task([string]$name, [string]$user, [string]$cmd, [string]$done, [int]$sec) {
-    $a = New-ScheduledTaskAction -Execute 'cmd.exe' -Argument "/c $cmd"
+    $a = New-ScheduledTaskAction -Execute 'cmd.exe' -Argument "/s /c `"$cmd`""
     $p = New-ScheduledTaskPrincipal -UserId $user -LogonType Interactive -RunLevel Limited
     Register-ScheduledTask -TaskName $name -Action $a -Principal $p -Settings (New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries) -Force | Out-Null
     Start-ScheduledTask -TaskName $name

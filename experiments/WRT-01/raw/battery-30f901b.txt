@@ -1,0 +1,20 @@
+hostspd lab battery (ADR-0017 rule 10)
+battery   sha256 6cfd1f4f31b6c62fdf9cbd587f9d8aaf8ae22315b03c25c386e1d71a20a407f3
+commit    30f901b86af7c2c71a2c6a9d834ffb74a16f72fd
+windows   Microsoft Windows 11 Home 26H2 26300.10248 64 bits
+operator  Division-x
+date      2026-12-10T23:23:41+01:00
+
+passed       preconditions -- desktop build 26300, elevated admin, 0 secret-like env vars removed
+passed       checkout -- 30f901b86af7c2c71a2c6a9d834ffb74a16f72fd
+passed       build (cargo build --workspace --release --locked) -- rustc 1.99.1 (58cf8f9c3 2026-10-13) / 1.99.1-x86_64-pc-windows-msvc
+passed       tests (cargo test --workspace) -- exit 0, 155 passed, 0 failed, 17 ignored
+passed       needs:windows-lab tests (-- --ignored) -- 17 passed
+passed       poc loss probe (DEP-01): session starts, reports, stops -- 3 modes; QUERY ok; session gone after each
+passed       detector service (SVC-01): SCM start as LocalService, ETW session, SCM stop -- Running as LocalService with its session (listed after 0,2 s); Stopped with exit 0 and no session left
+passed       agent pipe (SVC-02): owner, no foreign instance, own detection, hosts notice -- owner = service SID; second instance refused; own detection received; hosts-changed received; 0 other resolutions; stopped with exit 0, pipe gone
+passed       agent GUI (AGT-01, AGT-02): card, mute, degraded notice, settings window, menu quit, OD-14 resources -- unreadable settings: notice, defaults, file kept; Confirmed card with named controls and process name, foreground kept; session mute holds; peak working set 45,1 MB, idle CPU 0,00 % of 8 cores; degraded notice 12 s after the stop, cleared 4 s after the start; mutes reset by a service restart; settings window from the menu: named controls, banner, DND note, Tab order, changes applied; saved preferences only; unreadable file kept aside; settings open: peak working set 48,1 MB, CPU 0,00 %; native toast, Confirmed first, no card; second start opened the menu, Quit ended the agent; settings kept across a restart
+passed       hosts writer (WRT-01): checks, refusals, save, restore, flush, watch window, retention -- pipe-taken refused, unprotected writer not started, save=Saved, wrong hash=Conflict, bad-version=Rejected, wrong-kind=Rejected, oversize=Rejected, unknown backup=Rejected, read-only=ReadOnly, extra hard link=Unsafe, no flush on refusals, change in watch window=ChangedAfterSave, one flush per verified save, retention save=Saved, retention 20, restore=Saved, user-owned ProgramData\hostspd=Unsafe, junction ProgramData\hostspd=Unsafe
+passed       restore (state after == state before) -- unchanged: hosts, hostsacl, writer, sessions, processes, services, dnscache, tasks, pipe, trayicons, agentkeys
+
+RESULT: PASS (11 passed)
