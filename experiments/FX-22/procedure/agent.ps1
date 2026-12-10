@@ -96,8 +96,9 @@ try {
     Say ("runas: err=$e writer_pid=$wpid after {0:N1} s" -f ((Get-Date) - $t0).TotalSeconds)
     if ($e) { Say "RESULT elevation not done (err $e)"; return }
     if ($Mode -eq 'squat') {
-        $t = Get-Date; while (-not $squat.HasExited -and ((Get-Date) - $t).TotalSeconds -lt 20) { Start-Sleep -Milliseconds 300 }
-        $rep = "C:\ProgramData\hostspd-fx22\writer-$wpid.txt"; Start-Sleep 1
+        $rep = "C:\ProgramData\hostspd-fx22\writer-$wpid.txt"
+        $t = Get-Date; while (-not (Test-Path $rep) -and ((Get-Date) - $t).TotalSeconds -lt 30) { Start-Sleep -Milliseconds 300 }
+        Start-Sleep 1; Say "squatter exited: $($squat.HasExited); writer running: $([bool](Get-Process -Id $wpid -ErrorAction SilentlyContinue))"
         Say "writer report: $((Get-Content $rep -ErrorAction SilentlyContinue) -join ' / ')"
         Say 'RESULT squat case done'; return
     }

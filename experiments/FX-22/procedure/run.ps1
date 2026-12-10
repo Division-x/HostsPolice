@@ -57,7 +57,8 @@ switch ($Phase) {
         "== $Tag (session user $Session, writer $Writer, mode $Mode, uac $Uac)"
         '-- agent:'; Get-Content $aOut -ErrorAction SilentlyContinue
         '-- uac:'; Get-Content $uOut -ErrorAction SilentlyContinue
-        Get-Process writer -ErrorAction SilentlyContinue | Stop-Process -Force
+        $t = Get-Date; while ((Get-Process writer -ErrorAction SilentlyContinue) -and ((Get-Date) - $t).TotalSeconds -lt 15) { Start-Sleep -Milliseconds 300 }
+        $left = @(Get-Process writer -ErrorAction SilentlyContinue); if ($left) { "writer still running after 15 s: killed $($left.Count)"; $left | Stop-Process -Force }
     }
     'cleanup' {
         Get-ScheduledTask -TaskName 'hostspd-fx22-*' -ErrorAction SilentlyContinue | Unregister-ScheduledTask -Confirm:$false
