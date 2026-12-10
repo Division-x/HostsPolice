@@ -128,6 +128,8 @@ function Get-AgentKeys {
 function Get-LabState {
     [ordered]@{
         hosts     = (Get-FileHash "$env:SystemRoot\System32\drivers\etc\hosts").Hash
+        hostsacl  = "$((Get-Acl "$env:SystemRoot\System32\drivers\etc\hosts").Sddl) $((Get-Item -Force "$env:SystemRoot\System32\drivers\etc\hosts").Attributes)"
+        writer    = "pf=$(Test-Path (Join-Path $env:ProgramFiles 'hostspd')) pd=$(Test-Path (Join-Path $env:ProgramData 'hostspd'))"
         sessions  = (Get-HostspdSessions) -join ','
         processes = (Get-HostspdProcesses) -join ','
         services  = @(Get-Service -ErrorAction SilentlyContinue | Where-Object { $_.Name -like '*hostspd*' } | ForEach-Object { $_.Name } | Sort-Object) -join ','
@@ -480,6 +482,116 @@ $SmokeChecks = @(
                     Where-Object { "$((Get-ItemProperty $_.PSPath).ExecutablePath)" -like "$dir*" } | Remove-Item -Recurse -Force
                 Start-Sleep -Milliseconds 500
                 Remove-Item -Recurse -Force $dir -ErrorAction SilentlyContinue
+            }
+        }
+    }
+    @{
+        Name    = 'hosts writer (WRT-01): checks, refusals, save, restore, flush, watch window, retention'
+        Applies = { Test-Path "$Src\crates\writer\src\main.rs" }
+        Run     = {
+            # Plays the agent with examples\writer-drive.exe against the real writer installed
+            # where ADR-0023 rule 1 puts it. Elevated over SSH, runas does not prompt. Every case
+            # checks the result code, hosts' bytes and descriptor, and the backups; hosts is put
+            # back byte-exact at the end (its descriptor is never touched by this check).
+            if (-not $isAdmin) { return 'not executed', 'installing the writer and writing hosts need an elevated admin' }
+            $drive = Join-Path $Bin 'examples\writer-drive.exe'
+            if (-not (Test-Path $drive)) { return 'failed', 'examples\writer-drive.exe was not built' }
+            $hosts = "$env:SystemRoot\System32\drivers\etc\hosts"; $etc = Split-Path $hosts
+            $pf = Join-Path $env:ProgramFiles 'hostspd'; $pd = Join-Path $env:ProgramData 'hostspd'; $bk = Join-Path $pd 'backups'
+            $link = Join-Path $etc 'hosts.hostspd-battery-link'
+            $dir = Join-Path $WorkDir 'writer'
+            if (Test-Path $pf) { return 'failed', "$pf already exists (not ours)" }
+            if (Test-Path $pd) { return 'failed', "$pd already exists (not ours)" }
+            $orig = [IO.File]::ReadAllBytes($hosts); $sddl = (Get-Acl $hosts).Sddl; $attrs = [string](Get-Item $hosts -Force).Attributes
+            $name = 'wrt01-battery.hostspd.test'
+            # Nested functions read $st by dynamic scope and change only its contents.
+            $st = @{ problems = New-Object Collections.ArrayList; passed = New-Object Collections.ArrayList; cur = $orig }
+            function Drive([string[]]$a) { (& $drive @a 2>&1 | Out-String).Trim() }
+            function Code([string]$out) { if ($out -match 'result=(\w+)') { $Matches[1] } elseif ($out -match 'failure=(\S+)') { "failure:$($Matches[1])" } else { 'none' } }
+            function Same { ([Convert]::ToBase64String([IO.File]::ReadAllBytes($hosts)) -eq $args[0]) }
+            function Backups { @(Get-ChildItem $bk -Filter 'hosts-*.bak' -ErrorAction SilentlyContinue) }
+            function Cached { [bool](Get-DnsClientCache -Entry $name -ErrorAction SilentlyContinue) }
+            # The result code, hosts equal to $st.cur, and the descriptor as it was.
+            function Expect([string]$case, [string]$want, [string]$out) {
+                $got = Code $out
+                if ($got -ne $want) { [void]$st.problems.Add("$case`: $got, expected $want"); return }
+                if (-not (Same ([Convert]::ToBase64String($st.cur)))) { [void]$st.problems.Add("$case`: hosts bytes not as expected"); return }
+                if ((Get-Acl $hosts).Sddl -ne $sddl) { [void]$st.problems.Add("$case`: descriptor changed"); return }
+                [void]$st.passed.Add("$case=$got")
+            }
+            try {
+                New-Item -ItemType Directory -Force $dir, $pf | Out-Null
+                Copy-Item (Join-Path $Bin 'hostspd-writer.exe') $pf
+                # Agent side: a second instance of its pipe name fails; an unprotected writer is not started.
+                $o = Drive @('pipe-taken'); if ($o -ne 'second_instance_refused=true') { [void]$st.problems.Add("pipe-taken: $o") } else { [void]$st.passed.Add('pipe-taken refused') }
+                Copy-Item (Join-Path $Bin 'hostspd-writer.exe') $dir
+                $o = Drive @('--writer', "$dir\hostspd-writer.exe", 'list')
+                if ($o -notmatch 'failure=NotProtected') { [void]$st.problems.Add("unprotected writer: $(Code $o)") } else { [void]$st.passed.Add('unprotected writer not started') }
+
+                # Save (adds a fixture entry): Saved, exact bytes, same descriptor, backup of the old bytes.
+                $new = [byte[]]($orig + [Text.Encoding]::ASCII.GetBytes("`r`n192.0.2.231 $name # hostspd battery`r`n"))
+                [IO.File]::WriteAllBytes("$dir\new.hosts", $new)
+                $st.cur = $new
+                $o = Drive @('save', "$dir\new.hosts"); Expect 'save' 'Saved' $o
+                $b = Backups
+                if ($b.Count -ne 1 -or (Get-FileHash $b[0].FullName).Hash -ne (Get-FileHash -InputStream ([IO.MemoryStream]::new($orig))).Hash) { [void]$st.problems.Add("save: backup of the previous bytes missing ($($b.Count))") }
+                if ((Get-Acl $pd).Sddl -notmatch '^O:BA.*D:P\(A;OICI;FA;;;SY\)\(A;OICI;FA;;;BA\)$') { [void]$st.problems.Add('backup folder not created protected') }
+                $null = Resolve-DnsName $name -Type A -ErrorAction SilentlyContinue
+                if (-not (Cached)) { [void]$st.problems.Add('fixture name not cached (flush checks void)') }
+
+                # Refusals: hosts, its descriptor, the backups and the DNS cache stay as they are.
+                $o = Drive @('save', "$dir\new.hosts", '--wrong-hash'); Expect 'wrong hash' 'Conflict' $o
+                foreach ($m in 'bad-version', 'wrong-kind', 'oversize') { $o = Drive @($m); Expect $m 'Rejected' $o }
+                $o = Drive @('restore', '12345'); Expect 'unknown backup' 'Rejected' $o
+                Set-ItemProperty $hosts -Name IsReadOnly -Value $true
+                $o = Drive @('save', "$dir\new.hosts"); Set-ItemProperty $hosts -Name IsReadOnly -Value $false; Expect 'read-only' 'ReadOnly' $o
+                cmd /c mklink /H "$link" "$hosts" | Out-Null
+                $o = Drive @('save', "$dir\new.hosts"); Remove-Item -Force $link; Expect 'extra hard link' 'Unsafe' $o
+                if ((Backups).Count -ne 1) { [void]$st.problems.Add("refusals wrote backups ($((Backups).Count))") }
+                if (-not (Cached)) { [void]$st.problems.Add('a refused operation flushed the DNS cache') } else { [void]$st.passed.Add('no flush on refusals') }
+
+                # Watch window: a change 2 s after the write is reported (T12).
+                $two = [byte[]]($new + [Text.Encoding]::ASCII.GetBytes("# two`r`n")); [IO.File]::WriteAllBytes("$dir\two.hosts", $two)
+                $job = Start-Job -ScriptBlock { param($d, $f) (& $d 'save' $f 2>&1 | Out-String).Trim() } -ArgumentList $drive, "$dir\two.hosts"
+                $t = Get-Date; while (-not (Same ([Convert]::ToBase64String($two))) -and ((Get-Date) - $t).TotalSeconds -lt 20) { Start-Sleep -Milliseconds 100 }
+                Start-Sleep -Seconds 2
+                $st.cur = [byte[]]($two + [Text.Encoding]::ASCII.GetBytes("# changed by the battery`r`n")); [IO.File]::WriteAllBytes($hosts, $st.cur)
+                $o = Receive-Job $job -Wait -AutoRemoveJob; Expect 'change in watch window' 'ChangedAfterSave' $o
+                if (Cached) { [void]$st.problems.Add('the verified save did not flush the DNS cache') } else { [void]$st.passed.Add('flush after the verified save') }
+
+                # Retention: 25 older backups placed by hand, one save keeps the newest 20.
+                1..25 | ForEach-Object { [IO.File]::WriteAllBytes((Join-Path $bk ('hosts-{0:D13}.bak' -f $_)), [byte[]](35)) }
+                [IO.File]::WriteAllBytes("$dir\same.hosts", $st.cur)
+                $o = Drive @('save', "$dir\same.hosts"); Expect 'retention save' 'Saved' $o
+                $left = Backups
+                if ($left.Count -ne 20 -or @($left | Where-Object { $_.Name -le 'hosts-0000000000008.bak' }).Count -ne 0) { [void]$st.problems.Add("retention: $($left.Count) kept") } else { [void]$st.passed.Add('retention 20') }
+
+                # Restore the first backup (the original bytes): the list, then Restore, one elevation.
+                $ids = @((Drive @('list')) -split "`r?`n" | Where-Object { $_ -match '^backup id=(\d+)' } | ForEach-Object { [uint64]($_ -replace '^backup id=(\d+).*', '$1') })
+                $first = @($ids | Where-Object { $_ -gt 1000000000000 } | Sort-Object)[0]
+                $o = Drive @('restore', "$first"); $st.cur = $orig; Expect 'restore' 'Saved' $o
+
+                # A backup folder a non-administrator owns, and one that is a junction: refused, untouched.
+                Remove-Item -Recurse -Force $pd
+                New-Item -ItemType Directory $pd | Out-Null
+                icacls $pd /setowner '*S-1-5-32-545' | Out-Null; icacls $pd /grant '*S-1-5-32-545:(OI)(CI)M' | Out-Null
+                $o = Drive @('save', "$dir\new.hosts"); Expect 'user-owned ProgramData\hostspd' 'Unsafe' $o
+                if ((Get-Acl $pd).Owner -notmatch 'Users|Usuarios' -or (Test-Path $bk)) { [void]$st.problems.Add('the refused folder was changed') }
+                Remove-Item -Recurse -Force $pd
+                New-Item -ItemType Directory "$dir\elsewhere" | Out-Null; cmd /c mklink /J "$pd" "$dir\elsewhere" | Out-Null
+                $o = Drive @('save', "$dir\new.hosts"); Expect 'junction ProgramData\hostspd' 'Unsafe' $o
+                if (@(Get-ChildItem "$dir\elsewhere").Count -ne 0) { [void]$st.problems.Add('something was written through the junction') }
+
+                if ($st.problems.Count -gt 0) { return 'failed', ($st.problems -join '; ') }
+                return 'passed', ($st.passed -join ', ')
+            } finally {
+                if (Test-Path $link) { Remove-Item -Force $link }
+                Set-ItemProperty $hosts -Name IsReadOnly -Value $false -ErrorAction SilentlyContinue
+                if (-not (Same ([Convert]::ToBase64String($orig)))) { [IO.File]::WriteAllBytes($hosts, $orig) }
+                ipconfig /flushdns | Out-Null
+                Get-ChildItem $etc -Filter 'hosts.hostspd-*' -Force -ErrorAction SilentlyContinue | Remove-Item -Force
+                if ((Get-Item $pd -Force -ErrorAction SilentlyContinue).Attributes -match 'ReparsePoint') { cmd /c rmdir "$pd" }
+                Remove-Item -Recurse -Force $pd, $pf -ErrorAction SilentlyContinue
             }
         }
     }
