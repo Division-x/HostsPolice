@@ -197,8 +197,8 @@ function Switch-To([string]$u, [hashtable]$seen, [switch]$New) {
         [IO.File]::WriteAllText($f, "$($Pw[$u])")
         $a['PasswordFile'] = $f
     }
-    $r = & "$PSScriptRoot\session.ps1" @a 2>&1 | Select-Object -Last 1
-    if ($f) { Remove-Item -Force $f -ErrorAction SilentlyContinue }
+    try { $r = & "$PSScriptRoot\session.ps1" @a 2>&1 | Select-Object -Last 1 }
+    finally { if ($f) { Remove-Item -Force $f -ErrorAction SilentlyContinue } }
     $seen[(Get-Console)] = $true
     $who = if ($Tag.ContainsKey($u)) { $Tag[$u] } else { 'console user' }
     $res = [string]$r -replace '\(session.*$', ''
@@ -541,6 +541,7 @@ while (`$true) {
     [IO.File]::WriteAllBytes($HostsFile, $hostsOrig); ipconfig /flushdns | Out-Null
     Start-Sleep -Seconds 2
     Remove-Item -Recurse -Force $Shared -ErrorAction SilentlyContinue
+    Remove-Item -Force "$env:ProgramData\labpw-*", "$env:ProgramData\labsess-*" -ErrorAction SilentlyContinue   # password hand-over files
     $After = Get-LabState
     $changed = @($Before.Keys | Where-Object { "$($Before[$_])" -ne "$($After[$_])" })
     $profChanged = @($(if ($Rehearse) { @() } else { $Accounts }) | Where-Object { (Get-ProfileState $_) -ne $ProfBefore[$_] } | ForEach-Object { $Tag[$_] })
