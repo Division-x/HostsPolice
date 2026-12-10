@@ -1,0 +1,8 @@
+# Observed 17:51 after Remove-MpThreat (lab, owner go-ahead), hosts already restored by defender.ps1
+before   hash_ok=True sd_ok=True
+threat   SettingsModifier:Win32/PossibleHostsFileHijack active=True didThreatExecute=False
+detection status=1 action=True cleaningAction=9 time=2026-12-10 17:50:12
+after Remove-MpThreat: hash_ok=True sd_ok=True
+threat   SettingsModifier:Win32/PossibleHostsFileHijack active=False
+detection status=2 action=True cleaningAction=1
+event 1117 17:51:56: action "Limpiar" (clean), error 0x80508023 (nothing found: hosts already restored), severity Media, category settings modifier, detection source real-time protection
