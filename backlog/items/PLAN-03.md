@@ -1,6 +1,6 @@
-# PLAN-03: Phase 3 plan: hosts management (draft)
+# PLAN-03: Phase 3 plan: hosts management
 
-- **Status:** In review (draft for the owner; Phase 3 is **not authorized**)
+- **Status:** Done (owner approved the plan and every proposal on 2026-12-10)
 - **Owner:** Division-x
 - **Type:** Planning
 
@@ -51,8 +51,8 @@ can say, and the writer is not written before its ADR is Accepted.
 | 4 | FX-22 | Elevation path for the writer | LAB-002 (test accounts) | Lab: the agent starts a writer through `ShellExecuteExW` `runas` from (a) an admin-only folder and (b) a user-writable folder; what UAC shows (publisher, path) for an administrator and for a standard user (credential prompt); how the content reaches the elevated process without a path or command line (candidates: a named pipe the agent serves with a DACL for the writer, checked by PID and image; stdin is not inheritable through `runas`); refusal when the binary is not in a protected folder |
 | 5 | FX-23 | DNS cache flush without a resolution API | — | Lab: `ipconfig /flushdns` by absolute System32 path vs `MSFT_DnsClientCache` (WMI) vs `DnsFlushResolverCache`: which are documented, which work from the writer's token, what each changes; confirm that a flush is the only resolver effect and that the monitor still never calls a resolution API (invariant 1, R-05) |
 | 6 | CORE-04 | Lossless `hosts` document model | — (platform-independent) | In `hostspd-core`: parse and print back byte-identical (comments, blank lines, order, inline comments, encoding and line endings from FX-21); typed edits (add, change, enable/disable by comment, remove); validation (IPv4/IPv6 per R-06, name syntax and length, duplicates, line limits Windows applies, measured in FX-21); the SHA-256 the writer checks. Round-trip, negative and fuzz tests; CI only (ADR-0017) |
-| 7 | ADR-WRT | Hosts writer ADR (next free number) | FX-21, FX-22, FX-23 | Proposed then Accepted by the owner: executable and where it lives until the installer (OD-15), the content channel and its checks, the typed operations and result codes, the write sequence (open by handle, reject reparse/multi-link, hash under the same handle, backup, temp + `ReplaceFileW` or what FX-21 shows, re-read and verify, flush), backups (OD-16), Defender handling (T12), `SetDefaultDllDirectories`, crate layout and its `unsafe` (ADR-0011), ADR-0010 review if any crate is added |
-| 8 | WRT-01 | Hosts writer executable | ADR-WRT Accepted, CORE-04 | The ADR as code with negative tests: wrong hash → conflict and no write; reparse point, extra hard link, unexpected path → refused; Defender revert → reported; backup written before the replace and kept per OD-16; flush only after a verified write. Windows-facing: lab battery extended with writer cases (ADR-0017 rule 10) |
+| 7 | WRT-00 | Hosts writer ADR (next free number) | FX-21, FX-22, FX-23 | Proposed then Accepted by the owner: executable and where it lives until the installer (OD-15), the content channel and its checks, the typed operations and result codes, the write sequence (open by handle, reject reparse/multi-link, hash under the same handle, backup, temp + `ReplaceFileW` or what FX-21 shows, re-read and verify, flush), backups (OD-16), Defender handling (T12), `SetDefaultDllDirectories`, crate layout and its `unsafe` (ADR-0011), ADR-0010 review if any crate is added |
+| 8 | WRT-01 | Hosts writer executable | WRT-00 Accepted, CORE-04 | The ADR as code with negative tests: wrong hash → conflict and no write; reparse point, extra hard link, unexpected path → refused; Defender revert → reported; backup written before the replace and kept per OD-16; flush only after a verified write. Windows-facing: lab battery extended with writer cases (ADR-0017 rule 10) |
 | 9 | AGT-04 | Editor window in the agent | DES-01 approved, CORE-04, WRT-01 | The approved design in Slint: load `hosts` read-only as the user, validate as the user types, save through the writer (UAC), F-35 conflict dialog with the external change shown, reload on `HostsChanged`, F-34 result shown, EN/ES, keyboard and Narrator as in A11Y-01; OD-14 still met; battery PASS |
 | 10 | LAB-012 | Phase 3 exit run | AGT-04, WRT-01 | On the lab: an administrator and a standard user edit and save; backup present and restorable; flush seen by a later resolution and a hosts-file detection by the product; concurrent external edit → confirmation; Defender case; refusal cases; `hosts` byte-identical after restore; LAB-004 still PASS |
 
@@ -94,8 +94,11 @@ section, the roadmap row, the owner decisions in `docs/requirements.md` §6.
 - [x] Every proposed Phase 3 item has scope, dependencies and acceptance criteria.
 - [x] The ADR Phase 3 needs is named, with the item that writes it.
 - [x] The owner decisions Phase 3 needs are listed with a proposal each.
-- [ ] The owner approves, changes or refuses the plan; on approval, the artifacts above exist and
+- [x] The owner approves, changes or refuses the plan; on approval, the artifacts above exist and
       `AGENTS.md` says exactly what Phase 3 allows and forbids.
 
 ## Definition of Done
 See `AGENTS.md` → Definition of Done.
+
+## Owner decision
+2026-12-10: "apruebo todo como propones": the plan, OD-15..OD-19 as proposed, and the reading of F-34 and invariant 1. Applied: item files, the Phase 3 table, `AGENTS.md`, the roadmap row and `docs/requirements.md` §6. The writer ADR item is WRT-00.
