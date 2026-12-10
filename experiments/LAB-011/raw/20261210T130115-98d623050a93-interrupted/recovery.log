@@ -1,0 +1,27 @@
+13:33:16 recovery after the operator link dropped at 13:15 (killed in LAB-004 FX-11 phase)
+13:33:16 sampler stopped
+13:33:17 fx11: NRPT rules left: 0; UDP/53 listeners: 0
+13:33:17 service deleted: True
+13:33:18 agents stopped
+13:33:21 logoff A: logoff hostspd-user-a session 20: True
+13:33:22 logoff A: signed out True
+13:33:24 logoff B: logoff hostspd-user-b session 22: True
+13:33:24 logoff B: signed out True
+13:33:34 RESTORE DIFF:
+13:33:34   <= hosts=2D6BDFB341BE3A6234B24742377F93AA7C7CFB0D9FD64EFA9282C87852E57085
+13:33:34   <= sessions=0
+13:33:34   <= processes=0
+13:33:34   <= services=0
+13:33:34   <= tasks=0
+13:33:34   <= pipe=False
+13:33:34   <= shared=False
+13:33:34   <= dnscache=Running
+13:33:34 nrpt=0 udp53=0 svc01=False
+13:33:41 recovery after the operator link dropped at 13:15 (killed in LAB-004 FX-11 phase)
+13:33:41 sampler stopped
+13:33:41 service deleted: True
+13:33:42 agents stopped
+13:33:43 logoff A: hostspd-user-a not signed in
+13:33:43 logoff B: hostspd-user-b not signed in
+13:33:51 RESTORE OK: state matches state-before.txt
+13:33:52 nrpt=0 udp53=0 svc01=False
