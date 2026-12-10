@@ -1,6 +1,6 @@
 # CORE-04: Lossless hosts document model
 
-- **Status:** In progress
+- **Status:** In review
 - **Owner:** Division-x
 - **Type:** Product (Phase 3)
 
@@ -23,11 +23,11 @@ PLAN-03
 Changes to `crates/core`.
 
 ## Acceptance criteria
-- [ ] Parse and print back byte-identical: comments, blank lines, order, inline comments, encoding and line endings.
-- [ ] Typed edits: add, change, enable/disable by comment, remove.
-- [ ] Validation: IPv4/IPv6 (R-06), name syntax and length, duplicates, Windows' limits (FX-21).
-- [ ] The SHA-256 the writer checks is computed from the bytes read.
-- [ ] Round-trip, negative and fuzz tests.
+- [x] Parse and print back byte-identical: comments, blank lines, order, inline comments, encoding and line endings.
+- [x] Typed edits: add, change, enable/disable by comment, remove.
+- [x] Validation: IPv4/IPv6 (R-06), name syntax and length, duplicates, Windows' limits (FX-21).
+- [x] The SHA-256 the writer checks is computed from the bytes read. ADR-0023 §7 (Accepted) puts the hash in `hostspd-win` (CNG, no new crate); the model guarantees `to_bytes(parse(b)) == b`, so the hash of the bytes read is the hash of the unedited document.
+- [x] Round-trip, negative and fuzz tests (`crates/core/src/hosts_doc.rs`).
 
 ## Definition of Done
 See `AGENTS.md` → Definition of Done.

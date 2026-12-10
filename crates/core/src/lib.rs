@@ -5,7 +5,7 @@
 //! feeds them to a [`Detector`] and routes each [`Detection`] by its [`Identity`].
 //!
 //! The agent's presentation state (CORE-03) is in [`view`]; the agent–service protocol (IPC-01,
-//! ADR-0020) is in [`ipc`].
+//! ADR-0020) is in [`ipc`]; the editor's lossless `hosts` model (CORE-04) is in [`hosts_doc`].
 //!
 //! Rules implemented (Accepted ADRs, lab build 26300.9974):
 //! - **ADR-0004, evidence model.** Per returned address, `Confirmed` needs:
@@ -31,6 +31,7 @@
 #![forbid(unsafe_code)]
 
 mod hosts;
+pub mod hosts_doc;
 pub mod ipc;
 pub mod view;
 
