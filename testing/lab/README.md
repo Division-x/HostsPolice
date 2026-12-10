@@ -163,12 +163,12 @@ Summaries of runs: [experiments/LAB-004](../../experiments/LAB-004/README.md).
 ## Switching users remotely (LAB-010)
 
 [`session.ps1`](session.ps1) signs in, switches between and signs out interactive users on the
-lab with nobody at the console. Run it elevated, with the lab lock held; the password comes from
-the private notes, as an argument:
+lab with nobody at the console. Run it elevated, with the lab lock held. The password (private
+notes) travels in a temporary file that the script deletes; never on a command line:
 
 ```powershell
 .\session.ps1 list
-.\session.ps1 switch hostspd-user-a -Password <from the private notes>   # new sign-in through LogonUI
+.\session.ps1 switch hostspd-user-a -PasswordFile <temp file>   # new sign-in; the file is deleted after reading
 .\session.ps1 switch hostspd-user-a                                       # existing session: no password
 .\session.ps1 switch <console user>                                       # back to the owner's session
 .\session.ps1 logoff hostspd-user-a
