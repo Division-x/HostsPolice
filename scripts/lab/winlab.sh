@@ -7,7 +7,8 @@
 #   winlab.sh battery <commit> [item]  lab battery (testing/lab/battery.ps1) under the lab lock
 #   winlab.sh regression <commit> [dir] [-Quick]  per-build OD-08 run (testing/lab/regression.ps1), LAB-004
 #   winlab.sh two-users <commit> [dir] [-NoRegression|-Rehearse|-Remote]  Phase 2 exit run (testing/lab/two-users.ps1), LAB-007;
-#                                    -Remote: the script switches users itself (LAB-010, docs/lab/private/test-accounts.txt)
+#                                    -Remote: the script switches users itself (LAB-010, docs/lab/private/test-accounts.txt);
+#                                    -Remote -NoRegression: the same, without LAB-004 (trial)
 # The token only ever lives in process environments: never printed, never written on Linux.
 set -euo pipefail
 set +x
@@ -121,6 +122,7 @@ New-Item -ItemType Directory -Force '$dir\\tools' | Out-Null" || { rm -rf "$tmp"
     # The passwords travel in a file (never a command line); two-users.ps1 deletes it on reading.
     scp -q -o LogLevel=ERROR "$pwfile" "winlab:${dir//\\//}/tools/pw.txt"
     extra="-PasswordFile '$dir\\tools\\pw.txt'"
+    [ "${4:-}" = -NoRegression ] && extra="$extra -NoRegression"
   fi
   set +e
   labps "& '$dir\\tools\\two-users.ps1' -Source '$dir\\tools\\src.bundle' -Commit $commit -WorkDir '$dir\\work' -Operator '$(git config user.name)' $extra; exit \$LASTEXITCODE" | stdbuf -oL tr -d '\r'
