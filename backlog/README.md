@@ -106,6 +106,15 @@ still PASS, agent within OD-14), and the owner approves the icons (ART-01). LAB-
 the owner on 2026-12-10 after one run, accepting its limitations (`experiments/LAB-007/`); the
 exit decision itself stays the owner's.
 
+## Phase 3: hosts management (proposed, not authorized)
+
+Draft plan for the owner: [PLAN-03](items/PLAN-03.md). Its proposed items get files and rows only
+after the owner approves it.
+
+| Order | ID | Title | Depends on | Status |
+|---|---|---|---|---|
+| 1 | [PLAN-03](items/PLAN-03.md) | Phase 3 plan (draft) | GOV-08 | In review (owner) |
+
 ## Later: product validation (Phase 3+)
 
 Candidates only, listed so they are not forgotten. Each becomes a full item when its phase is planned:
