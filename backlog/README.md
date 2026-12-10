@@ -99,12 +99,13 @@ minimal settings window, fed by the detector service over the ADR-0016 pipe. Pla
 | 18b | [DEP-03](items/DEP-03.md) | Slint upgrade: radio buttons and switches keyboard-focusable; found by A11Y-01 | Slint release with upstream #15348 | Blocked (upstream) |
 | 19 | [AGT-03](items/AGT-03.md) | Service-down notice in a session not at the console; found by LAB-007 | LAB-007 | Ready |
 | 20 | [LAB-010](items/LAB-010.md) | Switch users on the lab without anyone at the console (owner 2026-12-10) | LAB-002 | Done (#54) |
-| 21 | [LAB-011](items/LAB-011.md) | Finish the Phase 2 exit run with remote switching (owner 2026-12-10) | LAB-007, LAB-010 | In progress |
+| 21 | [LAB-011](items/LAB-011.md) | Finish the Phase 2 exit run with remote switching (owner 2026-12-10) | LAB-007, LAB-010 | Done (two runs PASS 11/11) |
 | — | [DOC-01](items/DOC-01.md) | Public README with the logo | PLAN-02 | Done |
 
 **Phase 2 exit:** LAB-007 passes twice (two interactive users, 0 leaks, F-11..F-21 checks, LAB-004
 still PASS, agent within OD-14), and the owner approves the icons (ART-01). LAB-007 was closed by
-the owner on 2026-12-10 after one run, accepting its limitations (`experiments/LAB-007/`); the
+the owner on 2026-12-10 after one run, accepting its limitations (`experiments/LAB-007/`);
+LAB-011 then ran it twice with remote switching, both PASS 11/11 (`experiments/LAB-011/`). The
 exit decision itself stays the owner's.
 
 ## Phase 3: hosts management (proposed, not authorized)
