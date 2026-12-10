@@ -1,0 +1,25 @@
+== b1 (session user hostspd-user-a, writer pf, mode normal, uac credentials)
+-- agent:
+agent pid=19460 user_admin_role=False mode=normal writer=C:\Program Files\hostspd\writer.exe
+protected_check=True reason=[protected]
+agent creates pipe: ok
+same-user limited process opens the pipe: refused: UnauthorizedAccessException MethodInvocationException
+runas: err=0 writer_pid=15784 after 7,3 s
+client pid=15784 is_started_writer=True image=C:\Program Files\hostspd\writer.exe image_matches=True
+writer answer: ok bytes=53 sha256=B4A063E3A5CC655D215D0F6B24C01652AC1E9D01EACC2CE08829ADAD49EF55E9 admin_role=True / writer pid=15784 parent=19460 admin_role=True user_is_system=False image=C:\Program Files\hostspd\writer.exe / pipe server pid=19460 is_parent=True / 
+RESULT content delivered: True
+-- uac:
+prompt after 3,3 s
+prompt contents:
+  [Editor: Desconocido] Text id=[PublisherNameLine]
+  [Ubicaci¢n del programa: "C:\Program Files\hostspd\writer.exe"] Text id=[ExpandedTextLine]
+  [<lab-admin>] Text id=[StaticTextField_0]
+  [<machine>\<lab-admin>] Text id=[StaticTextField_16]
+  [M s opciones] Hyperlink id=[ChooseAnotherOption]
+  [M s opciones] Text id=[]
+opened more choices
+admin item selected
+accounts shown: 4; first is the test admin: True
+password typed
+pressed Yes
+prompt still shown: False

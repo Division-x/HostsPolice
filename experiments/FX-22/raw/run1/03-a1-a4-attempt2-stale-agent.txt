@@ -1,0 +1,44 @@
+== a1 (session user <owner>, writer pf, mode normal, uac yes)
+-- agent:
+agent pid=8632 user_admin_role=False mode=normal writer=C:\Program Files\hostspd\writer.exe
+protected_check=True reason=[protected]
+agent creates pipe: ok
+same-user limited process opens the pipe: refused: UnauthorizedAccessException MethodInvocationException
+runas: err=0 writer_pid=6560 after 2,2 s
+RESULT error Excepci¢n al llamar a "BeginWaitForConnection" con los argumentos "2": "La canalizaci¢n no est  abierta en modo asincr¢nico."
+-- uac:
+prompt after 3,3 s
+opened details [Ocultar detalles]
+prompt contents:
+  [Control de cuentas de usuario] Window id=[]
+  [writer.exe] Text id=[ProgramName]
+  [Editor: Desconocido] Text id=[PublisherNameLine]
+  [Origen del archivo: Unidad de disco duro en este equipo] Text id=[ProgramOriginLine]
+  [Ubicaci¢n del programa: "C:\Program Files\hostspd\writer.exe"] Text id=[ExpandedTextLine]
+  [S¡] Button id=[OkButton]
+  [No] Button id=[CancelButton]
+pressed Yes
+prompt still shown: False
+== a4 (session user <owner>, writer pf, mode squat, uac yes)
+-- agent:
+agent pid=14304 user_admin_role=False mode=squat writer=C:\Program Files\hostspd\writer.exe
+protected_check=True reason=[protected]
+squatter pid=7228 serves hostspd-fx22-14304
+agent creates pipe: ok
+same-user limited process opens the pipe: refused: UnauthorizedAccessException MethodInvocationException
+runas: err=0 writer_pid=8456 after 2,3 s
+writer report: 
+RESULT squat case done
+-- uac:
+prompt after 6,4 s
+opened details [Ocultar detalles]
+prompt contents:
+  [Control de cuentas de usuario] Window id=[]
+  [writer.exe] Text id=[ProgramName]
+  [Editor: Desconocido] Text id=[PublisherNameLine]
+  [Origen del archivo: Unidad de disco duro en este equipo] Text id=[ProgramOriginLine]
+  [Ubicaci¢n del programa: "C:\Program Files\hostspd\writer.exe"] Text id=[ExpandedTextLine]
+  [S¡] Button id=[OkButton]
+  [No] Button id=[CancelButton]
+pressed Yes
+prompt still shown: False

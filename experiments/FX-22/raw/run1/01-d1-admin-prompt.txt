@@ -1,0 +1,32 @@
+== d1 (session user <owner>, writer pf, mode nocheck, uac no)
+-- agent:
+agent pid=1996 user_admin_role=False mode=nocheck writer=C:\Program Files\hostspd\writer.exe
+protected_check=False reason=[S-1-5-11 may write C:\]
+agent creates pipe: ok
+same-user limited process opens the pipe: refused: UnauthorizedAccessException MethodInvocationException
+runas: err=1223 writer_pid=0 after 2,5 s
+RESULT elevation not done (err 1223)
+-- uac:
+prompt after 5,8 s
+opened details [Ocultar detalles]
+prompt contents:
+  [Control de cuentas de usuario] Window id=[]
+  [Control de cuentas de usuario] Text id=[UACTrustBand]
+  [Cerrar] Button id=[CloseButton]
+  [] Pane id=[]
+  [¿Quieres permitir que esta aplicación de un editor desconocido haga cambios en el dispositivo?] Text id=[UACTrustBand]
+  [writer.exe] Text id=[ProgramName]
+  [Editor: Desconocido] Text id=[PublisherNameLine]
+  [Origen del archivo: Unidad de disco duro en este equipo] Text id=[ProgramOriginLine]
+  [Ubicación del programa: "C:\Program Files\hostspd\writer.exe"] Text id=[ExpandedTextLine]
+  [Cambiar la frecuencia con la que aparecen estas notificaciones] Hyperlink id=[UACSettingLink]
+  [Cambiar la frecuencia con la que aparecen estas notificaciones] Text id=[UACSettingsLinkText]
+  [Ocultar detalles] Hyperlink id=[ShowHideDetails]
+  [Ocultar detalles] Text id=[]
+  [Sí] Button id=[OkButton]
+  [No] Button id=[CancelButton]
+  [Administrador: C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe] Window id=[Console Window]
+  [Text Area] Document id=[Text Area]
+  [$$$Secure UAP Background Window] Pane id=[]
+pressed No
+prompt still shown: False

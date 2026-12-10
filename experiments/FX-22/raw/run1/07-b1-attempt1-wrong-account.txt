@@ -1,0 +1,29 @@
+== b1 (session user hostspd-user-a, writer pf, mode normal, uac credentials)
+-- agent:
+-- uac:
+prompt after 4,2 s
+opened details [Ocultar detalles]
+prompt contents:
+  [writer.exe] Text id=[ProgramName]
+  [Editor: Desconocido] Text id=[PublisherNameLine]
+  [Origen del archivo: Unidad de disco duro en este equipo] Text id=[ProgramOriginLine]
+  [Ubicación del programa: "C:\Program Files\hostspd\writer.exe"] Text id=[ExpandedTextLine]
+  [Ocultar detalles] Hyperlink id=[ShowHideDetails]
+  [Para continuar, escriba un nombre de usuario y una contraseña de administrador.] Text id=[]
+  [<lab-admin>] Text id=[StaticTextField_0]
+  [Contraseña] Text id=[]
+  [Contraseña] Edit id=[PasswordField_2] (password)
+  [<machine>\<lab-admin>] Text id=[StaticTextField_16]
+  [Más opciones] Hyperlink id=[ChooseAnotherOption]
+  [Más opciones] Text id=[]
+  [Sí] Button id=[OkButton]
+  [No] Button id=[CancelButton]
+opened more choices
+admin tile not found
+password typed
+pressed Yes
+prompt still shown: True
+--- afterwards (state check): consent.exe still running in the session; lockout threshold 10, duration 10 min
+--- the agent's own record, read after the prompt was closed:
+runas: err=1223 writer_pid=0 after 122,2 s
+RESULT elevation not done (err 1223)

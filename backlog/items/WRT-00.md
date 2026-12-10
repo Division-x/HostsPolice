@@ -1,6 +1,6 @@
 # WRT-00: Hosts writer ADR
 
-- **Status:** Blocked
+- **Status:** Ready
 - **Owner:** —
 - **Type:** ADR (Phase 3)
 
