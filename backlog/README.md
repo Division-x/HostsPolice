@@ -107,17 +107,28 @@ minimal settings window, fed by the detector service over the ADR-0016 pipe. Pla
 still PASS, agent within OD-14), and the owner approves the icons (ART-01). LAB-007 was closed by
 the owner on 2026-12-10 after one run, accepting its limitations (`experiments/LAB-007/`);
 LAB-011 then ran it twice with remote switching, both PASS 11/11 (`experiments/LAB-011/`). The
-owner closed Phase 2 on 2026-12-10 ([GOV-10](items/GOV-10.md)); Phase 3 is not authorized
-(PLAN-03 awaits the owner).
+owner closed Phase 2 on 2026-12-10 ([GOV-10](items/GOV-10.md)).
 
-## Phase 3: hosts management (proposed, not authorized)
+## Phase 3: hosts management (authorized 2026-12-10)
 
-Draft plan for the owner: [PLAN-03](items/PLAN-03.md). Its proposed items get files and rows only
-after the owner approves it.
+Goal: the hosts editor in the agent and the per-operation elevated writer of ADR-0016. Plan and
+owner decisions OD-15..OD-19: [PLAN-03](items/PLAN-03.md). The writer is written only after its ADR
+(WRT-00) is Accepted; the installer stays in Phase 4, so Phase 3 is validated on the lab only (OD-15).
 
 | Order | ID | Title | Depends on | Status |
 |---|---|---|---|---|
-| 1 | [PLAN-03](items/PLAN-03.md) | Phase 3 plan (draft) | GOV-08 | In review (owner) |
+| 1 | [PLAN-03](items/PLAN-03.md) | Phase 3 plan | GOV-08 | Done (owner approved 2026-12-10) |
+| 2 | [DES-01](items/DES-01.md) | Editor and conflict dialog design | PLAN-03 | Ready |
+| 3 | [FX-21](items/FX-21.md) | Writing `hosts` on 26H2: what survives and what reacts | PLAN-03, LAB-002 | Ready |
+| 4 | [FX-22](items/FX-22.md) | Elevation path for the writer | PLAN-03, LAB-002 | Ready |
+| 5 | [FX-23](items/FX-23.md) | DNS cache flush without a resolution API | PLAN-03 | Ready |
+| 6 | [CORE-04](items/CORE-04.md) | Lossless `hosts` document model | PLAN-03 | Ready |
+| 7 | [WRT-00](items/WRT-00.md) | Hosts writer ADR (ADR-0023) | FX-21, FX-22, FX-23 | Blocked (dependencies) |
+| 8 | [WRT-01](items/WRT-01.md) | Hosts writer executable | WRT-00 Accepted, CORE-04 | Blocked (dependencies) |
+| 9 | [AGT-04](items/AGT-04.md) | Editor window in the agent | DES-01 approved, CORE-04, WRT-01 | Blocked (dependencies) |
+| 10 | [LAB-012](items/LAB-012.md) | Phase 3 exit run | AGT-04, WRT-01 | Blocked (dependencies) |
+
+**Phase 3 exit:** LAB-012 passes twice, and the owner approves the editor design (DES-01).
 
 ## Later: product validation (Phase 3+)
 
