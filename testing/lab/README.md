@@ -160,6 +160,25 @@ Python (`-Python`, default the lab's). It takes about 25 minutes.
 
 Summaries of runs: [experiments/LAB-004](../../experiments/LAB-004/README.md).
 
+## Switching users remotely (LAB-010)
+
+[`session.ps1`](session.ps1) signs in, switches between and signs out interactive users on the
+lab with nobody at the console. Run it elevated, with the lab lock held; the password comes from
+the private notes, as an argument:
+
+```powershell
+.\session.ps1 list
+.\session.ps1 switch hostspd-user-a -Password <from the private notes>   # new sign-in through LogonUI
+.\session.ps1 switch hostspd-user-a                                       # existing session: no password
+.\session.ps1 switch <console user>                                       # back to the owner's session
+.\session.ps1 logoff hostspd-user-a
+```
+
+It needs Sysinternals PsExec (see [windows-lab.md](../../docs/lab/windows-lab.md) §9). A switch
+away from a session disconnects it; that session's apps keep running. The console user's
+session is never signed out. Shown on the lab on 2026-12-10: A new, B new, A again, the console
+user again, then A and B signed out, all `True`.
+
 ## Phase 2 exit run: two users (LAB-007)
 
 `two-users.ps1` shows end to end that each signed-in user's agent sees only that user's
