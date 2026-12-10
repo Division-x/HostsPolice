@@ -1,0 +1,8 @@
+squatter pid=8348 serves hostspd-fx22-20688: True
+agent creates pipe: failed err=231
+runas: err=0 writer_pid=16508 after 2,2 s
+squatter exited: False; writer running: False
+writer report: writer pid=16508 parent=20688 admin_role=True user_is_system=False image=C:\Program Files\hostspd\writer.exe / pipe server pid=8348 is_parent=False / answer refused: pipe server is not the parent
+RESULT squat case done
+pressed Yes
+prompt still shown: False
