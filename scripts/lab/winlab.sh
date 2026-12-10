@@ -6,6 +6,7 @@
 #   winlab.sh install-tunnel   install/enable the supervised tunnel (systemd --user)
 #   winlab.sh battery <commit> [item]  lab battery (testing/lab/battery.ps1) under the lab lock
 #   winlab.sh regression <commit> [dir] [-Quick]  per-build OD-08 run (testing/lab/regression.ps1), LAB-004
+#   winlab.sh two-users <commit> [dir] [-NoRegression|-Rehearse]  Phase 2 exit run (testing/lab/two-users.ps1), LAB-007
 # The token only ever lives in process environments: never printed, never written on Linux.
 set -euo pipefail
 set +x
@@ -90,6 +91,49 @@ New-Item -ItemType Directory -Force '$dir\\tools' | Out-Null" || { rm -rf "$tmp"
   return "$rc"
 }
 
+# LAB-007: two users signed in by Fast User Switching (the owner switches at the console when a
+# line starting with OWNER asks), as regression() does: this checkout's scripts, the commit as a
+# bundle, the lock released only if the restore check passed or nothing was changed. The run's
+# summary, logs and LAB-004 evidence (no SIDs: the raw sinks stay on the lab) go to <local-dir>.
+# Progress is line-buffered, so the OWNER lines show as they come.
+two_users() {
+  local commit run dir tmp rc dest extra
+  commit=$(git rev-parse --verify "${1:?usage: winlab.sh two-users <commit> [local-dir] [-NoRegression|-Rehearse]}^{commit}")
+  extra=${3:-}; [[ "$extra" =~ ^(-NoRegression|-Rehearse)?$ ]] || die "only -NoRegression or -Rehearse may follow the local dir"
+  run=$(date +%Y%m%dT%H%M%S)-${commit:0:12}
+  dest=${2:-experiments/LAB-007/raw/$run}
+  dir="$lab_root\\hostspd\\LAB-007\\$run"
+  tmp=$(mktemp -d)
+  git update-ref refs/two-users/tmp "$commit"
+  git bundle create -q "$tmp/src.bundle" refs/two-users/tmp; git update-ref -d refs/two-users/tmp
+  labps "\$lock='$lab_root\\hostspd.lab.lock'
+if (Test-Path \$lock) { 'lab busy: ' + (Get-Content \$lock); exit 3 }
+\$info=@{owner='$(git config user.name) two-users';item='LAB-007';branch='$(git branch --show-current)';commit='$commit';started=(Get-Date).ToString('o');expires=(Get-Date).AddHours(4).ToString('o');changes='LAB-007 run: hostspd-detector service, hosts fixture, Run values in the two test profiles, their sign-in and sign-out, tasks, C:\\ProgramData\\hostspd-lab007, then a LAB-004 run'} | ConvertTo-Json -Compress
+\$fs=[IO.File]::Open(\$lock,[IO.FileMode]::CreateNew,[IO.FileAccess]::Write); \$w=[IO.StreamWriter]::new(\$fs); \$w.Write(\$info); \$w.Close()
+New-Item -ItemType Directory -Force '$dir\\tools' | Out-Null" || { rm -rf "$tmp"; die "lock not acquired: two-users run not executed"; }
+  scp -q -o LogLevel=ERROR "$tmp/src.bundle" "$here/../../testing/lab/two-users.ps1" "$here/../../testing/lab/agent-probe.ps1" \
+    "$here/../../testing/lab/regression.ps1" "$here/../../testing/lab/verdict.py" "winlab:${dir//\\//}/tools/"
+  rm -rf "$tmp"
+  set +e
+  labps "& '$dir\\tools\\two-users.ps1' -Source '$dir\\tools\\src.bundle' -Commit $commit -WorkDir '$dir\\work' -Operator '$(git config user.name)' $extra; exit \$LASTEXITCODE" | stdbuf -oL tr -d '\r'
+  rc=${PIPESTATUS[0]}; set -e
+  mkdir -p "$dest/logs"
+  scp -q -o LogLevel=ERROR "winlab:${dir//\\//}/work/summary.txt" "$dest/" || echo "winlab: summary not copied" >&2
+  for f in progress.log state-before.txt state-after.txt od14-lab004.csv; do
+    scp -q -o LogLevel=ERROR "winlab:${dir//\\//}/work/logs/$f" "$dest/logs/" 2>/dev/null || true
+  done
+  if [ "$extra" != -NoRegression ]; then
+    mkdir -p "$dest/lab004"
+    scp -q -r -o LogLevel=ERROR "winlab:${dir//\\//}/work/lab004/run" "winlab:${dir//\\//}/work/lab004/summary.txt" "$dest/lab004/" || echo "winlab: LAB-004 evidence not fully copied" >&2
+  fi
+  if labps "if (Select-String -Quiet -Path '$dir\\work\\summary.txt' -Pattern '^(passed +restore|precondition failed)') { Remove-Item '$dir\\tools\\src.bundle'; Remove-Item '$lab_root\\hostspd.lab.lock'; exit 0 } else { exit 1 }"; then
+    echo "winlab: lock released (restore passed or nothing changed); evidence in $dest"
+  else
+    die "restore not verified: lock KEPT, recover by hand (docs/lab/windows-lab.md §6)"
+  fi
+  return "$rc"
+}
+
 check() {
   ensure_tunnel
   local code tok n
@@ -111,6 +155,7 @@ case "${1:-}" in
   check) check ;;
   battery) shift; battery "$@" ;;
   regression) shift; regression "$@" ;;
+  two-users) shift; two_users "$@" ;;
   rotate)
     scp -q "$here/Rotate-McpToken.ps1" 'winlab:C:/AgentLab/Workspace/hostspd/Rotate-McpToken.ps1'
     set +e
@@ -127,5 +172,5 @@ case "${1:-}" in
     pkill -f 'ssh .*-L 127.0.0.1:8000:127.0.0.1:8000 winlab' || true
     systemctl --user enable --now "$unit"
     check ;;
-  *) sed -n '2,8p' "$0"; exit 2 ;;
+  *) sed -n '2,9p' "$0"; exit 2 ;;
 esac

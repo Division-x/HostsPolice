@@ -1,0 +1,10 @@
+hosts=2D6BDFB341BE3A6234B24742377F93AA7C7CFB0D9FD64EFA9282C87852E57085
+sessions=0
+processes=0
+services=0
+tasks=0
+pipe=False
+shared=False
+dnscache=Running
+A profile=True loaded=False run=[] tray=0 aumid=False sender=False appdata=False files=3
+B profile=True loaded=False run=[] tray=0 aumid=False sender=False appdata=False files=3
