@@ -81,8 +81,8 @@ try {
         # Another process of the same user serves the name first, with a permissive DACL.
         $code = "`$s = New-Object IO.Pipes.NamedPipeServerStream('$name', 'InOut', 1); `$t = `$s.BeginWaitForConnection(`$null, `$null); [void]`$t.AsyncWaitHandle.WaitOne(60000); if (`$s.IsConnected) { `$b = New-Object byte[] 4; [void]`$s.Read(`$b, 0, 4) }; Start-Sleep 2"
         $squat = Start-Process powershell -PassThru -WindowStyle Hidden -ArgumentList "-NoProfile -Command $code"
-        Start-Sleep -Seconds 3
-        Say "squatter pid=$($squat.Id) serves $name"
+        $t = Get-Date; while (-not ([IO.Directory]::GetFiles('\\.\pipe\') -contains "\\.\pipe\$name") -and ((Get-Date) - $t).TotalSeconds -lt 20) { Start-Sleep -Milliseconds 200 }
+        Say "squatter pid=$($squat.Id) serves $name`: $([IO.Directory]::GetFiles('\\.\pipe\') -contains "\\.\pipe\$name")"
     }
     $err = 0; $h = [Fx22]::Create($name, $sddl, [ref]$err)
     Say "agent creates pipe: $(if ($err) { "failed err=$err" } else { 'ok' })"
@@ -101,7 +101,7 @@ try {
         Say "writer report: $((Get-Content $rep -ErrorAction SilentlyContinue) -join ' / ')"
         Say 'RESULT squat case done'; return
     }
-    $s = New-Object IO.Pipes.NamedPipeServerStream('InOut', $false, $false, $h)
+    $s = New-Object IO.Pipes.NamedPipeServerStream('InOut', $true, $false, $h)   # created overlapped
     $w = $s.BeginWaitForConnection($null, $null)
     if (-not $w.AsyncWaitHandle.WaitOne(30000)) { Say 'RESULT writer never connected'; return }
     $s.EndWaitForConnection($w)
