@@ -1,3 +1,6 @@
+ae253b4c0eaaaa0456aaec3a0094ac6304120f618b87243c39210336d7a9b5b6  ./defender/after-removal.txt
+e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  ./defender/console-d.log
+f2a5b3b9c613008741e109a4b7288194f85594d93af3c6c76a3e02f8b5668be1  ./defender/defender.tsv
 83923e5e0466654caed65a1b9b1bfcf5eccbaebe06d472e071bbf0e14ed2b913  ./run0-aborted/baseline.txt
 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  ./run0-aborted/console.log
 b09be56508a350700bdd405d64e2e941d0c805fc9a73b109a12cece48e64cb3e  ./run0-aborted/observations.tsv

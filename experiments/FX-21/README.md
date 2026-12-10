@@ -2,7 +2,7 @@
 
 | Field | Value |
 |---|---|
-| Experiment ID | FX-21 (run 0 aborted, run 1, run 2 with line-length follow-ups) |
+| Experiment ID | FX-21 (run 0 aborted, run 1, run 2 with line-length follow-ups, Defender case) |
 | Backlog item | [backlog/items/FX-21.md](../../backlog/items/FX-21.md) |
 | Research question | When an elevated process writes `hosts` on build 26300, which write method keeps the file's security descriptor, attributes and identity; does the resolver pick the change up without a flush, in any encoding; what limits does it apply to lines and names; can a writer detect hard links and reparse points by handle; how does Defender react to a triggering entry? |
 | Hypothesis | Stated before the run (llm-01 §M, E8): `ReplaceFileW` keeps attributes and ACL; a flush is needed after a write; encodings other than ANSI may not be read |
@@ -29,6 +29,8 @@ truncate and write), `ReplaceFileW` from a temporary file in `etc`, the same fol
 writing back the original owner, group and DACL (`replace+sd`), and `MoveFileExW` with
 `REPLACE_EXISTING`. Pickup = time until `GetHostAddresses` returns the new entry.
 `procedure/line-length.ps1`: lines of increasing length, by in-place writes.
+`procedure/defender.ps1` (owner go-ahead 2026-12-10, lock 17:47–17:52): candidate entries that block a Microsoft
+name, one at a time, written in place and watched for 60 s; stops at the first detection.
 
 ## Actual observations
 Run 2 ([raw/run2/observations.tsv](raw/run2/observations.tsv)); run 1 gave the same results
@@ -61,7 +63,13 @@ except two transient sharing violations (below).
 - **Reparse points** (scratch files only; `hosts` itself was never replaced by a link): a
   symbolic link and a junction opened with `FILE_FLAG_OPEN_REPARSE_POINT` report
   `FILE_ATTRIBUTE_REPARSE_POINT`; opened normally, the symbolic link reports its target.
-- **Defender:** not executed in these runs (see Limitations).
+- **Defender** ([raw/defender/](raw/defender/)): `0.0.0.0 telemetry.microsoft.com` and
+  `0.0.0.0 vortex.data.microsoft.com` raised nothing. `0.0.0.0 settings-win.data.microsoft.com`
+  was detected 2 s after the write as `SettingsModifier:Win32/PossibleHostsFileHijack` (event
+  1116, real-time protection, process `powershell.exe`), but Defender **did not revert or
+  quarantine** the file: the entry stayed for the whole 60 s, and the threat stayed active until
+  `Remove-MpThreat` (event 1117, action "clean", nothing found because `hosts` had already been
+  restored). The write itself was not blocked.
 
 ## Raw evidence
 `raw/run0-aborted/`: the first run, stopped by its own restore check after `ReplaceFileW`
@@ -92,8 +100,8 @@ Checksums: `raw/SHA256SUMS`.
 
 ## Limitations
 - One build, one machine; the writer ran as an elevated administrator over SSH, not through UAC.
-- The Defender `HostsFileHijack` case is not executed: it would raise a Windows Security
-  notification on the owner's laptop. It runs only with the owner's go-ahead.
+- Defender: one triggering name found among four tried; other names, other signature versions
+  or a longer wait might lead to automatic remediation. Signatures 1.465.30.0, engine 1.1.26110.6.
 - The exact line limit (between 992 and 999 characters) and name limit (between 248 and 258)
   were not narrowed further.
 
@@ -101,7 +109,7 @@ Checksums: `raw/SHA256SUMS`.
 After every case and at the end: baseline bytes written back in place, owner, group and DACL
 written back exactly, attributes reset, DNS cache flushed. Final check: SHA-256 equal to the
 baseline, descriptor identical, attributes `Archive`, no `fx21-*` file left in `etc`, one link,
-0 Defender detections. The file ID is new (any replace gives a new ID; it cannot be restored).
+one Defender detection in the history (cleared, not active). The file ID is new (any replace gives a new ID; it cannot be restored).
 
 ## Verdict
 - C-49 (`ReplaceFileW` keeps hosts' attributes and ACL): **refuted** for the descriptor,
@@ -110,4 +118,7 @@ baseline, descriptor identical, attributes `Archive`, no `fx21-*` file left in `
   **supported** (build 26300.10248).
 - C-51 (Windows' hosts limits): **supported** as measured: 9 names per line, lines under ~990
   characters, names up to 253, labels up to 63 (build 26300.10248).
-- C-10 (Defender reverts or flags some hosts edits): **open** (not executed).
+- C-10 (Defender reverts or flags some hosts edits): **supported for flagging**, not for reverting
+  (build 26300.10248, signatures 1.465.30.0): a block of `settings-win.data.microsoft.com` is
+  flagged in 2 s and left in place for at least 60 s; the writer must check Defender's verdict
+  after a write rather than expect a revert (T12).
