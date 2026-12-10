@@ -16,8 +16,11 @@ public static class Fx21 {
   [DllImport("kernel32.dll", SetLastError=true, CharSet=CharSet.Unicode)] static extern bool ReplaceFileW(string replaced, string replacement, string backup, uint flags, IntPtr a, IntPtr b);
   [DllImport("kernel32.dll", SetLastError=true, CharSet=CharSet.Unicode)] static extern bool MoveFileExW(string from, string to, uint flags);
   [DllImport("kernel32.dll", SetLastError=true, CharSet=CharSet.Unicode)] static extern SafeFileHandle CreateFileW(string n, uint acc, uint share, IntPtr sa, uint disp, uint flags, IntPtr t);
-  [StructLayout(LayoutKind.Sequential)] struct BHFI { public uint Attr; public long C, A, W; public uint Vol, SizeHi, SizeLo, Links, IdHi, IdLo; }
+  [StructLayout(LayoutKind.Sequential, Pack=4)] struct BHFI { public uint Attr; public long C, A, W; public uint Vol, SizeHi, SizeLo, Links, IdHi, IdLo; }
   [DllImport("kernel32.dll", SetLastError=true)] static extern bool GetFileInformationByHandle(SafeFileHandle h, out BHFI i);
+  [DllImport("advapi32.dll", SetLastError=true, CharSet=CharSet.Unicode)] static extern bool SetFileSecurityW(string f, uint info, byte[] sd);
+  // Writes the descriptor as given (no inheritance recomputation), unlike SetSecurityInfo.
+  public static int SetSd(string f, uint info, byte[] sd) { return SetFileSecurityW(f, info, sd) ? 0 : Marshal.GetLastWin32Error(); }
   public static int Replace(string target, string temp) { return ReplaceFileW(target, temp, null, 0, IntPtr.Zero, IntPtr.Zero) ? 0 : Marshal.GetLastWin32Error(); }
   public static int MoveOver(string temp, string target) { return MoveFileExW(temp, target, 1 | 8) ? 0 : Marshal.GetLastWin32Error(); }
   // Opened by handle for attributes only; with noFollow the reparse point itself is opened.
@@ -34,22 +37,25 @@ public static class Fx21 {
 $Log = "$Out\observations.tsv"
 "case`tresult" | Set-Content $Log
 function Note([string]$c, [string]$r) { "$c`t$r" | Add-Content $Log; [Console]::Out.WriteLine("$c :: $r") }
-function Meta { $a = Get-Acl $Hosts; [ordered]@{ owner = $a.Owner; dacl = $a.GetSecurityDescriptorSddlForm('Access'); attrs = [string](Get-Item $Hosts -Force).Attributes; info = [Fx21]::Info($Hosts, $true) } }
+# Machine-specific SIDs never reach the evidence.
+function Clean([string]$s) { $s -replace 'S-1-5-21-[0-9-]+', '<machine-sid>' }
+function Meta { $a = Get-Acl $Hosts; [ordered]@{ owner = $a.Owner; sddl = $a.Sddl; dacl = $a.GetSecurityDescriptorSddlForm('Access'); attrs = [string](Get-Item $Hosts -Force).Attributes; info = [Fx21]::Info($Hosts, $true) } }
 $Base = Meta; $BaseBytes = [IO.File]::ReadAllBytes($Hosts)
 if ((Get-FileHash $Hosts).Hash -ne $Baseline) { throw 'hosts not at baseline' }
 Copy-Item $Hosts $Backup
-$Base.GetEnumerator() | ForEach-Object { "$($_.Key)=$($_.Value)" } | Set-Content "$Out\baseline.txt"
+$Base.GetEnumerator() | ForEach-Object { "$($_.Key)=$(Clean $_.Value)" } | Set-Content "$Out\baseline.txt"
+$raw = New-Object Security.AccessControl.RawSecurityDescriptor($Base.sddl); $BaseSd = New-Object byte[] $raw.BinaryLength; $raw.GetBinaryForm($BaseSd, 0)
 "etc_owner=$((Get-Acl $Etc).Owner)" | Add-Content "$Out\baseline.txt"
 function Restore([string]$c) {
     Get-ChildItem $Etc -Force -Filter 'fx21-*' | Remove-Item -Force
     Set-ItemProperty $Hosts -Name Attributes -Value 'Archive'
     [IO.File]::WriteAllBytes($Hosts, $BaseBytes)
     if ((Get-Acl $Hosts).Owner -ne $Base.owner) { icacls $Hosts /setowner 'NT AUTHORITY\SYSTEM' | Out-Null }
-    if ((Get-Acl $Hosts).GetSecurityDescriptorSddlForm('Access') -ne $Base.dacl) { icacls $Hosts /reset | Out-Null }
+    $null = [Fx21]::SetSd($Hosts, 0x2 -bor 0x4, $BaseSd)   # group and DACL exactly as at baseline
     ipconfig /flushdns | Out-Null
     $m = Meta
-    $ok = (Get-FileHash $Hosts).Hash -eq $Baseline -and $m.owner -eq $Base.owner -and $m.dacl -eq $Base.dacl -and $m.attrs -eq $Base.attrs
-    if (-not $ok) { Note $c "RESTORE FAILED owner=$($m.owner) attrs=$($m.attrs) dacl_same=$($m.dacl -eq $Base.dacl)"; throw "restore failed after $c" }
+    $ok = (Get-FileHash $Hosts).Hash -eq $Baseline -and $m.sddl -eq $Base.sddl -and $m.attrs -eq $Base.attrs
+    if (-not $ok) { Note $c "RESTORE FAILED attrs=$($m.attrs) sddl=$(Clean $m.sddl)"; throw "restore failed after $c" }
 }
 function Resolves([string]$n) { try { @([Net.Dns]::GetHostAddresses($n) | ForEach-Object { $_.IPAddressToString }) -join ',' } catch { '' } }
 # Polls until $n resolves to $ip; returns milliseconds, or -1 after $sec seconds.
@@ -72,10 +78,11 @@ function Write-Hosts([string]$method, [byte[]]$bytes) {
     switch ($method) {
         'inplace' { try { [IO.File]::WriteAllBytes($Hosts, $bytes); 0 } catch { $_.Exception.HResult -band 0xFFFF } }
         'replace' { $t = "$Etc\fx21-$([guid]::NewGuid().ToString('N')).tmp"; [IO.File]::WriteAllBytes($t, $bytes); $e = [Fx21]::Replace($Hosts, $t); Remove-Item $t -Force -ErrorAction SilentlyContinue; $e }
+        'replace+sd' { $t = "$Etc\fx21-$([guid]::NewGuid().ToString('N')).tmp"; [IO.File]::WriteAllBytes($t, $bytes); $e = [Fx21]::Replace($Hosts, $t); Remove-Item $t -Force -ErrorAction SilentlyContinue; if ($e -eq 0) { icacls $Hosts /setowner 'NT AUTHORITY\SYSTEM' | Out-Null; $e = [Fx21]::SetSd($Hosts, 0x2 -bor 0x4, $BaseSd) }; $e }
         'move'    { $t = "$Etc\fx21-$([guid]::NewGuid().ToString('N')).tmp"; [IO.File]::WriteAllBytes($t, $bytes); $e = [Fx21]::MoveOver($t, $Hosts); Remove-Item $t -Force -ErrorAction SilentlyContinue; $e }
     }
 }
-function Compare-Meta($m) { "owner=$($m.owner) owner_kept=$($m.owner -eq $Base.owner) dacl_kept=$($m.dacl -eq $Base.dacl) attrs=$($m.attrs) id_kept=$(($m.info -split ' ')[-1] -eq ($Base.info -split ' ')[-1]) $(($m.info -split ' ')[2])" }
+function Compare-Meta($m) { "owner=$($m.owner) owner_kept=$($m.owner -eq $Base.owner) dacl_aces_kept=$(($m.dacl -replace '^D:[A-Z]*', '') -eq ($Base.dacl -replace '^D:[A-Z]*', '')) sd_identical=$($m.sddl -eq $Base.sddl)$(if ($m.sddl -ne $Base.sddl) { ' sddl=' + (Clean $m.sddl) }) attrs=$($m.attrs) id_kept=$(($m.info -split ' ')[-1] -eq ($Base.info -split ' ')[-1]) $(($m.info -split ' ')[2])" }
 
 $os = Get-CimInstance Win32_OperatingSystem; $cv = Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion'
 Note 'env' "$($os.Caption) $($cv.DisplayVersion) $($os.BuildNumber).$($cv.UBR); defender $((Get-MpComputerStatus).AMProductVersion) rt=$((Get-MpComputerStatus).RealTimeProtectionEnabled)"
@@ -83,7 +90,7 @@ $ip = 10
 try {
     # 1. Write methods on a plain file, then with read-only and hidden set first.
     foreach ($attr in 'Archive', 'ReadOnly, Archive', 'Hidden, Archive') {
-        foreach ($method in 'inplace', 'replace', 'move') {
+        foreach ($method in 'inplace', 'replace', 'replace+sd', 'move') {
             $ip++; $c = "write $method attrs=[$attr]"; $n = "fx21-w$ip.hostspd.test"
             Set-ItemProperty $Hosts -Name Attributes -Value $attr
             $want = Content "192.0.2.$ip $n`n"
