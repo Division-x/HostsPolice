@@ -504,13 +504,16 @@ $SmokeChecks = @(
             if (Test-Path $pd) { return 'failed', "$pd already exists (not ours)" }
             $orig = [IO.File]::ReadAllBytes($hosts); $sddl = (Get-Acl $hosts).Sddl; $attrs = [string](Get-Item $hosts -Force).Attributes
             $name = 'wrt01-battery.hostspd.test'
+            Unregister-Event -SourceIdentifier 'hostspd-wrt01-ipconfig' -ErrorAction SilentlyContinue
             # Nested functions read $st by dynamic scope and change only its contents.
             $st = @{ problems = New-Object Collections.ArrayList; passed = New-Object Collections.ArrayList; cur = $orig }
             function Drive([string[]]$a) { (& $drive @a 2>&1 | Out-String).Trim() }
             function Code([string]$out) { if ($out -match 'result=(\w+)') { $Matches[1] } elseif ($out -match 'failure=(\S+)') { "failure:$($Matches[1])" } else { 'none' } }
             function Same { ([Convert]::ToBase64String([IO.File]::ReadAllBytes($hosts)) -eq $args[0]) }
             function Backups { @(Get-ChildItem $bk -Filter 'hosts-*.bak' -ErrorAction SilentlyContinue) }
-            function Cached { [bool](Get-DnsClientCache -Entry $name -ErrorAction SilentlyContinue) }
+            # Flushes: ipconfig.exe starts seen by WMI (the battery itself runs none until cleanup).
+            # The DNS cache cannot show it: the resolver re-reads hosts on every change anyway.
+            function Flushes { @(Get-Event -SourceIdentifier 'hostspd-wrt01-ipconfig' -ErrorAction SilentlyContinue).Count }
             # The result code, hosts equal to $st.cur, and the descriptor as it was.
             function Expect([string]$case, [string]$want, [string]$out) {
                 $got = Code $out
@@ -522,6 +525,7 @@ $SmokeChecks = @(
             try {
                 New-Item -ItemType Directory -Force $dir, $pf | Out-Null
                 Copy-Item (Join-Path $Bin 'hostspd-writer.exe') $pf
+                Register-CimIndicationEvent -Query "SELECT * FROM Win32_ProcessStartTrace WHERE ProcessName='ipconfig.exe'" -SourceIdentifier 'hostspd-wrt01-ipconfig'
                 # Agent side: a second instance of its pipe name fails; an unprotected writer is not started.
                 $o = Drive @('pipe-taken'); if ($o -ne 'second_instance_refused=true') { [void]$st.problems.Add("pipe-taken: $o") } else { [void]$st.passed.Add('pipe-taken refused') }
                 Copy-Item (Join-Path $Bin 'hostspd-writer.exe') $dir
@@ -536,8 +540,8 @@ $SmokeChecks = @(
                 $b = Backups
                 if ($b.Count -ne 1 -or (Get-FileHash $b[0].FullName).Hash -ne (Get-FileHash -InputStream ([IO.MemoryStream]::new($orig))).Hash) { [void]$st.problems.Add("save: backup of the previous bytes missing ($($b.Count))") }
                 if ((Get-Acl $pd).Sddl -notmatch '^O:BA.*D:P\(A;OICI;FA;;;SY\)\(A;OICI;FA;;;BA\)$') { [void]$st.problems.Add('backup folder not created protected') }
-                $null = Resolve-DnsName $name -Type A -ErrorAction SilentlyContinue
-                if (-not (Cached)) { [void]$st.problems.Add('fixture name not cached (flush checks void)') }
+                Start-Sleep -Seconds 1
+                $n = Flushes; if ($n -ne 1) { [void]$st.problems.Add("save: $n flushes, expected 1") }
 
                 # Refusals: hosts, its descriptor, the backups and the DNS cache stay as they are.
                 $o = Drive @('save', "$dir\new.hosts", '--wrong-hash'); Expect 'wrong hash' 'Conflict' $o
@@ -548,7 +552,7 @@ $SmokeChecks = @(
                 cmd /c mklink /H "$link" "$hosts" | Out-Null
                 $o = Drive @('save', "$dir\new.hosts"); Remove-Item -Force $link; Expect 'extra hard link' 'Unsafe' $o
                 if ((Backups).Count -ne 1) { [void]$st.problems.Add("refusals wrote backups ($((Backups).Count))") }
-                if (-not (Cached)) { [void]$st.problems.Add('a refused operation flushed the DNS cache') } else { [void]$st.passed.Add('no flush on refusals') }
+                if ((Flushes) -ne 1) { [void]$st.problems.Add("refused operations flushed ($((Flushes) - 1))") } else { [void]$st.passed.Add('no flush on refusals') }
 
                 # Watch window: a change 2 s after the write is reported (T12).
                 $two = [byte[]]($new + [Text.Encoding]::ASCII.GetBytes("# two`r`n")); [IO.File]::WriteAllBytes("$dir\two.hosts", $two)
@@ -557,7 +561,8 @@ $SmokeChecks = @(
                 Start-Sleep -Seconds 2
                 $st.cur = [byte[]]($two + [Text.Encoding]::ASCII.GetBytes("# changed by the battery`r`n")); [IO.File]::WriteAllBytes($hosts, $st.cur)
                 $o = Receive-Job $job -Wait -AutoRemoveJob; Expect 'change in watch window' 'ChangedAfterSave' $o
-                if (Cached) { [void]$st.problems.Add('the verified save did not flush the DNS cache') } else { [void]$st.passed.Add('flush after the verified save') }
+                Start-Sleep -Seconds 1
+                if ((Flushes) -ne 2) { [void]$st.problems.Add("verified save: $((Flushes) - 1) flushes, expected 1") } else { [void]$st.passed.Add('one flush per verified save') }
 
                 # Retention: 25 older backups placed by hand, one save keeps the newest 20.
                 1..25 | ForEach-Object { [IO.File]::WriteAllBytes((Join-Path $bk ('hosts-{0:D13}.bak' -f $_)), [byte[]](35)) }
@@ -585,6 +590,8 @@ $SmokeChecks = @(
                 if ($st.problems.Count -gt 0) { return 'failed', ($st.problems -join '; ') }
                 return 'passed', ($st.passed -join ', ')
             } finally {
+                Unregister-Event -SourceIdentifier 'hostspd-wrt01-ipconfig' -ErrorAction SilentlyContinue
+                Get-Event -SourceIdentifier 'hostspd-wrt01-ipconfig' -ErrorAction SilentlyContinue | Remove-Event
                 if (Test-Path $link) { Remove-Item -Force $link }
                 Set-ItemProperty $hosts -Name IsReadOnly -Value $false -ErrorAction SilentlyContinue
                 if (-not (Same ([Convert]::ToBase64String($orig)))) { [IO.File]::WriteAllBytes($hosts, $orig) }
