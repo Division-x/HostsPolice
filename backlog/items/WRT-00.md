@@ -1,7 +1,7 @@
 # WRT-00: Hosts writer ADR
 
-- **Status:** Ready
-- **Owner:** —
+- **Status:** In progress
+- **Owner:** Division-x
 - **Type:** ADR (Phase 3)
 
 ## Objective
