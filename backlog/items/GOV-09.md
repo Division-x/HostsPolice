@@ -1,7 +1,7 @@
 # GOV-09: CODEOWNERS covers every FFI and product crate
 
-- **Status:** Ready
-- **Owner:** —
+- **Status:** In progress
+- **Owner:** Division-x
 - **Type:** Governance (found by AGT-01)
 
 ## Objective

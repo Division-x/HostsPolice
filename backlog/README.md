@@ -94,7 +94,7 @@ minimal settings window, fed by the detector service over the ADR-0016 pipe. Pla
 | 14 | [WIN-02](items/WIN-02.md) | Static C runtime on MSVC builds (no Visual C++ Redistributable) | — | Done |
 | 15 | [FX-20](items/FX-20.md) | Validate build 26300.10248 (ADR-0014); found by SVC-02 | — | Done (FX-02 capture identical) |
 | 16 | [LAB-009](items/LAB-009.md) | Battery hangs on a lingering MSVC child process; found by SVC-02 | — | Done |
-| 17 | [GOV-09](items/GOV-09.md) | CODEOWNERS covers every FFI and product crate; found by AGT-01 | — | Ready |
+| 17 | [GOV-09](items/GOV-09.md) | CODEOWNERS covers every FFI and product crate; found by AGT-01 | — | In progress |
 | 18 | [A11Y-01](items/A11Y-01.md) | Screen-reader pass of the agent's windows; focusable radio and switch controls; found by AGT-02 | AGT-02 | Ready |
 | — | [DOC-01](items/DOC-01.md) | Public README with the logo | PLAN-02 | Done |
 
