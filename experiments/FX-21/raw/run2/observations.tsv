@@ -1,0 +1,35 @@
+case	result
+env	Microsoft Windows 11 Home 26H2 26300.10248; defender 4.18.26100.4 rt=True
+write inplace attrs=[Archive]	err=0 tries=1 bytes_ok=True pickup_ms=15 owner=NT AUTHORITY\SYSTEM owner_kept=True dacl_aces_kept=True sd_identical=True attrs=Archive id_kept=True links=1
+write replace attrs=[Archive]	err=0 tries=1 bytes_ok=True pickup_ms=1 owner=BUILTIN\Administradores owner_kept=False dacl_aces_kept=False sd_identical=False sddl=O:BAG:<machine-sid>D:AI(A;;FA;;;SY)(A;ID;FA;;;SY)(A;ID;FA;;;BA)(A;ID;0x1200a9;;;BU)(A;ID;0x1200a9;;;AC)(A;ID;0x1200a9;;;S-1-15-2-2) attrs=Archive id_kept=False links=1
+write replace+sd attrs=[Archive]	err=0 tries=1 bytes_ok=True pickup_ms=2 owner=NT AUTHORITY\SYSTEM owner_kept=True dacl_aces_kept=True sd_identical=True attrs=Archive id_kept=False links=1
+write move attrs=[Archive]	err=0 tries=1 bytes_ok=True pickup_ms=2 owner=BUILTIN\Administradores owner_kept=False dacl_aces_kept=True sd_identical=False sddl=O:BAG:<machine-sid>D:AI(A;ID;FA;;;SY)(A;ID;FA;;;BA)(A;ID;0x1200a9;;;BU)(A;ID;0x1200a9;;;AC)(A;ID;0x1200a9;;;S-1-15-2-2) attrs=Archive id_kept=False links=1
+write inplace attrs=[ReadOnly, Archive]	err=refused: UnauthorizedAccessException tries=1 bytes_ok=False pickup_ms=n/a owner=NT AUTHORITY\SYSTEM owner_kept=True dacl_aces_kept=True sd_identical=True attrs=ReadOnly, Archive id_kept=False links=1
+write replace attrs=[ReadOnly, Archive]	err=5 tries=2 bytes_ok=False pickup_ms=n/a owner=NT AUTHORITY\SYSTEM owner_kept=True dacl_aces_kept=True sd_identical=True attrs=ReadOnly, Archive id_kept=False links=1
+write replace+sd attrs=[ReadOnly, Archive]	err=5 tries=2 bytes_ok=False pickup_ms=n/a owner=NT AUTHORITY\SYSTEM owner_kept=True dacl_aces_kept=True sd_identical=True attrs=ReadOnly, Archive id_kept=False links=1
+write move attrs=[ReadOnly, Archive]	err=5 tries=1 bytes_ok=False pickup_ms=n/a owner=NT AUTHORITY\SYSTEM owner_kept=True dacl_aces_kept=True sd_identical=True attrs=ReadOnly, Archive id_kept=False links=1
+write inplace attrs=[Hidden, Archive]	err=refused: UnauthorizedAccessException tries=1 bytes_ok=False pickup_ms=n/a owner=NT AUTHORITY\SYSTEM owner_kept=True dacl_aces_kept=True sd_identical=True attrs=Hidden, Archive id_kept=False links=1
+write replace attrs=[Hidden, Archive]	err=0 tries=1 bytes_ok=True pickup_ms=2 owner=BUILTIN\Administradores owner_kept=False dacl_aces_kept=False sd_identical=False sddl=O:BAG:<machine-sid>D:AI(A;;FA;;;SY)(A;ID;FA;;;SY)(A;ID;FA;;;BA)(A;ID;0x1200a9;;;BU)(A;ID;0x1200a9;;;AC)(A;ID;0x1200a9;;;S-1-15-2-2) attrs=Hidden, Archive id_kept=False links=1
+write replace+sd attrs=[Hidden, Archive]	err=0 tries=1 bytes_ok=True pickup_ms=2 owner=NT AUTHORITY\SYSTEM owner_kept=True dacl_aces_kept=True sd_identical=True attrs=Hidden, Archive id_kept=False links=1
+write move attrs=[Hidden, Archive]	err=5 tries=1 bytes_ok=False pickup_ms=n/a owner=NT AUTHORITY\SYSTEM owner_kept=True dacl_aces_kept=True sd_identical=True attrs=Hidden, Archive id_kept=False links=1
+encoding ansi eol=CRLF	err=0 pickup_ms=2
+encoding ansi eol=LF	err=0 pickup_ms=2
+encoding utf8 eol=CRLF	err=0 pickup_ms=2
+encoding utf8bom eol=CRLF	err=0 pickup_ms=2
+encoding utf16 eol=CRLF	err=0 pickup_ms=2
+negative-cache inplace	before=[] err=0 pickup_no_flush_ms=3 after_flush_ms=not needed
+negative-cache replace	before=[] err=0 pickup_no_flush_ms=2 after_flush_ms=not needed
+aliases 8 on one line	err=0 line_chars=202 first_ms=6 last_ms=0 resolved=8/8
+aliases 9 on one line	err=0 line_chars=226 first_ms=8 last_ms=0 resolved=9/9
+aliases 10 on one line	err=0 line_chars=251 first_ms=8 last_ms=-1 resolved=9/10
+aliases 20 on one line	err=0 line_chars=501 first_ms=9 last_ms=-1 resolved=9/20
+aliases 40 on one line	err=0 line_chars=1001 first_ms=-1 last_ms=-1 resolved=0/40
+label length 63	err=0 name_chars=81 pickup_ms=3
+label length 64	err=0 name_chars=82 pickup_ms=-1
+hardlink created	hosts attr=0x20 reparse=False links=2 id=003f0000000267c1
+hardlink then replace	err=0 hosts attr=0x20 reparse=False links=1 id=00370000000267c7; link attr=0x20 reparse=False links=1 id=003f0000000267c1; link_still_old=True
+hardlink removed	hosts attr=0x20 reparse=False links=1 id=00370000000267c7
+reparse: symlink opened without following	attr=0x420 reparse=True links=1 id=0049000000026802
+reparse: symlink opened following	attr=0x20 reparse=False links=1 id=00400000000267c1
+reparse: junction opened without following	attr=0x410 reparse=True links=1 id=0040000000026838
+final	hash_ok=True owner=NT AUTHORITY\SYSTEM owner_kept=True dacl_aces_kept=True sd_identical=True attrs=Archive id_kept=False links=1 temp_left=0 backup=FX-21-20261210T173959.hosts
