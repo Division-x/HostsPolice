@@ -98,7 +98,7 @@ minimal settings window, fed by the detector service over the ADR-0016 pipe. Pla
 | 18 | [A11Y-01](items/A11Y-01.md) | Screen-reader pass of the agent's windows; focusable radio and switch controls; found by AGT-02 | AGT-02 | Done (Narrator, EN/ES; focusable flag gap accepted by the owner until DEP-03) |
 | 18b | [DEP-03](items/DEP-03.md) | Slint upgrade: radio buttons and switches keyboard-focusable; found by A11Y-01 | Slint release with upstream #15348 | Blocked (upstream) |
 | 19 | [AGT-03](items/AGT-03.md) | Service-down notice in a session not at the console; found by LAB-007 | LAB-007 | Ready |
-| 20 | [LAB-010](items/LAB-010.md) | Switch users on the lab without anyone at the console (owner 2026-12-10) | LAB-002 | In progress |
+| 20 | [LAB-010](items/LAB-010.md) | Switch users on the lab without anyone at the console (owner 2026-12-10) | LAB-002 | Done (#54) |
 | — | [DOC-01](items/DOC-01.md) | Public README with the logo | PLAN-02 | Done |
 
 **Phase 2 exit:** LAB-007 passes twice (two interactive users, 0 leaks, F-11..F-21 checks, LAB-004
