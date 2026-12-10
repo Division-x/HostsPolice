@@ -188,13 +188,14 @@ function Wait-Titles([string]$u, [string]$Like, [bool]$Present, [int]$Seconds) {
 }
 # Remote switch (LAB-010). -New: the account has no session, so its password is handed over.
 function Switch-To([string]$u, [hashtable]$seen, [switch]$New) {
-    $a = @('switch', $u)
+    # A hashtable: in an array splat '-PasswordFile' would bind as a positional value.
+    $a = @{ Verb = 'switch'; User = $u }; $f = $null
     if ($New) {
         $f = Join-Path $env:ProgramData "labpw-$([guid]::NewGuid()).txt"
         New-Item -ItemType File $f | Out-Null
         icacls $f /inheritance:r /grant:r '*S-1-5-18:F' '*S-1-5-32-544:F' | Out-Null
         [IO.File]::WriteAllText($f, "$($Pw[$u])")
-        $a += @('-PasswordFile', $f)
+        $a['PasswordFile'] = $f
     }
     $r = & "$PSScriptRoot\session.ps1" @a 2>&1 | Select-Object -Last 1
     if ($f) { Remove-Item -Force $f -ErrorAction SilentlyContinue }
