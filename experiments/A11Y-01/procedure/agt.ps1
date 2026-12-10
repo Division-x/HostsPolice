@@ -19,6 +19,12 @@ function Probe([string]$mode, [string]$arg) {
 switch ($Cmd) {
   'setup' {
     New-Item -ItemType Directory -Force $Bin, "$W\out", "$W\state" | Out-Null
+    $sid = (New-Object Security.Principal.NTAccount($user)).Translate([Security.Principal.SecurityIdentifier]).Value
+    if (-not (Test-Path "$W\state\narrator.reg")) {
+      reg export "HKU\$sid\Software\Microsoft\Narrator" "$W\state\narrator.reg" /y | Out-Null
+      reg export "HKU\$sid\Software\Microsoft\Windows NT\CurrentVersion\Accessibility" "$W\state\accessibility.reg" /y | Out-Null
+      reg export "HKU\$sid\Control Panel\Accessibility" "$W\state\cpaccessibility.reg" /y | Out-Null
+    }
     icacls "$W\out" /grant "${user}:(OI)(CI)M" | Out-Null
     Copy-Item "$W\src\target\release\hostspd-agent.exe", "$W\src\target\release\hostspd-service.exe" $Bin -Force
     if (-not (Get-Service $Svc -EA 0)) {
@@ -38,6 +44,7 @@ switch ($Cmd) {
   'agent' { InSession "$Bin\hostspd-agent.exe" "--service $Svc --settings `"$W\out\cfg\settings.ini`" $Arg" 'hostspd-a11y01-agent'; Start-Sleep 2; Get-Process hostspd-agent -EA 0 | % { "pid $($_.Id) session $($_.SessionId) ws $([int]($_.WorkingSet64/1MB))MB" } }
   'agent-stop' { Stop-ScheduledTask hostspd-a11y01-agent -EA 0; Get-Process hostspd-agent -EA 0 | Stop-Process -Force; Unregister-ScheduledTask hostspd-a11y01-agent -Confirm:$false -EA 0; 'stopped' }
   'resolve' { $o = Probe 'resolve' $Arg; Get-Content $o -EA 0 }
+  'flags' { $o = Probe 'flags' ''; Get-Content $o -Encoding UTF8 -EA 0 }
   'uia' { $o = Probe 'uia' ''; Get-Content $o -Encoding UTF8 -EA 0 }
   'resolve4' { $o = Probe 'resolve4' $Arg; Get-Content $o -EA 0 }
   'linger' { $o = Probe 'linger' $Arg; Get-Content $o -EA 0 }
@@ -67,14 +74,21 @@ switch ($Cmd) {
     # Arg: discover|run. Up to 4 minutes; the probe mutes and restores the audio itself.
     $out = "$W\out\narrate-$Arg.txt"; Remove-Item "$out*" -Force -EA 0; $task = 'hostspd-a11y01-narrate'
     $a = New-ScheduledTaskAction -Execute 'powershell.exe' -Argument "-NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File `"$W\narrate.ps1`" -Mode $Arg -Agent `"$Bin\hostspd-agent.exe`" -Name a11y01-a.hostspd.test -Out `"$out`""
-    $p = New-ScheduledTaskPrincipal -UserId $user -LogonType Interactive -RunLevel Limited
+    $p = New-ScheduledTaskPrincipal -UserId $user -LogonType Interactive -RunLevel Highest
     $s = New-ScheduledTaskSettingsSet -Hidden -ExecutionTimeLimit (New-TimeSpan -Minutes 10) -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries
     Register-ScheduledTask -TaskName $task -Action $a -Principal $p -Settings $s -Force | Out-Null; Start-ScheduledTask -TaskName $task
     $t = Get-Date; do { Start-Sleep 1 } while ((Get-ScheduledTask $task).State -eq 'Running' -and ((Get-Date)-$t).TotalSeconds -lt 240)
     "task state: $((Get-ScheduledTask $task).State) result: $((Get-ScheduledTaskInfo $task).LastTaskResult)"
     Stop-ScheduledTask $task -EA 0; Unregister-ScheduledTask $task -Confirm:$false
-    if (Get-Process Narrator -EA 0) { 'narrator still running' }
     Get-Content $out -Encoding UTF8 -EA 0
+    $pend = Select-String -Path $out -Pattern 'RESTORE PENDING mute=(\w+)' -EA 0
+    if ($pend) {
+      Get-Process Narrator -EA 0 | Stop-Process -Force; Start-Sleep 1; 'narrator killed by the driver'
+      $a = New-ScheduledTaskAction -Execute 'powershell.exe' -Argument "-NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File `"$W\narrate.ps1`" -Mode unmute -Name $($pend.Matches[0].Groups[1].Value) -Out `"$out.unmute`""
+      Register-ScheduledTask -TaskName $task -Action $a -Principal $p -Settings $s -Force | Out-Null; Start-ScheduledTask -TaskName $task
+      $t = Get-Date; do { Start-Sleep 1 } while ((Get-ScheduledTask $task).State -eq 'Running' -and ((Get-Date)-$t).TotalSeconds -lt 60)
+      Unregister-ScheduledTask $task -Confirm:$false; Get-Content "$out.unmute" -EA 0
+    }
   }
   'a11ystate' {
     # The console user's Narrator and accessibility keys (values only), to compare before/after.
@@ -96,6 +110,13 @@ switch ($Cmd) {
     Get-ChildItem "$H\Software\Microsoft\Windows\CurrentVersion\Notifications\Settings" -EA 0 | ? { $_.PSChildName -like 'hostspd*' } | Remove-Item -Recurse
     Get-ChildItem "$H\Control Panel\NotifyIconSettings" -EA 0 | ? { "$((Get-ItemProperty $_.PSPath).ExecutablePath)" -like "$W*" } | Remove-Item -Recurse
     Remove-Item -Recurse "$W\out\cfg" -EA 0
+    # Narrator writes its defaults on first start: put back the keys exported before the runs
+    # (AccessibilityTemp was absent before them on this lab).
+    Get-Process Narrator -EA 0 | Stop-Process -Force
+    if (Test-Path "$W\state\narrator.reg") {
+      Remove-Item "$H\Software\Microsoft\Narrator", "$H\Software\Microsoft\Windows NT\CurrentVersion\AccessibilityTemp" -Recurse -Force -EA 0
+      foreach ($f in 'narrator', 'accessibility', 'cpaccessibility') { reg import "$W\state\$f.reg" 2>&1 | Out-Null; Remove-Item "$W\state\$f.reg" }
+    }
     if (Get-Service $Svc -EA 0) { sc.exe stop $Svc | Out-Null; Start-Sleep 3; sc.exe delete $Svc | Out-Null }
     if (Test-Path "$W\state\hosts.orig") { [IO.File]::WriteAllBytes($hosts, [IO.File]::ReadAllBytes("$W\state\hosts.orig")); ipconfig /flushdns | Out-Null; Remove-Item "$W\state\hosts.orig" }
     'teardown ok'

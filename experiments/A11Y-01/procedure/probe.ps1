@@ -1,4 +1,5 @@
-# Runs in the interactive session (scheduled task, limited token). Never prints names to public output.
+# AGT-02's probe plus the A11Y-01 `flags` mode. Runs in the interactive session (scheduled task,
+# limited token). Never prints names to public output.
 param([string]$Mode, [string]$Arg = '', [string]$Out)
 $ErrorActionPreference = 'Stop'
 trap { "$_" | Set-Content "$Out.err"; exit 1 }
@@ -190,6 +191,18 @@ public static class Aud { public static string Sessions(uint pid) {
     $h = @([Windows.UI.Notifications.ToastNotificationManager]::History.GetHistory('hostspd.agent'))
     $c = 0; foreach ($x in $h) { if ($Arg -and $x.Content.GetXml() -like "*$Arg*") { $c++ } }
     "toasts $($h.Count) matching $c" | Set-Content $Out
+  }
+  'flags' {
+    # A11Y-01: content view and UIA flags of every element of the agent's windows.
+    $o = @()
+    foreach ($w in AgentWindows) {
+      $o += "WINDOW|$($w.Current.Name)"; $tw = [Windows.Automation.TreeWalker]::ContentViewWalker; $k = $tw.GetFirstChild($w)
+      while ($k) { $o += "  content-view|$($k.Current.ControlType.ProgrammaticName)|$($k.Current.Name)"; $k = $tw.GetNextSibling($k) }
+      foreach ($e in $w.FindAll([Windows.Automation.TreeScope]::Descendants, [Windows.Automation.Condition]::TrueCondition)) {
+        $o += "  $($e.Current.ControlType.ProgrammaticName -replace 'ControlType\.','')|$($e.Current.Name)|content=$($e.Current.IsContentElement)|control=$($e.Current.IsControlElement)|offscreen=$($e.Current.IsOffscreen)|focusable=$($e.Current.IsKeyboardFocusable)"
+      }
+    }
+    $o | Set-Content -Encoding UTF8 $Out
   }
   'capture' {
     $i = 0
