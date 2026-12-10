@@ -85,7 +85,8 @@ function Switch-To([string]$u, [switch]$New) {
     $a = @{ Verb = 'switch'; User = $u }; $f = $null
     if ($New) { $f = "$env:ProgramData\labpw-$([guid]::NewGuid()).txt"; New-Item -ItemType File $f | Out-Null; icacls $f /inheritance:r /grant:r '*S-1-5-18:F' '*S-1-5-32-544:F' | Out-Null; [IO.File]::WriteAllText($f, $pw); $a['PasswordFile'] = $f }
     try { $r = & "$Tools\session.ps1" @a 2>&1 | Select-Object -Last 1 } finally { if ($f) { Remove-Item -Force $f -ErrorAction SilentlyContinue } }
-    Say "switch to $(if ($u -eq $User) { 'A' } else { 'console user' }): $([string]$r -replace '\(session.*$', '')"
+    $who = if ($u -eq $User) { 'A' } else { 'console user' }; $res = [string]$r -replace '\(session.*$', ''
+    Say "switch to ${who}: $res"
 }
 
 $Owner = ((Get-CimInstance Win32_ComputerSystem).UserName -split '\\')[-1]
