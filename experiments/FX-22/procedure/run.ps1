@@ -16,6 +16,8 @@ switch ($Phase) {
         New-Item -ItemType Directory -Force $Bin, $OutDir | Out-Null
         icacls $Root /inheritance:r /grant:r '*S-1-5-18:(OI)(CI)F' '*S-1-5-32-544:(OI)(CI)F' '*S-1-5-32-545:(OI)(CI)RX' | Out-Null
         icacls $OutDir /grant '*S-1-5-32-545:(OI)(CI)M' | Out-Null
+        New-Item -ItemType Directory -Force "$Root\secrets" | Out-Null   # password hand-over: SYSTEM and Administrators only
+        icacls "$Root\secrets" /inheritance:r /grant:r '*S-1-5-18:(OI)(CI)F' '*S-1-5-32-544:(OI)(CI)F' | Out-Null
         Copy-Item "$PSScriptRoot\agent.ps1", "$PSScriptRoot\uac.ps1" $Bin
         & "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo /optimize /out:"$Bin\writer.exe" "$PSScriptRoot\writer.cs" | Out-Null
         if (-not (Test-Path "$Bin\writer.exe")) { throw 'writer build failed' }
@@ -37,7 +39,7 @@ switch ($Phase) {
         $aOut = "$OutDir\$Tag-agent.txt"; $uOut = "$Bin\$Tag-uac.txt"; Remove-Item $aOut, $uOut -ErrorAction SilentlyContinue
         $uArgs = "-NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File `"$Bin\uac.ps1`" -Action $Uac -Out `"$uOut`""
         if ($Uac -eq 'credentials') {
-            $pf2 = "$Bin\pw-$([guid]::NewGuid().ToString('N')).txt"
+            $pf2 = "$Root\secrets\pw-$([guid]::NewGuid().ToString('N')).txt"
             [IO.File]::WriteAllText($pf2, ("$(Get-Content -Raw $PwFile)".Trim() -split '\s+', 2)[1]); Remove-Item -Force $PwFile
             $uArgs += " -AdminUser $Admin -PwFile `"$pf2`""
         }
@@ -53,7 +55,7 @@ switch ($Phase) {
         $t = Get-Date; while (-not (Test-Path $aOut) -and ((Get-Date) - $t).TotalSeconds -lt 90) { Start-Sleep -Milliseconds 500 }
         if ($drv) { $null = $drv.WaitForExit(30000); if (-not $drv.HasExited) { Stop-Process -Id $drv.Id -Force } }
         Unregister-ScheduledTask -TaskName 'hostspd-fx22-agent' -Confirm:$false
-        Get-ChildItem $Bin -Filter 'pw-*' | Remove-Item -Force
+        Get-ChildItem "$Root\secrets" -Filter 'pw-*' -ErrorAction SilentlyContinue | Remove-Item -Force
         "== $Tag (session user $Session, writer $Writer, mode $Mode, uac $Uac)"
         '-- agent:'; Get-Content $aOut -ErrorAction SilentlyContinue
         '-- uac:'; Get-Content $uOut -ErrorAction SilentlyContinue

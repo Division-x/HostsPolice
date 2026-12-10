@@ -79,7 +79,7 @@ try {
     $squat = $null
     if ($Mode -eq 'squat') {
         # Another process of the same user serves the name first, with a permissive DACL.
-        $code = "`$s = New-Object IO.Pipes.NamedPipeServerStream('$name', 'InOut', 1); `$t = `$s.BeginWaitForConnection(`$null, `$null); [void]`$t.AsyncWaitHandle.WaitOne(60000); if (`$s.IsConnected) { `$b = New-Object byte[] 4; [void]`$s.Read(`$b, 0, 4) }; Start-Sleep 2"
+        $code = "`$ps = New-Object IO.Pipes.PipeSecurity; `$ps.AddAccessRule((New-Object IO.Pipes.PipeAccessRule((New-Object Security.Principal.SecurityIdentifier('S-1-5-32-544')), 'FullControl', 'Allow'))); `$ps.AddAccessRule((New-Object IO.Pipes.PipeAccessRule([Security.Principal.WindowsIdentity]::GetCurrent().User, 'FullControl', 'Allow'))); `$s = New-Object IO.Pipes.NamedPipeServerStream('$name', 'InOut', 1, 'Byte', 'Asynchronous', 4096, 4096, `$ps); `$t = `$s.BeginWaitForConnection(`$null, `$null); [void]`$t.AsyncWaitHandle.WaitOne(60000); if (`$s.IsConnected) { `$b = New-Object byte[] 4; [void]`$s.Read(`$b, 0, 4) }; Start-Sleep 2"
         $squat = Start-Process powershell -PassThru -WindowStyle Hidden -ArgumentList "-NoProfile -Command $code"
         $t = Get-Date; while (-not ([IO.Directory]::GetFiles('\\.\pipe\') -contains "\\.\pipe\$name") -and ((Get-Date) - $t).TotalSeconds -lt 20) { Start-Sleep -Milliseconds 200 }
         Say "squatter pid=$($squat.Id) serves $name`: $([IO.Directory]::GetFiles('\\.\pipe\') -contains "\\.\pipe\$name")"
