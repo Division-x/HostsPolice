@@ -35,7 +35,7 @@ switch ($Phase) {
         $sess = Get-Sess $Session; if ($null -eq $sess) { throw "$Session not signed in" }
         $w = if ($Writer -eq 'pf') { "$Pf\writer.exe" } else { "$Pub\writer.exe" }
         $aOut = "$OutDir\$Tag-agent.txt"; $uOut = "$Bin\$Tag-uac.txt"; Remove-Item $aOut, $uOut -ErrorAction SilentlyContinue
-        $uArgs = "-NoProfile -ExecutionPolicy Bypass -File `"$Bin\uac.ps1`" -Action $Uac -Out `"$uOut`""
+        $uArgs = "-NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File `"$Bin\uac.ps1`" -Action $Uac -Out `"$uOut`""
         if ($Uac -eq 'credentials') {
             $pf2 = "$Bin\pw-$([guid]::NewGuid().ToString('N')).txt"
             [IO.File]::WriteAllText($pf2, ("$(Get-Content -Raw $PwFile)".Trim() -split '\s+', 2)[1]); Remove-Item -Force $PwFile

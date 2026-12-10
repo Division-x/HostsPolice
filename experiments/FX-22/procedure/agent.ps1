@@ -43,21 +43,30 @@ public static class Fx22 {
   }
 }
 '@
-# Protected = the file and every folder above it: owned by, and writable only by, SYSTEM,
-# Administrators or TrustedInstaller (OD-15). Any other SID with a write-type right refuses.
+# Protected (OD-15): nobody but SYSTEM, Administrators or TrustedInstaller owns, or can change,
+# what this path runs. Rights that count, by level:
+#   the file           any write-type right (replace or patch the writer)
+#   its folder         add files or folders (plant a DLL beside it), delete, change ACL or owner
+#   folders above it   delete, delete children, change ACL or owner (rename or swap the path);
+#                      creating new sibling folders (Authenticated Users on C:\) does not count
 function Test-Protected([string]$path) {
     $trusted = 'S-1-5-18', 'S-1-5-32-544', 'S-1-5-80-956008885-3418522649-1831038044-1853292631-2271478464'
-    $write = [Security.AccessControl.FileSystemRights]'WriteData, AppendData, WriteExtendedAttributes, WriteAttributes, Delete, DeleteSubdirectoriesAndFiles, ChangePermissions, TakeOwnership'
-    $p = $path
+    $R = [Security.AccessControl.FileSystemRights]
+    $sets = @(
+        ($R::WriteData -bor $R::AppendData -bor $R::WriteExtendedAttributes -bor $R::WriteAttributes -bor $R::Delete -bor $R::ChangePermissions -bor $R::TakeOwnership),
+        ($R::WriteData -bor $R::AppendData -bor $R::Delete -bor $R::DeleteSubdirectoriesAndFiles -bor $R::ChangePermissions -bor $R::TakeOwnership),
+        ($R::Delete -bor $R::DeleteSubdirectoriesAndFiles -bor $R::ChangePermissions -bor $R::TakeOwnership))
+    $p = $path; $level = 0
     while ($p) {
         $acl = Get-Acl -LiteralPath $p
         $own = (New-Object Security.Principal.NTAccount($acl.Owner)).Translate([Security.Principal.SecurityIdentifier]).Value
         if ($own -notin $trusted) { return $false, "owner of $p is not trusted" }
+        $bad = $sets[[Math]::Min($level, 2)]
         foreach ($r in $acl.GetAccessRules($true, $true, [Security.Principal.SecurityIdentifier])) {
             if ($r.AccessControlType -ne 'Allow' -or $r.PropagationFlags -band [Security.AccessControl.PropagationFlags]::InheritOnly) { continue }
-            if ($r.IdentityReference.Value -notin $trusted -and ($r.FileSystemRights -band $write)) { return $false, "$($r.IdentityReference.Value) may write $p" }
+            if ($r.IdentityReference.Value -notin $trusted -and ($r.FileSystemRights -band $bad)) { return $false, "$($r.IdentityReference.Value) has $($r.FileSystemRights) on $p" }
         }
-        $parent = Split-Path -Parent $p; if ($parent -eq $p) { break }; $p = $parent
+        $parent = Split-Path -Parent $p; if (-not $parent -or $parent -eq $p) { break }; $p = $parent; $level++
     }
     $true, 'protected'
 }
