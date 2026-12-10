@@ -54,7 +54,7 @@ can say, and the writer is not written before its ADR is Accepted.
 | 7 | ADR-WRT | Hosts writer ADR (next free number) | FX-21, FX-22, FX-23 | Proposed then Accepted by the owner: executable and where it lives until the installer (OD-15), the content channel and its checks, the typed operations and result codes, the write sequence (open by handle, reject reparse/multi-link, hash under the same handle, backup, temp + `ReplaceFileW` or what FX-21 shows, re-read and verify, flush), backups (OD-16), Defender handling (T12), `SetDefaultDllDirectories`, crate layout and its `unsafe` (ADR-0011), ADR-0010 review if any crate is added |
 | 8 | WRT-01 | Hosts writer executable | ADR-WRT Accepted, CORE-04 | The ADR as code with negative tests: wrong hash → conflict and no write; reparse point, extra hard link, unexpected path → refused; Defender revert → reported; backup written before the replace and kept per OD-16; flush only after a verified write. Windows-facing: lab battery extended with writer cases (ADR-0017 rule 10) |
 | 9 | AGT-04 | Editor window in the agent | DES-01 approved, CORE-04, WRT-01 | The approved design in Slint: load `hosts` read-only as the user, validate as the user types, save through the writer (UAC), F-35 conflict dialog with the external change shown, reload on `HostsChanged`, F-34 result shown, EN/ES, keyboard and Narrator as in A11Y-01; OD-14 still met; battery PASS |
-| 10 | LAB-011 | Phase 3 exit run | AGT-04, WRT-01 | On the lab: an administrator and a standard user edit and save; backup present and restorable; flush seen by a later resolution and a hosts-file detection by the product; concurrent external edit → confirmation; Defender case; refusal cases; `hosts` byte-identical after restore; LAB-004 still PASS |
+| 10 | LAB-012 | Phase 3 exit run | AGT-04, WRT-01 | On the lab: an administrator and a standard user edit and save; backup present and restorable; flush seen by a later resolution and a hosts-file detection by the product; concurrent external edit → confirmation; Defender case; refusal cases; `hosts` byte-identical after restore; LAB-004 still PASS |
 
 Not proposed (stay later): restoring a backup over a newer file without the conflict check,
 import/export, editing other files, any persistent setting beyond AGT-02's (unless OD-17 adds one),
@@ -73,7 +73,7 @@ the installer (Phase 4).
 ## Proposed `AGENTS.md` phase section (applied only on approval)
 > Phase 3, authorized by the owner on `<date>`, builds hosts management: the editor in the agent
 > and the per-operation elevated writer of ADR-0016 (PLAN-03).
-> - Allowed: DES-01, FX-21..FX-23, CORE-04, the writer ADR, WRT-01, AGT-04, LAB-011, fixes to
+> - Allowed: DES-01, FX-21..FX-23, CORE-04, the writer ADR, WRT-01, AGT-04, LAB-012, fixes to
 >   Phase 1–2 crates. The writer is written only after its ADR is Accepted.
 > - Forbidden in Phase 3: installer, updater, telemetry, any write to `hosts` except through the
 >   writer after an explicit user save, any setting that relaxes a security barrier (T11).
