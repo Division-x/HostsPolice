@@ -173,7 +173,8 @@ function Test-History([string]$u, [string[]]$Own) {
 function Wait-Titles([string]$u, [string]$Like, [bool]$Present, [int]$Seconds) {
     $t = Get-Date
     do { $r = Probe $u 'windows'; $has = $r['titles'] -like $Like; if ($has -eq $Present) { return $true, ((Get-Date) - $t).TotalSeconds }; Start-Sleep -Seconds 2 } while (((Get-Date) - $t).TotalSeconds -lt $Seconds)
-    return $false, ((Get-Date) - $t).TotalSeconds
+    # Failed: the last look, for diagnosis (titles are the agent's own, no hostnames here).
+    return $false, ((Get-Date) - $t).TotalSeconds, "titles [$($r['titles'])] quns $($r['quns']) toplevel $($r['toplevel'])"
 }
 # Asks the person at the console for a switching step and waits until $Done is true.
 function Wait-Owner([string]$Text, [scriptblock]$Done) {
@@ -384,9 +385,13 @@ try {
     $problems = @(); $passed = @()
     foreach ($u in $Accounts) { if (-not (Set-Mutes $u)) { $problems += "$($Tag[$u]): mutes not set" } }
     sc.exe stop $Svc | Out-Null; $t = Get-Date; do { Start-Sleep -Milliseconds 300 } while ((Get-Service $Svc).Status -ne 'Stopped' -and ((Get-Date) - $t).TotalSeconds -lt 30)
-    foreach ($u in $Accounts) { $w = Wait-Titles $u '*Not monitoring*' $true 30; if (-not $w[0]) { $problems += "$($Tag[$u]): no Not monitoring notice" } else { $passed += ('{0}: notice after {1:N0} s' -f $Tag[$u], $w[1]) } }
+    foreach ($u in $Accounts) { $w = Wait-Titles $u '*Not monitoring*' $true 30; if (-not $w[0]) { $problems += "$($Tag[$u]): no Not monitoring notice ($($w[2]))" } else { $passed += ('{0}: notice after {1:N0} s' -f $Tag[$u], $w[1]) } }
     sc.exe start $Svc | Out-Null; $t = Get-Date; do { Start-Sleep -Milliseconds 300 } while ((Get-Service $Svc).Status -ne 'Running' -and ((Get-Date) - $t).TotalSeconds -lt 30)
     foreach ($u in $Accounts) { $w = Wait-Titles $u '*Not monitoring*' $false 30; if (-not $w[0]) { $problems += "$($Tag[$u]): notice still shown" } else { $passed += ('{0}: cleared after {1:N0} s' -f $Tag[$u], $w[1]) } }
+    # The agents reconnect with a backoff of up to 10 s: wait until the new instance has them all.
+    $t = Get-Date
+    do { Start-Sleep -Seconds 2; $since = @(Get-Content "$Priv\sink.txt.notes"); $i = [array]::FindLastIndex($since, [Predicate[string]] { param($l) $l -match ' running;' }); $c = @($since[$i..($since.Count - 1)] | Select-String 'registered: (\d+)' | Select-Object -Last 1); $regNow = if ($c) { [int]$c.Matches[0].Groups[1].Value } else { 0 } } while ($regNow -lt $Accounts.Count -and ((Get-Date) - $t).TotalSeconds -lt 40)
+    if ($regNow -lt $Accounts.Count) { $problems += "new service instance registered $regNow agents in 40 s" }
     foreach ($u in $Accounts) { $r = Test-Reset $u; if ($r[0]) { $passed += $r[1] } else { $problems += $r[1] } }
     Add-Result $(if ($problems.Count) { 'failed' } else { 'passed' }) 'F-21 reset: service restart' $(if ($problems.Count) { $problems -join '; ' } else { $passed -join '; ' })
 

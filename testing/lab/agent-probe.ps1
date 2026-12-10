@@ -12,7 +12,8 @@
 #           unnamed focusable controls, the process line and whether it took the foreground
 #   quiet   resolve Arg, wait 4 s; report the agent's window titles (none expected)
 #   invoke  invoke the agent button named Arg
-#   windows the agent's window titles, and whether the taskbar shows a button for it
+#   windows the agent's window titles, whether the taskbar shows a button for it, the session's
+#           notification state (quns, for diagnosis) and the agent's top-level window count
 #   quit    start the agent at Arg again with --show menu (it asks the running one for its menu),
 #           wait for the menu and invoke Quit. Done here, not in a later task: the menu closes
 #           when it loses the foreground, as a tray menu should, and starting a task takes it
@@ -37,7 +38,7 @@ param([Parameter(Mandatory)][string]$Mode, [string]$Arg = '', [string]$Act = '',
 $ErrorActionPreference = 'Stop'
 trap { "error $($_.Exception.Message)" | Set-Content $Out; exit 1 }
 Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes
-Add-Type 'using System; using System.Runtime.InteropServices; public static class ProbeW { [DllImport("user32.dll")] public static extern IntPtr GetForegroundWindow(); [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr h); [DllImport("user32.dll")] public static extern bool PostMessage(IntPtr h, uint m, IntPtr w, IntPtr l); }'
+Add-Type 'using System; using System.Runtime.InteropServices; public static class ProbeW { [DllImport("user32.dll")] public static extern IntPtr GetForegroundWindow(); [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr h); [DllImport("user32.dll")] public static extern bool PostMessage(IntPtr h, uint m, IntPtr w, IntPtr l); [DllImport("shell32.dll")] public static extern int SHQueryUserNotificationState(out int s); }'
 $AE = [Windows.Automation.AutomationElement]
 $Scope = [Windows.Automation.TreeScope]
 
@@ -113,6 +114,11 @@ switch ($Mode) {
         $bar = $AE::RootElement.FindFirst($Scope::Children, (New-Object Windows.Automation.PropertyCondition($AE::ClassNameProperty, 'Shell_TrayWnd')))
         $btn = @($bar.FindAll($Scope::Descendants, [Windows.Automation.Condition]::TrueCondition) | Where-Object { $_.Current.Name -like 'hostspd-agent*' }).Count
         $o += "taskbar $btn"
+        # Diagnostics: what Windows tells the agent about this session (QUERY_USER_NOTIFICATION_STATE),
+        # and how many top-level windows the agent has, named or not.
+        $q = 0; $null = [ProbeW]::SHQueryUserNotificationState([ref]$q); $o += "quns $q"
+        $p = Get-Process hostspd-agent -ErrorAction SilentlyContinue | Where-Object { $_.SessionId -eq (Get-Process -Id $PID).SessionId } | Select-Object -First 1
+        $o += "toplevel $(if ($p) { @($AE::RootElement.FindAll($Scope::Children, (New-Object Windows.Automation.PropertyCondition($AE::ProcessIdProperty, $p.Id)))).Count } else { 'no-agent' })"
     }
     'quit' {
         Start-Process -FilePath $Arg -ArgumentList '--show menu'
