@@ -199,7 +199,9 @@ function Switch-To([string]$u, [hashtable]$seen, [switch]$New) {
     $r = & "$PSScriptRoot\session.ps1" @a 2>&1 | Select-Object -Last 1
     if ($f) { Remove-Item -Force $f -ErrorAction SilentlyContinue }
     $seen[(Get-Console)] = $true
-    Say "switch to $(if ($Tag.ContainsKey($u)) { $Tag[$u] } else { 'console user' }): $("$r" -replace '\(session.*$', '')"
+    $who = if ($Tag.ContainsKey($u)) { $Tag[$u] } else { 'console user' }
+    $res = [string]$r -replace '\(session.*$', ''
+    Say "switch to ${who}: $res"
 }
 # A switching step: done by the script with -PasswordFile ($Act), otherwise asked of the person
 # at the console. Either way it waits until $Done is true.
