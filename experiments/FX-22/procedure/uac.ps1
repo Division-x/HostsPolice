@@ -38,7 +38,7 @@ try {
         'credentials' {
             $tile = Visible | Where-Object { $_.Current.Name -like "*$AdminUser*" -and $_.Current.ControlType -ne $CT::Edit } | Select-Object -First 1
             if (-not $tile) {
-                $other = Visible | Where-Object { $_.Current.ControlType -in $CT::Hyperlink, $CT::Button } | Where-Object { $_.Current.AutomationId -match 'More|Choice' } | Select-Object -First 1
+                $other = Visible | Where-Object { $_.Current.ControlType -in $CT::Hyperlink, $CT::Button } | Where-Object { $_.Current.AutomationId -match 'More|Choose|Choice' } | Select-Object -First 1
                 if ($other -and (Press $other)) { $o += 'opened more choices'; Start-Sleep 1 }
                 $tile = Visible | Where-Object { $_.Current.Name -like "*$AdminUser*" -and $_.Current.ControlType -ne $CT::Edit } | Select-Object -First 1
             }
