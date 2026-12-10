@@ -185,17 +185,21 @@ user again, then A and B signed out, all `True`.
 detections and behaves as F-11..F-21 say, and that the detector still meets OD-08 with the
 agents connected. It is a per-build or per-release run like LAB-004, not a per-change check.
 
-It needs a person at the console: two standard test accounts (LAB-002,
+Two standard test accounts (LAB-002,
 [windows-lab §9](../../docs/lab/windows-lab.md#9-test-accounts-lab-002)) sign in by **Fast User
-Switching**, which no documented API can do for them on Windows 11 Home (no RDP). When a line
-starting with `OWNER` appears, the person at the console does what it says; the script waits up
-to 30 minutes for each step and observes it (sessions, agent processes, console session).
+Switching**. With `-Remote` (`winlab.sh two-users <commit> [dir] -Remote`, LAB-011) the script
+does the switching itself through [`session.ps1`](session.ps1) (LAB-010) and nobody is needed at
+the console. The passwords come from the git-ignored private notes, travel in a file that the
+script deletes on reading, and each sign-in hands its password over in a file only SYSTEM and
+Administrators can read. Without `-Remote`, a line starting with `OWNER` asks the person at the
+console to do the step. Either way the script observes each step (sessions, agent processes,
+console session) and waits up to 30 minutes for it.
 
 1. Builds `hostspd-service` (`--features lab-sink`) and `hostspd-agent` from the commit, installs
    the service as `hostspd-detector` with ADR-0016's identity, adds nine fixture names to
    `hosts`, and writes the agent's own `Run` value (ADR-0022) in each test profile, with a test
    settings file under `C:\ProgramData\hostspd-lab007` (never the user's `%APPDATA%`).
-2. **OWNER 1**: switch to account A, then to account B, then back. Each agent must start from its
+2. **Step 1** (remote, or `OWNER 1`): switch to account A, then to account B, then back. Each agent must start from its
    `Run` value at that real sign-in (F-10).
 3. `agent-probe.ps1` runs in each account's session through a scheduled task. The two accounts,
    the owner (no agent) and SYSTEM resolve their names **at the same time**; a name all four
@@ -206,7 +210,7 @@ to 30 minutes for each step and observes it (sessions, agent processes, console 
    *Mute for this session* and the timed *Mute* keep the name quiet (F-15); *Mute all* on and off
    (F-16); the history keeps recording while muted.
 5. F-21: the service is restarted (degraded notice, cleared, mutes and *Mute all* reset); account
-   B is signed out by the script (its agent and session end); **OWNER 2**: switch to A (unlock),
+   B is signed out by the script (its agent and session end); **step 2** (remote, or `OWNER 2`): switch to A (unlock),
    to B (sign in again), then back. A's mutes must be reset by the lock alone (same agent and
    service processes), B's new agent must start with none.
 6. OD-14: each agent's peak working set and CPU over 30 s idle.
