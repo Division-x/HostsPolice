@@ -1,6 +1,6 @@
 # WRT-00: Hosts writer ADR
 
-- **Status:** In review (ADR-0023 Proposed; owner acceptance pending)
+- **Status:** Done (ADR-0023 Accepted by the owner, 2026-12-10)
 - **Owner:** Division-x
 - **Type:** ADR (Phase 3)
 
@@ -24,7 +24,7 @@ FX-21, FX-22, FX-23
 
 ## Acceptance criteria
 - [x] Covers: executable location until the installer (OD-15: admin-only folder, refusal elsewhere), content channel and checks, typed operations and result codes, write sequence (open by handle, reject reparse/multi-link, hash under the same handle, backup, replace as FX-21 shows, re-read and verify, flush per FX-23), backups (OD-16: `%ProgramData%\hostspd\backups\`, Administrators and SYSTEM only, last 20), Defender handling (T12), `SetDefaultDllDirectories`, crate layout and its `unsafe` (ADR-0011), ADR-0010 review if a crate is added.
-- [ ] Accepted by the owner.
+- [x] Accepted by the owner (2026-12-10: "acepto el ADR").
 
 ## Definition of Done
 See `AGENTS.md` → Definition of Done.

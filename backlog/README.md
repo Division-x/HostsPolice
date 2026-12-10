@@ -123,8 +123,8 @@ owner decisions OD-15..OD-19: [PLAN-03](items/PLAN-03.md). The writer is written
 | 4 | [FX-22](items/FX-22.md) | Elevation path for the writer | PLAN-03, LAB-002 | Done |
 | 5 | [FX-23](items/FX-23.md) | DNS cache flush without a resolution API | PLAN-03 | Done |
 | 6 | [CORE-04](items/CORE-04.md) | Lossless `hosts` document model | PLAN-03 | Ready |
-| 7 | [WRT-00](items/WRT-00.md) | Hosts writer ADR (ADR-0023) | FX-21, FX-22, FX-23 | In review (ADR-0023 Proposed) |
-| 8 | [WRT-01](items/WRT-01.md) | Hosts writer executable | WRT-00 Accepted, CORE-04 | Blocked (dependencies) |
+| 7 | [WRT-00](items/WRT-00.md) | Hosts writer ADR (ADR-0023) | FX-21, FX-22, FX-23 | Done (ADR-0023 Accepted 2026-12-10) |
+| 8 | [WRT-01](items/WRT-01.md) | Hosts writer executable | WRT-00 Accepted (done), CORE-04 | Blocked (CORE-04) |
 | 9 | [AGT-04](items/AGT-04.md) | Editor window in the agent | DES-01 approved, CORE-04, WRT-01 | Blocked (dependencies) |
 | 10 | [LAB-012](items/LAB-012.md) | Phase 3 exit run | AGT-04, WRT-01 | Blocked (dependencies) |
 
