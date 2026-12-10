@@ -1,6 +1,6 @@
 # AGT-03: Service-down notice in a session that is not at the console
 
-- **Status:** In progress
+- **Status:** Done
 - **Owner:** Division-x
 - **Type:** Investigation and fix (Phase 2); found by LAB-007
 
@@ -14,14 +14,17 @@ In LAB-007 run 1 the notice was not seen in either test session during a 68 s se
 F-21, R-03 / ADR-0016, ADR-0017
 
 ## Constraints
-Needs the owner at the console to switch users (LAB-007 option A). Lab lock; restore verified.
+Users are switched remotely (LAB-010). Lab lock; restore verified.
 
 ## Dependencies
 LAB-007
 
 ## Acceptance criteria
-- [ ] The cause is established on the lab (agent or probe), with evidence.
-- [ ] If the agent: fixed, with a regression test, and the notice is observed in a disconnected session.
+- [x] The cause is established on the lab (agent or probe), with evidence.
+- [x] (not applicable: not the agent) If the agent: fixed, with a regression test, and the notice is observed in a disconnected session.
 
 ## Definition of Done
 See `AGENTS.md` → Definition of Done.
+
+## Result
+Not the agent: it showed the notice, and the probe saw it, with the session at the console, disconnected, locked, and locked and disconnected (`quns` 1 or 5, never quiet), and in both LAB-011 runs. LAB-007's miss was on the test side; its probe of that day kept no diagnostics (`experiments/AGT-03/`).

@@ -32,8 +32,8 @@ against OD-08 with 2 agents registered and alive, their histories untouched; age
 
 The "Not monitoring" notice on service restart was seen in **both** sessions in both runs
 (A after 15 s, B after 2 s), including the one not at the console. LAB-007's run missed it in
-a disconnected session (AGT-03); here it did not reproduce. Not claimed as fixed: AGT-03 stays
-open for the owner to decide.
+a disconnected session; here it did not reproduce. AGT-03 then traced that miss to the test,
+not the agent ([AGT-03](../AGT-03/README.md)).
 
 ## Limitations
 
