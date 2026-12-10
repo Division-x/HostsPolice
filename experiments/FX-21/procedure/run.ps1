@@ -74,14 +74,21 @@ function Content([string]$extra, [string]$enc = 'ansi', [string]$eol = "`r`n") {
     }
 }
 # One write by $method; returns the Win32 error (0 = done).
+# ERROR_SHARING_VIOLATION (32) is retried up to 5 times, 300 ms apart; $script:Tries records it.
 function Write-Hosts([string]$method, [byte[]]$bytes) {
+    $script:Tries = 0
+    do { $script:Tries++; $e = Write-Once $method $bytes; if ($e -eq 32) { Start-Sleep -Milliseconds 300 } } while ($e -eq 32 -and $script:Tries -lt 5)
+    $e
+}
+function Write-Once([string]$method, [byte[]]$bytes) {
     switch ($method) {
-        'inplace' { try { [IO.File]::WriteAllBytes($Hosts, $bytes); 0 } catch { $_.Exception.HResult -band 0xFFFF } }
+        'inplace' { try { [IO.File]::WriteAllBytes($Hosts, $bytes); 0 } catch { "refused: $($_.Exception.InnerException.GetType().Name)" } }
         'replace' { $t = "$Etc\fx21-$([guid]::NewGuid().ToString('N')).tmp"; [IO.File]::WriteAllBytes($t, $bytes); $e = [Fx21]::Replace($Hosts, $t); Remove-Item $t -Force -ErrorAction SilentlyContinue; $e }
         'replace+sd' { $t = "$Etc\fx21-$([guid]::NewGuid().ToString('N')).tmp"; [IO.File]::WriteAllBytes($t, $bytes); $e = [Fx21]::Replace($Hosts, $t); Remove-Item $t -Force -ErrorAction SilentlyContinue; if ($e -eq 0) { icacls $Hosts /setowner 'NT AUTHORITY\SYSTEM' | Out-Null; $e = [Fx21]::SetSd($Hosts, 0x2 -bor 0x4, $BaseSd) }; $e }
         'move'    { $t = "$Etc\fx21-$([guid]::NewGuid().ToString('N')).tmp"; [IO.File]::WriteAllBytes($t, $bytes); $e = [Fx21]::MoveOver($t, $Hosts); Remove-Item $t -Force -ErrorAction SilentlyContinue; $e }
     }
 }
+# id_kept compares with the file ID at the start of the run: after the first replace it stays false.
 function Compare-Meta($m) { "owner=$($m.owner) owner_kept=$($m.owner -eq $Base.owner) dacl_aces_kept=$(($m.dacl -replace '^D:[A-Z]*', '') -eq ($Base.dacl -replace '^D:[A-Z]*', '')) sd_identical=$($m.sddl -eq $Base.sddl)$(if ($m.sddl -ne $Base.sddl) { ' sddl=' + (Clean $m.sddl) }) attrs=$($m.attrs) id_kept=$(($m.info -split ' ')[-1] -eq ($Base.info -split ' ')[-1]) $(($m.info -split ' ')[2])" }
 
 $os = Get-CimInstance Win32_OperatingSystem; $cv = Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion'
@@ -97,7 +104,7 @@ try {
             $e = Write-Hosts $method $want
             $bytesOk = $e -eq 0 -and (Compare-Object ([IO.File]::ReadAllBytes($Hosts)) $want -SyncWindow 0).Count -eq 0
             $p = if ($e -eq 0) { Pickup $n "192.0.2.$ip" } else { 'n/a' }
-            Note $c "err=$e bytes_ok=$bytesOk pickup_ms=$p $(Compare-Meta (Meta))"
+            Note $c "err=$e tries=$script:Tries bytes_ok=$bytesOk pickup_ms=$p $(Compare-Meta (Meta))"
             Restore $c
         }
     }
