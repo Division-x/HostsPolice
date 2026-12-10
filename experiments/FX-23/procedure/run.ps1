@@ -29,8 +29,11 @@ try {
     }
 } catch { "error $($_.Exception.Message -replace '\s+', ' ')" }
 '@
+# The elevated runs use the in-memory copy; the file is only for the limited task, which may
+# write only to its own results folder (never to anything the elevated side runs).
 $flushFile = "$Out\flush.ps1"; $flush | Set-Content $flushFile
-icacls $Out /grant "*S-1-5-32-545:(OI)(CI)M" | Out-Null   # the limited task writes its result here
+$Lim = "$Out\limited"; New-Item -ItemType Directory -Force $Lim | Out-Null
+icacls $Lim /grant "*S-1-5-32-545:(OI)(CI)M" | Out-Null
 function Resolver {
     [ordered]@{
         dnscache  = [string](Get-Service Dnscache).Status
@@ -45,7 +48,7 @@ function Cache { $c = @(Get-DnsClientCache -ErrorAction SilentlyContinue); "entr
 function Resolves([string]$n) { try { @([Net.Dns]::GetHostAddresses($n) | ForEach-Object { $_.IPAddressToString }) -join ',' } catch { '' } }
 function Prime { $null = Resolves 'example.com'; $null = Resolves 'example.net'; $null = Resolves 'fx23-hosts.hostspd.test'; $null = Resolves 'fx23-missing.hostspd.test' }
 function Run-Limited([string]$method) {
-    $res = "$Out\limited-$method.txt"; Remove-Item $res -ErrorAction SilentlyContinue
+    $res = "$Lim\$method.txt"; Remove-Item $res -ErrorAction SilentlyContinue
     $a = New-ScheduledTaskAction -Execute 'powershell.exe' -Argument "-NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -Command `"& '$flushFile' -Method $method | Set-Content '$res'`""
     $p = New-ScheduledTaskPrincipal -UserId $Owner -LogonType Interactive -RunLevel Limited
     Register-ScheduledTask -TaskName 'hostspd-fx23' -Action $a -Principal $p -Settings (New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries) -Force | Out-Null
@@ -64,7 +67,7 @@ try {
     foreach ($tok in 'elevated', 'limited') {
         foreach ($m in 'ipconfig', 'cim', 'dnsapi') {
             Prime; $before = Cache
-            $res = if ($tok -eq 'elevated') { & $flushFile -Method $m } else { Run-Limited $m }
+            $res = if ($tok -eq 'elevated') { & ([scriptblock]::Create($flush)) -Method $m } else { Run-Limited $m }
             Start-Sleep -Milliseconds 300
             $after = Cache
             $hostsOk = (Resolves 'fx23-hosts.hostspd.test') -eq '192.0.2.231'

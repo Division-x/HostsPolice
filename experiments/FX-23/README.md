@@ -76,3 +76,9 @@ C-52 (the writer can flush the DNS cache by a documented means, as the only reso
 **supported** (build 26300.10248) for `ipconfig.exe /flushdns` and `MSFT_DNSClientCache.Clear`
 from an elevated token; a limited token cannot flush; `DnsFlushResolverCache` falsely reports
 success from a limited token.
+
+## Procedure change after run 1
+A review found that run 1's elevated side ran `flush.ps1` from a folder the limited token could
+write to. The procedure now runs the elevated methods from memory and lets the limited task
+write only to `limited\`. Run 1 is unaffected in substance (only the lab's own accounts existed),
+but the change is recorded rather than hidden.
