@@ -1,6 +1,6 @@
 # GOV-09: CODEOWNERS covers every FFI and product crate
 
-- **Status:** In progress
+- **Status:** Done
 - **Owner:** Division-x
 - **Type:** Governance (found by AGT-01)
 
@@ -27,7 +27,7 @@ A change to `.github/` is itself code-owner reviewed. Only the owner decides who
 `.github/CODEOWNERS` updated.
 
 ## Acceptance criteria
-- [ ] `crates/win/`, `crates/service/` and `crates/agent/` are listed, or the owner records why not.
+- [x] `crates/win/`, `crates/service/` and `crates/agent/` are listed, or the owner records why not.
 
 ## Definition of Done
 See `AGENTS.md` → Definition of Done.
