@@ -1,7 +1,7 @@
 # AGT-03: Service-down notice in a session that is not at the console
 
-- **Status:** Ready
-- **Owner:** —
+- **Status:** In progress
+- **Owner:** Division-x
 - **Type:** Investigation and fix (Phase 2); found by LAB-007
 
 ## Objective

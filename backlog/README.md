@@ -97,7 +97,7 @@ minimal settings window, fed by the detector service over the ADR-0016 pipe. Pla
 | 17 | [GOV-09](items/GOV-09.md) | CODEOWNERS covers every FFI and product crate; found by AGT-01 | — | Done (#51) |
 | 18 | [A11Y-01](items/A11Y-01.md) | Screen-reader pass of the agent's windows; focusable radio and switch controls; found by AGT-02 | AGT-02 | Done (#55; Narrator, EN/ES; focusable flag gap accepted by the owner until DEP-03) |
 | 18b | [DEP-03](items/DEP-03.md) | Slint upgrade: radio buttons and switches keyboard-focusable; found by A11Y-01 | Slint release with upstream #15348 | Blocked (upstream) |
-| 19 | [AGT-03](items/AGT-03.md) | Service-down notice in a session not at the console; found by LAB-007 | LAB-007 | Ready |
+| 19 | [AGT-03](items/AGT-03.md) | Service-down notice in a session not at the console; found by LAB-007 | LAB-007 | In progress |
 | 20 | [LAB-010](items/LAB-010.md) | Switch users on the lab without anyone at the console (owner 2026-12-10) | LAB-002 | Done (#54) |
 | 21 | [LAB-011](items/LAB-011.md) | Finish the Phase 2 exit run with remote switching (owner 2026-12-10) | LAB-007, LAB-010 | Done (two runs PASS 11/11) |
 | — | [DOC-01](items/DOC-01.md) | Public README with the logo | PLAN-02 | Done |
