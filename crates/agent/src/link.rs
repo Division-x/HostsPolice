@@ -29,6 +29,8 @@ pub enum Ev {
     Lost,
     /// Not connected (connection failed, ended or was refused).
     Disconnected,
+    /// `hosts` changed (F-02): the editor reads it again (AGT-04). No content.
+    HostsChanged,
 }
 
 /// The UI thread's end.
@@ -142,8 +144,7 @@ fn serve(conn: &pipe::Conn, tx: &Tx) {
                         (true, ServerMsg::EventsLost | ServerMsg::Dropped { .. }) => {
                             tx.send(Ev::Lost);
                         }
-                        // F-02 is not shown by AGT-01; the notice carries no content.
-                        (true, ServerMsg::HostsChanged) => {}
+                        (true, ServerMsg::HostsChanged) => tx.send(Ev::HostsChanged),
                     }
                 }
                 // The header is within limits (checked first): wait for the rest.

@@ -1,7 +1,7 @@
 //! The agent's side of the hosts writer (WRT-01, ADR-0023 rules 1 and 2): the protected-path
 //! check, the pipe the agent serves, `ShellExecuteExW` "runas" and the client checks. The editor
 //! (AGT-04) calls [`Session::start`], sends one [`Request`] and reads the [`Reply`]s.
-use crate::files::{Handle, check_protected, last, path_from, wide, wide_path};
+use crate::files::{File, Handle, check_protected, last, path_from, system_dir, wide, wide_path};
 pub use crate::files::{Unprotected, sha256};
 use crate::pipe::Conn;
 use crate::sys::Error;
@@ -11,12 +11,17 @@ use std::ptr::{null, null_mut};
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::{Duration, Instant};
-use windows_sys::Win32::Foundation::{ERROR_CANCELLED, INVALID_HANDLE_VALUE, WAIT_TIMEOUT};
+use windows_sys::Win32::Foundation::{
+    ERROR_CANCELLED, GENERIC_READ, INVALID_HANDLE_VALUE, WAIT_TIMEOUT,
+};
 use windows_sys::Win32::Security::Authorization::{
     ConvertStringSecurityDescriptorToSecurityDescriptorW, SDDL_REVISION_1,
 };
 use windows_sys::Win32::Security::{PSECURITY_DESCRIPTOR, SECURITY_ATTRIBUTES};
 use windows_sys::Win32::Storage::FileSystem::{FILE_FLAG_FIRST_PIPE_INSTANCE, PIPE_ACCESS_DUPLEX};
+use windows_sys::Win32::Storage::FileSystem::{
+    FILE_SHARE_DELETE, FILE_SHARE_READ, FILE_SHARE_WRITE, OPEN_EXISTING,
+};
 use windows_sys::Win32::System::Pipes::{
     ConnectNamedPipe, CreateNamedPipeW, PIPE_READMODE_BYTE, PIPE_REJECT_REMOTE_CLIENTS,
     PIPE_TYPE_BYTE, PIPE_WAIT,
@@ -53,6 +58,24 @@ pub fn writer_path() -> Result<PathBuf, Error> {
         });
     }
     Ok(path_from(&buf).join("hostspd").join("hostspd-writer.exe"))
+}
+
+/// `<GetSystemDirectoryW>\drivers\etc\hosts`, the file the writer replaces (ADR-0023 rule 4).
+pub fn hosts_path() -> Result<PathBuf, Error> {
+    Ok(system_dir()?.join("drivers").join("etc").join("hosts"))
+}
+
+/// `hosts` as the signed-in user reads it, for the editor (AGT-04, OD-18): read-only, sharing
+/// everything so no other program is held up. `Ok(None)` when it is over the writer's 4 MiB.
+pub fn read_hosts() -> Result<Option<Vec<u8>>, Error> {
+    let f = File::open(
+        &hosts_path()?,
+        GENERIC_READ,
+        FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE,
+        OPEN_EXISTING,
+        false,
+    )?;
+    f.read_to_end(proto::MAX_CONTENT)
 }
 
 /// Why no writer session was started, or why it ended without an answer.

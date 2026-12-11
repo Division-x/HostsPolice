@@ -1,6 +1,8 @@
 //! Every visible string, in English and Spanish (P-06). The `.slint` markup takes them through
 //! its `Strings` struct; the tests check that both tables are complete, that `Strings` has
 //! exactly these fields, and that the markup holds no other visible string literal.
+use hostspd_core::editor::{Issue, Outcome};
+use hostspd_core::hosts_doc::NameFault;
 
 macro_rules! text {
     ($($f:ident),* $(,)?) => {
@@ -96,9 +98,105 @@ text!(
     status_missing,
     status_missing_detail,
     more_addresses,
+    ed_menu,
+    ed_title,
+    ed_add,
+    ed_backups,
+    ed_col_enabled,
+    ed_col_names,
+    ed_col_comment,
+    ed_more,
+    ed_edit,
+    ed_duplicate,
+    ed_delete,
+    ed_kept,
+    ed_ignored,
+    ed_matches,
+    ed_unsaved,
+    ed_unsaved_one,
+    ed_no_changes,
+    ed_to_fix,
+    ed_save_note,
+    ed_discard,
+    ed_save,
+    ed_wait_title,
+    ed_wait_body,
+    ed_wait_hint,
+    ed_close_title,
+    ed_close_body,
+    ed_dont_save,
+    cancel,
+    ed_conflict_title,
+    ed_conflict_body,
+    ed_conflict_head,
+    ed_conflict_more,
+    ed_conflict_mine,
+    ed_keep_editing,
+    ed_reload,
+    ed_save_anyway,
+    ed_read_failed,
+    ed_too_large,
+    r_saved,
+    r_saved_body,
+    r_flush,
+    r_flush_body,
+    r_changed,
+    r_changed_body,
+    r_security,
+    r_security_body,
+    r_verify,
+    r_verify_body,
+    r_verify_action,
+    r_cancelled,
+    r_cancelled_body,
+    r_retry,
+    r_readonly,
+    r_readonly_body,
+    r_unsafe,
+    r_unsafe_body,
+    r_backup,
+    r_backup_body,
+    r_write,
+    r_write_body,
+    r_not_started,
+    r_not_started_body,
+    r_unknown,
+    r_unknown_body,
+    r_defender,
+    r_defender_body,
+    v_address,
+    v_no_names,
+    v_bad_name,
+    v_empty_label,
+    v_name_long,
+    v_label_long,
+    v_hyphen,
+    v_char,
+    v_too_many,
+    v_comment,
+    v_long,
+    v_duplicate,
+    bk_window,
+    bk_title,
+    bk_col_made,
+    bk_col_size,
+    bk_same,
+    bk_restore,
+    bk_note,
+    bk_empty,
+    bk_expired,
+    bk_confirm_title,
+    bk_confirm_body,
+    bk_confirm_unsaved,
+    bk_restore_btn,
+    bk_today,
+    bk_yesterday,
+    bk_months,
+    bk_bytes,
+    bk_kb,
 );
 
-pub const EN: Text = Text {
+pub static EN: Text = Text {
     app_name: "hostspd",
     badge_confirmed: "Confirmed — answered from the hosts file",
     badge_inferred: "Inferred — probably from the hosts file",
@@ -170,9 +268,105 @@ pub const EN: Text = Text {
     status_missing: "Detections may be missing",
     status_missing_detail: "Events lost at {time}",
     more_addresses: "+{n} more",
+    ed_menu: "Edit hosts file…",
+    ed_title: "Hosts file",
+    ed_add: "Add entry",
+    ed_backups: "Backups…",
+    ed_col_enabled: "Enabled",
+    ed_col_names: "Names",
+    ed_col_comment: "Comment",
+    ed_more: "More actions",
+    ed_edit: "Edit",
+    ed_duplicate: "Duplicate",
+    ed_delete: "Delete",
+    ed_kept: "{n} comment, blank or unreadable lines, kept as they are",
+    ed_ignored: "Windows ignores {n} of them (line {lines})",
+    ed_matches: "{n} of {total} entries match “{text}”",
+    ed_unsaved: "{n} unsaved changes",
+    ed_unsaved_one: "1 unsaved change",
+    ed_no_changes: "No changes",
+    ed_to_fix: "{n} to fix before saving",
+    ed_save_note: "Saving asks for an administrator's approval. A backup is made first.",
+    ed_discard: "Discard changes",
+    ed_save: "Save",
+    ed_wait_title: "Waiting for approval",
+    ed_wait_body: "Windows is asking for an administrator's approval to change hosts. Your changes stay here until it finishes.",
+    ed_wait_hint: "If the approval prompt is not on screen, look for the flashing shield on the taskbar.",
+    ed_close_title: "Save the changes?",
+    ed_close_body: "You have {n} unsaved changes in the hosts file. If you close without saving, they are lost.",
+    ed_dont_save: "Don't save",
+    cancel: "Cancel",
+    ed_conflict_title: "hosts was changed by another program",
+    ed_conflict_body: "Since you opened it, the file on disk changed. Nothing was saved. This is what the other program changed:",
+    ed_conflict_head: "Changes on disk, not yours",
+    ed_conflict_more: "+{n} more lines",
+    ed_conflict_mine: "You have {n} unsaved changes. Saving yours replaces the file, and the lines above are lost; a backup of the current file is made first.",
+    ed_keep_editing: "Keep editing",
+    ed_reload: "Reload, discard mine",
+    ed_save_anyway: "Save mine anyway",
+    ed_read_failed: "The hosts file could not be read (error {n}). Nothing can be edited.",
+    ed_too_large: "This hosts file is over 4 MB: hostspd shows it but cannot save it.",
+    r_saved: "Saved.",
+    r_saved_body: "A backup of the previous file was made and Windows' DNS cache was cleared. The changes are in use now.",
+    r_flush: "Saved, but the DNS cache could not be cleared",
+    r_flush_body: "(ipconfig exit code {n}). Names already looked up may keep their old address for a few minutes.",
+    r_changed: "Saved, then changed again by another program within 5 seconds.",
+    r_changed_body: "Security software may have undone it. The editor shows the file as it is now.",
+    r_security: "Saved, but its permissions could not be put back exactly",
+    r_security_body: "(error {n}). The file works; its owner or access list differs from before.",
+    r_verify: "Saved, but the file on disk is not what was sent.",
+    r_verify_body: "It may be damaged.",
+    r_verify_action: "Restore the backup made just before this save",
+    r_cancelled: "Not saved: approval was cancelled.",
+    r_cancelled_body: "Your changes are still here.",
+    r_retry: "Try again",
+    r_readonly: "Not saved: the hosts file is read-only.",
+    r_readonly_body: "hostspd does not change that. Clear “Read-only” in the file's properties and save again.",
+    r_unsafe: "Not saved: hosts or its folder is not where Windows keeps it, or not as Windows sets it up.",
+    r_unsafe_body: "hostspd writes nothing in that case. Nothing changed.",
+    r_backup: "Not saved: the backup could not be written,",
+    r_backup_body: "so the file was not touched.",
+    r_write: "Not saved: Windows did not let hostspd replace the file",
+    r_write_body: "(error {n}). Nothing changed.",
+    r_not_started: "Not saved: the save could not start",
+    r_not_started_body: "(the writer is not installed in a protected folder, or did not answer). Nothing changed.",
+    r_unknown: "The save ended without a clear result.",
+    r_unknown_body: "The editor re-read the file: check that your changes are there.",
+    r_defender: "Microsoft Defender may report entries that block Microsoft sites.",
+    r_defender_body: "It reports them; it does not remove them.",
+    v_address: "“{text}” is not an IPv4 or IPv6 address.",
+    v_no_names: "Add at least one name.",
+    v_bad_name: "“{text}” is not a valid name: {reason}.",
+    v_empty_label: "empty part between two dots",
+    v_name_long: "longer than 253 characters",
+    v_label_long: "a part is longer than 63 characters",
+    v_hyphen: "a part starts or ends with “-”",
+    v_char: "“{char}” is not allowed",
+    v_too_many: "Windows reads at most 9 names per entry. Split the rest into another entry.",
+    v_comment: "The comment cannot hold a line break, or a character this file's encoding cannot store.",
+    v_long: "This entry is too long: Windows ignores lines over 992 characters.",
+    v_duplicate: "“{text}” already points to {addr} in an earlier entry.",
+    bk_window: "Backups",
+    bk_title: "Backups of hosts",
+    bk_col_made: "Made",
+    bk_col_size: "Size",
+    bk_same: "Same as now",
+    bk_restore: "Restore…",
+    bk_note: "The newest 20 are kept, in a folder only administrators can open. Made before every save and restore.",
+    bk_empty: "No backups yet",
+    bk_expired: "The approval to restore has ended. Open Backups again to restore.",
+    bk_confirm_title: "Restore the backup from {time}?",
+    bk_confirm_body: "hosts goes back to how it was then ({size}). The current file is backed up first, so you can undo this from this list.",
+    bk_confirm_unsaved: "Your {n} unsaved changes in the editor will be discarded.",
+    bk_restore_btn: "Restore",
+    bk_today: "Today",
+    bk_yesterday: "Yesterday",
+    bk_months: "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec",
+    bk_bytes: "{n} bytes",
+    bk_kb: "{size} KB",
 };
 
-pub const ES: Text = Text {
+pub static ES: Text = Text {
     app_name: "hostspd",
     badge_confirmed: "Confirmado — respondido desde el archivo hosts",
     badge_inferred: "Inferido — probablemente del archivo hosts",
@@ -244,6 +438,102 @@ pub const ES: Text = Text {
     status_missing: "Puede que falten detecciones",
     status_missing_detail: "Eventos perdidos a las {time}",
     more_addresses: "+{n} más",
+    ed_menu: "Editar archivo hosts…",
+    ed_title: "Archivo hosts",
+    ed_add: "Añadir entrada",
+    ed_backups: "Copias de seguridad…",
+    ed_col_enabled: "Activa",
+    ed_col_names: "Nombres",
+    ed_col_comment: "Comentario",
+    ed_more: "Más acciones",
+    ed_edit: "Editar",
+    ed_duplicate: "Duplicar",
+    ed_delete: "Eliminar",
+    ed_kept: "{n} líneas de comentario, en blanco o ilegibles, se dejan tal cual",
+    ed_ignored: "Windows ignora {n} de ellas (línea {lines})",
+    ed_matches: "{n} de {total} entradas coinciden con «{text}»",
+    ed_unsaved: "{n} cambios sin guardar",
+    ed_unsaved_one: "1 cambio sin guardar",
+    ed_no_changes: "Sin cambios",
+    ed_to_fix: "{n} por corregir antes de guardar",
+    ed_save_note: "Guardar pide la aprobación de un administrador. Antes se hace una copia.",
+    ed_discard: "Descartar cambios",
+    ed_save: "Guardar",
+    ed_wait_title: "Esperando la aprobación",
+    ed_wait_body: "Windows está pidiendo la aprobación de un administrador para cambiar hosts. Tus cambios siguen aquí hasta que termine.",
+    ed_wait_hint: "Si no ves la petición de aprobación, busca el escudo que parpadea en la barra de tareas.",
+    ed_close_title: "¿Guardar los cambios?",
+    ed_close_body: "Tienes {n} cambios sin guardar en el archivo hosts. Si cierras sin guardar, se pierden.",
+    ed_dont_save: "No guardar",
+    cancel: "Cancelar",
+    ed_conflict_title: "Otro programa cambió el archivo hosts",
+    ed_conflict_body: "Desde que lo abriste, el archivo en disco ha cambiado. No se guardó nada. Esto es lo que cambió el otro programa:",
+    ed_conflict_head: "Cambios en disco, no tuyos",
+    ed_conflict_more: "+{n} líneas más",
+    ed_conflict_mine: "Tienes {n} cambios sin guardar. Si guardas los tuyos, sustituyen al archivo y se pierden las líneas de arriba; antes se hace una copia del archivo actual.",
+    ed_keep_editing: "Seguir editando",
+    ed_reload: "Recargar y descartar los míos",
+    ed_save_anyway: "Guardar los míos",
+    ed_read_failed: "No se pudo leer el archivo hosts (error {n}). No se puede editar nada.",
+    ed_too_large: "Este archivo hosts pasa de 4 MB: hostspd lo muestra pero no puede guardarlo.",
+    r_saved: "Guardado.",
+    r_saved_body: "Se hizo una copia de seguridad del archivo anterior y se vació la caché DNS de Windows. Los cambios ya están en uso.",
+    r_flush: "Guardado, pero no se pudo vaciar la caché DNS",
+    r_flush_body: "(ipconfig devolvió {n}). Los nombres ya consultados pueden conservar su dirección anterior unos minutos.",
+    r_changed: "Guardado, y otro programa lo volvió a cambiar en menos de 5 segundos.",
+    r_changed_body: "Puede que un antivirus lo haya deshecho. El editor muestra el archivo tal como está ahora.",
+    r_security: "Guardado, pero sus permisos no quedaron exactamente como antes",
+    r_security_body: "(error {n}). El archivo funciona; su propietario o su lista de acceso cambiaron.",
+    r_verify: "Guardado, pero el archivo en disco no es el que se envió.",
+    r_verify_body: "Puede estar dañado.",
+    r_verify_action: "Restaurar la copia hecha justo antes",
+    r_cancelled: "No se guardó: se canceló la aprobación.",
+    r_cancelled_body: "Tus cambios siguen aquí.",
+    r_retry: "Reintentar",
+    r_readonly: "No se guardó: el archivo hosts es de solo lectura.",
+    r_readonly_body: "hostspd no lo cambia. Quita «Solo lectura» en las propiedades del archivo y vuelve a guardar.",
+    r_unsafe: "No se guardó: hosts o su carpeta no están donde Windows los tiene, o no como Windows los deja.",
+    r_unsafe_body: "En ese caso hostspd no escribe nada. No cambió nada.",
+    r_backup: "No se guardó: no se pudo escribir la copia de seguridad,",
+    r_backup_body: "así que no se tocó el archivo.",
+    r_write: "No se guardó: Windows no dejó a hostspd sustituir el archivo",
+    r_write_body: "(error {n}). No cambió nada.",
+    r_not_started: "No se guardó: no se pudo empezar a guardar",
+    r_not_started_body: "(el escritor no está instalado en una carpeta protegida, o no respondió). No cambió nada.",
+    r_unknown: "El guardado terminó sin un resultado claro.",
+    r_unknown_body: "El editor volvió a leer el archivo: comprueba que tus cambios están.",
+    r_defender: "Microsoft Defender puede avisar de entradas que bloquean sitios de Microsoft.",
+    r_defender_body: "Solo avisa; no las quita.",
+    v_address: "«{text}» no es una dirección IPv4 ni IPv6.",
+    v_no_names: "Añade al menos un nombre.",
+    v_bad_name: "«{text}» no es un nombre válido: {reason}.",
+    v_empty_label: "hay una parte vacía entre dos puntos",
+    v_name_long: "tiene más de 253 caracteres",
+    v_label_long: "una parte tiene más de 63 caracteres",
+    v_hyphen: "una parte empieza o acaba por «-»",
+    v_char: "«{char}» no está permitido",
+    v_too_many: "Windows lee como mucho 9 nombres por entrada. Pasa el resto a otra entrada.",
+    v_comment: "El comentario no puede llevar un salto de línea, ni un carácter que la codificación de este archivo no admite.",
+    v_long: "Esta entrada es demasiado larga: Windows ignora las líneas de más de 992 caracteres.",
+    v_duplicate: "«{text}» ya apunta a {addr} en una entrada anterior.",
+    bk_window: "Copias de seguridad",
+    bk_title: "Copias de seguridad de hosts",
+    bk_col_made: "Hecha",
+    bk_col_size: "Tamaño",
+    bk_same: "Igual que ahora",
+    bk_restore: "Restaurar…",
+    bk_note: "Se guardan las 20 más recientes, en una carpeta que solo pueden abrir los administradores. Se hacen antes de cada guardado y restauración.",
+    bk_empty: "Aún no hay copias",
+    bk_expired: "La aprobación para restaurar ha terminado. Vuelve a abrir las copias para restaurar.",
+    bk_confirm_title: "¿Restaurar la copia de {time}?",
+    bk_confirm_body: "hosts vuelve a como estaba entonces ({size}). Antes se hace una copia del archivo actual, así que puedes deshacerlo desde esta lista.",
+    bk_confirm_unsaved: "Se descartarán tus {n} cambios sin guardar en el editor.",
+    bk_restore_btn: "Restaurar",
+    bk_today: "Hoy",
+    bk_yesterday: "Ayer",
+    bk_months: "ene feb mar abr may jun jul ago sep oct nov dic",
+    bk_bytes: "{n} bytes",
+    bk_kb: "{size} KB",
 };
 
 /// The table for a language choice: `Some(true)` Spanish, `Some(false)` English, `None` the
@@ -300,6 +590,204 @@ pub fn clock(minute: u16) -> String {
     format!("{:02}:{:02}", (minute / 60) % 24, minute % 60)
 }
 
+/// Replaces each `{hole}` with its value.
+pub fn put(template: &str, holes: &[(&str, &str)]) -> String {
+    let mut out = template.to_owned();
+    for (h, v) in holes {
+        out = out.replace(&format!("{{{h}}}"), v);
+    }
+    out
+}
+
+/// The message for a row's issue (DES-01 section 6). `addr`: the row's address, for duplicates.
+pub fn issue(t: &Text, i: &Issue, addr: &str) -> String {
+    match i {
+        Issue::BadAddress(a) => put(t.v_address, &[("text", a)]),
+        Issue::NoNames => t.v_no_names.into(),
+        Issue::TooManyNames => t.v_too_many.into(),
+        Issue::BadName(name, fault) => {
+            let reason = match fault {
+                NameFault::EmptyLabel => t.v_empty_label.to_owned(),
+                NameFault::TooLong => t.v_name_long.to_owned(),
+                NameFault::LabelTooLong => t.v_label_long.to_owned(),
+                NameFault::Hyphen => t.v_hyphen.to_owned(),
+                NameFault::Character(c) => put(t.v_char, &[("char", &c.to_string())]),
+            };
+            put(t.v_bad_name, &[("text", name), ("reason", &reason)])
+        }
+        Issue::BadComment => t.v_comment.into(),
+        Issue::LineTooLong => t.v_long.into(),
+        Issue::Duplicate(name) => put(t.v_duplicate, &[("text", name), ("addr", addr)]),
+    }
+}
+
+/// How a banner looks: mint in use, amber needs a look, red not written or maybe wrong.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Tone {
+    Ok,
+    Warn,
+    Err,
+}
+
+/// A save or restore result as the editor shows it (DES-01 section 3).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Banner {
+    pub tone: Tone,
+    pub title: String,
+    pub body: String,
+    /// "Try again" (approval cancelled).
+    pub retry: bool,
+    /// "Restore the backup made just before this save" (verify failed).
+    pub restore: bool,
+}
+
+/// The banner for an outcome; `None` for [`Outcome::Conflict`], which opens the dialog.
+pub fn outcome(t: &Text, o: Outcome) -> Option<Banner> {
+    let b = |tone, title: &str, body: String| Banner {
+        tone,
+        title: title.into(),
+        body,
+        retry: false,
+        restore: false,
+    };
+    let n = |template: &str, d: u32| put(template, &[("n", &d.to_string())]);
+    Some(match o {
+        Outcome::Saved => b(Tone::Ok, t.r_saved, t.r_saved_body.into()),
+        Outcome::FlushFailed(d) => b(Tone::Ok, t.r_flush, n(t.r_flush_body, d)),
+        Outcome::ChangedAfterSave => b(Tone::Warn, t.r_changed, t.r_changed_body.into()),
+        Outcome::SecurityNotRestored(d) => b(Tone::Warn, t.r_security, n(t.r_security_body, d)),
+        Outcome::VerifyFailed => Banner {
+            restore: true,
+            ..b(Tone::Err, t.r_verify, t.r_verify_body.into())
+        },
+        Outcome::Conflict => return None,
+        Outcome::Cancelled => Banner {
+            retry: true,
+            ..b(Tone::Err, t.r_cancelled, t.r_cancelled_body.into())
+        },
+        Outcome::ReadOnly => b(Tone::Err, t.r_readonly, t.r_readonly_body.into()),
+        Outcome::Unsafe => b(Tone::Err, t.r_unsafe, t.r_unsafe_body.into()),
+        Outcome::BackupFailed => b(Tone::Err, t.r_backup, t.r_backup_body.into()),
+        Outcome::WriteFailed(d) => b(Tone::Err, t.r_write, n(t.r_write_body, d)),
+        Outcome::NotStarted => b(Tone::Err, t.r_not_started, t.r_not_started_body.into()),
+        Outcome::Unknown => b(Tone::Err, t.r_unknown, t.r_unknown_body.into()),
+    })
+}
+
+/// The editor's footer: unsaved changes and rows to fix.
+pub fn footer(t: &Text, changes: usize, blocking: usize) -> String {
+    let c = match changes {
+        0 => t.ed_no_changes.to_owned(),
+        1 => t.ed_unsaved_one.to_owned(),
+        n => put(t.ed_unsaved, &[("n", &n.to_string())]),
+    };
+    if blocking == 0 {
+        c
+    } else {
+        format!(
+            "{c} · {}",
+            put(t.ed_to_fix, &[("n", &blocking.to_string())])
+        )
+    }
+}
+
+/// Lines that are not rows, and the ones Windows ignores (at most five numbers listed).
+pub fn kept(t: &Text, kept: usize, ignored: &[usize]) -> String {
+    if kept == 0 {
+        return String::new();
+    }
+    let mut s = put(t.ed_kept, &[("n", &kept.to_string())]);
+    if !ignored.is_empty() {
+        let mut lines: Vec<String> = ignored.iter().take(5).map(ToString::to_string).collect();
+        if ignored.len() > 5 {
+            lines.push("…".into());
+        }
+        let n = ignored.len().to_string();
+        s = format!(
+            "{s} · {}",
+            put(t.ed_ignored, &[("n", &n), ("lines", &lines.join(", "))])
+        );
+    }
+    s
+}
+
+fn spanish(t: &Text) -> bool {
+    std::ptr::eq(t, &ES)
+}
+
+/// A backup's size: bytes under 1 KB, else KB with one decimal in the language's style.
+pub fn size(t: &Text, bytes: u32) -> String {
+    if bytes < 1024 {
+        return put(t.bk_bytes, &[("n", &bytes.to_string())]);
+    }
+    let kb = format!("{:.1}", f64::from(bytes) / 1024.0);
+    let kb = if spanish(t) { kb.replace('.', ",") } else { kb };
+    put(t.bk_kb, &[("size", &kb)])
+}
+
+/// Days since 1970-01-01 of a proleptic Gregorian date.
+fn days(y: i64, m: i64, d: i64) -> i64 {
+    let y = if m <= 2 { y - 1 } else { y };
+    let era = y.div_euclid(400);
+    let yoe = y - era * 400;
+    let doy = (153 * (if m > 2 { m - 3 } else { m + 9 }) + 2) / 5 + d - 1;
+    let doe = yoe * 365 + yoe / 4 - yoe / 100 + doy;
+    era * 146_097 + doe - 719_468
+}
+
+/// `(year, month, day)` of days since 1970-01-01.
+fn civil(z: i64) -> (i64, i64, i64) {
+    let z = z + 719_468;
+    let era = z.div_euclid(146_097);
+    let doe = z - era * 146_097;
+    let yoe = (doe - doe / 1460 + doe / 36_524 - doe / 146_096) / 365;
+    let doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
+    let mp = (5 * doy + 2) / 153;
+    let d = doy - (153 * mp + 2) / 5 + 1;
+    let m = if mp < 10 { mp + 3 } else { mp - 9 };
+    (
+        if m <= 2 {
+            yoe + era * 400 + 1
+        } else {
+            yoe + era * 400
+        },
+        m,
+        d,
+    )
+}
+
+fn ms_of(t: [u16; 6]) -> i64 {
+    let [y, mo, d, h, mi, s] = t.map(i64::from);
+    ((days(y, mo, d) * 24 + h) * 60 + mi) * 60_000 + s * 1000
+}
+
+/// When a backup was made (its identifier: UTC ms since 1970), in local time: "Today,
+/// 21:04:12", "Yesterday, …" or "8 Dec 2026, 17:40:21". `local` and `utc` are now; their
+/// difference is the offset applied.
+/// ponytail: today's UTC offset for every backup, so one made across a DST change is an hour off.
+pub fn backup_time(t: &Text, id: u64, local: [u16; 6], utc: [u16; 6]) -> String {
+    let offset = ms_of(local) - ms_of(utc);
+    let at = i64::try_from(id).unwrap_or(i64::MAX).saturating_add(offset);
+    let day = at.div_euclid(86_400_000);
+    let secs = at.rem_euclid(86_400_000) / 1000;
+    let clock = format!("{:02}:{:02}:{:02}", secs / 3600, secs / 60 % 60, secs % 60);
+    let today = ms_of(local).div_euclid(86_400_000);
+    let date = match today - day {
+        0 => t.bk_today.to_owned(),
+        1 => t.bk_yesterday.to_owned(),
+        _ => {
+            let (y, m, d) = civil(day);
+            let month = t
+                .bk_months
+                .split(' ')
+                .nth(usize::try_from(m - 1).unwrap_or(0))
+                .unwrap_or_default();
+            format!("{d} {month} {y}")
+        }
+    };
+    format!("{date}, {clock}")
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -320,13 +808,25 @@ mod tests {
         "×",
         " · PID ",
         "\\u{E8BB}",
+        // AGT-04: check mark, error and more glyphs, the add sign, diff signs, Ctrl+S.
+        "\\u{E73E}",
+        "\\u{E711}",
+        "\\u{E712}",
+        "\\u{FF0B} ",
+        "−",
+        "+",
+        "− ",
+        "+ ",
+        "! ",
+        "s",
+        "S",
         "Segoe UI Variable Text",
         "Cascadia Mono",
         "Segoe Fluent Icons",
         "Segoe UI Symbol",
     ];
     /// Identical in both languages on purpose.
-    const SAME: &[&str] = &["app_name", "lang_en", "lang_es"];
+    const SAME: &[&str] = &["app_name", "lang_en", "lang_es", "bk_bytes", "bk_kb"];
 
     #[test]
     fn both_languages_are_complete() {
@@ -337,10 +837,18 @@ mod tests {
             if !SAME.contains(f) {
                 assert_ne!(e, s, "{f} not translated");
             }
-            for p in ["{n}", "{time}"] {
-                assert_eq!(e.contains(p), s.contains(p), "{f}: placeholder {p}");
-            }
+            assert_eq!(holes(e), holes(s), "{f}: placeholders");
         }
+    }
+
+    fn holes(s: &str) -> Vec<&str> {
+        let mut v: Vec<&str> = s
+            .split('{')
+            .skip(1)
+            .filter_map(|p| p.split_once('}').map(|(h, _)| h))
+            .collect();
+        v.sort_unstable();
+        v
     }
 
     #[test]
@@ -425,5 +933,129 @@ mod tests {
         );
         assert_eq!(clock(0), "00:00");
         assert_eq!(clock(1439), "23:59");
+    }
+
+    #[test]
+    fn editor_messages_name_the_value() {
+        assert_eq!(
+            issue(
+                &EN,
+                &Issue::BadName("intranet..example.lan".into(), NameFault::EmptyLabel),
+                ""
+            ),
+            "“intranet..example.lan” is not a valid name: empty part between two dots."
+        );
+        assert_eq!(
+            issue(
+                &ES,
+                &Issue::BadName("a/b".into(), NameFault::Character('/')),
+                ""
+            ),
+            "«a/b» no es un nombre válido: «/» no está permitido."
+        );
+        assert_eq!(
+            issue(
+                &EN,
+                &Issue::Duplicate("api.example.com".into()),
+                "192.168.1.50"
+            ),
+            "“api.example.com” already points to 192.168.1.50 in an earlier entry."
+        );
+        assert_eq!(
+            issue(&EN, &Issue::BadAddress("10.0.0.300".into()), ""),
+            "“10.0.0.300” is not an IPv4 or IPv6 address."
+        );
+    }
+
+    #[test]
+    fn every_outcome_has_a_banner_and_unknown_is_never_success() {
+        use Outcome::*;
+        let all = [
+            Saved,
+            FlushFailed(1),
+            ChangedAfterSave,
+            SecurityNotRestored(1307),
+            VerifyFailed,
+            Cancelled,
+            ReadOnly,
+            Unsafe,
+            BackupFailed,
+            WriteFailed(5),
+            NotStarted,
+            Unknown,
+        ];
+        for t in [&EN, &ES] {
+            for o in all {
+                let b = outcome(t, o).unwrap();
+                assert!(!b.title.is_empty() && !b.body.contains('{'), "{o:?}");
+                assert_eq!(
+                    b.tone == Tone::Ok,
+                    o.in_use() && o != SecurityNotRestored(1307),
+                    "{o:?}"
+                );
+            }
+            assert_eq!(outcome(t, Conflict), None);
+            assert_eq!(outcome(t, Unknown).unwrap().tone, Tone::Err);
+            assert!(outcome(t, Cancelled).unwrap().retry);
+            assert!(outcome(t, VerifyFailed).unwrap().restore);
+        }
+        assert!(
+            outcome(&EN, WriteFailed(5))
+                .unwrap()
+                .body
+                .contains("error 5")
+        );
+    }
+
+    #[test]
+    fn footer_and_kept_lines() {
+        assert_eq!(footer(&EN, 0, 0), "No changes");
+        assert_eq!(footer(&EN, 1, 0), "1 unsaved change");
+        assert_eq!(
+            footer(&EN, 3, 1),
+            "3 unsaved changes · 1 to fix before saving"
+        );
+        assert_eq!(kept(&EN, 0, &[]), "");
+        assert_eq!(
+            kept(&EN, 12, &[31]),
+            "12 comment, blank or unreadable lines, kept as they are · Windows ignores 1 of them (line 31)"
+        );
+        assert!(kept(&ES, 9, &[1, 2, 3, 4, 5, 6]).ends_with("(línea 1, 2, 3, 4, 5, …)"));
+    }
+
+    #[test]
+    fn sizes_and_backup_times() {
+        assert_eq!(size(&EN, 824), "824 bytes");
+        assert_eq!(size(&EN, 1229), "1.2 KB");
+        assert_eq!(size(&ES, 1229), "1,2 KB");
+        // 2026-12-11 08:00:00 UTC; local is UTC+1.
+        let utc = [2026, 12, 11, 8, 0, 0];
+        let local = [2026, 12, 11, 9, 0, 0];
+        let id = |d: i64, h: i64, m: i64, s: i64| {
+            u64::try_from(((days(2026, 12, d) * 24 + h) * 60 + m) * 60_000 + s * 1000).unwrap()
+        };
+        assert_eq!(
+            backup_time(&EN, id(11, 20, 4, 12), local, utc),
+            "Today, 21:04:12"
+        );
+        assert_eq!(
+            backup_time(&ES, id(10, 8, 12, 3), local, utc),
+            "Ayer, 09:12:03"
+        );
+        assert_eq!(
+            backup_time(&EN, id(8, 16, 40, 21), local, utc),
+            "8 Dec 2026, 17:40:21"
+        );
+        assert_eq!(
+            backup_time(&ES, id(8, 16, 40, 21), local, utc),
+            "8 dic 2026, 17:40:21"
+        );
+        // Just before local midnight is still yesterday.
+        assert_eq!(
+            backup_time(&EN, id(10, 22, 59, 59), local, utc),
+            "Yesterday, 23:59:59"
+        );
+        assert_eq!(civil(days(2024, 2, 29)), (2024, 2, 29));
+        assert_eq!(days(1970, 1, 1), 0);
     }
 }

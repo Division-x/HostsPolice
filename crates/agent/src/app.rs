@@ -18,6 +18,8 @@ mod markup {
 }
 pub use markup::*;
 
+mod edit;
+
 use crate::link::{self, Ev, Link};
 use crate::settings::{Alerts, Language, Loaded, Settings, Store};
 use crate::state::{self, Notice, Status, Summary};
@@ -72,6 +74,7 @@ impl Options {
             show: match value("--show").map(String::as_str) {
                 Some("menu") => ui::Surface::Menu,
                 Some("settings") => ui::Surface::Settings,
+                Some("editor") => ui::Surface::Editor,
                 _ => ui::Surface::History,
             },
         }
@@ -127,6 +130,9 @@ struct App {
     store: Option<Store>,
     banner: Banner,
     settings_win: Option<SettingsWindow>,
+    /// The hosts editor and its backups window (AGT-04).
+    ed: Option<edit::Ed>,
+    bk: Option<edit::Bk>,
     quiet_timer: Timer,
     check_timer: Timer,
     menu_timer: Timer,
@@ -225,6 +231,8 @@ pub fn run(opts: Options) -> ExitCode {
             Banner::None
         },
         settings_win: None,
+        ed: None,
+        bk: None,
         quiet_timer: Timer::default(),
         check_timer: Timer::default(),
         menu_timer: Timer::default(),
@@ -307,6 +315,7 @@ impl App {
                 }
                 Ev::Lost => self.status.lost(now, ui::local_minute()),
                 Ev::Disconnected => self.status.disconnected(now),
+                Ev::HostsChanged => self.hosts_changed(),
             }
         }
         let o = self.link.overflow();
@@ -635,6 +644,7 @@ impl App {
                 self.open_menu_in_corner();
             }
             ui::TrayEvent::Show(ui::Surface::Settings) => self.open_settings(),
+            ui::TrayEvent::Show(ui::Surface::Editor) => self.open_editor(),
             ui::TrayEvent::Settings => {
                 let now = self.now();
                 self.update_tray(now);
@@ -667,6 +677,12 @@ impl App {
                     a.open_settings();
                 });
             });
+            m.on_editor(|| {
+                later(|a| {
+                    a.close_menu();
+                    a.open_editor();
+                });
+            });
             m.on_toggle_mute(|| {
                 later(|a| {
                     let on = !a.view.global_mute();
@@ -676,7 +692,10 @@ impl App {
                 });
             });
             m.on_quit(|| {
-                let _ = slint::quit_event_loop();
+                later(|a| {
+                    a.close_menu();
+                    a.quit_asked();
+                });
             });
             m.on_close_requested(|| later(App::close_menu));
             m.window().on_close_requested(|| {
@@ -961,6 +980,8 @@ impl App {
             Some(Err(_)) | None => Banner::SaveFailed,
         };
         self.update_settings();
+        self.update_editor();
+        self.update_backups();
         // The tray tip, menu and cards follow the language; a queued alert follows the mode.
         self.tray_now = None;
         self.refresh();

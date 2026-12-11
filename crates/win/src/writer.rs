@@ -5,6 +5,7 @@
 //!
 //! Nothing here takes a path from a caller outside this crate's fixed ones except the backup
 //! folder's children, which are named only by [`hostspd_core::writer::backup_name`].
+pub use crate::files::system_dir;
 pub use crate::files::{Descriptor, Unprotected, sha256};
 use crate::files::{File, Handle, check_folder, last, path_from, random_hex16, wide, wide_path};
 use crate::pipe::{Conn, connect};
@@ -40,7 +41,6 @@ use windows_sys::Win32::System::LibraryLoader::{
 use windows_sys::Win32::System::Registry::{
     HKEY_LOCAL_MACHINE, RRF_RT_REG_EXPAND_SZ, RRF_RT_REG_SZ, RegGetValueW,
 };
-use windows_sys::Win32::System::SystemInformation::GetSystemDirectoryW;
 use windows_sys::Win32::System::Threading::{
     GetCurrentProcess, GetCurrentProcessId, GetProcessTimes, OpenProcess, OpenProcessToken,
     PROCESS_QUERY_LIMITED_INFORMATION,
@@ -54,17 +54,6 @@ pub fn harden() -> Result<(), Error> {
         return Err(last("SetDefaultDllDirectories"));
     }
     Ok(())
-}
-
-/// `GetSystemDirectoryW` (`C:\Windows\System32`).
-pub fn system_dir() -> Result<PathBuf, Error> {
-    let mut buf = [0u16; 260];
-    // SAFETY: `buf` is writable for its length in u16s.
-    let n = unsafe { GetSystemDirectoryW(buf.as_mut_ptr(), buf.len() as u32) } as usize;
-    if n == 0 || n >= buf.len() {
-        return Err(last("GetSystemDirectoryW"));
-    }
-    Ok(path_from(&buf))
 }
 
 /// `FOLDERID_ProgramData` (`C:\ProgramData`), through `SHGetFolderPathW(CSIDL_COMMON_APPDATA)`,
