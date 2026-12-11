@@ -1,7 +1,7 @@
 # DES-01: Editor and conflict dialog design
 
-- **Status:** Ready
-- **Owner:** —
+- **Status:** In progress
+- **Owner:** Division-x
 - **Type:** Design (Phase 3)
 
 ## Objective
