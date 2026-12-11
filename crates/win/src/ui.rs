@@ -15,7 +15,11 @@
 //! - **Settings** (AGT-02, ADR-0022): native toasts for a per-user AUMID ([`toast`],
 //!   [`set_aumid`], [`clear_toasts`]), the alert sound ([`alert_sound`]) and start at sign-in
 //!   ([`run_at_sign_in`], [`set_run_at_sign_in`]). Everything under HKCU; no elevation.
+//! - **Hosts writer** (WRT-01, ADR-0023): the protected-path check, the writer's pipe, `runas`
+//!   and the client checks ([`writer`]).
 use crate::sys::Error;
+
+pub mod writer;
 use std::cell::RefCell;
 use std::ffi::c_void;
 use std::ptr::{null, null_mut};

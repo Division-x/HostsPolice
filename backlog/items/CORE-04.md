@@ -1,6 +1,6 @@
 # CORE-04: Lossless hosts document model
 
-- **Status:** In review
+- **Status:** Done
 - **Owner:** Division-x
 - **Type:** Product (Phase 3)
 

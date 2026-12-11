@@ -28,6 +28,7 @@ wildcard_enum_match_arm = "deny"
 ui = [
     "dep:windows",
     "windows-sys/Win32_Media_Audio",
+    "windows-sys/Win32_Security_Cryptography",
     "windows-sys/Win32_Globalization",
     "windows-sys/Win32_Graphics_Dwm",
     "windows-sys/Win32_Graphics_Gdi",
@@ -37,6 +38,18 @@ ui = [
     "windows-sys/Win32_UI_HiDpi",
     "windows-sys/Win32_UI_Shell",
     "windows-sys/Win32_UI_WindowsAndMessaging",
+]
+# ADR-0023 (WRT-01): the hosts writer's Windows side, for `hostspd-writer` only. New features:
+# Cryptography (CNG SHA-256 and RNG, also in `ui` for the agent's hash), Diagnostics_ToolHelp
+# (the parent PID), LibraryLoader (SetDefaultDllDirectories). SystemInformation
+# (GetSystemDirectoryW) and UI_Shell (SHGetFolderPathW for ProgramData) are already in `ui`.
+# Declarations only: no new crate.
+writer = [
+    "windows-sys/Win32_Security_Cryptography",
+    "windows-sys/Win32_System_Diagnostics_ToolHelp",
+    "windows-sys/Win32_System_LibraryLoader",
+    "windows-sys/Win32_System_SystemInformation",
+    "windows-sys/Win32_UI_Shell",
 ]
 
 [dependencies]
@@ -70,3 +83,9 @@ windows-sys = { version = "=0.59.0", features = [
 # ADR-0022 (AGT-02): WinRT toasts for the agent only (`ui` feature). The same version Slint's
 # dependencies already bring (`accesskit_windows`, `fontique`): no new crate in the tree.
 windows = { version = "=0.62.2", optional = true, features = ["UI_Notifications", "Data_Xml_Dom"] }
+
+# Lab driver for the hosts writer (WRT-01): plays the agent's side from the command line.
+[[example]]
+name = "writer-drive"
+path = "examples/writer_drive.rs"
+required-features = ["ui"]

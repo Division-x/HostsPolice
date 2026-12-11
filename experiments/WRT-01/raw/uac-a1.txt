@@ -1,0 +1,17 @@
+== a1 (session user <owner>, uac yes, precreate False)
+-- agent:
+connected=true
+result=Saved detail=0
+writer_exit=Some(0)
+-- writer processes:
+writer pid=26364 parent pid=19876 parent=writer-drive.exe
+-- uac:
+prompt after 3,0 s
+opened details [Ocultar detalles]
+prompt contents:
+pressed Yes
+prompt still shown: False
+-- before: hosts sha256=2D6BDFB341BE3A6234B24742377F93AA7C7CFB0D9FD64EFA9282C87852E57085 owner=NT AUTHORITY\SYSTEM sddl=O:SYG:SYD:(A;ID;FA;;;SY)(A;ID;FA;;;BA)(A;ID;0x1200a9;;;BU)(A;ID;0x1200a9;;;AC)(A;ID;0x1200a9;;;S-1-15-2-2) attrs=Archive
+-- after:  hosts sha256=16858B02E8658DD8A06286932A3B1854A3AC719E200D15DD83077B37FCF7A8AE owner=NT AUTHORITY\SYSTEM sddl=O:SYG:SYD:(A;ID;FA;;;SY)(A;ID;FA;;;BA)(A;ID;0x1200a9;;;BU)(A;ID;0x1200a9;;;AC)(A;ID;0x1200a9;;;S-1-15-2-2) attrs=Archive
+-- backups: 1
+-- restored: hosts sha256=2D6BDFB341BE3A6234B24742377F93AA7C7CFB0D9FD64EFA9282C87852E57085 owner=NT AUTHORITY\SYSTEM sddl=O:SYG:SYD:(A;ID;FA;;;SY)(A;ID;FA;;;BA)(A;ID;0x1200a9;;;BU)(A;ID;0x1200a9;;;AC)(A;ID;0x1200a9;;;S-1-15-2-2) attrs=Archive

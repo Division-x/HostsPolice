@@ -23,8 +23,12 @@
 //! - **Agent UI** (AGT-01, ADR-0019, feature `ui`): tray icon, window style, quiet state,
 //!   process names ([`ui`]); [`icon`] picks a tray image out of an `.ico`.
 //!
+//! - **Hosts writer** (WRT-01, ADR-0023): the writer's side (feature `writer`, [`writer`]) and
+//!   the agent's ([`ui::writer`]), sharing the handle-based file checks and CNG hashing of
+//!   `files`.
+//!
 //! [`decode`], [`icon`] and [`control`] are platform-independent and tested on Linux. The Windows part is
-//! in the `sys`, `svc`, `pipe` and `ui` modules, the only places with `unsafe` (ADR-0011).
+//! in the `sys`, `svc`, `pipe`, `ui`, `files` and `writer` modules, the only places with `unsafe` (ADR-0011).
 pub mod control;
 pub mod decode;
 pub mod icon;
@@ -33,6 +37,16 @@ pub mod icon;
 #[cfg(all(windows, feature = "ui"))]
 #[allow(unsafe_code)]
 pub mod ui;
+
+/// Handle-based file checks, security descriptors and CNG hashing (WRT-01).
+#[cfg(all(windows, any(feature = "ui", feature = "writer")))]
+#[allow(unsafe_code)]
+pub mod files;
+
+/// The hosts writer's Windows side (WRT-01, ADR-0023).
+#[cfg(all(windows, feature = "writer"))]
+#[allow(unsafe_code)]
+pub mod writer;
 
 #[cfg(windows)]
 #[allow(unsafe_code)]
