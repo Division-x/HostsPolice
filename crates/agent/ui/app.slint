@@ -77,6 +77,104 @@ export struct Strings {
     status-missing: string,
     status-missing-detail: string,
     more-addresses: string,
+    ed-menu: string,
+    ed-title: string,
+    ed-add: string,
+    ed-backups: string,
+    ed-col-enabled: string,
+    ed-col-names: string,
+    ed-col-comment: string,
+    ed-more: string,
+    ed-edit: string,
+    ed-duplicate: string,
+    ed-delete: string,
+    ed-kept: string,
+    ed-ignored: string,
+    ed-matches: string,
+    ed-unsaved: string,
+    ed-unsaved-one: string,
+    ed-no-changes: string,
+    ed-to-fix: string,
+    ed-save-note: string,
+    ed-discard: string,
+    ed-save: string,
+    ed-wait-title: string,
+    ed-wait-body: string,
+    ed-wait-hint: string,
+    ed-close-title: string,
+    ed-close-body: string,
+    ed-dont-save: string,
+    cancel: string,
+    ed-conflict-title: string,
+    ed-conflict-body: string,
+    ed-conflict-head: string,
+    ed-conflict-more: string,
+    ed-conflict-mine: string,
+    ed-keep-editing: string,
+    ed-reload: string,
+    ed-save-anyway: string,
+    ed-read-failed: string,
+    ed-too-large: string,
+    r-saved: string,
+    r-restored: string,
+    r-saved-body: string,
+    r-flush: string,
+    r-flush-body: string,
+    r-changed: string,
+    r-changed-body: string,
+    r-security: string,
+    r-security-body: string,
+    r-verify: string,
+    r-verify-body: string,
+    r-verify-action: string,
+    r-cancelled: string,
+    r-cancelled-body: string,
+    r-retry: string,
+    r-readonly: string,
+    r-readonly-body: string,
+    r-unsafe: string,
+    r-unsafe-body: string,
+    r-backup: string,
+    r-backup-body: string,
+    r-write: string,
+    r-write-body: string,
+    r-not-started: string,
+    r-not-started-body: string,
+    r-unknown: string,
+    r-unknown-body: string,
+    r-defender: string,
+    r-defender-body: string,
+    v-address: string,
+    v-no-address: string,
+    v-no-names: string,
+    v-bad-name: string,
+    v-empty-label: string,
+    v-name-long: string,
+    v-label-long: string,
+    v-hyphen: string,
+    v-char: string,
+    v-too-many: string,
+    v-comment: string,
+    v-long: string,
+    v-duplicate: string,
+    bk-window: string,
+    bk-title: string,
+    bk-col-made: string,
+    bk-col-size: string,
+    bk-same: string,
+    bk-restore: string,
+    bk-note: string,
+    bk-empty: string,
+    bk-expired: string,
+    bk-confirm-title: string,
+    bk-confirm-body: string,
+    bk-confirm-unsaved: string,
+    bk-restore-btn: string,
+    bk-today: string,
+    bk-yesterday: string,
+    bk-months: string,
+    bk-bytes: string,
+    bk-kb: string,
 }
 
 export global Theme {
@@ -91,6 +189,9 @@ export global Theme {
     out property <color> warn: dark ? #f5b84a : #9a6200;
     out property <color> btn: dark ? #2b3139 : #ffffff;
     out property <color> btnh: dark ? #333a43 : #f3f5f7;
+    // AGT-04: errors and the conflict's removed/added lines (docs/design/hosts-editor).
+    out property <color> err: dark ? #ff7b72 : #c4314b;
+    out property <color> add: dark ? #3fb950 : #1a7f37;
     out property <string> font: "Segoe UI Variable Text";
     out property <string> mono: "Cascadia Mono";
     out property <string> icons: "Segoe Fluent Icons";
@@ -101,17 +202,26 @@ component Btn inherits Rectangle {
     in property <string> text;
     in property <bool> ghost;
     in property <bool> primary;
+    // The Windows shield: this button asks for an administrator's approval (AGT-04).
+    in property <bool> shield;
+    in property <bool> enabled: true;
     callback clicked;
     forward-focus: fs;
     height: 34px;
+    min-width: row.preferred-width + 24px;
     border-radius: 6px;
     border-width: 1px;
     border-color: fs.has-focus ? Theme.acc : (primary ? transparent : Theme.line);
-    background: primary ? Theme.acc : (ta.has-hover ? Theme.btnh : (ghost ? transparent : Theme.btn));
+    background: primary ? Theme.acc : (ta.has-hover && enabled ? Theme.btnh : (ghost ? transparent : Theme.btn));
+    opacity: enabled ? 1 : 0.45;
     accessible-role: button;
     accessible-label: text;
-    accessible-action-default => { clicked(); }
+    accessible-enabled: enabled;
+    accessible-action-default => {
+        if (enabled) { clicked(); }
+    }
     fs := FocusScope {
+        enabled: root.enabled;
         key-pressed(e) => {
             if (e.text == Key.Return || e.text == " ") {
                 root.clicked();
@@ -121,14 +231,27 @@ component Btn inherits Rectangle {
         }
     }
     ta := TouchArea {
+        enabled: root.enabled;
         clicked => { root.clicked(); }
     }
-    Text {
-        text: root.text;
-        color: primary ? (Theme.dark ? #0b1a16 : #ffffff) : Theme.fg;
-        font-size: 13px;
-        font-weight: primary ? 600 : 400;
-        accessible-role: none;
+    row := HorizontalLayout {
+        alignment: center;
+        spacing: 7px;
+        if root.shield: Image {
+            source: @image-url("shield.svg");
+            width: 14px;
+            height: 14px;
+            y: (parent.height - 14px) / 2;
+            accessible-role: none;
+        }
+        Text {
+            text: root.text;
+            color: primary ? (Theme.dark ? #0b1a16 : #ffffff) : Theme.fg;
+            font-size: 13px;
+            font-weight: primary ? 600 : 400;
+            vertical-alignment: center;
+            accessible-role: none;
+        }
     }
 }
 
@@ -673,6 +796,7 @@ export component TrayMenu inherits Window {
     in property <bool> status-warn;
     in property <bool> global-mute;
     callback history();
+    callback editor();
     callback settings();
     callback toggle-mute();
     callback quit();
@@ -722,6 +846,12 @@ export component TrayMenu inherits Window {
                     text: root.t.history-title;
                     activated => { root.history(); }
                     up => { m4.focus(); }
+                    down => { me.focus(); }
+                }
+                me := Item {
+                    text: root.t.ed-menu;
+                    activated => { root.editor(); }
+                    up => { m1.focus(); }
                     down => { m2.focus(); }
                 }
                 m2 := Item {
@@ -729,7 +859,7 @@ export component TrayMenu inherits Window {
                     state: root.global-mute ? root.t.on : root.t.off;
                     state-on: root.global-mute;
                     activated => { root.toggle-mute(); }
-                    up => { m1.focus(); }
+                    up => { me.focus(); }
                     down => { m3.focus(); }
                 }
                 m3 := Item {
@@ -1125,6 +1255,962 @@ export component SettingsWindow inherits Window {
                         width: 76px;
                         clicked => { root.close-requested(); }
                     }
+                }
+            }
+        }
+    }
+}
+
+// AGT-04: the hosts editor, after docs/design/hosts-editor (DES-01, approved 2026-12-11).
+export struct EdRow {
+    index: int,
+    enabled: bool,
+    addr: string,
+    names: string,
+    comment: string,
+    changed: bool,
+    // 0: no issue, 1: address, 2: names, 3: comment.
+    issue-field: int,
+    issue: string,
+    // Red (blocks saving) or amber (a warning, or a line kept as it is).
+    blocks: bool,
+    label: string,
+}
+
+export struct DiffLine {
+    removed: bool,
+    text: string,
+}
+
+export struct BkRow {
+    index: int,
+    made: string,
+    size: string,
+    same: bool,
+    label: string,
+}
+
+// A result or notice under the toolbar. Tone 1 mint, 2 amber, 3 red.
+component ResultBanner inherits Rectangle {
+    in property <int> tone;
+    in property <string> title;
+    in property <string> body;
+    in property <string> action;
+    in property <string> close-label;
+    callback act();
+    callback close();
+    property <color> c: tone == 1 ? Theme.acc : (tone == 2 ? Theme.warn : Theme.err);
+    border-radius: 8px;
+    border-width: 1px;
+    border-color: c.with-alpha(0.4);
+    background: c.with-alpha(0.12);
+    accessible-role: text;
+    accessible-label: title + " " + body;
+    HorizontalLayout {
+        padding: 10px;
+        padding-left: 12px;
+        padding-right: 8px;
+        spacing: 10px;
+        Text {
+            text: tone == 1 ? "\u{E73E}" : (tone == 2 ? "!" : "\u{E711}");
+            font-family: tone == 2 ? Theme.font : Theme.icons;
+            color: root.c;
+            font-size: 12px;
+            font-weight: 700;
+            accessible-role: none;
+        }
+        VerticalLayout {
+            horizontal-stretch: 1;
+            spacing: 2px;
+            Text {
+                text: root.title;
+                color: root.c;
+                font-size: 12.5px;
+                font-weight: 600;
+                wrap: word-wrap;
+                accessible-role: none;
+            }
+            Text {
+                text: root.body;
+                color: Theme.fg;
+                font-size: 12.5px;
+                wrap: word-wrap;
+                accessible-role: none;
+            }
+        }
+        if root.action != "": VerticalLayout {
+            alignment: center;
+            Btn {
+                text: root.action;
+                height: 30px;
+                clicked => { root.act(); }
+            }
+        }
+        if root.close-label != "": Rectangle {
+            width: 28px;
+            height: 28px;
+            border-radius: 6px;
+            background: xa.has-hover ? Theme.btnh : transparent;
+            accessible-role: button;
+            accessible-label: root.close-label;
+            accessible-action-default => { root.close(); }
+            xa := TouchArea {
+                clicked => { root.close(); }
+            }
+            Text {
+                text: "\u{E8BB}";
+                font-family: Theme.icons;
+                color: Theme.fg2;
+                font-size: 10px;
+                accessible-role: none;
+            }
+        }
+    }
+}
+
+// The enabled check box of a row: toggles the `#` (OD-19).
+component Check inherits Rectangle {
+    in property <bool> checked;
+    in property <string> label;
+    in property <bool> enabled: true;
+    callback toggled;
+    forward-focus: fs;
+    width: 18px;
+    height: 18px;
+    border-radius: 4px;
+    border-width: fs.has-focus ? 2px : 1px;
+    border-color: fs.has-focus ? Theme.fg : (checked ? Theme.acc : Theme.fg2);
+    background: checked ? Theme.acc : transparent;
+    accessible-role: checkbox;
+    accessible-label: label;
+    accessible-checkable: true;
+    accessible-checked: checked;
+    accessible-enabled: enabled;
+    accessible-action-default => {
+        if (enabled) { toggled(); }
+    }
+    fs := FocusScope {
+        enabled: root.enabled;
+        key-pressed(e) => {
+            if (e.text == " ") {
+                root.toggled();
+                return accept;
+            }
+            reject
+        }
+    }
+    TouchArea {
+        enabled: root.enabled;
+        clicked => { root.toggled(); }
+    }
+    if root.checked: Text {
+        text: "\u{E73E}";
+        font-family: Theme.icons;
+        font-size: 11px;
+        color: Theme.dark ? #0b1a16 : #ffffff;
+        accessible-role: none;
+    }
+}
+
+// A modal card over the window (Windows 11 content dialog).
+component Sheet inherits Rectangle {
+    in property <length> card-width: 460px;
+    background: #00000070;
+    TouchArea { }
+    card := Rectangle {
+        width: root.card-width;
+        height: inner.preferred-height;
+        border-radius: 10px;
+        border-width: 1px;
+        border-color: Theme.line;
+        background: Theme.bg;
+        clip: true;
+        inner := VerticalLayout {
+            @children
+        }
+    }
+}
+
+component SheetBody inherits VerticalLayout {
+    in property <string> title;
+    in property <string> body;
+    padding: 22px;
+    padding-top: 20px;
+    padding-bottom: 14px;
+    spacing: 10px;
+    Text {
+        text: root.title;
+        color: Theme.fg;
+        font-size: 18px;
+        font-weight: 600;
+        wrap: word-wrap;
+    }
+    if root.body != "": Text {
+        text: root.body;
+        color: Theme.fg2;
+        font-size: 13px;
+        wrap: word-wrap;
+    }
+    @children
+}
+
+component SheetButtons inherits Rectangle {
+    background: Theme.bg2;
+    height: 62px;
+    Rectangle {
+        y: 0;
+        height: 1px;
+        background: Theme.line;
+    }
+    HorizontalLayout {
+        padding: 14px;
+        padding-left: 22px;
+        padding-right: 22px;
+        spacing: 8px;
+        alignment: end;
+        @children
+    }
+}
+
+export component EditorWindow inherits Window {
+    in property <Strings> t;
+    in property <string> window-title;
+    in property <string> path;
+    in property <[EdRow]> rows;
+    in property <int> editing: -1;
+    in-out property <string> filter;
+    in property <string> kept;
+    in property <string> footer;
+    in property <bool> dirty;
+    in property <bool> can-save;
+    // Unreadable or over 4 MB: shown, not editable.
+    in property <bool> read-only;
+    in property <string> notice;
+    in property <int> banner-tone;
+    in property <string> banner-title;
+    in property <string> banner-body;
+    in property <bool> banner-retry;
+    in property <bool> banner-restore;
+    in property <bool> defender;
+    // 0: none, 1: waiting for approval, 2: unsaved changes on close, 3: conflict.
+    in property <int> sheet;
+    in property <string> close-body;
+    in property <[DiffLine]> diff;
+    in property <string> diff-more;
+    in property <string> conflict-mine;
+    callback filter-edited(string);
+    callback toggle(int);
+    callback edit(int);
+    callback field-edited(int, int, string);
+    callback edit-done();
+    callback add();
+    callback duplicate(int);
+    callback delete(int);
+    callback discard();
+    callback save();
+    callback backups();
+    callback banner-close();
+    callback banner-action();
+    callback close-requested();
+    // 0 cancel, 1 don't save, 2 save.
+    callback close-choice(int);
+    // 0 keep editing, 1 reload and discard mine, 2 save mine anyway.
+    callback conflict-choice(int);
+    public function focus-first() { search.focus(); }
+    public function unfocus() { search.clear-focus(); }
+    title: window-title;
+    icon: @image-url("../../../assets/icons/svg/app.svg");
+    preferred-width: 1000px;
+    preferred-height: 620px;
+    min-width: 760px;
+    min-height: 420px;
+    background: Theme.bg;
+    default-font-family: Theme.font;
+    property <int> menu-row: -1;
+    FocusScope {
+        key-pressed(e) => {
+            if (root.sheet != 0) {
+                if (e.text == Key.Escape && root.sheet == 2) {
+                    root.close-choice(0);
+                    return accept;
+                }
+                if (e.text == Key.Escape && root.sheet == 3) {
+                    root.conflict-choice(0);
+                    return accept;
+                }
+                return accept;
+            }
+            if (e.text == Key.Escape) {
+                if (root.editing >= 0) {
+                    root.edit-done();
+                } else {
+                    root.close-requested();
+                }
+                return accept;
+            }
+            if (e.modifiers.control && (e.text == "s" || e.text == "S")) {
+                if (root.can-save) { root.save(); }
+                return accept;
+            }
+            reject
+        }
+        VerticalLayout {
+            HorizontalLayout {
+                padding: 18px;
+                padding-top: 14px;
+                padding-bottom: 12px;
+                spacing: 10px;
+                VerticalLayout {
+                    horizontal-stretch: 1;
+                    Text {
+                        text: root.t.ed-title;
+                        color: Theme.fg;
+                        font-size: 20px;
+                        font-weight: 600;
+                    }
+                    Text {
+                        text: root.path;
+                        color: Theme.fg2;
+                        font-size: 12px;
+                        font-family: Theme.mono;
+                        overflow: elide;
+                    }
+                }
+                VerticalLayout {
+                    alignment: center;
+                    search := LineEdit {
+                        placeholder-text: root.t.filter;
+                        accessible-label: root.t.filter;
+                        width: 180px;
+                        text <=> root.filter;
+                        edited(s) => { root.filter-edited(s); }
+                    }
+                }
+                VerticalLayout {
+                    alignment: center;
+                    Btn {
+                        text: "\u{FF0B} " + root.t.ed-add;
+                        enabled: !root.read-only;
+                        clicked => { root.add(); }
+                    }
+                }
+                VerticalLayout {
+                    alignment: center;
+                    Btn {
+                        text: root.t.ed-backups;
+                        clicked => { root.backups(); }
+                    }
+                }
+            }
+            if root.notice != "": HorizontalLayout {
+                padding-left: 18px;
+                padding-right: 18px;
+                padding-bottom: 8px;
+                ResultBanner {
+                    tone: 3;
+                    title: root.notice;
+                }
+            }
+            if root.banner-tone != 0: HorizontalLayout {
+                padding-left: 18px;
+                padding-right: 18px;
+                padding-bottom: 8px;
+                ResultBanner {
+                    tone: root.banner-tone;
+                    title: root.banner-title;
+                    body: root.banner-body;
+                    action: root.banner-retry ? root.t.r-retry : (root.banner-restore ? root.t.r-verify-action : "");
+                    close-label: root.t.dismiss;
+                    act => { root.banner-action(); }
+                    close => { root.banner-close(); }
+                }
+            }
+            if root.defender: HorizontalLayout {
+                padding-left: 18px;
+                padding-right: 18px;
+                padding-bottom: 8px;
+                ResultBanner {
+                    tone: 2;
+                    title: root.t.r-defender;
+                    body: root.t.r-defender-body;
+                }
+            }
+            HorizontalLayout {
+                padding-left: 14px;
+                padding-right: 14px;
+                height: 32px;
+                spacing: 12px;
+                for h[i] in [root.t.ed-col-enabled, root.t.col-address, root.t.ed-col-names, root.t.ed-col-comment, ""]: Text {
+                    text: h;
+                    color: Theme.fg2;
+                    font-size: 12px;
+                    vertical-alignment: center;
+                    width: i == 0 ? 60px : (i == 1 ? 190px : (i == 3 ? 240px : (i == 4 ? 32px : 200px)));
+                    horizontal-stretch: i == 2 ? 1 : 0;
+                    accessible-role: none;
+                }
+            }
+            Rectangle {
+                height: 1px;
+                background: Theme.line;
+            }
+            ListView {
+                vertical-stretch: 1;
+                horizontal-scrollbar-policy: always-off;
+                for r in root.rows: Rectangle {
+                    property <bool> ed: r.index == root.editing;
+                    height: ed ? (r.issue != "" ? 72px : 52px) : (r.issue != "" ? 58px : 40px);
+                    background: ed ? Theme.bg2 : (rt.has-hover ? Theme.btnh.with-alpha(0.5) : transparent);
+                    accessible-role: list-item;
+                    accessible-label: r.label;
+                    rt := TouchArea {
+                        enabled: !root.read-only;
+                        clicked => { root.edit(r.index); }
+                    }
+                    // Changed rows: mint bar; rows to fix: red; warnings: amber.
+                    Rectangle {
+                        x: 0;
+                        width: 3px;
+                        background: r.issue != "" ? (r.blocks ? Theme.err : Theme.warn) : (r.changed ? Theme.acc : transparent);
+                    }
+                    VerticalLayout {
+                        padding-left: 14px;
+                        padding-right: 14px;
+                        padding-top: ed ? 10px : 0px;
+                        alignment: ed ? start : center;
+                        spacing: 4px;
+                        HorizontalLayout {
+                            spacing: 12px;
+                            height: ed ? 32px : 22px;
+                            HorizontalLayout {
+                                width: 60px;
+                                alignment: start;
+                                VerticalLayout {
+                                    alignment: center;
+                                    Check {
+                                        checked: r.enabled;
+                                        label: root.t.ed-col-enabled + ": " + r.names;
+                                        enabled: !root.read-only;
+                                        toggled => { root.toggle(r.index); }
+                                    }
+                                }
+                            }
+                            if !ed: Text {
+                                text: r.addr;
+                                width: 190px;
+                                color: r.enabled ? Theme.acc : Theme.fg2;
+                                font-family: Theme.mono;
+                                font-size: 13px;
+                                vertical-alignment: center;
+                                overflow: elide;
+                                accessible-role: none;
+                            }
+                            if !ed: Text {
+                                text: r.names;
+                                min-width: 200px;
+                                horizontal-stretch: 1;
+                                color: r.enabled ? Theme.fg : Theme.fg2;
+                                font-size: 13px;
+                                vertical-alignment: center;
+                                overflow: elide;
+                                accessible-role: none;
+                            }
+                            if !ed: Text {
+                                text: r.comment;
+                                width: 240px;
+                                color: Theme.fg2;
+                                font-size: 13px;
+                                vertical-alignment: center;
+                                overflow: elide;
+                                accessible-role: none;
+                            }
+                            if ed: a := LineEdit {
+                                width: 190px;
+                                text: r.addr;
+                                font-size: 13px;
+                                accessible-label: root.t.col-address;
+                                init => { self.focus(); }
+                                edited(s) => { root.field-edited(r.index, 1, s); }
+                                accepted => { root.edit-done(); }
+                            }
+                            if ed: LineEdit {
+                                min-width: 200px;
+                                horizontal-stretch: 1;
+                                text: r.names;
+                                font-size: 13px;
+                                accessible-label: root.t.ed-col-names;
+                                edited(s) => { root.field-edited(r.index, 2, s); }
+                                accepted => { root.edit-done(); }
+                            }
+                            if ed: LineEdit {
+                                width: 240px;
+                                text: r.comment;
+                                font-size: 13px;
+                                accessible-label: root.t.ed-col-comment;
+                                edited(s) => { root.field-edited(r.index, 3, s); }
+                                accepted => { root.edit-done(); }
+                            }
+                            more := Rectangle {
+                                width: 32px;
+                                border-radius: 6px;
+                                background: ma.has-hover || mf.has-focus ? Theme.btnh : transparent;
+                                accessible-role: button;
+                                accessible-label: root.t.ed-more + ": " + r.names;
+                                accessible-enabled: !root.read-only;
+                                accessible-action-default => {
+                                    root.menu-row = r.index;
+                                    pop.show();
+                                }
+                                mf := FocusScope {
+                                    enabled: !root.read-only;
+                                    key-pressed(e) => {
+                                        if (e.text == Key.Return || e.text == " ") {
+                                            root.menu-row = r.index;
+                                            pop.show();
+                                            return accept;
+                                        }
+                                        reject
+                                    }
+                                }
+                                ma := TouchArea {
+                                    enabled: !root.read-only;
+                                    clicked => {
+                                        root.menu-row = r.index;
+                                        pop.show();
+                                    }
+                                }
+                                Text {
+                                    text: "\u{E712}";
+                                    font-family: Theme.icons;
+                                    color: Theme.fg2;
+                                    font-size: 14px;
+                                    accessible-role: none;
+                                }
+                                pop := PopupWindow {
+                                    x: parent.width - 160px;
+                                    y: parent.height;
+                                    width: 160px;
+                                    Rectangle {
+                                        background: Theme.bg;
+                                        border-radius: 8px;
+                                        border-width: 1px;
+                                        border-color: Theme.line;
+                                        // Keyboard: the first item has the focus when the menu opens.
+                                        init => { pe.focus(); }
+                                        VerticalLayout {
+                                            padding: 4px;
+                                            pe := Item {
+                                                text: root.t.ed-edit;
+                                                up => { pdel.focus(); }
+                                                down => { pdup.focus(); }
+                                                activated => {
+                                                    pop.close();
+                                                    root.edit(root.menu-row);
+                                                }
+                                            }
+                                            pdup := Item {
+                                                text: root.t.ed-duplicate;
+                                                up => { pe.focus(); }
+                                                down => { pdel.focus(); }
+                                                activated => {
+                                                    pop.close();
+                                                    root.duplicate(root.menu-row);
+                                                }
+                                            }
+                                            pdel := Item {
+                                                text: root.t.ed-delete;
+                                                up => { pdup.focus(); }
+                                                down => { pe.focus(); }
+                                                activated => {
+                                                    pop.close();
+                                                    root.delete(root.menu-row);
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                        if r.issue != "": Text {
+                            x: r.issue-field == 1 ? 72px : (r.issue-field == 3 ? parent.width - 240px - 44px : 274px);
+                            width: parent.width - self.x;
+                            text: r.issue;
+                            color: r.blocks ? Theme.err : Theme.warn;
+                            font-size: 12px;
+                            overflow: elide;
+                        }
+                    }
+                    Rectangle {
+                        y: parent.height - 1px;
+                        height: 1px;
+                        background: Theme.line;
+                    }
+                }
+            }
+            if root.kept != "": HorizontalLayout {
+                padding-left: 18px;
+                padding-right: 18px;
+                height: 30px;
+                Text {
+                    text: root.kept;
+                    color: Theme.fg2;
+                    font-size: 12px;
+                    vertical-alignment: center;
+                    overflow: elide;
+                }
+            }
+            Rectangle {
+                height: 1px;
+                background: Theme.line;
+            }
+            HorizontalLayout {
+                padding: 12px;
+                padding-left: 18px;
+                padding-right: 18px;
+                spacing: 10px;
+                Text {
+                    text: root.footer;
+                    color: Theme.fg2;
+                    font-size: 12px;
+                    vertical-alignment: center;
+                }
+                Text {
+                    text: root.t.ed-save-note;
+                    color: Theme.fg2;
+                    font-size: 12px;
+                    horizontal-alignment: right;
+                    vertical-alignment: center;
+                    horizontal-stretch: 1;
+                    overflow: elide;
+                }
+                Btn {
+                    text: root.t.ed-discard;
+                    enabled: root.dirty;
+                    clicked => { root.discard(); }
+                }
+                Btn {
+                    text: root.t.ed-save;
+                    primary: true;
+                    shield: true;
+                    enabled: root.can-save;
+                    clicked => { root.save(); }
+                }
+            }
+        }
+        if root.sheet == 1: Sheet {
+            SheetBody {
+                title: root.t.ed-wait-title;
+                body: root.t.ed-wait-body;
+                Text {
+                    text: root.t.ed-wait-hint;
+                    color: Theme.fg2;
+                    font-size: 13px;
+                    wrap: word-wrap;
+                }
+            }
+        }
+        if root.sheet == 2: Sheet {
+            SheetBody {
+                title: root.t.ed-close-title;
+                body: root.close-body;
+            }
+            SheetButtons {
+                c := Btn {
+                    text: root.t.cancel;
+                    init => { self.focus(); }
+                    clicked => { root.close-choice(0); }
+                }
+                Btn {
+                    text: root.t.ed-dont-save;
+                    clicked => { root.close-choice(1); }
+                }
+                Btn {
+                    text: root.t.ed-save;
+                    primary: true;
+                    shield: true;
+                    enabled: root.can-save;
+                    clicked => { root.close-choice(2); }
+                }
+            }
+        }
+        if root.sheet == 3: Sheet {
+            card-width: 600px;
+            SheetBody {
+                title: root.t.ed-conflict-title;
+                body: root.t.ed-conflict-body;
+                Rectangle {
+                    border-radius: 8px;
+                    border-width: 1px;
+                    border-color: Theme.line;
+                    background: Theme.bg2;
+                    height: min(lines.preferred-height, 220px);
+                    clip: true;
+                    lines := VerticalLayout {
+                        padding-top: 8px;
+                        padding-bottom: 8px;
+                        HorizontalLayout {
+                            padding-left: 12px;
+                            padding-bottom: 4px;
+                            Text {
+                                text: root.t.ed-conflict-head;
+                                color: Theme.fg2;
+                                font-size: 12px;
+                            }
+                        }
+                        for l in root.diff: Rectangle {
+                            height: 22px;
+                            background: (l.removed ? Theme.err : Theme.add).with-alpha(0.1);
+                            accessible-role: text;
+                            accessible-label: (l.removed ? "−" : "+") + " " + l.text;
+                            Text {
+                                x: 12px;
+                                width: parent.width - 24px;
+                                text: (l.removed ? "− " : "+ ") + l.text;
+                                color: l.removed ? Theme.err : Theme.add;
+                                font-family: Theme.mono;
+                                font-size: 12.5px;
+                                vertical-alignment: center;
+                                overflow: elide;
+                                accessible-role: none;
+                            }
+                        }
+                        if root.diff-more != "": HorizontalLayout {
+                            padding-left: 12px;
+                            padding-top: 4px;
+                            Text {
+                                text: root.diff-more;
+                                color: Theme.fg2;
+                                font-size: 12px;
+                            }
+                        }
+                    }
+                }
+                Text {
+                    text: root.conflict-mine;
+                    color: Theme.fg2;
+                    font-size: 13px;
+                    wrap: word-wrap;
+                }
+            }
+            SheetButtons {
+                Btn {
+                    text: root.t.ed-keep-editing;
+                    init => { self.focus(); }
+                    clicked => { root.conflict-choice(0); }
+                }
+                Btn {
+                    text: root.t.ed-reload;
+                    clicked => { root.conflict-choice(1); }
+                }
+                Btn {
+                    text: root.t.ed-save-anyway;
+                    primary: true;
+                    shield: true;
+                    enabled: root.can-save;
+                    clicked => { root.conflict-choice(2); }
+                }
+            }
+        }
+    }
+}
+
+// OD-16, OD-17: the writer's backups, listed under one approval that allows one restore.
+export component BackupsWindow inherits Window {
+    in property <Strings> t;
+    in property <string> window-title;
+    in property <[BkRow]> rows;
+    in property <bool> expired;
+    in property <bool> busy;
+    // -1: no confirmation shown.
+    in property <int> confirm: -1;
+    in property <string> confirm-title;
+    in property <string> confirm-body;
+    in property <string> confirm-unsaved;
+    callback restore(int);
+    callback confirm-choice(bool);
+    callback close-requested();
+    public function focus-first() { close.focus(); }
+    title: window-title;
+    icon: @image-url("../../../assets/icons/svg/app.svg");
+    preferred-width: 560px;
+    preferred-height: 480px;
+    min-width: 480px;
+    min-height: 320px;
+    background: Theme.bg;
+    default-font-family: Theme.font;
+    FocusScope {
+        key-pressed(e) => {
+            if (e.text == Key.Escape) {
+                if (root.confirm >= 0) {
+                    root.confirm-choice(false);
+                } else {
+                    root.close-requested();
+                }
+                return accept;
+            }
+            reject
+        }
+        VerticalLayout {
+            HorizontalLayout {
+                padding-left: 18px;
+                padding-right: 18px;
+                height: 52px;
+                Text {
+                    text: root.t.bk-title;
+                    color: Theme.fg;
+                    font-size: 20px;
+                    font-weight: 600;
+                    vertical-alignment: center;
+                }
+            }
+            if root.expired: HorizontalLayout {
+                padding-left: 18px;
+                padding-right: 18px;
+                padding-bottom: 8px;
+                ResultBanner {
+                    tone: 2;
+                    title: root.t.bk-expired;
+                }
+            }
+            HorizontalLayout {
+                padding-left: 18px;
+                padding-right: 18px;
+                height: 32px;
+                spacing: 8px;
+                for h[i] in [root.t.bk-col-made, root.t.bk-col-size, ""]: Text {
+                    text: h;
+                    color: Theme.fg2;
+                    font-size: 12px;
+                    vertical-alignment: center;
+                    width: i == 0 ? 200px : (i == 1 ? 90px : 150px);
+                    horizontal-stretch: i == 0 ? 1 : 0;
+                    accessible-role: none;
+                }
+            }
+            Rectangle {
+                height: 1px;
+                background: Theme.line;
+            }
+            if root.rows.length == 0: Rectangle {
+                vertical-stretch: 1;
+                Text {
+                    text: root.t.bk-empty;
+                    color: Theme.fg2;
+                    font-size: 13px;
+                }
+            }
+            if root.rows.length > 0: ListView {
+                vertical-stretch: 1;
+                horizontal-scrollbar-policy: always-off;
+                for r in root.rows: Rectangle {
+                    height: 44px;
+                    accessible-role: list-item;
+                    accessible-label: r.label;
+                    HorizontalLayout {
+                        padding-left: 18px;
+                        padding-right: 18px;
+                        spacing: 8px;
+                        Text {
+                            text: r.made;
+                            color: Theme.fg;
+                            width: 200px;
+                            horizontal-stretch: 1;
+                            font-size: 13px;
+                            vertical-alignment: center;
+                            accessible-role: none;
+                        }
+                        Text {
+                            text: r.size;
+                            color: Theme.fg2;
+                            width: 90px;
+                            font-size: 13px;
+                            vertical-alignment: center;
+                            accessible-role: none;
+                        }
+                        HorizontalLayout {
+                            width: 150px;
+                            alignment: start;
+                            padding-top: 6px;
+                            padding-bottom: 6px;
+                            if r.same: Rectangle {
+                                border-radius: 11px;
+                                height: 22px;
+                                y: 5px;
+                                background: Theme.acc.with-alpha(0.16);
+                                HorizontalLayout {
+                                    padding-left: 8px;
+                                    padding-right: 8px;
+                                    Text {
+                                        text: root.t.bk-same;
+                                        color: Theme.acc;
+                                        font-size: 11px;
+                                        font-weight: 600;
+                                        vertical-alignment: center;
+                                        accessible-role: none;
+                                    }
+                                }
+                            }
+                            if !r.same: Btn {
+                                text: root.t.bk-restore;
+                                height: 30px;
+                                enabled: !root.expired && !root.busy;
+                                clicked => { root.restore(r.index); }
+                            }
+                        }
+                    }
+                    Rectangle {
+                        y: parent.height - 1px;
+                        height: 1px;
+                        background: Theme.line;
+                    }
+                }
+            }
+            HorizontalLayout {
+                padding: 12px;
+                padding-left: 18px;
+                padding-right: 18px;
+                spacing: 12px;
+                Text {
+                    text: root.t.bk-note;
+                    color: Theme.fg2;
+                    font-size: 12px;
+                    wrap: word-wrap;
+                    vertical-alignment: center;
+                    horizontal-stretch: 1;
+                }
+                VerticalLayout {
+                    alignment: center;
+                    close := Btn {
+                        text: root.t.close;
+                        width: 76px;
+                        clicked => { root.close-requested(); }
+                    }
+                }
+            }
+        }
+        if root.confirm >= 0: Sheet {
+            card-width: 420px;
+            SheetBody {
+                title: root.confirm-title;
+                body: root.confirm-body;
+                if root.confirm-unsaved != "": Text {
+                    text: "! " + root.confirm-unsaved;
+                    color: Theme.warn;
+                    font-size: 13px;
+                    wrap: word-wrap;
+                }
+            }
+            SheetButtons {
+                Btn {
+                    text: root.t.cancel;
+                    init => { self.focus(); }
+                    clicked => { root.confirm-choice(false); }
+                }
+                Btn {
+                    text: root.t.bk-restore-btn;
+                    primary: true;
+                    enabled: !root.busy;
+                    clicked => { root.confirm-choice(true); }
                 }
             }
         }

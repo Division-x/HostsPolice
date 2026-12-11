@@ -35,6 +35,7 @@ use windows_sys::Win32::Storage::FileSystem::{
     GetFileInformationByHandle, GetFinalPathNameByHandleW, OPEN_EXISTING, READ_CONTROL, ReadFile,
     VOLUME_NAME_DOS, WRITE_DAC, WRITE_OWNER, WriteFile,
 };
+use windows_sys::Win32::System::SystemInformation::GetSystemDirectoryW;
 
 pub(crate) fn last(call: &'static str) -> Error {
     // SAFETY: no preconditions.
@@ -521,4 +522,15 @@ pub fn check_protected(file: &Path) -> Result<(), Unprotected> {
 /// A folder the writer owns (ADR-0023 rule 5): [`FOLDER_RIGHTS`] at that level.
 pub fn check_folder(folder: &Path) -> Result<(), Unprotected> {
     check_level(folder, FOLDER_RIGHTS)
+}
+
+/// `GetSystemDirectoryW` (`C:\Windows\System32`).
+pub fn system_dir() -> Result<PathBuf, Error> {
+    let mut buf = [0u16; 260];
+    // SAFETY: `buf` is writable for its length in u16s.
+    let n = unsafe { GetSystemDirectoryW(buf.as_mut_ptr(), buf.len() as u32) } as usize;
+    if n == 0 || n >= buf.len() {
+        return Err(last("GetSystemDirectoryW"));
+    }
+    Ok(path_from(&buf))
 }

@@ -147,6 +147,17 @@ impl Document {
         self.lines.is_empty()
     }
 
+    /// Every line's text, without its line ending.
+    pub fn lines(&self) -> impl Iterator<Item = &str> {
+        self.lines.iter().map(|l| l.text.as_str())
+    }
+
+    /// Why `entry` could not be written to this file, if it could not (the checks of
+    /// [`Document::add`] and [`Document::change`], without changing anything).
+    pub fn check(&self, entry: &Entry) -> Result<(), Problem> {
+        self.checked_text(entry).map(drop)
+    }
+
     /// Every entry with its line index, in file order.
     pub fn entries(&self) -> Vec<(usize, Entry)> {
         self.lines
@@ -342,24 +353,54 @@ fn names_problem(names: &[String]) -> Option<Problem> {
         .map(Problem::BadName)
 }
 
-/// Letters, digits, `-` and `_`; labels of 1..=63 not starting or ending with `-`; at most
-/// 253 characters without the optional trailing dot.
-fn valid_name(name: &str) -> bool {
-    let name = name.strip_suffix('.').unwrap_or(name);
-    !name.is_empty()
-        && name.len() <= MAX_NAME_LEN
-        && name.split('.').all(|label| {
-            !label.is_empty()
-                && label.len() <= MAX_LABEL_LEN
-                && !label.starts_with('-')
-                && !label.ends_with('-')
-                && label
-                    .bytes()
-                    .all(|b| b.is_ascii_alphanumeric() || b == b'-' || b == b'_')
-        })
+/// Why a name is not valid, for the editor's message (AGT-04).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum NameFault {
+    /// Two dots in a row, a leading dot, or an empty name.
+    EmptyLabel,
+    /// Over [`MAX_NAME_LEN`] characters.
+    TooLong,
+    /// A label over [`MAX_LABEL_LEN`] characters.
+    LabelTooLong,
+    /// A label that starts or ends with `-`.
+    Hyphen,
+    /// A character other than letters, digits, `-`, `_` and `.`.
+    Character(char),
 }
 
-fn normalize(name: &str) -> String {
+/// Letters, digits, `-` and `_`; labels of 1..=63 not starting or ending with `-`; at most
+/// 253 characters without the optional trailing dot. `None` when the name is valid.
+pub fn name_fault(name: &str) -> Option<NameFault> {
+    let name = name.strip_suffix('.').unwrap_or(name);
+    if let Some(c) = name
+        .chars()
+        .find(|&c| !(c.is_ascii_alphanumeric() || c == '-' || c == '_' || c == '.'))
+    {
+        return Some(NameFault::Character(c));
+    }
+    if name.len() > MAX_NAME_LEN {
+        return Some(NameFault::TooLong);
+    }
+    for label in name.split('.') {
+        if label.is_empty() {
+            return Some(NameFault::EmptyLabel);
+        }
+        if label.len() > MAX_LABEL_LEN {
+            return Some(NameFault::LabelTooLong);
+        }
+        if label.starts_with('-') || label.ends_with('-') {
+            return Some(NameFault::Hyphen);
+        }
+    }
+    None
+}
+
+fn valid_name(name: &str) -> bool {
+    name_fault(name).is_none()
+}
+
+/// The form two names are compared in: lowercase, without the trailing dot.
+pub fn normalize(name: &str) -> String {
     name.trim_end_matches('.').to_ascii_lowercase()
 }
 

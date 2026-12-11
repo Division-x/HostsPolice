@@ -9,6 +9,9 @@
 //!   detection is written to disk, the registry or a log.
 //! - Service unavailable or events lost is shown as a degraded state, never as silence
 //!   ([`state`]).
+//! - The hosts editor (AGT-04) reads `hosts` as the user and saves only through the elevated
+//!   writer after an explicit Save and the approval prompt (ADR-0023, invariant 7); edits live
+//!   in memory only.
 //! - The popup stays quiet during a focus session and while Windows reports busy, D3D full
 //!   screen or presentation mode (F-17, FX-18), using documented signals only.
 //!
@@ -16,7 +19,8 @@
 //! (this run only), `--settings <file>` instead of `%APPDATA%\hostspd\settings.ini`,
 //! `--service <name>` for a service with another name, `--theme light|dark` over the Windows app
 //! theme. Started again while it runs, it asks the running agent to open its history
-//! (`--show menu`: the tray menu, `--show settings`: the settings window) and exits.
+//! (`--show menu`: the tray menu, `--show settings`: the settings window, `--show editor`: the
+//! hosts editor) and exits.
 #![cfg_attr(windows, windows_subsystem = "windows")]
 // Our code has no `unsafe`; the code Slint generates from the markup allows it for its own
 // item tree, so the lint is `deny` (Cargo.toml), not `forbid`, and the generated module is the

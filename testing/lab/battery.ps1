@@ -277,7 +277,7 @@ $SmokeChecks = @(
         }
     }
     @{
-        Name    = 'agent GUI (AGT-01, AGT-02): card, mute, degraded notice, settings window, menu quit, OD-14 resources'
+        Name    = 'agent GUI (AGT-01, AGT-02, AGT-04): card, mute, degraded notice, settings window, editor, menu quit, OD-14 resources'
         Applies = { Test-Path "$Src\crates\agent\src\app.rs" }
         Run     = {
             # The service, a hosts fixture name, and the agent started by a task in the interactive
@@ -430,6 +430,34 @@ $SmokeChecks = @(
                 if ($mb -gt 128) { $problems += "settings open: peak working set $mb MB > 128" }
                 if ($cpu -gt 3) { $problems += ('settings open: CPU {0:N2} % > 3' -f $cpu) }
                 $passed += ('settings open: peak working set {0} MB, CPU {1:N2} %' -f $mb, $cpu)
+                $null = Invoke-Probe 'close' 'Settings'
+
+                # AGT-04: Edit hosts file... from the menu opens the editor, reading hosts as the
+                # user: named controls, the fixture's row, a toggle counted then discarded; a change
+                # by another program reloads it (HostsChanged); OD-14 with it open. No save here: a
+                # save needs the UAC prompt answered (experiments/AGT-04).
+                $r = Invoke-Probe 'editor' $exe $name
+                if ($r['window'] -notlike '*Hosts file') { $problems += "editor did not open from the menu (titles [$($r['titles'])])" }
+                else {
+                    if ($r['unnamed'] -ne '0') { $problems += "editor: $($r['unnamed']) controls without a name" }
+                    if ($r['row'] -ne 'True') { $problems += 'editor: no row for the fixture' }
+                    if ($r['footer'] -ne 'No changes' -or $r['toggled'] -ne '1 unsaved change' -or $r['discarded'] -ne 'No changes') { $problems += "editor: footer [$($r['footer'])] toggled [$($r['toggled'])] discarded [$($r['discarded'])]" }
+                    $name2 = 'agt04-smoke.hostspd.test'
+                    [IO.File]::AppendAllText($hosts, "192.0.2.126 $name2`r`n")
+                    $t = Get-Date
+                    do { Start-Sleep -Seconds 1; $r = Invoke-Probe 'rows' $name2 } while ($r['rows'] -ne '1' -and ((Get-Date) - $t).TotalSeconds -lt 15)
+                    if ($r['rows'] -ne '1') { $problems += "editor: no reload after a change by another program (rows [$($r['rows'])])" }
+                    else { $passed += 'editor from the menu: named controls, fixture row, toggle counted and discarded, reload on HostsChanged' }
+                    $agent.Refresh(); $c0 = $agent.TotalProcessorTime.TotalSeconds; $t0 = Get-Date
+                    Start-Sleep -Seconds 30
+                    $agent.Refresh(); $cpu = 100 * ($agent.TotalProcessorTime.TotalSeconds - $c0) / (((Get-Date) - $t0).TotalSeconds * $cores)
+                    $mb = [math]::Round($agent.PeakWorkingSet64 / 1MB, 1)
+                    if ($mb -gt 128) { $problems += "editor open: peak working set $mb MB > 128" }
+                    if ($cpu -gt 3) { $problems += ('editor open: CPU {0:N2} % > 3' -f $cpu) }
+                    $passed += ('editor open: peak working set {0} MB, CPU {1:N2} %' -f $mb, $cpu)
+                    $r = Invoke-Probe 'close' 'Hosts file'
+                    if ($r['titles'] -like '*Hosts file*') { $problems += 'editor: did not close without changes' }
+                }
 
                 # Native mode: a detection is a Windows toast, classification first, no card.
                 $r = Invoke-Probe 'toasts' $name

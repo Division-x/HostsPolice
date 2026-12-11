@@ -23,8 +23,11 @@ unimplemented = "deny"
 dbg_macro = "deny"
 wildcard_enum_match_arm = "deny"
 
-[target.'cfg(windows)'.dependencies]
+[dependencies]
+# Platform-independent: the editor's texts are tested on Linux too (AGT-04).
 hostspd-core = { path = "../core" }
+
+[target.'cfg(windows)'.dependencies]
 hostspd-win = { path = "../win", features = ["ui"] }
 # ADR-0019: Slint 1.19.1, software renderer only, winit backend, AccessKit; used under GPL-3.0-only.
 slint = { version = "=1.19.1", default-features = false, features = ["std", "compat-1-2", "backend-winit", "renderer-software", "accessibility", "raw-window-handle-06"] }

@@ -44,7 +44,7 @@ use windows_sys::Win32::System::RemoteDesktop::{
     NOTIFY_FOR_THIS_SESSION, ProcessIdToSessionId, WTSRegisterSessionNotification,
     WTSUnRegisterSessionNotification,
 };
-use windows_sys::Win32::System::SystemInformation::GetLocalTime;
+use windows_sys::Win32::System::SystemInformation::{GetLocalTime, GetSystemTime};
 use windows_sys::Win32::System::Threading::{
     CreateMutexW, GetCurrentProcessId, OpenProcess, PROCESS_NAME_WIN32,
     PROCESS_QUERY_LIMITED_INFORMATION, QueryFullProcessImageNameW,
@@ -94,6 +94,8 @@ pub enum Surface {
     Menu,
     /// The settings window (AGT-02).
     Settings,
+    /// The hosts editor (AGT-04).
+    Editor,
 }
 
 /// The tray icon's state (ART-01).
@@ -324,6 +326,7 @@ unsafe extern "system" fn proc_(h: HWND, msg: u32, wp: WPARAM, lp: LPARAM) -> LR
                 1 => emit(TrayEvent::Show(Surface::History)),
                 2 => emit(TrayEvent::Show(Surface::Menu)),
                 3 => emit(TrayEvent::Show(Surface::Settings)),
+                4 => emit(TrayEvent::Show(Surface::Editor)),
                 _ => {}
             }
             0
@@ -590,6 +593,24 @@ pub fn local_minute() -> u16 {
     t.wHour * 60 + t.wMinute
 }
 
+/// `[year, month, day, hour, minute, second]`.
+pub type Ymdhms = [u16; 6];
+
+/// The local and the UTC time now, to date the writer's backups (AGT-04).
+pub fn local_and_utc() -> (Ymdhms, Ymdhms) {
+    let f = |t: windows_sys::Win32::Foundation::SYSTEMTIME| {
+        [t.wYear, t.wMonth, t.wDay, t.wHour, t.wMinute, t.wSecond]
+    };
+    // SAFETY: SYSTEMTIME is plain data; both calls fill it.
+    unsafe {
+        let mut l = std::mem::zeroed();
+        GetLocalTime(&mut l);
+        let mut u = std::mem::zeroed();
+        GetSystemTime(&mut u);
+        (f(l), f(u))
+    }
+}
+
 /// F-03: the image name (`chrome.exe`) of `pid`, only if it runs in this process's session.
 /// `None` for another session, an exited process or one we may not query.
 pub fn process_name(pid: u32) -> Option<String> {
@@ -633,6 +654,7 @@ pub fn show_running(what: Surface) -> bool {
         Surface::History => 1,
         Surface::Menu => 2,
         Surface::Settings => 3,
+        Surface::Editor => 4,
     };
     // SAFETY: NUL-terminated class name; posting to a window of our class is harmless if it is
     // gone in between (the call fails).

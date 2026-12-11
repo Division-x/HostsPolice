@@ -3,7 +3,7 @@
 # does not cross sessions), with a limited token. Writes one result file; never touches windows
 # other than the agent's. ASCII only (PowerShell 5.1).
 #
-#   agent-probe.ps1 -Mode alert|quiet|invoke|windows|quit|settings|toasts|resolve|card|history|menu -Arg <name, button or agent path> [-Act <names>] -Out <file>
+#   agent-probe.ps1 -Mode alert|quiet|invoke|windows|quit|settings|toasts|resolve|card|history|menu|editor|rows|close -Arg <name, button or agent path> [-Act <names>] -Out <file>
 #
 # Only the agent of the probe's own session is looked at: with two users signed in (LAB-007)
 # Get-Process also lists the other session's agent.
@@ -34,6 +34,12 @@
 #           shows (about 8), so callers keep each reading below that
 #   menu    start the agent at Arg again with --show menu; report the status line and the
 #           'Mute all' state; with -Act toggle invoke 'Mute all' (F-16)
+#   editor  start the agent at Arg again with --show menu, invoke 'Edit hosts file...' (AGT-04);
+#           report the window title, controls without a name, the footer, whether the row of the
+#           hosts name Act is shown, and the footer after toggling it and after 'Discard changes'.
+#           The window stays open
+#   rows    how many editor rows show the hosts name Arg
+#   close   close (WM_CLOSE) the agent's windows whose title ends with Arg; report the titles left
 param([Parameter(Mandatory)][string]$Mode, [string]$Arg = '', [string]$Act = '', [Parameter(Mandatory)][string]$Out)
 $ErrorActionPreference = 'Stop'
 trap { "error $($_.Exception.Message)" | Set-Content $Out; exit 1 }
@@ -251,6 +257,44 @@ switch ($Mode) {
             Start-Sleep -Milliseconds 500
             $o += 'toggled True'
         } else { $o += "mute $(($b.Current.Name -split ': ', 2)[1])" }
+    }
+    'editor' {
+        Start-Process -FilePath $Arg -ArgumentList '--show menu'
+        $b = Find-AgentElement ('Edit hosts file' + [char]0x2026)
+        if (-not $b) { $o += 'window none'; $o += "titles $(Get-Titles)"; break }
+        $b.GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke()
+        $t = Get-Date; $w = $null
+        do {
+            Start-Sleep -Milliseconds 250
+            $w = Get-AgentWindows | Where-Object { $_.Current.Name -like '*Hosts file' } | Select-Object -First 1
+        } while (-not $w -and ((Get-Date) - $t).TotalSeconds -lt 8)
+        if (-not $w) { $o += 'window none'; $o += "titles $(Get-Titles)"; break }
+        Start-Sleep -Milliseconds 500
+        $all = @($w.FindAll($Scope::Descendants, [Windows.Automation.Condition]::TrueCondition))
+        $kinds = 'ControlType.Button', 'ControlType.CheckBox', 'ControlType.Edit', 'ControlType.ListItem'
+        $o += "window $($w.Current.Name)"
+        $o += "unnamed $(@($all | Where-Object { ($_.Current.IsKeyboardFocusable -or $kinds -contains $_.Current.ControlType.ProgrammaticName) -and -not $_.Current.Name }).Count)"
+        $foot = { @($w.FindAll($Scope::Descendants, [Windows.Automation.Condition]::TrueCondition) | Where-Object { $_.Current.Name -match '^(No changes|\d+ unsaved change)' } | ForEach-Object { $_.Current.Name }) -join '' }
+        $o += "footer $(& $foot)"
+        $row = $w.FindFirst($Scope::Descendants, (New-Object Windows.Automation.PropertyCondition($AE::NameProperty, "Enabled: $Act")))
+        $o += "row $([bool]$row)"
+        if ($row) {
+            $row.GetCurrentPattern([Windows.Automation.TogglePattern]::Pattern).Toggle(); Start-Sleep -Milliseconds 400
+            $o += "toggled $(& $foot)"
+            $d = $w.FindFirst($Scope::Descendants, (New-Object Windows.Automation.PropertyCondition($AE::NameProperty, 'Discard changes')))
+            if ($d) { $d.GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke(); Start-Sleep -Milliseconds 400 }
+            $o += "discarded $(& $foot)"
+        }
+    }
+    'rows' {
+        $w = Get-AgentWindows | Where-Object { $_.Current.Name -like '*Hosts file' } | Select-Object -First 1
+        if (-not $w) { $o += 'window none'; break }
+        $o += "rows $(@($w.FindAll($Scope::Descendants, (New-Object Windows.Automation.PropertyCondition($AE::NameProperty, "Enabled: $Arg")))).Count)"
+    }
+    'close' {
+        foreach ($w in @(Get-AgentWindows | Where-Object { $_.Current.Name -like "*$Arg" })) { [ProbeW]::PostMessage([IntPtr]$w.Current.NativeWindowHandle, 0x0010, [IntPtr]::Zero, [IntPtr]::Zero) | Out-Null }
+        Start-Sleep -Milliseconds 800
+        $o += "titles $(Get-Titles)"
     }
     default { $o += "error unknown mode $Mode" }
 }
