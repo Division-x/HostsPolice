@@ -9,8 +9,9 @@
 # the Defender case (ADR-0023 §6). Every check prints PASS or FAIL to raw/<run>/log.txt.
 # The lock is released only if the state after equals the state before.
 set -uo pipefail
-# Text from the lab arrives in the console's code page: match bytes, not UTF-8 characters.
-export LC_ALL=C
+# Text from the lab arrives in the console's code page: grep matches bytes (LC_ALL=C), never
+# UTF-8 characters. Only grep: lab.sh's iconv must keep reading UTF-8.
+grep() { LC_ALL=C command grep "$@"; }
 RUN=${1:?run name}
 cd "$(git rev-parse --show-toplevel)"
 P=experiments/LAB-012/procedure; L=$P/lab.sh; OUT=experiments/LAB-012/raw/$RUN

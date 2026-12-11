@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # LAB-012 lab runs (AGT-04's lab.sh): sends HEAD as a bundle and builds on the lab; runs PowerShell there.
 set -euo pipefail
-labps() { ssh -o BatchMode=yes -o LogLevel=ERROR winlab "powershell -NoProfile -ExecutionPolicy Bypass -EncodedCommand $(printf '%s' "\$ProgressPreference='SilentlyContinue'; $1" | iconv -t UTF-16LE | base64 -w0)" | tr -d '\r'; }
+labps() { ssh -o BatchMode=yes -o LogLevel=ERROR winlab "powershell -NoProfile -ExecutionPolicy Bypass -EncodedCommand $(printf '%s' "\$ProgressPreference='SilentlyContinue'; $1" | iconv -f UTF-8 -t UTF-16LE | base64 -w0)" | tr -d '\r'; }
 W='C:\AgentLab\Workspace\hostspd\LAB-012'
 case "$1" in
   ps) shift; labps "$*" ;;
