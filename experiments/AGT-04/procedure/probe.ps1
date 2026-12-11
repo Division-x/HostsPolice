@@ -100,6 +100,16 @@ switch ($Mode) {
     }
     $o | Set-Content -Encoding UTF8 $Out
   }
+  'menu' {
+    # A second start from this (foreground) process opens the running agent's tray menu; Arg:
+    # an item to invoke. Reports the menu, then the agent's windows.
+    $exe = (Get-Process hostspd-agent | Select-Object -First 1).Path
+    Start-Process -FilePath $exe -ArgumentList '--show menu'; Start-Sleep -Milliseconds 1500
+    $o = @(); foreach ($w in AgentWindows) { $o += "WINDOW|$($w.Current.Name)"; $o += Dump $w 1 }
+    if ($Arg) { $b = Find $Arg $null; if ($b) { $b.GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke(); $o += "invoked $Arg" } else { $o += "not found $Arg" }; Start-Sleep -Milliseconds 1500
+      foreach ($w in AgentWindows) { $o += "AFTER|$($w.Current.Name)" } }
+    $o | Set-Content -Encoding UTF8 $Out
+  }
   'capture' {
     $i = 0
     foreach ($w in AgentWindows) {

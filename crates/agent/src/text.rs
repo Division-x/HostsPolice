@@ -166,6 +166,7 @@ text!(
     r_defender,
     r_defender_body,
     v_address,
+    v_no_address,
     v_no_names,
     v_bad_name,
     v_empty_label,
@@ -337,6 +338,7 @@ pub static EN: Text = Text {
     r_defender: "Microsoft Defender may report entries that block Microsoft sites.",
     r_defender_body: "It reports them; it does not remove them.",
     v_address: "“{text}” is not an IPv4 or IPv6 address.",
+    v_no_address: "Type an IPv4 or IPv6 address.",
     v_no_names: "Add at least one name.",
     v_bad_name: "“{text}” is not a valid name: {reason}.",
     v_empty_label: "empty part between two dots",
@@ -508,6 +510,7 @@ pub static ES: Text = Text {
     r_defender: "Microsoft Defender puede avisar de entradas que bloquean sitios de Microsoft.",
     r_defender_body: "Solo avisa; no las quita.",
     v_address: "«{text}» no es una dirección IPv4 ni IPv6.",
+    v_no_address: "Escribe una dirección IPv4 o IPv6.",
     v_no_names: "Añade al menos un nombre.",
     v_bad_name: "«{text}» no es un nombre válido: {reason}.",
     v_empty_label: "hay una parte vacía entre dos puntos",
@@ -605,6 +608,7 @@ pub fn put(template: &str, holes: &[(&str, &str)]) -> String {
 /// The message for a row's issue (DES-01 section 6). `addr`: the row's address, for duplicates.
 pub fn issue(t: &Text, i: &Issue, addr: &str) -> String {
     match i {
+        Issue::BadAddress(a) if a.is_empty() => t.v_no_address.into(),
         Issue::BadAddress(a) => put(t.v_address, &[("text", a)]),
         Issue::NoNames => t.v_no_names.into(),
         Issue::TooManyNames => t.v_too_many.into(),

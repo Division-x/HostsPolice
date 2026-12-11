@@ -145,6 +145,7 @@ export struct Strings {
     r-defender: string,
     r-defender-body: string,
     v-address: string,
+    v-no-address: string,
     v-no-names: string,
     v-bad-name: string,
     v-empty-label: string,
@@ -1794,24 +1795,32 @@ export component EditorWindow inherits Window {
                                         border-radius: 8px;
                                         border-width: 1px;
                                         border-color: Theme.line;
+                                        // Keyboard: the first item has the focus when the menu opens.
+                                        init => { pe.focus(); }
                                         VerticalLayout {
                                             padding: 4px;
-                                            Item {
+                                            pe := Item {
                                                 text: root.t.ed-edit;
+                                                up => { pdel.focus(); }
+                                                down => { pdup.focus(); }
                                                 activated => {
                                                     pop.close();
                                                     root.edit(root.menu-row);
                                                 }
                                             }
-                                            Item {
+                                            pdup := Item {
                                                 text: root.t.ed-duplicate;
+                                                up => { pe.focus(); }
+                                                down => { pdel.focus(); }
                                                 activated => {
                                                     pop.close();
                                                     root.duplicate(root.menu-row);
                                                 }
                                             }
-                                            Item {
+                                            pdel := Item {
                                                 text: root.t.ed-delete;
+                                                up => { pdup.focus(); }
+                                                down => { pe.focus(); }
                                                 activated => {
                                                     pop.close();
                                                     root.delete(root.menu-row);

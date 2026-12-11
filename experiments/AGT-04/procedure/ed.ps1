@@ -7,6 +7,7 @@
 #   probe <mode> [arg]  probe.ps1 in the session (uia, capture, act, set, keys)
 #   uac <yes|no|credentials>  answers the next UAC prompt (credentials: the temporary
 #                    administrator hostspd-admin-t) (FX-22 uac.ps1 as SYSTEM on the secure desktop)
+#   narrate          Narrator over the editor (Tab, toggle, row menu, discard)
 #   state            hosts hash, SDDL and attributes against the saved ones; backups count
 #   external <line>  appends a line to hosts in place, as another program would (F-35)
 #   teardown         everything back; hosts byte-identical with its original SDDL
@@ -84,6 +85,20 @@ switch ($Cmd) {
     Start-Process $PsExec -Wait -WindowStyle Hidden -ArgumentList "-accepteula -nobanner -s -i $sess -x powershell -NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File `"$W\uac.ps1`" -Action $Arg -Out `"$uOut`" -WaitSec 60$more"
     Get-ChildItem "$W\secrets" -Filter 'pw-*' -ErrorAction SilentlyContinue | Remove-Item -Force
     Get-Content $uOut -ErrorAction SilentlyContinue | Where-Object { $_ -notmatch '^\s+\[' }
+  }
+  'narrate' {
+    # Narrator over the editor (narrate.ps1, from A11Y-01): up to 4 minutes; the probe mutes the
+    # audio for the run and restores it; the recap text is read through UI Automation.
+    $out = "$W\out\narrate.txt"; Remove-Item "$out*" -Force -ErrorAction SilentlyContinue; $task = 'hostspd-agt04-narrate'
+    $a = New-ScheduledTaskAction -Execute 'powershell.exe' -Argument "-NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File `"$W\narrate.ps1`" -Mode run -Agent `"$Bin\hostspd-agent.exe`" -Out `"$out`""
+    $p = New-ScheduledTaskPrincipal -UserId $user -LogonType Interactive -RunLevel Highest
+    $s = New-ScheduledTaskSettingsSet -Hidden -ExecutionTimeLimit (New-TimeSpan -Minutes 10) -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries
+    Register-ScheduledTask -TaskName $task -Action $a -Principal $p -Settings $s -Force | Out-Null; Start-ScheduledTask -TaskName $task
+    $t = Get-Date; do { Start-Sleep 1 } while ((Get-ScheduledTask $task).State -eq 'Running' -and ((Get-Date)-$t).TotalSeconds -lt 240)
+    "task state: $((Get-ScheduledTask $task).State)"
+    Stop-ScheduledTask $task -ErrorAction SilentlyContinue; Unregister-ScheduledTask $task -Confirm:$false
+    Get-Content $out -Encoding UTF8 -ErrorAction SilentlyContinue
+    if (Select-String -Path $out -Pattern 'RESTORE PENDING' -ErrorAction SilentlyContinue) { Get-Process Narrator -ErrorAction SilentlyContinue | Stop-Process -Force; 'narrator killed by the driver: unmute by hand (narrate.ps1 -Mode unmute)' }
   }
   'state' { State }
   'external' { [IO.File]::AppendAllText($Hosts, "$Arg`r`n"); 'appended' }
