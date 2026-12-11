@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>hostspd — hosts editor design (DES-01)</title>
+<style>
+:root{--r:10px}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Segoe UI Variable","Segoe UI","Noto Sans",sans-serif;background:#0d1117;color:#e6e8eb;padding:28px;width:1520px}
+h2{font-weight:600;font-size:15px;color:#8b949e;margin:0 0 10px;letter-spacing:.2px}
+.row{display:flex;gap:28px;align-items:flex-start;margin-bottom:34px}
+.col{display:flex;flex-direction:column}
+.dark{--bg:#1f2329;--bg2:#272c33;--line:#363c45;--fg:#e6e8eb;--fg2:#a3abb5;--acc:#16F0BF;--accfg:#0b1a16;--btn:#2b3139;--btnh:#333a43;--warn:#f5b84a;--err:#ff7b72;--add:#3fb950;--del:#ff7b72}
+.light{--bg:#fbfbfc;--bg2:#f1f3f5;--line:#dde1e6;--fg:#1c2127;--fg2:#5b6570;--acc:#0A7D63;--accfg:#fff;--btn:#ffffff;--btnh:#f3f5f7;--warn:#9a6200;--err:#c4314b;--add:#1a7f37;--del:#c4314b}
+.card{background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:var(--r);box-shadow:0 8px 28px rgba(0,0,0,.35);overflow:hidden}
+.title{display:flex;align-items:center;gap:10px;padding:12px 14px;font-size:13px;color:var(--fg2)}
+.title img{width:16px}
+.title .ctl{margin-left:auto;display:flex;gap:18px;color:var(--fg2)}
+.tool{display:flex;gap:10px;padding:4px 18px 12px;align-items:center}
+.tool h1{font-size:20px;font-weight:600;margin:0;flex:1;color:var(--fg)}
+.tool .path{display:block;font-size:12px;font-weight:400;color:var(--fg2);margin-top:2px;font-family:"Cascadia Mono",ui-monospace,monospace}
+.search{height:32px;width:220px;border-radius:6px;border:1px solid var(--line);background:var(--bg2);color:var(--fg2);font-size:13px;display:flex;align-items:center;padding:0 10px}
+.btn{height:32px;border-radius:6px;border:1px solid var(--line);background:var(--btn);color:var(--fg);font:inherit;font-size:13px;display:inline-flex;align-items:center;gap:7px;padding:0 12px;white-space:nowrap}
+.btn.pri{background:var(--acc);color:var(--accfg);border-color:transparent;font-weight:600}
+.btn.off{opacity:.45}
+.btn.danger{color:var(--err)}
+.shield{width:14px;height:14px;flex:none}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{font-weight:500;color:var(--fg2);text-align:left;padding:8px 14px;border-bottom:1px solid var(--line);font-size:12px}
+td{padding:9px 14px;border-bottom:1px solid var(--line);vertical-align:middle}
+td.mono,.mono{font-family:"Cascadia Mono",ui-monospace,monospace}
+td.addr{color:var(--acc)}
+td.dim,.dim{color:var(--fg2)}
+tr.off td{color:var(--fg2)}
+tr.off td.addr{color:var(--fg2)}
+tr.chg td:first-child{box-shadow:inset 3px 0 0 var(--acc)}
+tr.bad td:first-child{box-shadow:inset 3px 0 0 var(--err)}
+tr.sel-row td{background:var(--bg2)}
+.cb{width:18px;height:18px;border-radius:4px;border:1px solid var(--fg2);display:inline-grid;place-items:center;font-size:12px;vertical-align:middle}
+.cb.on{background:var(--acc);border-color:var(--acc);color:var(--accfg);font-weight:700}
+.inp{display:inline-flex;align-items:center;height:28px;padding:0 8px;border-radius:5px;border:1px solid var(--line);background:var(--bg2);min-width:120px}
+.inp.err{border-color:var(--err);box-shadow:0 0 0 1px var(--err)}
+.inp.focus{border-bottom:2px solid var(--acc)}
+.msg{display:block;font-size:12px;color:var(--err);margin-top:5px;font-family:"Segoe UI Variable","Segoe UI","Noto Sans",sans-serif}
+.msg.w{color:var(--warn)}
+.pill{font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;white-space:nowrap}
+.okp{background:color-mix(in srgb,var(--acc) 16%,transparent);color:var(--acc)}
+.warnp{background:color-mix(in srgb,var(--warn) 16%,transparent);color:var(--warn)}
+.errp{background:color-mix(in srgb,var(--err) 16%,transparent);color:var(--err)}
+.foot{display:flex;align-items:center;gap:10px;padding:12px 18px;font-size:12px;color:var(--fg2);border-top:1px solid var(--line)}
+.foot .sp{flex:1}
+.kept{padding:10px 18px;font-size:12px;color:var(--fg2)}
+.banner{display:flex;gap:10px;font-size:12.5px;line-height:1.5;padding:10px 12px;border-radius:8px;margin:0 18px 12px;color:var(--fg)}
+.banner .i{font-weight:700}
+.banner.ok{background:color-mix(in srgb,var(--acc) 10%,transparent);border:1px solid color-mix(in srgb,var(--acc) 35%,transparent)}
+.banner.ok .i,.banner.ok b{color:var(--acc)}
+.banner.warn{background:color-mix(in srgb,var(--warn) 14%,transparent);border:1px solid color-mix(in srgb,var(--warn) 40%,transparent)}
+.banner.warn .i,.banner.warn b{color:var(--warn)}
+.banner.err{background:color-mix(in srgb,var(--err) 12%,transparent);border:1px solid color-mix(in srgb,var(--err) 40%,transparent)}
+.banner.err .i,.banner.err b{color:var(--err)}
+.banner .act{margin-left:auto;align-self:center}
+.cap{font-size:12px;color:#8b949e;margin-top:8px;line-height:1.5}
+/* dialogs */
+.dlg{padding:20px 22px 0}
+.dlg h1{font-size:18px;font-weight:600;margin:0 0 8px}
+.dlg p{font-size:13px;line-height:1.55;color:var(--fg2);margin:0 0 12px}
+.dlg p b{color:var(--fg);font-weight:600}
+.diff{font-family:"Cascadia Mono",ui-monospace,monospace;font-size:12.5px;border:1px solid var(--line);border-radius:8px;background:var(--bg2);padding:8px 0;margin-bottom:14px}
+.diff div{padding:2px 12px;white-space:pre}
+.diff .a{color:var(--add);background:color-mix(in srgb,var(--add) 10%,transparent)}
+.diff .d{color:var(--del);background:color-mix(in srgb,var(--del) 10%,transparent)}
+.diff .h{color:var(--fg2);font-family:"Segoe UI Variable","Segoe UI","Noto Sans",sans-serif;font-size:12px;padding-bottom:4px}
+.dfoot{display:flex;gap:8px;justify-content:flex-end;padding:14px 22px;background:var(--bg2);border-top:1px solid var(--line);margin:0 -22px}
+.dfoot .left{margin-right:auto}
+.spin{width:16px;height:16px;border-radius:50%;border:2px solid color-mix(in srgb,var(--acc) 25%,transparent);border-top-color:var(--acc);flex:none}
+/* message tables */
+.msgs{font-size:12.5px}
+.msgs td{padding:7px 12px;vertical-align:top;line-height:1.45}
+.msgs td:first-child{white-space:nowrap;font-family:"Cascadia Mono",ui-monospace,monospace;font-size:12px;color:var(--fg2)}
+.menu{width:250px;padding:6px}
+.mi{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:6px;font-size:13px}
+.mi.h{background:var(--btnh)}
+.mi .k{margin-left:auto;color:var(--fg2);font-size:12px}
+.msep{height:1px;background:var(--line);margin:5px 4px}
+.status{padding:10px 10px 8px;font-size:12px;color:var(--fg2)}
+.status b{display:block;color:var(--fg);font-size:13px;font-weight:600;margin-bottom:2px}
+</style></head><body>
+
+<svg width="0" height="0" style="position:absolute">
+ <symbol id="sh" viewBox="0 0 16 16"><path d="M8 1 2.5 3v4.2c0 3.4 2.3 6.3 5.5 7.8 3.2-1.5 5.5-4.4 5.5-7.8V3z" fill="#2f7fe0"/><path d="M8 1v14c3.2-1.5 5.5-4.4 5.5-7.8V3z" fill="#f2c12e"/></symbol>
+</svg>
+
+<h2>1 · Editor — dark, English: unsaved edits, a disabled entry, a name being typed that is not valid</h2>
+<div class="row">
+ <div class="col" style="width:1000px"><div class="card dark">
+  <div class="title"><img src="../../../assets/icons/svg/tray-active-dark.svg">hostspd — Hosts file •<div class="ctl"><span>─</span><span>☐</span><span>✕</span></div></div>
+  <div class="tool"><h1>Hosts file<span class="path">C:\Windows\System32\drivers\etc\hosts</span></h1><div class="search">⌕&nbsp; Filter by name</div><div class="btn">＋ Add entry</div><div class="btn">Backups…</div></div>
+  <table>
+   <tr><th style="width:74px">Enabled</th><th style="width:190px">Address</th><th>Names</th><th style="width:250px">Comment</th><th style="width:40px"></th></tr>
+   <tr><td><span class="cb on">✓</span></td><td class="mono addr">127.0.0.1</td><td>local.test</td><td class="dim">dev site</td><td class="dim">⋯</td></tr>
+   <tr class="chg"><td><span class="cb on">✓</span></td><td class="mono addr">192.168.1.50</td><td>api.example.com &nbsp;www.api.example.com</td><td class="dim">staging</td><td class="dim">⋯</td></tr>
+   <tr class="off chg"><td><span class="cb"></span></td><td class="mono addr">0.0.0.0</td><td>ads.example.net</td><td>blocked for now</td><td>⋯</td></tr>
+   <tr><td><span class="cb on">✓</span></td><td class="mono addr">::1</td><td>ipv6.local.test</td><td class="dim"></td><td class="dim">⋯</td></tr>
+   <tr class="bad sel-row"><td><span class="cb on">✓</span></td><td><span class="inp mono focus">10.0.0.12</span></td><td><span class="inp err">intranet..example.lan</span><span class="msg">✕ “intranet..example.lan” is not a valid name: empty label between two dots.</span></td><td><span class="inp" style="min-width:200px">&nbsp;</span></td><td class="dim">⋯</td></tr>
+  </table>
+  <div class="kept">+ 12 comment and blank lines, kept as they are · 1 line Windows ignores (line 31), kept as it is</div>
+  <div class="foot"><span>3 unsaved changes · 1 to fix before saving</span><span class="sp"></span><span>Saving asks for an administrator's approval. A backup is made first.</span><div class="btn">Discard changes</div><div class="btn pri off"><svg class="shield"><use href="#sh"/></svg>Save</div></div>
+ </div>
+ <div class="cap">The window opens from the tray menu (section 6). It loads <i>hosts</i> as the signed-in user, read-only, so standard users can view and edit (OD-18). Each entry is one row: enabled (a disabled entry is the same line commented out with <i>#</i>, OD-19), address, names, comment. Edited rows get a mint bar on the left, rows with a problem a red bar and the message under the field, as the user types. Save carries the Windows shield and stays disabled while any row has a problem. “⋯” opens Edit, Duplicate, Delete. The title bullet (•) marks unsaved changes; closing with unsaved changes asks to save or discard. Comment lines, blank lines and lines Windows ignores are not rows: they are kept byte for byte (CORE-04) and only counted.</div></div>
+ <div class="col" style="width:420px"><div class="card dark">
+  <div class="title"><img src="../../../assets/icons/svg/tray-active-dark.svg">hostspd — Hosts file<div class="ctl"><span>─</span><span>☐</span><span>✕</span></div></div>
+  <div class="dlg">
+   <h1>Waiting for approval</h1>
+   <p style="display:flex;gap:10px;align-items:center"><span class="spin"></span><span>Windows is asking for an administrator's approval to save <i>hosts</i>. Your changes stay here until the save finishes.</span></p>
+   <p>If the approval prompt is not on screen, look for the flashing shield on the taskbar.</p>
+   <div class="dfoot"><div class="btn">Cancel</div></div>
+  </div>
+ </div>
+ <div class="cap">While the writer runs, the editor is read-only and shows this sheet. A standard user types an administrator's name and password in Windows' own prompt (OD-18); hostspd never sees them. Cancel, or a declined prompt, returns to the editor with every change still there (banner in section 3).</div></div>
+</div>
+
+<h2>2 · Editor — light, Spanish: just saved, filter applied</h2>
+<div class="row">
+ <div class="col" style="width:1000px"><div class="card light" lang="es">
+  <div class="title"><img src="../../../assets/icons/svg/tray-active-light.svg">hostspd — Archivo hosts<div class="ctl"><span>─</span><span>☐</span><span>✕</span></div></div>
+  <div class="tool"><h1>Archivo hosts<span class="path">C:\Windows\System32\drivers\etc\hosts</span></h1><div class="search" style="color:var(--fg)">⌕&nbsp; example</div><div class="btn">＋ Añadir entrada</div><div class="btn">Copias de seguridad…</div></div>
+  <div class="banner ok"><span class="i">✓</span><span><b>Guardado.</b> Se hizo una copia de seguridad del archivo anterior y se vació la caché DNS de Windows. Los cambios ya están en uso.</span><span class="act dim">✕</span></div>
+  <table>
+   <tr><th style="width:74px">Activa</th><th style="width:190px">Dirección</th><th>Nombres</th><th style="width:250px">Comentario</th><th style="width:40px"></th></tr>
+   <tr><td><span class="cb on">✓</span></td><td class="mono addr">192.168.1.50</td><td>api.example.com &nbsp;www.api.example.com</td><td class="dim">staging</td><td class="dim">⋯</td></tr>
+   <tr class="off"><td><span class="cb"></span></td><td class="mono addr">0.0.0.0</td><td>ads.example.net</td><td>bloqueado de momento</td><td>⋯</td></tr>
+   <tr><td><span class="cb on">✓</span></td><td class="mono addr">10.0.0.12</td><td>intranet.example.lan</td><td class="dim"></td><td class="dim">⋯</td></tr>
+  </table>
+  <div class="kept">3 de 5 entradas coinciden con «example»</div>
+  <div class="foot"><span>Sin cambios</span><span class="sp"></span><span>Guardar pide la aprobación de un administrador. Antes se hace una copia.</span><div class="btn off">Descartar cambios</div><div class="btn pri off"><svg class="shield"><use href="#sh"/></svg>Guardar</div></div>
+ </div>
+ <div class="cap">Light, Spanish, after a save that ended in <i>Saved</i>. The filter matches any name of an entry, enabled or not, and hides the other rows without changing them (OD-19). No import and no bulk actions (OD-19).</div></div>
+ <div class="col" style="width:420px"><div class="card light" lang="es">
+  <div class="title"><img src="../../../assets/icons/svg/tray-active-light.svg">hostspd — Archivo hosts<div class="ctl"><span>─</span><span>☐</span><span>✕</span></div></div>
+  <div class="dlg">
+   <h1>¿Guardar los cambios?</h1>
+   <p>Tienes <b>3 cambios sin guardar</b> en el archivo hosts. Si cierras sin guardar, se pierden.</p>
+   <div class="dfoot"><div class="btn left">Cancelar</div><div class="btn">No guardar</div><div class="btn pri"><svg class="shield"><use href="#sh"/></svg>Guardar</div></div>
+  </div>
+ </div>
+ <div class="cap">Closing the window, or quitting hostspd from the tray, with unsaved changes. Edits are never written anywhere but <i>hosts</i>: nothing is kept on disk between sessions (invariant 6).</div></div>
+</div>
+
+<h2>3 · Save results — one banner per writer result (ADR-0023), English and Spanish</h2>
+<div class="row">
+ <div class="col" style="width:720px"><div class="card dark" style="padding-top:14px">
+  <div class="banner ok"><span class="i">✓</span><span><b>Saved.</b> A backup of the previous file was made and Windows' DNS cache was cleared. The changes are in use now.</span></div>
+  <div class="banner ok"><span class="i">✓</span><span><b>Saved, but the DNS cache could not be cleared</b> (ipconfig exit code 1). Names already looked up may keep their old address for a few minutes.</span></div>
+  <div class="banner warn"><span class="i">!</span><span><b>Saved, then changed again by another program within 5 seconds.</b> Security software may have undone it. The editor shows the file as it is now.</span></div>
+  <div class="banner warn"><span class="i">!</span><span><b>Saved, but its permissions could not be put back exactly</b> (error 1307). The file works; its owner or access list differs from before.</span></div>
+  <div class="banner err"><span class="i">✕</span><span><b>Saved, but the file on disk is not what was sent.</b> It may be damaged. <u>Restore the backup made just before this save</u>.</span></div>
+  <div class="banner err"><span class="i">✕</span><span><b>Not saved: approval was cancelled.</b> Your changes are still here.</span><span class="act btn"><svg class="shield"><use href="#sh"/></svg>Try again</span></div>
+  <div class="banner err"><span class="i">✕</span><span><b>Not saved: the hosts file is read-only.</b> hostspd does not change that. Clear “Read-only” in the file's properties and save again.</span></div>
+  <div class="banner err"><span class="i">✕</span><span><b>Not saved: hosts or its folder is not where Windows keeps it, or not as Windows sets it up.</b> hostspd writes nothing in that case. Nothing changed.</span></div>
+  <div class="banner err"><span class="i">✕</span><span><b>Not saved: the backup could not be written</b>, so the file was not touched.</span></div>
+  <div class="banner err"><span class="i">✕</span><span><b>Not saved: Windows did not let hostspd replace the file</b> (error 5). Nothing changed.</span></div>
+  <div class="banner err"><span class="i">✕</span><span><b>Not saved: the save could not start</b> (the writer is not installed in a protected folder, or did not answer). Nothing changed.</span></div>
+  <div class="banner err"><span class="i">?</span><span><b>The save ended without a clear result.</b> The editor re-read the file: check that your changes are there.</span></div>
+  <div class="banner warn" style="margin-bottom:16px"><span class="i">i</span><span>Shown under any successful save that disables Microsoft names: <b>Microsoft Defender may report entries that block Microsoft sites.</b> It reports them; it does not remove them.</span></div>
+ </div>
+ <div class="cap">Dark, English. Mint for a save that is in use, amber when it is in place but something needs a look, red when nothing was written or the file may be wrong. The error number (<i>detail</i>) is shown only where it helps support. <i>Conflict</i> opens the dialog in section 4 instead of a banner. An unknown result code is shown as the last red banner, never as success. The Defender note follows T12/FX-21.</div></div>
+ <div class="col" style="width:700px"><div class="card light" lang="es" style="padding-top:14px">
+  <div class="banner ok"><span class="i">✓</span><span><b>Guardado.</b> Se hizo una copia de seguridad del archivo anterior y se vació la caché DNS de Windows. Los cambios ya están en uso.</span></div>
+  <div class="banner ok"><span class="i">✓</span><span><b>Guardado, pero no se pudo vaciar la caché DNS</b> (ipconfig devolvió 1). Los nombres ya consultados pueden conservar su dirección anterior unos minutos.</span></div>
+  <div class="banner warn"><span class="i">!</span><span><b>Guardado, y otro programa lo volvió a cambiar en menos de 5 segundos.</b> Puede que un antivirus lo haya deshecho. El editor muestra el archivo tal como está ahora.</span></div>
+  <div class="banner warn"><span class="i">!</span><span><b>Guardado, pero sus permisos no quedaron exactamente como antes</b> (error 1307). El archivo funciona; su propietario o su lista de acceso cambiaron.</span></div>
+  <div class="banner err"><span class="i">✕</span><span><b>Guardado, pero el archivo en disco no es el que se envió.</b> Puede estar dañado. <u>Restaurar la copia hecha justo antes</u>.</span></div>
+  <div class="banner err"><span class="i">✕</span><span><b>No se guardó: se canceló la aprobación.</b> Tus cambios siguen aquí.</span><span class="act btn"><svg class="shield"><use href="#sh"/></svg>Reintentar</span></div>
+  <div class="banner err"><span class="i">✕</span><span><b>No se guardó: el archivo hosts es de solo lectura.</b> hostspd no lo cambia. Quita «Solo lectura» en las propiedades del archivo y vuelve a guardar.</span></div>
+  <div class="banner err"><span class="i">✕</span><span><b>No se guardó: hosts o su carpeta no están donde Windows los tiene, o no como Windows los deja.</b> En ese caso hostspd no escribe nada. No cambió nada.</span></div>
+  <div class="banner err"><span class="i">✕</span><span><b>No se guardó: no se pudo escribir la copia de seguridad</b>, así que no se tocó el archivo.</span></div>
+  <div class="banner err"><span class="i">✕</span><span><b>No se guardó: Windows no dejó a hostspd sustituir el archivo</b> (error 5). No cambió nada.</span></div>
+  <div class="banner err"><span class="i">✕</span><span><b>No se guardó: no se pudo empezar a guardar</b> (el escritor no está instalado en una carpeta protegida, o no respondió). No cambió nada.</span></div>
+  <div class="banner err"><span class="i">?</span><span><b>El guardado terminó sin un resultado claro.</b> El editor volvió a leer el archivo: comprueba que tus cambios están.</span></div>
+  <div class="banner warn" style="margin-bottom:16px"><span class="i">i</span><span>Debajo de un guardado correcto que desactiva nombres de Microsoft: <b>Microsoft Defender puede avisar de entradas que bloquean sitios de Microsoft.</b> Solo avisa; no las quita.</span></div>
+ </div>
+ <div class="cap">Light, Spanish: the same banners in the same order. Order and meaning follow ADR-0023's result table: FlushFailed, ChangedAfterSave, SecurityNotRestored, VerifyFailed, cancelled prompt, ReadOnly, Unsafe, BackupFailed, WriteFailed, agent-side failures (writer outside a protected folder, no answer), no result or unknown code. <i>Rejected</i> is a hostspd bug, shown with the last banner.</div></div>
+</div>
+
+<h2>4 · Conflict (F-35) — hosts changed outside hostspd since it was loaded</h2>
+<div class="row">
+ <div class="col" style="width:560px"><div class="card dark">
+  <div class="title"><img src="../../../assets/icons/svg/tray-active-dark.svg">hostspd — Hosts file<div class="ctl"><span>─</span><span>☐</span><span>✕</span></div></div>
+  <div class="dlg">
+   <h1>hosts was changed by another program</h1>
+   <p>Since you opened it, the file on disk changed. <b>Nothing was saved.</b> This is what the other program changed:</p>
+   <div class="diff">
+    <div class="h">Changes on disk, not yours</div>
+    <div class="d">− 127.0.0.1  local.test   # dev site</div>
+    <div class="a">+ 127.0.0.1  local.test old.local.test   # dev site</div>
+    <div class="a">+ 0.0.0.0    tracker.example.org</div>
+   </div>
+   <p>You have <b>3 unsaved changes</b>. Saving yours replaces the file, and the lines above are lost; a backup of the current file is made first.</p>
+   <div class="dfoot"><div class="btn left">Keep editing</div><div class="btn">Reload, discard mine</div><div class="btn pri"><svg class="shield"><use href="#sh"/></svg>Save mine anyway</div></div>
+  </div>
+ </div>
+ <div class="cap">The writer answered <i>Conflict</i>: the file's hash is no longer the one loaded. The agent re-reads <i>hosts</i> and shows the external change as lines removed (−) and added (+), comments and blank lines included. “Save mine anyway” asks for approval again and saves against the file just read, so a third change is caught the same way. “Keep editing” closes the dialog; the next save will conflict again. The same dialog opens before saving when the monitor reports <i>HostsChanged</i> while there are unsaved edits; with no unsaved edits, the editor just reloads.</div></div>
+ <div class="col" style="width:560px"><div class="card light" lang="es">
+  <div class="title"><img src="../../../assets/icons/svg/tray-active-light.svg">hostspd — Archivo hosts<div class="ctl"><span>─</span><span>☐</span><span>✕</span></div></div>
+  <div class="dlg">
+   <h1>Otro programa cambió el archivo hosts</h1>
+   <p>Desde que lo abriste, el archivo en disco ha cambiado. <b>No se guardó nada.</b> Esto es lo que cambió el otro programa:</p>
+   <div class="diff">
+    <div class="h">Cambios en disco, no tuyos</div>
+    <div class="d">− 127.0.0.1  local.test   # dev site</div>
+    <div class="a">+ 127.0.0.1  local.test old.local.test   # dev site</div>
+    <div class="a">+ 0.0.0.0    tracker.example.org</div>
+   </div>
+   <p>Tienes <b>3 cambios sin guardar</b>. Si guardas los tuyos, sustituyen al archivo y se pierden las líneas de arriba; antes se hace una copia del archivo actual.</p>
+   <div class="dfoot"><div class="btn left">Seguir editando</div><div class="btn">Recargar y descartar los míos</div><div class="btn pri"><svg class="shield"><use href="#sh"/></svg>Guardar los míos</div></div>
+  </div>
+ </div>
+ <div class="cap">Light, Spanish. Only the primary button carries the shield: it is the only one that elevates. Focus starts on “Keep editing”, the choice that loses nothing.</div></div>
+</div>
+
+<h2>5 · Backups (OD-16, OD-17) — list and restore</h2>
+<div class="row">
+ <div class="col" style="width:560px"><div class="card dark">
+  <div class="title"><img src="../../../assets/icons/svg/tray-active-dark.svg">hostspd — Backups<div class="ctl"><span>─</span><span style="opacity:.35">☐</span><span>✕</span></div></div>
+  <div class="tool" style="padding-top:8px"><h1>Backups of hosts</h1></div>
+  <table>
+   <tr><th>Made</th><th style="width:90px">Size</th><th style="width:150px"></th></tr>
+   <tr><td>Today, 21:04:12</td><td class="dim">1.2 KB</td><td><span class="pill okp">Same as now</span></td></tr>
+   <tr class="sel-row"><td>Today, 18:37:55</td><td class="dim">1.1 KB</td><td><span class="btn" style="height:28px">Restore…</span></td></tr>
+   <tr><td>Yesterday, 09:12:03</td><td class="dim">1.1 KB</td><td></td></tr>
+   <tr><td>8 Dec 2026, 17:40:21</td><td class="dim">824 bytes</td><td></td></tr>
+  </table>
+  <div class="foot"><span>The newest 20 are kept, in a folder only administrators can open. Made before every save and restore.</span><span class="sp"></span><div class="btn">Close</div></div>
+ </div>
+ <div class="cap">“Backups…” asks for approval once: the folder is for administrators only, so the writer lists it (<i>ListBackups</i>) and keeps the same approval open for one restore (ADR-0023). Each backup shows when it was made and its size; “Same as now” marks the one equal to the file loaded (same hash). Contents are not shown: the agent never reads the folder. The list closes by itself after 5 minutes without a choice, as the writer stops waiting (“Open Backups again to restore”).</div></div>
+ <div class="col" style="width:460px"><div class="card dark">
+  <div class="title"><img src="../../../assets/icons/svg/tray-active-dark.svg">hostspd — Backups<div class="ctl"><span>─</span><span style="opacity:.35">☐</span><span>✕</span></div></div>
+  <div class="dlg">
+   <h1>Restore the backup from today, 18:37?</h1>
+   <p>hosts goes back to how it was at 18:37:55 (1.1 KB). The current file is backed up first, so you can undo this from this list.</p>
+   <p style="color:var(--warn)">! Your 3 unsaved changes in the editor will be discarded.</p>
+   <div class="dfoot"><div class="btn left">Cancel</div><div class="btn pri">Restore</div></div>
+  </div>
+ </div>
+ <div class="cap">No shield on Restore: it uses the approval given to open the list. The restore checks the current file's hash like a save, so a file changed meanwhile ends in the conflict dialog, and the result is shown with the banners of section 3. The unsaved-changes line appears only when there are any.</div></div>
+ <div class="col" style="width:420px"><div class="card light" lang="es">
+  <div class="title"><img src="../../../assets/icons/svg/tray-active-light.svg">hostspd — Copias de seguridad<div class="ctl"><span>─</span><span style="opacity:.35">☐</span><span>✕</span></div></div>
+  <div class="tool" style="padding-top:8px"><h1>Copias de seguridad de hosts</h1></div>
+  <table>
+   <tr><th>Hecha</th><th style="width:80px">Tamaño</th><th style="width:120px"></th></tr>
+   <tr><td>Hoy, 21:04:12</td><td class="dim">1,2 KB</td><td><span class="pill okp">Igual que ahora</span></td></tr>
+   <tr class="sel-row"><td>Hoy, 18:37:55</td><td class="dim">1,1 KB</td><td><span class="btn" style="height:28px">Restaurar…</span></td></tr>
+   <tr><td>Ayer, 09:12:03</td><td class="dim">1,1 KB</td><td></td></tr>
+  </table>
+  <div class="foot"><span>Se guardan las 20 más recientes, en una carpeta que solo pueden abrir los administradores.</span><span class="sp"></span><div class="btn">Cerrar</div></div>
+ </div>
+ <div class="cap">Light, Spanish. Dates and sizes in the user's format.</div></div>
+</div>
+
+<h2>6 · How the editor opens, and the validation messages</h2>
+<div class="row">
+ <div class="col"><div class="card dark menu">
+  <div class="status"><b>Monitoring</b>4 detections this session</div>
+  <div class="msep"></div>
+  <div class="mi">Recent detections</div>
+  <div class="mi h">Edit hosts file…</div>
+  <div class="mi">Mute all<span class="k">Off</span></div>
+  <div class="mi">Settings…</div>
+  <div class="msep"></div>
+  <div class="mi">Quit</div>
+ </div>
+ <div class="cap" style="width:250px">A new tray menu item. One editor window per session; choosing it again brings the open one to the front.</div></div>
+ <div class="col" style="width:1180px"><div class="card dark">
+  <table class="msgs">
+   <tr><th>Check (CORE-04)</th><th>English</th><th>Español</th></tr>
+   <tr><td>address</td><td>“10.0.0.300” is not an IPv4 or IPv6 address.</td><td>«10.0.0.300» no es una dirección IPv4 ni IPv6.</td></tr>
+   <tr><td>NoNames</td><td>Add at least one name.</td><td>Añade al menos un nombre.</td></tr>
+   <tr><td>BadName</td><td>“intranet..example.lan” is not a valid name: empty label between two dots.<br><span class="dim">Other reasons: character not allowed (space, “/”, “*”, accented letters…) · longer than 253 characters · a part longer than 63 characters · starts or ends with “-”.</span></td><td>«intranet..example.lan» no es un nombre válido: hay una parte vacía entre dos puntos.<br><span class="dim">Otros motivos: carácter no permitido (espacio, «/», «*», letras con tilde…) · más de 253 caracteres · una parte de más de 63 caracteres · empieza o acaba por «-».</span></td></tr>
+   <tr><td>TooManyNames</td><td>Windows reads at most 9 names per entry. Split the rest into another entry.</td><td>Windows lee como mucho 9 nombres por entrada. Pasa el resto a otra entrada.</td></tr>
+   <tr><td>LineTooLong</td><td>This entry is too long: Windows ignores lines over 992 characters.</td><td>Esta entrada es demasiado larga: Windows ignora las líneas de más de 992 caracteres.</td></tr>
+   <tr><td>BadComment</td><td>The comment cannot hold a line break, or “ő”, which this file's encoding cannot store.</td><td>El comentario no puede llevar un salto de línea, ni «ő», que la codificación de este archivo no admite.</td></tr>
+   <tr><td>Duplicate</td><td><span style="color:var(--warn)">“api.example.com” already points to 192.168.1.50 in an earlier entry.</span> <span class="dim">(warning: saving is allowed)</span></td><td><span style="color:var(--warn)">«api.example.com» ya apunta a 192.168.1.50 en una entrada anterior.</span> <span class="dim">(aviso: se puede guardar)</span></td></tr>
+   <tr><td>Unreadable</td><td>Line 31 is not an entry Windows can read. It is kept as it is.</td><td>Windows no puede leer la línea 31 como entrada. Se deja tal cual.</td></tr>
+  </table>
+ </div>
+ <div class="cap">Every message names the value and says how to fix it. Red messages block Save; the amber duplicate warning does not, because Windows reads a duplicate without harm. A file over 4 MB opens read-only with a red banner: the writer would refuse it.</div></div>
+</div>
+</body></html>

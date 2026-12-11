@@ -1,7 +1,7 @@
 # DES-01: Editor and conflict dialog design
 
-- **Status:** Ready
-- **Owner:** —
+- **Status:** Done
+- **Owner:** Division-x
 - **Type:** Design (Phase 3)
 
 ## Objective
@@ -23,8 +23,8 @@ PLAN-03
 Mockup and notes in `docs/design/`.
 
 ## Acceptance criteria
-- [ ] Mockup covers table, validation, save, conflict dialog, backups list and restore, dark and light, EN and ES.
-- [ ] The owner approves the mockup before AGT-04 starts.
+- [x] Mockup covers table, validation, save, conflict dialog, backups list and restore, dark and light, EN and ES ([docs/design/hosts-editor](../../docs/design/hosts-editor/README.md)).
+- [x] The owner approves the mockup before AGT-04 starts (approved 2026-12-11, with both open points as proposed).
 
 ## Definition of Done
 See `AGENTS.md` → Definition of Done.
