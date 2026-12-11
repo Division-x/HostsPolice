@@ -1,0 +1,1 @@
+precondition failed: console user is not an administrator (the isolation identities need one)
