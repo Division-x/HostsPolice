@@ -9,8 +9,8 @@
 | Related requirements | F-02, F-32..F-35, OD-14, OD-15..OD-19 |
 | Related ADRs | ADR-0017 (rules 10–11), ADR-0019, ADR-0023, ADR-0024 |
 | Related claims | C-55 (new) |
-| Git commit | manual runs: `1cd6835`, `53a6bdb`, `4f866b5` (fixes found there are listed below); battery: BATTERY_COMMIT |
-| Windows | BATTERY_WINDOWS, x64, Spanish display language, 125 % scale, one monitor |
+| Git commit | manual runs: `1cd6835`, `53a6bdb`, `4f866b5` (fixes found there are listed below); battery: `676d8d5` (FAIL 10/11: `Inferred` card, the build was not yet validated, see [FX-24](../FX-24/README.md)), `7f50117` on top of FX-24 (PASS 11/11); the final commit's run is recorded in the PR |
+| Windows | Windows 11 Home 26H2, build 26300.10251 (the battery's report; no restart during the runs), x64, Spanish display language, 125 % scale, one monitor |
 | Environment | Service `hostspd-agt04` (ADR-0016's identity) or `hostspd-battery-svc` (battery); the real `hostspd-writer.exe` in `%ProgramFiles%\hostspd` (OD-15); agent started by a scheduled task as the console user, limited token. Console users: `hostspd-user-a` (standard user, LAB-002 test account) and `hostspd-admin-t`, a temporary administrator created for the run with a random password generated on the lab, deleted after |
 | Date / operator | 2026-12-11 / Division-x (agent) |
 | Lab lock | manual runs: taken by hand before the first change, released after the teardown; battery: taken and released by `winlab.sh battery` |
@@ -54,7 +54,7 @@ Narrator reading names, roles and states; `hosts` byte-identical after the teard
   [backups](raw/07-backups.png), [restore confirmation](raw/08-restore-confirm.png),
   [restored](raw/09-restored.png), [invalid address](raw/10-invalid-address.png),
   [close with changes](raw/11-close-with-changes.png), [row menu](raw/12-row-menu.png).
-- Battery: BATTERY_RESULT
+- Battery on `7f50117`, agent GUI line: "editor from the menu: named controls, fixture row, toggle counted and discarded, reload on HostsChanged; editor open: peak working set 55,5 MB, CPU 0,00 %"; idle 47.9 MB, 0.00 % of 8 cores; all 11 checks passed, restore unchanged. The first battery (`676d8d5`) failed only its `Confirmed` card check, as `dev` (`b5141d6`) did on the same build: the lab had updated to 26300.10251, not yet validated (FX-24).
 
 ## Results
 | Case | Observed |
