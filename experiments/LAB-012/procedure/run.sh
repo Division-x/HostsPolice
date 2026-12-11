@@ -108,6 +108,7 @@ say "== administrator (hostspd-admin-t, consent prompt)"
 if ! ed switch hostspd-admin-t | grep -q 'console user: hostspd-admin-t'; then
     say "FAIL administrator part: hostspd-admin-t did not reach the console (skipped)"; FAILS=$((FAILS+1))
 else
+sleep 10; ed esc >/dev/null; sleep 2
 ed agent; "$L" ed show editor >/dev/null; sleep 3
 check "admin: editor opens" "$(ui_wait 'lab012-fx-a')" 'Activa: lab012-fx-a'
 add_entry 192.0.2.62 lab012-adm.hostspd.test

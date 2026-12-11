@@ -75,6 +75,12 @@ switch ($Cmd) {
     Get-Process hostspd-agent -ErrorAction SilentlyContinue | ForEach-Object { "pid $($_.Id) session $($_.SessionId) ws $([int]($_.WorkingSet64/1MB))MB" }
   }
   'show' { InSession "$Bin\hostspd-agent.exe" "--show $Arg" 'hostspd-lab012-show' -Wait; Start-Sleep 1; 'shown' }
+  'esc' {
+    # A new profile's first sign-in opens Start, which keeps the foreground: the agent's later
+    # elevation then gets only a flashing taskbar shield, no prompt. Escape closes Start.
+    $c = [Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes("(New-Object -ComObject WScript.Shell).SendKeys('{ESC}')"))
+    InSession 'powershell.exe' "-NoProfile -WindowStyle Hidden -EncodedCommand $c" 'hostspd-lab012-esc' -Wait; 'escaped'
+  }
   'agent-stop' { Stop-ScheduledTask hostspd-lab012-agent -ErrorAction SilentlyContinue; Get-Process hostspd-agent -ErrorAction SilentlyContinue | Stop-Process -Force; Unregister-ScheduledTask hostspd-lab012-agent -Confirm:$false -ErrorAction SilentlyContinue; 'stopped' }
   'probe' {
     $m, $a = $Arg -split '::', 2
