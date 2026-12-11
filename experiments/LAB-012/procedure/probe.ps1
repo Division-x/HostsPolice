@@ -11,6 +11,8 @@ public static class W {
   [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr h, out RECT r);
   [DllImport("user32.dll")] public static extern IntPtr GetForegroundWindow();
   [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr h);
+  [DllImport("user32.dll")] public static extern void keybd_event(byte k, byte s, uint f, UIntPtr e);
+  [DllImport("user32.dll", CharSet = CharSet.Unicode)] public static extern int GetClassName(IntPtr h, System.Text.StringBuilder b, int n);
   [DllImport("user32.dll")] public static extern bool SetProcessDpiAwarenessContext(IntPtr v);
   [DllImport("user32.dll")] public static extern uint GetDpiForWindow(IntPtr h);
   [DllImport("user32.dll")] public static extern IntPtr GetThreadDpiAwarenessContext();
@@ -89,8 +91,14 @@ switch ($Mode) {
     $w = AgentWindows | Where-Object { $_.Current.Name -match $Arg } | Select-Object -First 1
     if (-not $w) { 'no such window' | Set-Content $Out; break }
     $h = [IntPtr]$w.Current.NativeWindowHandle
+    $was = [W]::GetForegroundWindow(); $c = New-Object Text.StringBuilder 64; [W]::GetClassName($was, $c, 64) | Out-Null
     [W]::SetForegroundWindow($h) | Out-Null; Start-Sleep -Milliseconds 400
-    "front $([W]::GetForegroundWindow() -eq $h)" | Set-Content $Out
+    if ([W]::GetForegroundWindow() -ne $h) {
+      # The foreground lock refuses a background process; a key event (Alt down/up) lifts it.
+      [W]::keybd_event(0x12, 0, 0, [UIntPtr]::Zero); [W]::keybd_event(0x12, 0, 2, [UIntPtr]::Zero)
+      [W]::SetForegroundWindow($h) | Out-Null; Start-Sleep -Milliseconds 400
+    }
+    "front $([W]::GetForegroundWindow() -eq $h) (was $c)" | Set-Content $Out
   }
   'keys' {
     # Arg: <window title regex>::<SendKeys steps separated by |>. Keys go only to that agent
