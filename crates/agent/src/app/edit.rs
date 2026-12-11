@@ -72,6 +72,8 @@ pub(super) struct Ed {
     /// The content sent with the save in flight.
     sent: Option<Vec<u8>>,
     after: After,
+    /// The writer in flight restores a backup (its `Saved` reads "Backup restored").
+    restoring: bool,
     /// Unreadable or over 4 MB: shown, not editable.
     notice: String,
 }
@@ -291,6 +293,7 @@ impl App {
             disk: None,
             sent: None,
             after: After::Nothing,
+            restoring: false,
             notice,
         });
         self.update_editor();
@@ -513,6 +516,7 @@ impl App {
         e.busy = false;
         e.sheet = SHEET_NONE;
         let sent = e.sent.take();
+        let restoring = std::mem::take(&mut e.restoring);
         if o == Outcome::Conflict {
             match read(t) {
                 Ok(b) => {
@@ -540,6 +544,11 @@ impl App {
             return;
         }
         e.banner = text::outcome(t, o);
+        if restoring {
+            if let (Some(b), Outcome::Saved) = (e.banner.as_mut(), o) {
+                b.title = t.r_restored.into();
+            }
+        }
         if o.changed_file() {
             match read(t) {
                 // Unknown: the edits stay unless the file holds exactly what was sent.
@@ -652,6 +661,7 @@ impl App {
                     if tx.send(id).is_ok() {
                         a.ed_with(|e, _| {
                             e.busy = true;
+                            e.restoring = true;
                             e.banner = None;
                         });
                     }
@@ -745,7 +755,13 @@ impl App {
                 .unwrap_or(-1),
         );
         if let Some(x) = pick {
+            // Mid-sentence: "Restore the backup from today, 09:25?"
             let made = text::backup_time(t, x.id, local, utc);
+            let mut c = made.chars();
+            let made = c
+                .next()
+                .map(|f| f.to_lowercase().chain(c).collect::<String>())
+                .unwrap_or_default();
             w.set_confirm_title(text::put(t.bk_confirm_title, &[("time", &made)]).into());
             w.set_confirm_body(
                 text::put(t.bk_confirm_body, &[("size", &text::size(t, x.size))]).into(),

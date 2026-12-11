@@ -116,6 +116,7 @@ export struct Strings {
     ed-read-failed: string,
     ed-too-large: string,
     r-saved: string,
+    r-restored: string,
     r-saved-body: string,
     r-flush: string,
     r-flush-body: string,
@@ -1579,7 +1580,7 @@ export component EditorWindow inherits Window {
                     search := LineEdit {
                         placeholder-text: root.t.filter;
                         accessible-label: root.t.filter;
-                        width: 220px;
+                        width: 180px;
                         text <=> root.filter;
                         edited(s) => { root.filter-edited(s); }
                     }

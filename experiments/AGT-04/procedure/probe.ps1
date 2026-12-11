@@ -42,11 +42,13 @@ function Dump($e, $d) {
   }
   $r
 }
+# <name> or <name>#<n>: the n-th (from 1) element with that name.
 function Find([string]$name, $type) {
+  $n = 1; if ($name -match '^(.*)#(\d+)$') { $name = $Matches[1]; $n = [int]$Matches[2] }
   foreach ($w in AgentWindows) {
     $c = New-Object Windows.Automation.PropertyCondition([Windows.Automation.AutomationElement]::NameProperty, $name)
     foreach ($e in $w.FindAll([Windows.Automation.TreeScope]::Descendants, $c)) {
-      if (-not $type -or $e.Current.ControlType -eq $type) { return $e }
+      if (-not $type -or $e.Current.ControlType -eq $type) { $n--; if ($n -eq 0) { return $e } }
     }
   }
   $null

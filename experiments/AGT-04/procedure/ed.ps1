@@ -5,7 +5,8 @@
 #   agent [args]     the agent in the console user's session (limited token)
 #   show <surface>   a second start: --show editor|settings|menu
 #   probe <mode> [arg]  probe.ps1 in the session (uia, capture, act, set, keys)
-#   uac <yes|no>     answers the next UAC prompt (FX-22 uac.ps1 as SYSTEM on the secure desktop)
+#   uac <yes|no|credentials>  answers the next UAC prompt (credentials: the temporary
+#                    administrator hostspd-admin-t) (FX-22 uac.ps1 as SYSTEM on the secure desktop)
 #   state            hosts hash, SDDL and attributes against the saved ones; backups count
 #   external <line>  appends a line to hosts in place, as another program would (F-35)
 #   teardown         everything back; hosts byte-identical with its original SDDL
@@ -72,10 +73,18 @@ switch ($Cmd) {
   'uac' {
     $sess = (Get-Process explorer | Where-Object { $_.SessionId -ne 0 } | Select-Object -First 1).SessionId
     $uOut = "$W\out\uac-$Arg.txt"; Remove-Item $uOut -ErrorAction SilentlyContinue
-    Start-Process $PsExec -WindowStyle Hidden -ArgumentList "-accepteula -nobanner -s -i $sess -x powershell -NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File `"$W\uac.ps1`" -Action $Arg -Out `"$uOut`" -WaitSec 60" | Out-Null
-    'uac driver started'
+    $more = ''
+    if ($Arg -eq 'credentials') {
+      # The temporary administrator's random password (secrets\admin.txt), copied for uac.ps1 to delete.
+      $pf = "$W\secrets\pw-$([guid]::NewGuid().ToString('N')).txt"; Copy-Item "$W\secrets\admin.txt" $pf
+      $more = " -AdminUser hostspd-admin-t -PwFile `"$pf`""
+    }
+    # In the foreground: OpenSSH ends every process of the connection when it closes. Run this
+    # verb in the background on the caller's side, then press Save.
+    Start-Process $PsExec -Wait -WindowStyle Hidden -ArgumentList "-accepteula -nobanner -s -i $sess -x powershell -NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File `"$W\uac.ps1`" -Action $Arg -Out `"$uOut`" -WaitSec 60$more"
+    Get-ChildItem "$W\secrets" -Filter 'pw-*' -ErrorAction SilentlyContinue | Remove-Item -Force
+    Get-Content $uOut -ErrorAction SilentlyContinue | Where-Object { $_ -notmatch '^\s+\[' }
   }
-  'uac-result' { Get-Content "$W\out\uac-$Arg.txt" -ErrorAction SilentlyContinue | Where-Object { $_ -notmatch '^\s+\[' } }
   'state' { State }
   'external' { [IO.File]::AppendAllText($Hosts, "$Arg`r`n"); 'appended' }
   'teardown' {
@@ -89,8 +98,10 @@ switch ($Cmd) {
       # In place: hosts keeps the descriptor the writer put back, checked against the saved one.
       [IO.File]::WriteAllBytes($Hosts, [IO.File]::ReadAllBytes("$W\state\hosts.orig")); ipconfig /flushdns | Out-Null
     }
-    Remove-Item -Recurse -Force $Pf, $Pd, "$W\out\cfg" -ErrorAction SilentlyContinue
+    if (Get-LocalUser hostspd-admin-t -ErrorAction SilentlyContinue) { Remove-LocalUser hostspd-admin-t }
+    Get-CimInstance Win32_UserProfile | Where-Object { $_.LocalPath -like '*\hostspd-admin-t' } | Remove-CimInstance -ErrorAction SilentlyContinue
+    Remove-Item -Recurse -Force $Pf, $Pd, "$W\out\cfg", "$W\secrets" -ErrorAction SilentlyContinue
     State
-    "left: service=$([bool](Get-Service $Svc -ErrorAction SilentlyContinue)) folders=$(@($Pf, $Pd | Where-Object { Test-Path $_ }).Count) tasks=$(@(Get-ScheduledTask -TaskName 'hostspd-agt04*' -ErrorAction SilentlyContinue).Count) agents=$(@(Get-Process hostspd-agent -ErrorAction SilentlyContinue).Count)"
+    "left: service=$([bool](Get-Service $Svc -ErrorAction SilentlyContinue)) folders=$(@($Pf, $Pd | Where-Object { Test-Path $_ }).Count) admin=$([bool](Get-LocalUser hostspd-admin-t -ErrorAction SilentlyContinue)) tasks=$(@(Get-ScheduledTask -TaskName 'hostspd-agt04*' -ErrorAction SilentlyContinue).Count) agents=$(@(Get-Process hostspd-agent -ErrorAction SilentlyContinue).Count)"
   }
 }
