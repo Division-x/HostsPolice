@@ -1,6 +1,6 @@
 # WRT-01: Hosts writer executable
 
-- **Status:** In review
+- **Status:** Done
 - **Owner:** Division-x
 - **Type:** Product (Phase 3)
 

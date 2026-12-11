@@ -1,6 +1,6 @@
 # AGT-04: Editor window in the agent
 
-- **Status:** Blocked
+- **Status:** Ready
 - **Owner:** —
 - **Type:** Product (Phase 3)
 
