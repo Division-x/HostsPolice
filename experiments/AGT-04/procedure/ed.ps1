@@ -72,7 +72,8 @@ switch ($Cmd) {
     if (Test-Path $o) { Get-Content $o -Encoding UTF8 }; if (Test-Path "$o.txt") { Get-Content "$o.txt" -Encoding UTF8 }
   }
   'uac' {
-    $sess = (Get-Process explorer | Where-Object { $_.SessionId -ne 0 } | Select-Object -First 1).SessionId
+    # The console user's session (another signed-in user may have an explorer too).
+    $sess = (Get-Process hostspd-agent, explorer -IncludeUserName -ErrorAction SilentlyContinue | Where-Object { $_.UserName -eq $user } | Select-Object -First 1).SessionId
     $uOut = "$W\out\uac-$Arg.txt"; Remove-Item $uOut -ErrorAction SilentlyContinue
     $more = ''
     if ($Arg -eq 'credentials') {

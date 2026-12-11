@@ -69,6 +69,7 @@ function Recap([string]$label) {
   $v = $null; $all = if ($ed -and $ed.TryGetCurrentPattern([Windows.Automation.ValuePattern]::Pattern, [ref]$v)) { $v.Current.Value } else { '' }
   $new = if ($all.StartsWith($script:said)) { $all.Substring($script:said.Length) } else { $all }
   $script:said = $all
+  if (-not $all) { L "RECAP $label empty; its tree:"; foreach ($x in Texts $w | Select-Object -First 40) { L "  $x" } }
   L "RECAP $label window=$($w.Current.Name)"; foreach ($x in ($new -split "`r?`n" | Where-Object { $_.Trim() })) { L "  > $x" }
   $h = [IntPtr]$w.Current.NativeWindowHandle
   [N]::PostMessageW($h, 0x0010, [IntPtr]::Zero, [IntPtr]::Zero) | Out-Null; Start-Sleep -Milliseconds 600
