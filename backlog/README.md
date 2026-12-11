@@ -125,6 +125,7 @@ owner decisions OD-15..OD-19: [PLAN-03](items/PLAN-03.md). The writer is written
 | 6 | [CORE-04](items/CORE-04.md) | Lossless `hosts` document model | PLAN-03 | Done (#68) |
 | 7 | [WRT-00](items/WRT-00.md) | Hosts writer ADR (ADR-0023) | FX-21, FX-22, FX-23 | Done (ADR-0023 Accepted 2026-12-10) |
 | 8 | [WRT-01](items/WRT-01.md) | Hosts writer executable | WRT-00 Accepted (done), CORE-04 (done) | Done (#69) |
+| — | [DEP-04](items/DEP-04.md) | Replace the yanked owned_ttf_parser 0.25.1 (CI's cargo-deny) | — | In review |
 | 9 | [AGT-04](items/AGT-04.md) | Editor window in the agent | DES-01 approved (done), CORE-04, WRT-01 (done) | In review |
 | 10 | [LAB-012](items/LAB-012.md) | Phase 3 exit run | AGT-04, WRT-01 | Ready once AGT-04 is merged |
 | — | [FX-24](items/FX-24.md) | Validate build 26300.10251 (ADR-0014); found by AGT-04's battery | — | Done (FX-02 capture identical) |
