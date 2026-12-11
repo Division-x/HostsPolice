@@ -107,11 +107,12 @@ switch ($Cmd) {
     'admin created'
   }
   'switch' {
-    $more = @()
+    $more = @{}
     if ($Arg -eq 'hostspd-admin-t' -and -not (Get-Process explorer -IncludeUserName -ErrorAction SilentlyContinue | Where-Object { $_.UserName -like '*\hostspd-admin-t' })) {
-      $pf = "$W\secrets\pw-switch.txt"; Copy-Item "$W\secrets\admin.txt" $pf; $more = @('-PasswordFile', $pf)
+      $pf = "$W\secrets\pw-switch.txt"; Copy-Item "$W\secrets\admin.txt" $pf; $more = @{ PasswordFile = $pf }
     }
     & C:\AgentLab\Tools\session.ps1 switch $Arg @more 2>&1 | Select-Object -Last 1
+    Remove-Item "$W\secrets\pw-switch.txt" -ErrorAction SilentlyContinue
     $t = Get-Date; do { Start-Sleep 2 } while (-not (Get-Process explorer -IncludeUserName -ErrorAction SilentlyContinue | Where-Object { $_.UserName -like "*\$Arg" }) -and ((Get-Date) - $t).TotalSeconds -lt 90)
     Start-Sleep 10
     icacls "$W\out" /grant "${Arg}:(OI)(CI)M" | Out-Null

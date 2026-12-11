@@ -1,0 +1,79 @@
+LAB-012 run1 commit 262e4ab22ca9fb32d41db4cf1182faec3b180c80 2026-12-11T11:19:49+01:00
+{"hosts":"2D6BDFB341BE3A6234B24742377F93AA7C7CFB0D9FD64EFA9282C87852E57085","sddl":"O:SYG:SYD:(A;ID;FA;;;SY)(A;ID;FA;;;BA)(A;ID;0x1200a9;;;BU)(A;ID;0x1200a9;;;AC)(A;ID;0x1200a9;;;S-1-15-2-2)","attrs":"Archive","pf":false,"pd":false,"admin":false,"services":0,"tasks":0,"agents":0,"threats":0,"narrator":0,"console":"hostspd-user-a"}
+== build
+exit 0
+== setup
+writer sha256 D58DCA8E2B83E534817B33EB924A812540647B082986966858228B1112C47A93
+setup ok
+Running
+admin created
+hostspd-user-a already at the console (session 1)
+console user: hostspd-user-a
+== standard user (hostspd-user-a, credential prompt)
+pid 1812 session 1 ws 31MB
+PASS editor opens, reads hosts as the user
+PASS new name does not resolve before the save
+pressed Yes
+prompt still shown: False
+PASS U1 saved (banner)
+PASS U1 line written
+PASS U1 descriptor kept, one backup
+PASS U1 flush: a later resolution sees the new address
+PASS U1 the product detects it from the hosts file
+pressed No
+prompt still shown: False
+FAIL U2 cancelled: banner [fg=20644744 WINDOW|hostspd - Confirmado - respondido desde el archivo hosts: lab012-u.hostspd.test|hwnd=7471218   Text|hostspd|focusable=False|enabled=True   Button|Cerrar|focusable=True|enabled=True   Text|Confirmado - respondido desde el archivo hosts|focusable=False|enabled=True   Text|Confirmado]
+PASS U2 cancelled: hosts unchanged
+attrs ReadOnly, Archive
+pressed Yes
+prompt still shown: False
+PASS U3 read-only: refused (banner)
+PASS U3 read-only: hosts unchanged
+attrs Archive
+link True
+pressed Yes
+prompt still shown: False
+FAIL U4 hard link: refused as unsafe (banner) [fg=853272 WINDOW|hostspd - Confirmado - respondido desde el archivo hosts: lab012-u.hostspd.test|hwnd=7471218   Text|hostspd|focusable=False|enabled=True   Button|Cerrar|focusable=True|enabled=True   Text|Confirmado - respondido desde el archivo hosts|focusable=False|enabled=True   Text|Confirmado: ]
+PASS U4 hard link: hosts unchanged
+link False
+appended
+PASS U5 concurrent edit: confirmation with the external line
+pressed Yes
+prompt still shown: False
+PASS U5 stale save refused (Conflict): the dialog again
+PASS U5 stale save: hosts unchanged
+PASS U5 reload: no changes left
+PASS U6 backups listed
+PASS U6 restored (banner)
+PASS U6 restore gives the fixture's bytes
+stopped
+== administrator (hostspd-admin-t, consent prompt)
+pid 14248 session 1 ws 19MB
+PASS admin: editor opens
+pressed Yes
+prompt still shown: True
+FAIL A1 saved (banner) [fg=0 WINDOW|hostspd - Archivo hosts |hwnd=1442602   TitleBar|hostspd - Archivo hosts |focusable=False|enabled=True     MenuBar|Barra de men£s del sistema|focusable=True|enabled=True       MenuItem|Sistema|focusable=True|enabled=True     Button|Minimizar|focusable=False|enabled=True     Button|Maxi]
+FAIL A1 flush: a later resolution sees it [addrs fail ]
+PASS A1 one more backup
+marked
+pressed Yes
+prompt still shown: True
+FAIL A2 Defender case: saved with the Defender note [fg=1180984 WINDOW|hostspd - Archivo hosts |hwnd=1442602   TitleBar|hostspd - Archivo hosts |focusable=False|enabled=True     MenuBar|Barra de men£s del sistema|focusable=True|enabled=True       MenuItem|Sistema|focusable=True|enabled=True     Button|Minimizar|focusable=False|enabled=True     Butto]
+FAIL A2 Defender flagged it (event 1116) [events 1116=0 1117=0 ]
+FAIL A2 Defender did not revert it [has 0 ]
+pressed Yes
+prompt still shown: True
+PASS A2 entry removed again
+PASS A2 Defender threat cleaned
+stopped
+== teardown
+hostspd-user-a already at the console (session 1)
+console user: hostspd-user-a
+hostspd-admin-t not signed in
+hosts sha256=2D6BDFB341BE3A6234B24742377F93AA7C7CFB0D9FD64EFA9282C87852E57085 sddl=O:SYG:SYD:(A;ID;FA;;;SY)(A;ID;FA;;;BA)(A;ID;0x1200a9;;;BU)(A;ID;0x1200a9;;;AC)(A;ID;0x1200a9;;;S-1-15-2-2) attrs=Archive
+same as saved: True
+backups: 0
+left: service=False folders=0 admin=False tasks=0 agents=0
+{"hosts":"2D6BDFB341BE3A6234B24742377F93AA7C7CFB0D9FD64EFA9282C87852E57085","sddl":"O:SYG:SYD:(A;ID;FA;;;SY)(A;ID;FA;;;BA)(A;ID;0x1200a9;;;BU)(A;ID;0x1200a9;;;AC)(A;ID;0x1200a9;;;S-1-15-2-2)","attrs":"Archive","pf":false,"pd":false,"admin":false,"services":0,"tasks":0,"agents":0,"threats":0,"narrator":2,"console":"hostspd-user-a"}
+FAIL restore: state differs, lock KEPT (docs/lab/windows-lab.md Â§6)
+RESULT: FAIL (8)

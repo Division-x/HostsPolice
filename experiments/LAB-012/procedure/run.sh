@@ -9,6 +9,8 @@
 # the Defender case (ADR-0023 §6). Every check prints PASS or FAIL to raw/<run>/log.txt.
 # The lock is released only if the state after equals the state before.
 set -uo pipefail
+# Text from the lab arrives in the console's code page: match bytes, not UTF-8 characters.
+export LC_ALL=C
 RUN=${1:?run name}
 cd "$(git rev-parse --show-toplevel)"
 P=experiments/LAB-012/procedure; L=$P/lab.sh; OUT=experiments/LAB-012/raw/$RUN
@@ -66,7 +68,7 @@ ed readonly off
 # U4: an extra hard link to hosts.
 ed hardlink on
 press_with_uac credentials Guardar
-check "U4 hard link: refused as unsafe (banner)" "$(ui_wait 'no est.n donde')" 'no est.n donde'
+check "U4 hard link: refused as unsafe (banner)" "$(ui_wait 'no est.{1,3}n donde')" 'no est.{1,3}n donde'
 check "U4 hard link: hosts unchanged" "$(hostsha)" "^$U1$"
 ed hardlink off
 # U5: another program edits hosts while an edit is pending.
@@ -91,7 +93,9 @@ check "U6 restore gives the fixture's bytes" "$(hostsha)" "^$FIX$"
 ed agent-stop
 
 say "== administrator (hostspd-admin-t, consent prompt)"
-ed switch hostspd-admin-t
+if ! ed switch hostspd-admin-t | grep -q 'console user: hostspd-admin-t'; then
+    say "FAIL administrator part: hostspd-admin-t did not reach the console (skipped)"; FAILS=$((FAILS+1))
+else
 ed agent; "$L" ed show editor >/dev/null; sleep 3
 check "admin: editor opens" "$(ui_wait 'lab012-fx-a')" 'Activa: lab012-fx-a'
 probe "act::＋ Añadir entrada" >/dev/null
@@ -118,6 +122,7 @@ check "A2 Defender threat cleaned" "$("$L" ed defender-clean)" 'active threats: 
 fi
 "$L" ed probe "'capture'" >/dev/null; "$L" pull capture-0.png "$OUT/admin-final.png" 2>/dev/null
 ed agent-stop
+fi
 
 say "== teardown"
 ed switch hostspd-user-a; ed logoff hostspd-admin-t; sleep 10
