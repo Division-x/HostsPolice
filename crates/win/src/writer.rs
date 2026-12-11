@@ -476,7 +476,7 @@ pub enum OwnerWrite {
 /// rule 4 step 7). The descriptor is written as it was read, with `SetKernelObjectSecurity`:
 /// `SetSecurityInfo` recomputes inheritance and adds `SE_DACL_AUTO_INHERITED` (`AI`), so the
 /// file would not end exactly as before (WRT-01 on the lab; FX-21's `replace+sd` also wrote the
-/// descriptor as given). If the owner needs `SeRestorePrivilege`, it is enabled for the call only.
+/// descriptor as given; ADR-0024). If the owner needs `SeRestorePrivilege`, it is enabled for the call only.
 pub fn restore_security(path: &Path, sd: &Descriptor) -> Result<OwnerWrite, Check> {
     let f = retry_sharing(|| {
         File::open(

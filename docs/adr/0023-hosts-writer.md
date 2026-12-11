@@ -6,7 +6,7 @@
 - **Related requirements:** F-32, F-33, F-34, F-35, R-05, R-07, R-09, OD-15, OD-16, OD-17, OD-18, OD-20
 - **Related experiments / work items:** FX-21, FX-22, FX-23, WRT-00, WRT-01, CORE-04, AGT-04, LAB-012; threat model T3, T12
 - **Supersedes:** —
-- **Superseded by:** —
+- **Superseded by:** [ADR-0024](0024-writer-descriptor-write-back.md) (in part: the call that writes the descriptor back in rule 4 step 7)
 
 ## Context
 ADR-0016 rule 4 fixes the shape of the writer: a separate executable started by the agent through

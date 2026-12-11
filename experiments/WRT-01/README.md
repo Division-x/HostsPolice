@@ -81,7 +81,8 @@ descriptor right after the first run (SDDL verified).
   "Validation requirements" refuses as specified and leaves `hosts` unchanged.
 - The ADR's named call for step 7 does not meet its stated outcome ("ends exactly as before").
   The writer follows the outcome and FX-21's method. The text of the Accepted ADR is not
-  changed. The owner decides whether this needs a superseding note (reported in the PR).
+  changed: [ADR-0024](../../docs/adr/0024-writer-descriptor-write-back.md) supersedes that phrase
+  (owner decision, 2026-12-11).
 
 ## Limitations
 - One run of each UAC case, one build, default UAC settings, unsigned writer.
