@@ -1,0 +1,74 @@
+LAB-012 run2 commit fe3210cfae12edac9e678da41a9587014c123670 2026-12-11T11:42:55+01:00
+{"hosts":"2D6BDFB341BE3A6234B24742377F93AA7C7CFB0D9FD64EFA9282C87852E57085","sddl":"O:SYG:SYD:(A;ID;FA;;;SY)(A;ID;FA;;;BA)(A;ID;0x1200a9;;;BU)(A;ID;0x1200a9;;;AC)(A;ID;0x1200a9;;;S-1-15-2-2)","attrs":"Archive","pf":false,"pd":false,"admin":false,"services":0,"tasks":0,"agents":0,"threats":0,"narrator":0,"console":"hostspd-user-a"}
+== build
+exit 0
+== setup
+writer sha256 D58DCA8E2B83E534817B33EB924A812540647B082986966858228B1112C47A93
+setup ok
+Running
+admin created
+hostspd-user-a already at the console (session 1)
+console user: hostspd-user-a
+== standard user (hostspd-user-a, credential prompt)
+pid 11416 session 1 ws 15MB
+PASS editor opens, reads hosts as the user
+PASS new name does not resolve before the save
+FAIL U1 saved (banner) [fg=1508448 WINDOW|hostspd - Archivo hosts|hwnd=5244066   TitleBar|hostspd - Archivo hosts|focusable=False|enabled=True     MenuBar|Barra de men£s del sistema|focusable=True|enabled=True       MenuItem|Sistema|focusable=True|enabled=True     Button|Minimizar|focusable=False|enabled=True     Button|Ma]
+FAIL U1 line written [has 0 ]
+FAIL U1 descriptor kept, one backup [hosts sha256=33691869711403EB62C227AEB438326095A8C157A8EFEAFBCB07C60F64413F8F sddl=O:SYG:SYD:(A;ID;FA;;;SY)(A;ID;FA;;;BA)(A;ID;0x1200a9;;;BU)(A;ID;0x1200a9;;;AC)(A;ID;0x1200a9;;;S-1-15-2-2) attrs=Archive same as saved: False backups: 0 ]
+FAIL U1 flush: a later resolution sees the new address [addrs fail ]
+FAIL U1 the product detects it from the hosts file [card none ]
+pressed No
+prompt still shown: False
+PASS U2 cancelled: banner
+PASS U2 cancelled: hosts unchanged
+attrs ReadOnly, Archive
+pressed Yes
+prompt still shown: False
+PASS U3 read-only: refused (banner)
+PASS U3 read-only: hosts unchanged
+attrs Archive
+link True
+pressed Yes
+prompt still shown: False
+PASS U4 hard link: refused as unsafe (banner)
+PASS U4 hard link: hosts unchanged
+link False
+appended
+PASS U5 concurrent edit: confirmation with the external line
+pressed Yes
+prompt still shown: False
+PASS U5 stale save refused (Conflict): the dialog again
+PASS U5 stale save: hosts unchanged
+FAIL U5 reload: no changes left [fg=5244066 WINDOW|hostspd - Archivo hosts |hwnd=5244066   TitleBar|hostspd - Archivo hosts |focusable=False|enabled=True     MenuBar|Barra de men£s del sistema|focusable=True|enabled=True       MenuItem|Sistema|focusable=True|enabled=True     Button|Minimizar|focusable=False|enabled=True     Butto]
+FAIL U6 backups listed [fg=11600868 WINDOW|hostspd - Archivo hosts |hwnd=5244066   TitleBar|hostspd - Archivo hosts |focusable=False|enabled=True     MenuBar|Barra de men£s del sistema|focusable=True|enabled=True       MenuItem|Sistema|focusable=True|enabled=True     Button|Minimizar|focusable=False|enabled=True     Butt]
+FAIL U6 restored (banner) [fg=5244066 WINDOW|hostspd - Archivo hosts |hwnd=5244066   TitleBar|hostspd - Archivo hosts |focusable=False|enabled=True     MenuBar|Barra de men£s del sistema|focusable=True|enabled=True       MenuItem|Sistema|focusable=True|enabled=True     Button|Minimizar|focusable=False|enabled=True     Butto]
+FAIL U6 restore gives the fixture's bytes [F69388A9DAF66C151FE0C499B89696A8AADBBCBF8FDA7C9013689BC414D42FA0 ]
+stopped
+== administrator (hostspd-admin-t, consent prompt)
+at console: True (session 3, console 3)
+console user: hostspd-admin-t
+pid 14156 session 3 ws 15MB
+PASS admin: editor opens
+FAIL A1 saved (banner) [fg=131494 WINDOW|hostspd - Archivo hosts|hwnd=131406   TitleBar|hostspd - Archivo hosts|focusable=False|enabled=True     MenuBar|Barra de men£s del sistema|focusable=True|enabled=True       MenuItem|Sistema|focusable=True|enabled=True     Button|Minimizar|focusable=False|enabled=True     Button|Maxi]
+FAIL A1 flush: a later resolution sees it [addrs fail ]
+FAIL A1 one more backup [hosts sha256=F69388A9DAF66C151FE0C499B89696A8AADBBCBF8FDA7C9013689BC414D42FA0 sddl=O:SYG:SYD:(A;ID;FA;;;SY)(A;ID;FA;;;BA)(A;ID;0x1200a9;;;BU)(A;ID;0x1200a9;;;AC)(A;ID;0x1200a9;;;S-1-15-2-2) attrs=Archive same as saved: False backups: 0 ]
+marked
+FAIL A2 Defender case: saved with the Defender note [fg=131494 WINDOW|hostspd - Archivo hosts|hwnd=131406   TitleBar|hostspd - Archivo hosts|focusable=False|enabled=True     MenuBar|Barra de men£s del sistema|focusable=True|enabled=True       MenuItem|Sistema|focusable=True|enabled=True     Button|Minimizar|focusable=False|enabled=True     Button|Maxi]
+FAIL A2 Defender flagged it (event 1116) [events 1116=0 1117=0 ]
+FAIL A2 Defender did not revert it [has 0 ]
+PASS A2 entry removed again
+PASS A2 Defender threat cleaned
+stopped
+== teardown
+at console: True (session 1, console 1)
+console user: hostspd-user-a
+signed out True
+hosts sha256=2D6BDFB341BE3A6234B24742377F93AA7C7CFB0D9FD64EFA9282C87852E57085 sddl=O:SYG:SYD:(A;ID;FA;;;SY)(A;ID;FA;;;BA)(A;ID;0x1200a9;;;BU)(A;ID;0x1200a9;;;AC)(A;ID;0x1200a9;;;S-1-15-2-2) attrs=Archive
+same as saved: True
+backups: 0
+left: service=False folders=0 admin=False tasks=0 agents=0
+{"hosts":"2D6BDFB341BE3A6234B24742377F93AA7C7CFB0D9FD64EFA9282C87852E57085","sddl":"O:SYG:SYD:(A;ID;FA;;;SY)(A;ID;FA;;;BA)(A;ID;0x1200a9;;;BU)(A;ID;0x1200a9;;;AC)(A;ID;0x1200a9;;;S-1-15-2-2)","attrs":"Archive","pf":false,"pd":false,"admin":false,"services":0,"tasks":0,"agents":0,"threats":0,"narrator":0,"console":"hostspd-user-a"}
+PASS restore (state after == state before)
+lock released
+RESULT: FAIL (15)
