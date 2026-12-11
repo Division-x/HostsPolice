@@ -117,6 +117,9 @@ finally {
   # Exit Narrator with its own toggle (Ctrl + Windows + Enter). The
   # audio is restored only once Narrator is gone; otherwise the driver kills it and restores it.
   if ($startedNarrator) { [N]::Chord([byte[]](0x11, 0x5B, 0x0D)); $t = Get-Date; do { Start-Sleep -Milliseconds 500 } while ((Procs 'Narrator') -and ((Get-Date) - $t).TotalSeconds -lt 10) }
+  # Narrator marks itself running in the user's hive and restarts after being ended by force
+  # (seen 2026-12-11, with its settings window): clear the mark.
+  Set-ItemProperty 'HKCU:\Software\Microsoft\Narrator\NoRoam' -Name RunningState -Value 0 -ErrorAction SilentlyContinue
   L "narrator left running: $((Procs 'Narrator').Count)"
   if (-not (Procs 'Narrator')) { [N]::SetMute($wasMuted); L "audio muted restored: $([N]::GetMute()) (was $wasMuted)" } else { L "RESTORE PENDING mute=$wasMuted" }
 }

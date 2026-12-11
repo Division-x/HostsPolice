@@ -94,6 +94,10 @@ battery does not answer UAC.
   the temporary administrator's session. The text of a banner announced live was not checked.
 - The waiting dialog has no Cancel button (DES-01 drew one): the prompt is on the secure desktop,
   and after approval the write must not be cut. Reported to the owner.
+- In `hostspd-user-a`'s session, Narrator ended by force restarted itself about a minute later
+  with its settings window (its running mark stays set in the user's hive); the owner saw it on
+  the lab screen. It was closed and the mark cleared; `narrate.ps1` and `ed.ps1 narrate` now
+  clear it and look again after 15 s.
 - After a deletion through the row menu the focus goes to the window, not to the next row.
 - The temporary administrator's profile folder stayed after its account was deleted (its
   registry hive was still loaded); it holds nothing of the product.

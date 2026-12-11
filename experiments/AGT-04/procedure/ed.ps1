@@ -100,6 +100,14 @@ switch ($Cmd) {
     Stop-ScheduledTask $task -ErrorAction SilentlyContinue; Unregister-ScheduledTask $task -Confirm:$false
     Get-Content $out -Encoding UTF8 -ErrorAction SilentlyContinue
     if (Select-String -Path $out -Pattern 'RESTORE PENDING' -ErrorAction SilentlyContinue) { Get-Process Narrator -ErrorAction SilentlyContinue | Stop-Process -Force; 'narrator killed by the driver: unmute by hand (narrate.ps1 -Mode unmute)' }
+    # A Narrator ended by force restarts itself unless its running mark is cleared: clear it, then
+    # look again after 15 s, and close it and its settings window if it came back.
+    $sid = (New-Object Security.Principal.NTAccount($user)).Translate([Security.Principal.SecurityIdentifier]).Value
+    Set-ItemProperty "Registry::HKEY_USERS\$sid\Software\Microsoft\Narrator\NoRoam" -Name RunningState -Value 0 -ErrorAction SilentlyContinue
+    Start-Sleep -Seconds 15
+    $back = @(Get-Process Narrator -ErrorAction SilentlyContinue)
+    if ($back) { $back | Stop-Process -Force; Get-Process SystemSettings -ErrorAction SilentlyContinue | Stop-Process -Force; Set-ItemProperty "Registry::HKEY_USERS\$sid\Software\Microsoft\Narrator\NoRoam" -Name RunningState -Value 0 }
+    "narrator after 15 s: $($back.Count) (closed if any)"
   }
   'state' { State }
   'external' { [IO.File]::AppendAllText($Hosts, "$Arg`r`n"); 'appended' }
