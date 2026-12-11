@@ -544,10 +544,8 @@ impl App {
             return;
         }
         e.banner = text::outcome(t, o);
-        if restoring {
-            if let (Some(b), Outcome::Saved) = (e.banner.as_mut(), o) {
-                b.title = t.r_restored.into();
-            }
+        if restoring && let (Some(b), Outcome::Saved) = (e.banner.as_mut(), o) {
+            b.title = t.r_restored.into();
         }
         if o.changed_file() {
             match read(t) {
