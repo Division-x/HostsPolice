@@ -98,7 +98,14 @@ switch ($Mode) {
       [W]::keybd_event(0x12, 0, 0, [UIntPtr]::Zero); [W]::keybd_event(0x12, 0, 2, [UIntPtr]::Zero)
       [W]::SetForegroundWindow($h) | Out-Null; Start-Sleep -Milliseconds 400
     }
-    "front $([W]::GetForegroundWindow() -eq $h) (was $c)" | Set-Content $Out
+    $wp = 0; [W]::GetWindowThreadProcessId($was, [ref]$wp) | Out-Null; $wn = (Get-Process -Id $wp -ErrorAction SilentlyContinue).Name
+    if ([W]::GetForegroundWindow() -ne $h -and "$c" -eq 'Windows.UI.Core.CoreWindow') {
+      # A shell surface (Start, search, a first-run flyout) keeps the foreground: Escape closes it.
+      Add-Type -AssemblyName System.Windows.Forms; [Windows.Forms.SendKeys]::SendWait('{ESC}'); Start-Sleep -Milliseconds 600
+      [W]::keybd_event(0x12, 0, 0, [UIntPtr]::Zero); [W]::keybd_event(0x12, 0, 2, [UIntPtr]::Zero)
+      [W]::SetForegroundWindow($h) | Out-Null; Start-Sleep -Milliseconds 400
+    }
+    "front $([W]::GetForegroundWindow() -eq $h) (was $c of $wn)" | Set-Content $Out
   }
   'keys' {
     # Arg: <window title regex>::<SendKeys steps separated by |>. Keys go only to that agent
