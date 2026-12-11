@@ -1,0 +1,33 @@
+AGT-05 run1 commit 611dad1d856271a40b2cb9869f23509b1a1cfc4e 2026-12-11T23:54:24+01:00
+{"hosts":"2D6BDFB341BE3A6234B24742377F93AA7C7CFB0D9FD64EFA9282C87852E57085","sddl":"O:SYG:SYD:(A;ID;FA;;;SY)(A;ID;FA;;;BA)(A;ID;0x1200a9;;;BU)(A;ID;0x1200a9;;;AC)(A;ID;0x1200a9;;;S-1-15-2-2)","attrs":"Archive","pf":false,"pd":false,"admin":false,"services":0,"tasks":0,"agents":0,"threats":0,"narrator":0,"console":"hostspd-user-a"}
+== build
+exit 0
+== setup
+writer sha256 3821818A02150ABFC2657B6CCE4889D67A1AC02595AFBCA24C35BF6E83B26D49
+setup ok
+Running
+admin created
+hostspd-user-a already at the console (session 1)
+console user: hostspd-user-a
+== consent process ended while the editor waits (hostspd-user-a, credential prompt)
+pid 11044 session 1 ws 30MB
+PASS editor opens
+front True (was Window Class of hostspd-agent)
+consent ended
+PASS the elevation prompt appeared and was ended
+PASS the editor reports the save as not done
+PASS no shell error box (Restricciones)
+PASS hosts unchanged
+stopped
+== teardown
+hostspd-user-a already at the console (session 1)
+console user: hostspd-user-a
+hostspd-admin-t not signed in
+hosts sha256=2D6BDFB341BE3A6234B24742377F93AA7C7CFB0D9FD64EFA9282C87852E57085 sddl=O:SYG:SYD:(A;ID;FA;;;SY)(A;ID;FA;;;BA)(A;ID;0x1200a9;;;BU)(A;ID;0x1200a9;;;AC)(A;ID;0x1200a9;;;S-1-15-2-2) attrs=Archive
+same as saved: True
+backups: 0
+left: service=False folders=0 admin=False tasks=0 agents=0
+{"hosts":"2D6BDFB341BE3A6234B24742377F93AA7C7CFB0D9FD64EFA9282C87852E57085","sddl":"O:SYG:SYD:(A;ID;FA;;;SY)(A;ID;FA;;;BA)(A;ID;0x1200a9;;;BU)(A;ID;0x1200a9;;;AC)(A;ID;0x1200a9;;;S-1-15-2-2)","attrs":"Archive","pf":false,"pd":false,"admin":false,"services":0,"tasks":0,"agents":0,"threats":0,"narrator":0,"console":"hostspd-user-a"}
+PASS restore (state after == state before)
+lock released
+RESULT: PASS
