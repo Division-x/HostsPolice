@@ -19,8 +19,9 @@
 </p>
 
 > [!NOTE]
-> **Work in progress.** The detection core is built and validated in the lab; the tray app you
-> would install is being built now (Phase 2). `hostspd` is a working name.
+> **Work in progress.** The detection core and the tray app are built and validated in the lab
+> (Phases 1 and 2). Phase 3, editing `hosts` safely, is under way: the elevated writer is done
+> and the editor window is next. There is no installer yet (Phase 4). `hostspd` is a working name.
 
 ## Why
 
@@ -30,7 +31,19 @@ while you work:
 
 - a popup names the host, the address and how sure it is;
 - the same host is grouped, with a count, instead of a flood of popups;
-- you can mute one host for a while, or everything from the tray.
+- you can mute one host for a while, or everything from the tray;
+- English or Spanish, its own popup or a Windows notification, and start at sign-in, if you
+  want it.
+
+And, being built now, a safe way to **edit `hosts`** (Phase 3):
+
+- a table of entries that checks addresses and names as you type, and keeps every comment and
+  blank line exactly as it was;
+- saving asks for an administrator's approval (UAC), makes a backup first and clears Windows'
+  DNS cache after;
+- if another program changed the file since you opened it, it shows you what changed and asks
+  before overwriting it;
+- the last 20 backups can be restored from the editor.
 
 ## How it works
 
@@ -45,6 +58,9 @@ flowchart LR
     dnscache -. "ETW events (read only)" .-> svc["hostspd service<br/>LocalService, one privilege"]
     svc -- "only your own events" --> agent["hostspd tray<br/>your session"]
     agent --> you(("You"))
+    you -. "Save (UAC)" .-> writer["hostspd writer<br/>elevated, one save, then exits"]
+    agent -- "new content + hash<br/>(private pipe)" --> writer
+    writer -- "backup, replace, verify" --> hosts[("hosts")]
 ```
 
 - The **service** runs with the least privilege that works (LocalService, one privilege) and
@@ -53,6 +69,10 @@ flowchart LR
   detections. Other users' names never reach it.
 - History (at most 100 entries) and mutes live **in memory only**. Nothing about what you
   resolve is written to disk or logs.
+- Only the **writer** runs elevated, and only for one save at a time. It must sit in a folder only
+  administrators can change, takes the new content and the hash of the file you edited, never
+  a path or command, and refuses links, junctions and a file that changed under you
+  ([ADR-0023](docs/adr/0023-hosts-writer.md), [lab evidence](experiments/WRT-01/README.md)).
 
 ### How sure is it?
 
@@ -78,6 +98,10 @@ identical runs ([evidence](experiments/LAB-004/README.md)):
 | CPU while idle | **0.27–0.28 %** of one core | < 1 % |
 | Leaks between users | **0** across 5 identities in 2 sessions | 0 |
 
+The tray agent, with two users signed in and switching between them, in two identical runs on
+build 26300.10248 ([evidence](experiments/LAB-011/README.md)): at most **39.1 MB** of memory and
+**0.00 %** idle CPU per user, against a budget of 128 MB and 3 %.
+
 ## What it cannot see
 
 Being honest about blind spots is part of the design:
@@ -96,8 +120,8 @@ Default Chrome, Edge and Firefox use the Windows resolver and are covered.
 |---|---|---|
 | ✅ | **0 · Feasibility** | Can Windows prove an answer came from `hosts`? Yes: [decision](docs/feasibility-decision.md) |
 | ✅ | **1 · Detection core** | Classifier, ETW reader and service, validated against the budget |
-| 🚧 | **2 · Desktop** | Tray icon, popup, mutes, history, settings, English and Spanish |
-| ⏳ | 3 · Hosts management | Editor with backups and a separate, short-lived elevated writer |
+| ✅ | **2 · Desktop** | Tray icon, popup, mutes, history, settings, English and Spanish |
+| 🚧 | **3 · Hosts management** | Done: elevated writer, document model, editor design. Next: the editor window, then the exit run |
 | ⏳ | 4 · Preview | MSI installer, update notice |
 | ⏳ | 5 · v1.0 | Signed updates, security review |
 
