@@ -1,7 +1,7 @@
 # AGT-04: Editor window in the agent
 
-- **Status:** Ready
-- **Owner:** —
+- **Status:** In progress
+- **Owner:** Division-x
 - **Type:** Product (Phase 3)
 
 ## Objective
