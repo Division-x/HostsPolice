@@ -25,7 +25,7 @@ check() { if grep -Eq -- "$3" <<<"$2"; then say "PASS $1"; else say "FAIL $1 [$(
 # Waits up to 30 s for a UI Automation dump matching a regex; prints the last dump.
 ui_wait() { local d t=0; while :; do d=$(probe uia); grep -Eq -- "$1" <<<"$d" && break; t=$((t+3)); [ $t -ge 30 ] && break; sleep 3; done; echo "$d"; }
 # Answers the next prompt in the background, presses <button>, waits for the answer.
-press_with_uac() { "$L" ed uac "$1" > "$OUT/uac.tmp" 2>&1 & local u=$!; sleep 4; probe "act::$2" >/dev/null; wait $u; grep -E 'pressed|still' "$OUT/uac.tmp" >> "$LOG"; }
+press_with_uac() { probe "front::Archivo hosts" >> "$LOG"; "$L" ed uac "$1" > "$OUT/uac.tmp" 2>&1 & local u=$!; sleep 4; probe "act::$2" >/dev/null; wait $u; grep -E 'pressed|still' "$OUT/uac.tmp" >> "$LOG"; }
 # add_entry <address> <names> [comment]: Add, then each field once the row exists, each value
 # checked; then waits until Save is enabled.
 add_entry() {
@@ -128,6 +128,7 @@ check "A2 Defender did not revert it" "$("$L" ed has 'settings-win.data.microsof
 probe "act::Más acciones: settings-win.data.microsoft.com" >/dev/null
 "$L" ed probe "'keys::Archivo hosts::{DOWN}|{DOWN}|{ENTER}'" >/dev/null
 press_with_uac yes Guardar
+check "A2 removal saved (banner)" "$(ui_wait 'Guardado\. Se hizo')" 'Guardado\. Se hizo'
 check "A2 entry removed again" "$("$L" ed has 'settings-win.data.microsoft.com')" 'has 0'
 check "A2 Defender threat cleaned" "$("$L" ed defender-clean)" 'active threats: 0'
 fi

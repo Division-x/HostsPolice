@@ -83,6 +83,15 @@ switch ($Mode) {
     Start-Sleep -Milliseconds 400
     $done | Set-Content -Encoding UTF8 $Out
   }
+  'front' {
+    # Arg: window title regex. UAC shows its prompt only for the foreground window; otherwise it
+    # flashes a taskbar shield (a detection card or a probe may have taken the foreground).
+    $w = AgentWindows | Where-Object { $_.Current.Name -match $Arg } | Select-Object -First 1
+    if (-not $w) { 'no such window' | Set-Content $Out; break }
+    $h = [IntPtr]$w.Current.NativeWindowHandle
+    [W]::SetForegroundWindow($h) | Out-Null; Start-Sleep -Milliseconds 400
+    "front $([W]::GetForegroundWindow() -eq $h)" | Set-Content $Out
+  }
   'keys' {
     # Arg: <window title regex>::<SendKeys steps separated by |>. Keys go only to that agent
     # window, and only while it is the foreground window.
