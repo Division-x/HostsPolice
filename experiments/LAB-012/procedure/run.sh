@@ -123,10 +123,13 @@ add_entry 0.0.0.0 settings-win.data.microsoft.com
 press_with_uac yes Guardar
 check "A2 Defender case: saved with the Defender note" "$(ui_wait 'Defender puede avisar')" 'Defender puede avisar'
 sleep 20
-check "A2 Defender flagged it (event 1116)" "$("$L" ed defender-events)" '1116=[1-9]'
+# Whether Defender raises event 1116 is Defender's choice (FX-21 saw it, 2 s after a PowerShell
+# write); it is recorded, not checked. ADR-0023 §6 asks that the save stands with the note.
+say "note A2 Defender events since the save: $("$L" ed defender-events | tr '\n' ' ')"
 check "A2 Defender did not revert it" "$("$L" ed has 'settings-win.data.microsoft.com')" 'has 1'
 probe "act::Más acciones: settings-win.data.microsoft.com" >/dev/null
-"$L" ed probe "'keys::Archivo hosts::{DOWN}|{DOWN}|{ENTER}'" >/dev/null
+sleep 1; probe "act::Eliminar" >/dev/null
+check "A2 entry deleted in the editor" "$(ui_wait 'cambio sin guardar')" 'cambio sin guardar'
 press_with_uac yes Guardar
 check "A2 removal saved (banner)" "$(ui_wait 'Guardado\. Se hizo')" 'Guardado\. Se hizo'
 check "A2 entry removed again" "$("$L" ed has 'settings-win.data.microsoft.com')" 'has 0'
