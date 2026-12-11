@@ -32,6 +32,13 @@ if ([int]$os.BuildNumber -ne 26300) { Fail "build $($os.BuildNumber) not support
 if (-not $isAdmin) { Fail 'needs an elevated admin' }
 if (-not (Test-Path $Python)) { Fail 'Python not found' }
 if (-not (Get-CimInstance Win32_ComputerSystem).UserName) { Fail 'no interactive logon (the isolation identities need one)' }
+# SVC-01's isolation step takes the console user as the owner and launches its iso-std stimulus
+# from that user's session with a secret only administrators can read (LAB-012, 2026-12-11: a
+# standard console user gave 4/5 identities). Use experiments/LAB-012/procedure/lab004.sh then.
+$cu = (Get-CimInstance Win32_ComputerSystem).UserName
+# Get-LocalGroupMember throws on an orphaned SID in the group: then nothing is decided here.
+$admins = try { @(Get-LocalGroupMember -SID 'S-1-5-32-544' -ErrorAction Stop | ForEach-Object Name) } catch { $null }
+if ($cu -and $null -ne $admins -and $admins -notcontains $cu) { Fail 'console user is not an administrator (the isolation identities need one)' }
 if ((Get-CimInstance Win32_Battery -ErrorAction SilentlyContinue | Where-Object BatteryStatus -eq 1)) { Fail 'on battery' }
 
 git -C $Src init -q 2>&1 | Out-Null

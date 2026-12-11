@@ -120,6 +120,11 @@ finally {
   # Narrator marks itself running in the user's hive and restarts after being ended by force
   # (seen 2026-12-11, with its settings window): clear the mark.
   Set-ItemProperty 'HKCU:\Software\Microsoft\Narrator\NoRoam' -Name RunningState -Value 0 -ErrorAction SilentlyContinue
+  # Two more marks bring it back on desktop switches, also on the secure desktop (LAB-013): the
+  # user's AccessibilityTemp\narrator and the session's AT list in HKLM (elevated token here).
+  Set-ItemProperty 'HKCU:\Software\Microsoft\Windows NT\CurrentVersion\AccessibilityTemp' -Name narrator -Value 0 -ErrorAction SilentlyContinue
+  $sk = "HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Accessibility\Session$((Get-Process -Id $PID).SessionId)"
+  if ((Get-ItemProperty $sk -ErrorAction SilentlyContinue).Configuration -match 'narrator') { Set-ItemProperty $sk -Name Configuration -Value '' -ErrorAction SilentlyContinue }
   L "narrator left running: $((Procs 'Narrator').Count)"
   if (-not (Procs 'Narrator')) { [N]::SetMute($wasMuted); L "audio muted restored: $([N]::GetMute()) (was $wasMuted)" } else { L "RESTORE PENDING mute=$wasMuted" }
 }
