@@ -127,12 +127,7 @@ sleep 20
 # write); it is recorded, not checked. ADR-0023 §6 asks that the save stands with the note.
 say "note A2 Defender events since the save: $("$L" ed defender-events | tr '\n' ' ')"
 check "A2 Defender did not revert it" "$("$L" ed has 'settings-win.data.microsoft.com')" 'has 1'
-probe "act::Más acciones: settings-win.data.microsoft.com" >/dev/null
-sleep 1; probe "act::Eliminar" >/dev/null
-check "A2 entry deleted in the editor" "$(ui_wait 'cambio sin guardar')" 'cambio sin guardar'
-press_with_uac yes Guardar
-check "A2 removal saved (banner)" "$(ui_wait 'Guardado\. Se hizo')" 'Guardado\. Se hizo'
-check "A2 entry removed again" "$("$L" ed has 'settings-win.data.microsoft.com')" 'has 0'
+# The entry stays until the teardown restores hosts (deleting rows was AGT-04's case).
 check "A2 Defender threat cleaned" "$("$L" ed defender-clean)" 'active threats: 0'
 fi
 "$L" ed probe "'capture'" >/dev/null; "$L" pull capture-0.png "$OUT/admin-final.png" 2>/dev/null
