@@ -3,7 +3,7 @@
 The proposed design of the hosts editor in the agent (AGT-04): the table, validation, save, the
 F-35 conflict dialog and the backups list (OD-17). It follows the agreed agent style
 ([agent-ui](../agent-ui/README.md)): same card, colours, type and EN/ES tables. **Status:
-proposed, waiting for the owner's approval**; AGT-04 starts only after it.
+approved by the owner on 2026-12-11**; AGT-04 implements it.
 
 - [`mockup.html`](mockup.html): the reference page (open it in a browser);
   [`mockup.png`](mockup.png) is its rendering. Each section has a caption with the behaviour.
@@ -19,12 +19,11 @@ proposed, waiting for the owner's approval**; AGT-04 starts only after it.
 | 5 | Backups (OD-16, OD-17) | `Backups…` asks for approval once; the writer lists (`ListBackups`) and keeps that approval for one `Restore`. Date, size, and “Same as now” by hash. Contents are not shown (the agent cannot read the folder). Restore warns about unsaved edits; the current file is backed up first. The list closes after 5 minutes, when the writer stops waiting. |
 | 6 | Messages | One message per CORE-04 check, EN and ES, naming the value and the fix. `Duplicate` is an amber warning that does not block saving; the rest block it. |
 
-## Open points for the owner
+## Owner decisions (2026-12-11)
 
-- **Duplicate entries:** shown as a warning, not an error, because Windows reads them without
-  harm. Say if they should block saving.
-- **Backups need approval to be listed.** The folder is for administrators only (OD-16), so the
-  list itself goes through the writer and UAC. The alternative, a list the agent can read, would
-  relax OD-16 and is not proposed.
+- **Duplicate entries** are an amber warning that does not block saving: Windows reads them
+  without harm.
+- **Listing the backups asks for approval**, as proposed: the folder stays for administrators
+  only (OD-16). Not a blocker, because Windows reads `hosts`, never its backups.
 
 The mockup is a design reference, not product code. AGT-04 draws it with Slint (ADR-0019).
