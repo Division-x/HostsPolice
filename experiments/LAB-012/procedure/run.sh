@@ -25,6 +25,18 @@ check() { if grep -Eq -- "$3" <<<"$2"; then say "PASS $1"; else say "FAIL $1 [$(
 ui_wait() { local d t=0; while :; do d=$(probe uia); grep -Eq -- "$1" <<<"$d" && break; t=$((t+3)); [ $t -ge 30 ] && break; sleep 3; done; echo "$d"; }
 # Answers the next prompt in the background, presses <button>, waits for the answer.
 press_with_uac() { "$L" ed uac "$1" > "$OUT/uac.tmp" 2>&1 & local u=$!; sleep 4; probe "act::$2" >/dev/null; wait $u; grep -E 'pressed|still' "$OUT/uac.tmp" >> "$LOG"; }
+# add_entry <address> <names> [comment]: Add, then each field once the row exists, each value
+# checked; then waits until Save is enabled.
+add_entry() {
+    probe "act::＋ Añadir entrada" >/dev/null
+    ui_wait 'Edit\|Direcc' >/dev/null
+    local f v i
+    for f in "Dirección=$1" "Nombres=$2" ${3:+"Comentario=$3"}; do
+        v=${f#*=}
+        for i in 1 2 3; do probe "set::$f" | grep -qF "set: $v" && break; sleep 2; done
+    done
+    ui_wait 'Button\|Guardar\|focusable=True\|enabled=True' >/dev/null
+}
 state() { "$L" ed state 2>&1 | grep -a '^hosts' | sed 's/^hosts //'; }
 hostsha() { state | sed 's/ .*//; s/sha256=//'; }
 
@@ -45,8 +57,7 @@ ed agent; "$L" ed show editor >/dev/null; sleep 3
 check "editor opens, reads hosts as the user" "$(ui_wait 'lab012-fx-a')" 'Activa: lab012-fx-a'
 # U1: a new name, resolved (and failing) before the save, saved, then resolved and detected.
 check "new name does not resolve before the save" "$(probe resolve::lab012-u.hostspd.test)" 'addrs fail'
-probe "act::＋ Añadir entrada" >/dev/null
-probe "set::Dirección=192.0.2.60" >/dev/null; probe "set::Nombres=lab012-u.hostspd.test" >/dev/null; probe "set::Comentario=lab012 user" >/dev/null
+add_entry 192.0.2.60 lab012-u.hostspd.test 'lab012 user'
 press_with_uac credentials Guardar
 check "U1 saved (banner)" "$(ui_wait 'Guardado\. Se hizo')" 'Guardado\. Se hizo'
 check "U1 line written" "$("$L" ed has '192.0.2.60 lab012-u.hostspd.test')" 'has 1'
@@ -98,8 +109,7 @@ if ! ed switch hostspd-admin-t | grep -q 'console user: hostspd-admin-t'; then
 else
 ed agent; "$L" ed show editor >/dev/null; sleep 3
 check "admin: editor opens" "$(ui_wait 'lab012-fx-a')" 'Activa: lab012-fx-a'
-probe "act::＋ Añadir entrada" >/dev/null
-probe "set::Dirección=192.0.2.62" >/dev/null; probe "set::Nombres=lab012-adm.hostspd.test" >/dev/null
+add_entry 192.0.2.62 lab012-adm.hostspd.test
 press_with_uac yes Guardar
 check "A1 saved (banner)" "$(ui_wait 'Guardado\. Se hizo')" 'Guardado\. Se hizo'
 check "A1 flush: a later resolution sees it" "$(probe resolve::lab012-adm.hostspd.test)" 'addrs 192\.0\.2\.62'
@@ -107,8 +117,7 @@ check "A1 one more backup" "$("$L" ed state)" 'backups: [2-9]'
 # A2: Defender (ADR-0023 §6, FX-21): an entry that blocks a Microsoft name.
 if ! grep -q '"threats":0' "$OUT/state-before.json"; then say "SKIP A2 Defender case: an active threat existed before the run"; else
 ed defender-mark
-probe "act::＋ Añadir entrada" >/dev/null
-probe "set::Dirección=0.0.0.0" >/dev/null; probe "set::Nombres=settings-win.data.microsoft.com" >/dev/null
+add_entry 0.0.0.0 settings-win.data.microsoft.com
 press_with_uac yes Guardar
 check "A2 Defender case: saved with the Defender note" "$(ui_wait 'Defender puede avisar')" 'Defender puede avisar'
 sleep 20
