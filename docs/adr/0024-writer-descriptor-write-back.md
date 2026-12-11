@@ -1,6 +1,6 @@
 # ADR-0024: Writer descriptor write-back with `SetKernelObjectSecurity` (amends ADR-0023)
 
-- **Status:** Proposed
+- **Status:** Accepted (owner, 2026-12-11)
 - **Date:** 2026-12-11
 - **Decision owner:** project owner
 - **Related requirements:** F-32, R-05, R-07; invariants 5 and 7 (`AGENTS.md`)
