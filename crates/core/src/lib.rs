@@ -6,7 +6,8 @@
 //!
 //! The agent's presentation state (CORE-03) is in [`view`]; the agent–service protocol (IPC-01,
 //! ADR-0020) is in [`ipc`]; the editor's lossless `hosts` model (CORE-04) is in [`hosts_doc`];
-//! the agent–writer protocol and the writer's decisions (WRT-01, ADR-0023) are in [`writer`].
+//! the agent–writer protocol and the writer's decisions (WRT-01, ADR-0023) are in [`writer`]; the
+//! hosts editor's rows, checks, diff and outcomes (AGT-04) are in [`editor`].
 //!
 //! Rules implemented (Accepted ADRs, lab build 26300.9974):
 //! - **ADR-0004, evidence model.** Per returned address, `Confirmed` needs:
@@ -31,6 +32,7 @@
 //! class or discards the event. Nothing raises it.
 #![forbid(unsafe_code)]
 
+pub mod editor;
 mod hosts;
 pub mod hosts_doc;
 pub mod ipc;
