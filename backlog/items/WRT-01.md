@@ -31,7 +31,7 @@ A new writer crate and binary as the ADR says.
 - [x] Negative tests for every refusal; battery PASS with writer cases ([experiments/WRT-01](../../experiments/WRT-01/README.md)); the four HYP rows of ADR-0023 hold under real UAC prompts.
 
 ## Result
-Done on the lab, build 26300.10248 ([experiments/WRT-01](../../experiments/WRT-01/README.md)). One deviation from ADR-0023's text: step 7 names `SetSecurityInfo`, which leaves the DACL with `AI` set; the writer writes the descriptor as read (`SetKernelObjectSecurity`), which ends exactly as before, as the ADR requires and as FX-21 did (C-54). Owner decision pending on whether the Accepted ADR needs a superseding note.
+Done on the lab, build 26300.10248 ([experiments/WRT-01](../../experiments/WRT-01/README.md)). One deviation from ADR-0023's text: step 7 names `SetSecurityInfo`, which leaves the DACL with `AI` set; the writer writes the descriptor as read (`SetKernelObjectSecurity`), which ends exactly as before, as the ADR requires and as FX-21 did (C-54). The owner decided (2026-12-11) that it needs a superseding note: [ADR-0024](../../docs/adr/0024-writer-descriptor-write-back.md).
 
 ## Definition of Done
 See `AGENTS.md` → Definition of Done.
