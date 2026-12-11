@@ -128,6 +128,7 @@ owner decisions OD-15..OD-19: [PLAN-03](items/PLAN-03.md). The writer is written
 | — | [DEP-04](items/DEP-04.md) | Replace the yanked owned_ttf_parser 0.25.1 (CI's cargo-deny) | — | In review |
 | 9 | [AGT-04](items/AGT-04.md) | Editor window in the agent | DES-01 approved (done), CORE-04, WRT-01 (done) | Ready |
 | 10 | [LAB-012](items/LAB-012.md) | Phase 3 exit run | AGT-04, WRT-01 | Blocked (AGT-04) |
+| — | [FX-24](items/FX-24.md) | Validate build 26300.10251 (ADR-0014); found by AGT-04's battery | — | In progress |
 | — | [DOC-02](items/DOC-02.md) | README brought up to date with Phases 2 and 3 (owner 2026-12-11) | DOC-01 | In review |
 
 **Phase 3 exit:** LAB-012 passes twice, and the owner approves the editor design (DES-01).

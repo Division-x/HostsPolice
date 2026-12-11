@@ -12,9 +12,9 @@ pub const KEYWORD: u64 = 0x8000_0000_0000_0000;
 pub const LEVEL: u8 = 4;
 /// S-1-5-20 (NT AUTHORITY\NETWORK SERVICE), the identity the Dnscache service writes 3018 under.
 pub const NETWORK_SERVICE_SID: [u8; 12] = [1, 1, 0, 0, 0, 0, 0, 5, 20, 0, 0, 0];
-/// Builds that passed the FX-02/FX-04/FX-11 protocol: `(build, UBR)` (ADR-0014). 10248: FX-20
-/// (FX-02's capture identical to 9974's).
-pub const VALIDATED_BUILDS: &[(u32, u32)] = &[(26300, 9974), (26300, 10248)];
+/// Builds that passed the FX-02/FX-04/FX-11 protocol: `(build, UBR)` (ADR-0014). 10248: FX-20,
+/// 10251: FX-24 (FX-02's capture identical to 9974's).
+pub const VALIDATED_BUILDS: &[(u32, u32)] = &[(26300, 9974), (26300, 10248), (26300, 10251)];
 
 const REQUEST: u16 = 3006;
 const REQUEST_VERSION: u8 = 0;
