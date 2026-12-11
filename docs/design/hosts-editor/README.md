@@ -1,6 +1,6 @@
 # Hosts editor design (DES-01)
 
-The proposed design of the hosts editor in the agent (AGT-04): the table, validation, save, the
+The design of the hosts editor in the agent (AGT-04): the table, validation, save, the
 F-35 conflict dialog and the backups list (OD-17). It follows the agreed agent style
 ([agent-ui](../agent-ui/README.md)): same card, colours, type and EN/ES tables. **Status:
 approved by the owner on 2026-12-11**; AGT-04 implements it.
