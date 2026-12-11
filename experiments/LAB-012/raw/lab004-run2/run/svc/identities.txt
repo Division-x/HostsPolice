@@ -1,0 +1,5 @@
+iso-a|iso-a.hostspd.test|SID-OWNER|14
+iso-b|iso-b.hostspd.test|SID-OWNER|14
+iso-ssh|iso-ssh.hostspd.test|SID-SSH|0
+iso-std|iso-std.hostspd.test|SID-TEST-USER|14
+iso-sys|iso-sys.hostspd.test|SID-SYSTEM|0
