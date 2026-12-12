@@ -32,7 +32,7 @@
   - read the service with `sc qc`, `qsidtype`, `qprivs` and `qfailure`, and the folder's DACL;
   - `msiexec /x /qn`;
   - remove everything and compare the state.
-- WiX also ran once on GitHub's Windows runner, from a temporary workflow removed in the same PR
+- WiX also ran once on GitHub's Windows runner, from a temporary workflow removed in the same PR (run 48953633998; the run was deleted afterwards with its commit, the log is kept here)
   ([`raw/ci/`](raw/ci/run-48953633998.txt)).
 
 ## Results
