@@ -1,0 +1,22 @@
+UPD-00 run1 commit fa550918e73bc59580b321559ae4cc3b7bed01ae 2026-12-12T19:26:33+01:00
+releases on GitHub: 0
+PASS console is hostspd-user-a
+PASS install
+== on, never checked
+checked: update_checked = 1797100337
+dns: 0
+PASS on: the check ran and its time was kept
+FAIL on: api.github.com was resolved (the request) [checked: update_checked = 1797100337 dns: 0 ]
+== off
+checked: update_checked = 0
+dns: 0
+PASS off: no time kept
+PASS off: api.github.com not resolved
+== on, checked 60 s ago
+checked: update_checked = 1797100657
+dns: 0
+PASS once a day: the kept time unchanged
+PASS once a day: api.github.com not resolved
+== teardown
+PASS restore
+RESULT: FAIL (1)

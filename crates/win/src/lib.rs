@@ -28,7 +28,7 @@
 //!   `files`.
 //!
 //! [`decode`], [`icon`] and [`control`] are platform-independent and tested on Linux. The Windows part is
-//! in the `sys`, `svc`, `pipe`, `ui`, `files` and `writer` modules, the only places with `unsafe` (ADR-0011).
+//! in the `sys`, `svc`, `pipe`, `ui`, `net`, `files` and `writer` modules, the only places with `unsafe` (ADR-0011).
 pub mod control;
 pub mod decode;
 pub mod icon;
@@ -37,6 +37,11 @@ pub mod icon;
 #[cfg(all(windows, feature = "ui"))]
 #[allow(unsafe_code)]
 pub mod ui;
+
+/// The update notice's one HTTPS request through WinHTTP (UPD-00, ADR-0028).
+#[cfg(all(windows, feature = "ui"))]
+#[allow(unsafe_code)]
+pub mod net;
 
 /// Handle-based file checks, security descriptors and CNG hashing (WRT-01).
 #[cfg(all(windows, any(feature = "ui", feature = "writer")))]

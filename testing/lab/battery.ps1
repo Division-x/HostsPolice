@@ -351,7 +351,9 @@ $SmokeChecks = @(
                 else { $null = Invoke-Probe 'invoke' 'OK' }
                 if ([IO.File]::ReadAllText($cfg) -ne $bad) { $problems += 'the unreadable settings file was changed at start' }
                 else { $passed += 'unreadable settings: notice, defaults, file kept' }
-                if ($agent.SessionId -ne (Get-Process -Id (Get-CimInstance Win32_Process -Filter "Name='explorer.exe'" | Select-Object -First 1).ProcessId).SessionId) { $problems += 'agent not in the console session' }
+                # The console user's explorer, not the first one: other users may have sessions too.
+                $console = @(Get-Process explorer -IncludeUserName -ErrorAction SilentlyContinue | Where-Object { $_.UserName -eq $user } | ForEach-Object { $_.SessionId })
+                if ($console -notcontains $agent.SessionId) { $problems += 'agent not in the console session' }
 
                 # A confirmed card: named controls, own process name (F-03), foreground kept.
                 $r = Invoke-Probe 'alert' $name
@@ -409,14 +411,16 @@ $SmokeChecks = @(
                     if ($r['unnamed'] -ne '0') { $problems += "settings: $($r['unnamed']) controls without a name" }
                     if ($r['banner'] -ne 'True') { $problems += 'settings: no unreadable-settings banner' }
                     if ($r['dnd'] -ne 'True') { $problems += 'settings: no Do Not Disturb note (T-03)' }
-                    if ($r['before'] -ne 'hostspd popup=True;Windows notification=False;Play a sound with each alert=Off;Start hostspd when I sign in=Off') { $problems += "settings: defaults not shown [$($r['before'])]" }
-                    if ($r['after'] -ne 'hostspd popup=False;Windows notification=True;Play a sound with each alert=On;Start hostspd when I sign in=On') { $problems += "settings: changes not applied [$($r['after'])]" }
-                    if ($r['tabs'] -notlike 'Show hostspd in > hostspd popup > Windows notification > Play a sound with each alert > Start hostspd when I sign in > Close*') { $problems += "settings: Tab order [$($r['tabs'])]" }
+                    if ($r['before'] -ne 'hostspd popup=True;Windows notification=False;Play a sound with each alert=Off;Tell me when a new version is out=On;Start hostspd when I sign in=Off') { $problems += "settings: defaults not shown [$($r['before'])]" }
+                    if ($r['after'] -ne 'hostspd popup=False;Windows notification=True;Play a sound with each alert=On;Tell me when a new version is out=On;Start hostspd when I sign in=On') { $problems += "settings: changes not applied [$($r['after'])]" }
+                    if ($r['tabs'] -notlike 'Show hostspd in > hostspd popup > Windows notification > Play a sound with each alert > Tell me when a new version is out > Start hostspd when I sign in > Close*') { $problems += "settings: Tab order [$($r['tabs'])]" }
                     $passed += 'settings window from the menu: named controls, banner, DND note, Tab order, changes applied'
                 }
                 $kept = Join-Path (Split-Path $cfg) 'settings.unreadable.ini'
-                $want = "# hostspd settings: preferences only`nversion = 1`nlanguage = auto`nalerts = native`nsound = on`n"
-                if (-not (Test-Path $cfg) -or [IO.File]::ReadAllText($cfg) -ne $want) { $problems += 'settings file content is not the expected preferences (or --lang was saved)' }
+                # ADR-0028: the update switch, and the time of the last check (0, or set if the agent's
+                # first check, 5 minutes after its start, has run).
+                $want = "^# hostspd settings: preferences only`nversion = 1`nlanguage = auto`nalerts = native`nsound = on`nupdate_check = on`nupdate_checked = [0-9]{1,20}`n$"
+                if (-not (Test-Path $cfg) -or [IO.File]::ReadAllText($cfg) -cnotmatch $want) { $problems += 'settings file content is not the expected preferences (or --lang was saved)' }
                 elseif (-not (Test-Path $kept) -or [IO.File]::ReadAllText($kept) -ne $bad) { $problems += 'the unreadable file was not kept aside' }
                 else { $passed += 'saved preferences only; unreadable file kept aside' }
                 if ((Get-ItemProperty $runKey -Name 'hostspd-agent' -ErrorAction SilentlyContinue).'hostspd-agent' -ne "`"$exe`"") { $problems += 'start at sign-in: Run value not written' }
@@ -478,9 +482,9 @@ $SmokeChecks = @(
                 Start-InSession 'hostspd-battery-agent' $exe $agentArgs
                 Start-Sleep -Seconds 3
                 $r = Invoke-Probe 'settings' $exe $acts.Replace('Windows notification', 'hostspd popup')
-                if ($r['before'] -ne 'hostspd popup=False;Windows notification=True;Play a sound with each alert=On;Start hostspd when I sign in=On' -or $r['banner'] -ne 'False') { $problems += "settings not kept across a restart [$($r['before'])], banner $($r['banner'])" }
+                if ($r['before'] -ne 'hostspd popup=False;Windows notification=True;Play a sound with each alert=On;Tell me when a new version is out=On;Start hostspd when I sign in=On' -or $r['banner'] -ne 'False') { $problems += "settings not kept across a restart [$($r['before'])], banner $($r['banner'])" }
                 else { $passed += 'settings kept across a restart' }
-                if ($r['after'] -ne 'hostspd popup=True;Windows notification=False;Play a sound with each alert=Off;Start hostspd when I sign in=Off') { $problems += "settings: switching back failed [$($r['after'])]" }
+                if ($r['after'] -ne 'hostspd popup=True;Windows notification=False;Play a sound with each alert=Off;Tell me when a new version is out=On;Start hostspd when I sign in=Off') { $problems += "settings: switching back failed [$($r['after'])]" }
                 if (Get-ItemProperty $runKey -Name 'hostspd-agent' -ErrorAction SilentlyContinue) { $problems += 'start at sign-in off: Run value still there' }
                 if (Test-Path $aumidKey) { $problems += 'popup mode: AUMID key still there' }
                 $r = Invoke-Probe 'quit' $exe

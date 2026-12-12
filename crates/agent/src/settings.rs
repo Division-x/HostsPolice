@@ -32,11 +32,27 @@ pub enum Alerts {
     Native,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Settings {
     pub language: Language,
     pub alerts: Alerts,
     pub sound: bool,
+    /// ADR-0028: ask GitHub's releases API once a day (default on).
+    pub update_check: bool,
+    /// ADR-0028: Unix seconds of the last request, 0 if none. Not a preference; not sensitive.
+    pub update_checked: u64,
+}
+
+impl Default for Settings {
+    fn default() -> Self {
+        Self {
+            language: Language::default(),
+            alerts: Alerts::default(),
+            sound: false,
+            update_check: true,
+            update_checked: 0,
+        }
+    }
 }
 
 impl Language {
@@ -59,10 +75,12 @@ fn value<T: Copy>(all: &[(T, &'static str)], w: &str) -> Option<T> {
 impl Settings {
     pub fn to_text(self) -> String {
         format!(
-            "# hostspd settings: preferences only\nversion = {VERSION}\nlanguage = {}\nalerts = {}\nsound = {}\n",
+            "# hostspd settings: preferences only\nversion = {VERSION}\nlanguage = {}\nalerts = {}\nsound = {}\nupdate_check = {}\nupdate_checked = {}\n",
             word(&Language::ALL, self.language),
             word(&Alerts::ALL, self.alerts),
             word(&BOOL, self.sound),
+            word(&BOOL, self.update_check),
+            self.update_checked,
         )
     }
 
@@ -86,6 +104,11 @@ impl Settings {
                 "language" => s.language = value(&Language::ALL, v)?,
                 "alerts" => s.alerts = value(&Alerts::ALL, v)?,
                 "sound" => s.sound = value(&BOOL, v)?,
+                "update_check" => s.update_check = value(&BOOL, v)?,
+                // Digits only, at most 20: no sign, no spaces, no overflow.
+                "update_checked" if !v.is_empty() && v.bytes().all(|b| b.is_ascii_digit()) => {
+                    s.update_checked = v.parse().ok()?;
+                }
                 _ => return None,
             }
             seen.push(k);
@@ -128,6 +151,11 @@ impl Store {
     /// `%APPDATA%\hostspd\settings.ini`, if `APPDATA` is set.
     pub fn default_path() -> Option<PathBuf> {
         std::env::var_os("APPDATA").map(|d| Path::new(&d).join("hostspd").join("settings.ini"))
+    }
+
+    /// Whether the next save would first move an unreadable original aside.
+    pub fn keeps_original(&self) -> bool {
+        self.keep_original
     }
 
     pub fn load(&mut self) -> Loaded {
@@ -186,11 +214,15 @@ mod tests {
         for (language, _) in Language::ALL {
             for (alerts, _) in Alerts::ALL {
                 for (sound, _) in BOOL {
-                    v.push(Settings {
-                        language,
-                        alerts,
-                        sound,
-                    });
+                    for (update_check, _) in BOOL {
+                        v.push(Settings {
+                            language,
+                            alerts,
+                            sound,
+                            update_check,
+                            update_checked: 1_765_500_000,
+                        });
+                    }
                 }
             }
         }
@@ -204,7 +236,7 @@ mod tests {
         d
     }
 
-    /// ADR-0012: the file holds these preference lines and nothing else.
+    /// ADR-0012: the file holds these preference lines (and ADR-0028's time) and nothing else.
     #[test]
     fn file_holds_preferences_only() {
         const ALLOWED: &[&str] = &[
@@ -217,11 +249,21 @@ mod tests {
             "alerts = native",
             "sound = off",
             "sound = on",
+            "update_check = off",
+            "update_check = on",
         ];
+        // ADR-0028: the one number, digits only.
+        let checked = |l: &str| {
+            l.strip_prefix("update_checked = ")
+                .is_some_and(|n| !n.is_empty() && n.bytes().all(|b| b.is_ascii_digit()))
+        };
         for s in all() {
             let text = s.to_text();
             for line in text.lines() {
-                assert!(ALLOWED.contains(&line), "unexpected line {line:?}");
+                assert!(
+                    ALLOWED.contains(&line) || checked(line),
+                    "unexpected line {line:?}"
+                );
             }
             assert!(!text.contains('\\') && !text.contains('/') && !text.contains("S-1-"));
             assert_eq!(Settings::parse(&text), Some(s), "round trip");
@@ -243,6 +285,11 @@ mod tests {
             "version = 1\nmute = example.test\n",
             "version = 1\nsound\n",
             "version = 1\nsound = yes\n",
+            "version = 1\nupdate_check = yes\n",
+            "version = 1\nupdate_checked = -1\n",
+            "version = 1\nupdate_checked = 1e9\n",
+            "version = 1\nupdate_checked = \n",
+            "version = 1\nupdate_checked = 99999999999999999999999\n",
             "version = 1\n[section]\n",
         ] {
             assert_eq!(Settings::parse(bad), None, "{bad:?}");
@@ -267,6 +314,8 @@ mod tests {
             language: Language::Es,
             alerts: Alerts::Native,
             sound: true,
+            update_check: false,
+            update_checked: 42,
         };
         assert_eq!(st.save(s), Ok(None));
         let mut again = Store::new(d.join("settings.ini"));

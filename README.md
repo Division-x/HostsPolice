@@ -141,7 +141,9 @@ published on GitHub's releases page with its SHA-256 ([ADR-0025](docs/adr/0025-i
 installs the service, the tray app and the writer in `C:\Program Files\hostspd\`, adds
 **HostsPolice** to the Start menu, and does not start anything at sign-in for you: that stays
 your own switch in the settings. After an upgrade, a running tray app restarts itself into the
-new version within seconds ([ADR-0027](docs/adr/0027-agent-restart-on-upgrade.md)).
+new version within seconds ([ADR-0027](docs/adr/0027-agent-restart-on-upgrade.md)). Once a day it asks
+GitHub whether a newer release exists and, if so, says so in its menu with a link: it never
+downloads anything, and a switch in the settings turns it off ([ADR-0028](docs/adr/0028-update-notice.md)).
 
 The MSI is built with the [WiX Toolset](https://wixtoolset.org) v6. If you rebuild it yourself with
 WiX's binaries, WiX's own licence terms (its Open Source Maintenance Fee) apply to you, not ours.
