@@ -1,6 +1,6 @@
 # INS-02: Installer service name is `hostspd-detector` (ADR-0026)
 
-- **Status:** In review (ADR-0026 Proposed, awaiting the owner)
+- **Status:** In review (ADR-0026 Accepted by the owner 2026-12-12)
 - **Owner:** Division-x
 - **Type:** Fix
 
@@ -19,7 +19,7 @@ INS-01, CI-03. ADR-0026 Accepted.
 - [x] `hostspd.wxs`, `check_msi.py` (with a mutation that names the service `hostspd`) and
       `smoke.ps1` use `hostspd-detector`; the reference dump comes from a real build.
 - [x] CI's `msi` job passes.
-- [ ] The owner accepts ADR-0026.
+- [x] The owner accepts ADR-0026.
 
 ## Definition of Done
 See `AGENTS.md` → Definition of Done.

@@ -204,10 +204,10 @@ Main	Service
 Main	Writer
 ## File
 File	Component_	FileName	FileSize	Version	Language	Attributes	Sequence
-AgentExe	Agent	kive5sul.exe|hostspd-agent.exe	22960128			512	2
+AgentExe	Agent	kive5sul.exe|hostspd-agent.exe	22963200			512	2
 License	License	LICENSE.txt	35149			512	1
-ServiceExe	Service	iwrbn55k.exe|hostspd-service.exe	503808			512	3
-WriterExe	Writer	0d-ahou9.exe|hostspd-writer.exe	434176			512	4
+ServiceExe	Service	iwrbn55k.exe|hostspd-service.exe	503296			512	3
+WriterExe	Writer	0d-ahou9.exe|hostspd-writer.exe	434688			512	4
 ## InstallExecuteSequence
 Action	Condition	Sequence
 CostFinalize		1000
@@ -257,17 +257,17 @@ DiskId	LastSequence	DiskPrompt	Cabinet	VolumeLabel	Source
 1	4		#cab1.cab		
 ## MsiFileHash
 File_	Options	HashPart1	HashPart2	HashPart3	HashPart4
-AgentExe	0	-1193198079	-2038174343	741201482	-801888122
+AgentExe	0	1806839107	405685372	-1328496673	1454168888
 License	0	-472663266	649017154	-1967104550	1678001230
-ServiceExe	0	-1476954505	-2058459609	-1387732744	-573817742
-WriterExe	0	-1094170523	1547273375	1112530670	-109964010
+ServiceExe	0	-799809288	861791648	-677999242	2019486397
+WriterExe	0	-911116716	276408795	-732312746	-1961900323
 ## MsiLockPermissionsEx
 MsiLockPermissionsEx	LockObject	Table	SDDLText	Condition
 pmeXNVsm9rCIGExHu9pW2WUXmHw2L4	INSTALLFOLDER	CreateFolder	O:BAG:SYD:PAI(A;OICI;FA;;;SY)(A;OICI;FA;;;BA)(A;OICI;0x1200a9;;;BU)	
 ## MsiServiceConfig
 MsiServiceConfig	Name	Event	ConfigType	Argument	Component_
-hostspd-detector.RP	hostspd-detector	5	6	SeChangeNotifyPrivilege	Service
-hostspd-detector.SS	hostspd-detector	5	5	1	Service
+hostspd_detector.RP	hostspd-detector	5	6	SeChangeNotifyPrivilege	Service
+hostspd_detector.SS	hostspd-detector	5	5	1	Service
 ## Property
 Property	Value
 ALLUSERS	1
