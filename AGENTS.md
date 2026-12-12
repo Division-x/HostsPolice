@@ -1,6 +1,6 @@
 # Rules for agents and contributors
 
-`hostspd` (neutral working name) is a planned open-source Windows tray utility, written in Rust,
+HostsPolice (internal name `hostspd`, OD-02) is an open-source Windows tray utility, written in Rust,
 that tells the user when a name resolution came from the Windows `hosts` file. These rules bind
 **humans and AI agents alike**. `CLAUDE.md` and any other agent-specific file only point here.
 
