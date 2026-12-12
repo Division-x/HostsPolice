@@ -1,6 +1,6 @@
 # INS-03: Running agents keep the old version after an upgrade
 
-- **Status:** In progress (owner 2026-12-12: an update must restart the agent)
+- **Status:** In review (owner 2026-12-12: an update must restart the agent)
 - **Owner:** Division-x
 - **Type:** Fix
 
@@ -25,14 +25,14 @@ old agent would show "service unavailable" until its user signs in again.
 LAB-014.
 
 ## Acceptance criteria
-- [ ] A decision recorded (ADR or ADR-0025 amendment), from options such as:
+- [x] A decision recorded ([ADR-0027](../../docs/adr/0027-agent-restart-on-upgrade.md), Proposed), from options such as:
   - the agent registers with the Restart Manager (`RegisterApplicationRestart`) and exits on its
     shutdown message, so the MSI closes and restarts it;
   - the agent notices the binary changed and restarts itself;
   - the service refuses an old agent with a typed reason, and the agent tells the user to sign
     in again.
-- [ ] Implemented with a regression test; LAB-014's upgrade step checks the agents' version after
-      the upgrade.
+- [x] Implemented with a regression test (`crates/agent/src/upgrade.rs`); LAB-014's upgrade step
+      checks that every agent has a new PID and runs the installed executable (run14 PASS).
 
 ## Definition of Done
 See `AGENTS.md` → Definition of Done.

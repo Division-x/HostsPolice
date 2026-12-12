@@ -140,7 +140,8 @@ Not yet. Phase 4 builds a per-machine MSI for Windows 11 26H2 x64, unsigned for 
 published on GitHub's releases page with its SHA-256 ([ADR-0025](docs/adr/0025-installer.md)). It
 installs the service, the tray app and the writer in `C:\Program Files\hostspd\`, adds
 **HostsPolice** to the Start menu, and does not start anything at sign-in for you: that stays
-your own switch in the settings.
+your own switch in the settings. After an upgrade, a running tray app restarts itself into the
+new version within seconds ([ADR-0027](docs/adr/0027-agent-restart-on-upgrade.md)).
 
 The MSI is built with the [WiX Toolset](https://wixtoolset.org) v6. If you rebuild it yourself with
 WiX's binaries, WiX's own licence terms (its Open Source Maintenance Fee) apply to you, not ours.
