@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- HostsPolice MSI (ADR-0025). Built only by installer/build.ps1. Variables: Version,
+     ProductCode, BinDir (the three release binaries), RepoDir (for LICENSE). -->
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs"
+     xmlns:util="http://wixtoolset.org/schemas/v4/wxs/util">
+  <Package Name="HostsPolice" Manufacturer="HostsPolice" Language="1033"
+           Version="$(Version)" ProductCode="$(ProductCode)"
+           UpgradeCode="92ca71f8-653f-4f74-beb2-26dcfa9031dc" Scope="perMachine">
+    <MajorUpgrade DowngradeErrorMessage="A newer version of HostsPolice is already installed." />
+    <MediaTemplate EmbedCab="yes" />
+
+    <StandardDirectory Id="ProgramFiles64Folder">
+      <Directory Id="INSTALLFOLDER" Name="hostspd">
+        <!-- §4: explicit, protected DACL, the one ADR-0023 §1's protected-path check expects. -->
+        <Component Id="Folder" Guid="1d9f5a8e-1c55-4f0e-9a71-0b8b0e3c0d01">
+          <CreateFolder>
+            <PermissionEx Sddl="O:BAG:SYD:PAI(A;OICI;FA;;;SY)(A;OICI;FA;;;BA)(A;OICI;0x1200a9;;;BU)" />
+          </CreateFolder>
+        </Component>
+
+        <!-- §5: the service as ADR-0016 says. -->
+        <Component Id="Service" Guid="1d9f5a8e-1c55-4f0e-9a71-0b8b0e3c0d02">
+          <File Id="ServiceExe" Source="$(BinDir)\hostspd-service.exe" KeyPath="yes" />
+          <ServiceInstall Id="Service" Name="hostspd" DisplayName="HostsPolice detector"
+                          Description="Tells HostsPolice when a name was answered from the hosts file. Reads the DNS Client's events; never resolves names."
+                          Type="ownProcess" Start="auto" ErrorControl="normal"
+                          Account="NT AUTHORITY\LocalService" Vital="yes">
+            <ServiceConfig ServiceSid="unrestricted" OnInstall="yes" OnReinstall="yes">
+              <RequiredPrivilege Name="SeChangeNotifyPrivilege" />
+            </ServiceConfig>
+            <!-- Recovery through the Util extension: MSI's own failure actions fail (FX-25). -->
+            <util:ServiceConfig FirstFailureActionType="restart" SecondFailureActionType="restart"
+                                ThirdFailureActionType="none" RestartServiceDelayInSeconds="5"
+                                ResetPeriodInDays="1" />
+          </ServiceInstall>
+          <ServiceControl Id="Service" Name="hostspd" Start="install" Stop="both" Remove="uninstall" Wait="yes" />
+        </Component>
+
+        <!-- §6: the agent, with one per-machine Start menu shortcut; no sign-in entry. -->
+        <Component Id="Agent" Guid="1d9f5a8e-1c55-4f0e-9a71-0b8b0e3c0d03">
+          <File Id="AgentExe" Source="$(BinDir)\hostspd-agent.exe" KeyPath="yes">
+            <Shortcut Id="StartMenu" Directory="ProgramMenuFolder" Name="HostsPolice"
+                      WorkingDirectory="INSTALLFOLDER" Advertise="no" />
+          </File>
+        </Component>
+
+        <Component Id="Writer" Guid="1d9f5a8e-1c55-4f0e-9a71-0b8b0e3c0d04">
+          <File Id="WriterExe" Source="$(BinDir)\hostspd-writer.exe" KeyPath="yes" />
+        </Component>
+
+        <Component Id="License" Guid="1d9f5a8e-1c55-4f0e-9a71-0b8b0e3c0d05">
+          <File Id="License" Source="$(RepoDir)\LICENSE" Name="LICENSE.txt" KeyPath="yes" />
+        </Component>
+      </Directory>
+    </StandardDirectory>
+    <StandardDirectory Id="ProgramMenuFolder" />
+
+    <Feature Id="Main">
+      <ComponentRef Id="Folder" />
+      <ComponentRef Id="Service" />
+      <ComponentRef Id="Agent" />
+      <ComponentRef Id="Writer" />
+      <ComponentRef Id="License" />
+    </Feature>
+  </Package>
+</Wix>
