@@ -54,7 +54,7 @@ switch ($Cmd) {
   }
   'svc-start' { sc.exe start $Svc | Out-Null; Start-Sleep 3; (Get-Service $Svc).Status }
   'agent' {
-    InSession "$Bin\hostspd-agent.exe" "$Arg" 'hostspd-lab014-agent'; Start-Sleep 2
+    InSession "$Bin\hostspd-agent.exe" "$Arg" "hostspd-lab014-agent-$($user -replace '^.*\\', '')"; Start-Sleep 2
     Get-Process hostspd-agent -ErrorAction SilentlyContinue | ForEach-Object { "pid $($_.Id) session $($_.SessionId) ws $([int]($_.WorkingSet64/1MB))MB" }
   }
   'show' { InSession "$Bin\hostspd-agent.exe" "--show $Arg" 'hostspd-lab014-show' -Wait; Start-Sleep 1; 'shown' }
@@ -64,7 +64,11 @@ switch ($Cmd) {
     $c = [Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes("(New-Object -ComObject WScript.Shell).SendKeys('{ESC}')"))
     InSession 'powershell.exe' "-NoProfile -WindowStyle Hidden -EncodedCommand $c" 'hostspd-lab014-esc' -Wait; 'escaped'
   }
-  'agent-stop' { Stop-ScheduledTask hostspd-lab014-agent -ErrorAction SilentlyContinue; Get-Process hostspd-agent -ErrorAction SilentlyContinue | Stop-Process -Force; Unregister-ScheduledTask hostspd-lab014-agent -Confirm:$false -ErrorAction SilentlyContinue; 'stopped' }
+  'agent-stop' {
+    # One task per user (run3: one shared task name left the second user's agent unstarted).
+    Get-ScheduledTask 'hostspd-lab014-agent*' -ErrorAction SilentlyContinue | ForEach-Object { Stop-ScheduledTask $_.TaskName -ErrorAction SilentlyContinue; Unregister-ScheduledTask $_.TaskName -Confirm:$false }
+    Get-Process hostspd-agent -ErrorAction SilentlyContinue | Stop-Process -Force; 'stopped'
+  }
   'probe' {
     $m, $a = $Arg -split '::', 2
     $o = Probe $m $a
