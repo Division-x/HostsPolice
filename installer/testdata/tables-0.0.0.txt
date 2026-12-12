@@ -1,0 +1,296 @@
+## _Validation
+Table	Column	Nullable	MinValue	MaxValue	KeyTable	KeyColumn	Category	Set	Description
+_SummaryInformation	PropertyId	N							
+_SummaryInformation	Value	N							
+_Validation	Category	Y						Text;Formatted;Template;Condition;Guid;Path;Version;Language;Identifier;Binary;UpperCase;LowerCase;Filename;Paths;AnyPath;WildCardFilename;RegPath;CustomSource;Property;Cabinet;Shortcut;FormattedSDDLText;Integer;DoubleInteger;TimeDate;DefaultDir	String category
+_Validation	Column	N					Identifier		Name of column
+_Validation	Description	Y					Text		Description of column
+_Validation	KeyColumn	Y	1	32					Column to which foreign key connects
+_Validation	KeyTable	Y					Identifier		For foreign key, Name of table to which data must link
+_Validation	MaxValue	Y	-2147483647	2147483647					Maximum value allowed
+_Validation	MinValue	Y	-2147483647	2147483647					Minimum value allowed
+_Validation	Nullable	N						Y;N	Whether the column is nullable
+_Validation	Set	Y					Text		Set of values that are permitted
+_Validation	Table	N					Identifier		Name of table
+AdminExecuteSequence	Action	N					Identifier		Name of action to invoke, either in the engine or the handler DLL.
+AdminExecuteSequence	Condition	Y					Condition		Optional expression which skips the action if evaluates to expFalse.If the expression syntax is invalid, the engine will terminate, returning iesBadActionData.
+AdminExecuteSequence	Sequence	Y	-4	32767					Number that determines the sort order in which the actions are to be executed.  Leave blank to suppress action.
+AdminUISequence	Action	N					Identifier		Name of action to invoke, either in the engine or the handler DLL.
+AdminUISequence	Condition	Y					Condition		Optional expression which skips the action if evaluates to expFalse.If the expression syntax is invalid, the engine will terminate, returning iesBadActionData.
+AdminUISequence	Sequence	Y	-4	32767					Number that determines the sort order in which the actions are to be executed.  Leave blank to suppress action.
+AdvtExecuteSequence	Action	N					Identifier		Name of action to invoke, either in the engine or the handler DLL.
+AdvtExecuteSequence	Condition	Y					Condition		Optional expression which skips the action if evaluates to expFalse.If the expression syntax is invalid, the engine will terminate, returning iesBadActionData.
+AdvtExecuteSequence	Sequence	Y	-4	32767					Number that determines the sort order in which the actions are to be executed.  Leave blank to suppress action.
+Binary	Data	N					Binary		The unformatted binary data.
+Binary	Name	N					Identifier		Unique key identifying the binary data.
+Component	Attributes	N							Remote execution option, one of irsEnum
+Component	Component	N					Identifier		Primary key used to identify a particular component record.
+Component	ComponentId	Y					Guid		A string GUID unique to this component, version, and language.
+Component	Condition	Y					Condition		A conditional statement that will disable this component if the specified condition evaluates to the 'True' state. If a component is disabled, it will not be installed, regardless of the 'Action' state associated with the component.
+Component	Directory_	N			Directory	1	Identifier		Required key of a Directory table record. This is actually a property name whose value contains the actual path, set either by the AppSearch action or with the default setting obtained from the Directory table.
+Component	KeyPath	Y			File;Registry;ODBCDataSource	1	Identifier		Either the primary key into the File table, Registry table, or ODBCDataSource table. This extract path is stored when the component is installed, and is used to detect the presence of the component and to return the path to it.
+CreateFolder	Component_	N			Component	1	Identifier		Foreign key into the Component table.
+CreateFolder	Directory_	N			Directory	1	Identifier		Primary key, could be foreign key into the Directory table.
+CustomAction	Action	N					Identifier		Primary key, name of action, normally appears in sequence table unless private use.
+CustomAction	ExtendedType	Y	0	2147483647					A numeric custom action type that extends code type or option flags of the Type column.
+CustomAction	Source	Y					CustomSource		The table reference of the source of the code.
+CustomAction	Target	Y					Formatted		Excecution parameter, depends on the type of custom action
+CustomAction	Type	N	1	32767					The numeric custom action type, consisting of source location, code type, entry, option flags.
+Directory	DefaultDir	N					DefaultDir		The default sub-path under parent's path.
+Directory	Directory	N					Identifier		Unique identifier for directory entry, primary key. If a property by this name is defined, it contains the full path to the directory.
+Directory	Directory_Parent	Y			Directory	1	Identifier		Reference to the entry in this table specifying the default parent directory. A record parented to itself or with a Null parent represents a root of the install tree.
+Feature	Attributes	N						0;1;2;4;5;6;8;9;10;16;17;18;20;21;22;24;25;26;32;33;34;36;37;38;48;49;50;52;53;54	Feature attributes
+Feature	Description	Y					Text		Longer descriptive text describing a visible feature item.
+Feature	Directory_	Y			Directory	1	UpperCase		The name of the Directory that can be configured by the UI. A non-null value will enable the browse button.
+Feature	Display	Y	0	32767					Numeric sort order, used to force a specific display ordering.
+Feature	Feature	N					Identifier		Primary key used to identify a particular feature record.
+Feature	Feature_Parent	Y			Feature	1	Identifier		Optional key of a parent record in the same table. If the parent is not selected, then the record will not be installed. Null indicates a root item.
+Feature	Level	N	0	32767					The install level at which record will be initially selected. An install level of 0 will disable an item and prevent its display.
+Feature	Title	Y					Text		Short text identifying a visible feature item.
+FeatureComponents	Component_	N			Component	1	Identifier		Foreign key into Component table.
+FeatureComponents	Feature_	N			Feature	1	Identifier		Foreign key into Feature table.
+File	Attributes	Y	0	32767					Integer containing bit flags representing file attributes (with the decimal value of each bit position in parentheses)
+File	Component_	N			Component	1	Identifier		Foreign key referencing Component that controls the file.
+File	File	N					Identifier		Primary key, non-localized token, must match identifier in cabinet.  For uncompressed files, this field is ignored.
+File	FileName	N					Filename		File name used for installation, may be localized.  This may contain a "short name|long name" pair.
+File	FileSize	N	0	2147483647					Size of file in bytes (long integer).
+File	Language	Y					Language		List of decimal language Ids, comma-separated if more than one.
+File	Sequence	N	1	2147483647					Sequence with respect to the media images; order must track cabinet order.
+File	Version	Y			File	1	Version		Version string for versioned files;  Blank for unversioned files.
+InstallExecuteSequence	Action	N					Identifier		Name of action to invoke, either in the engine or the handler DLL.
+InstallExecuteSequence	Condition	Y					Condition		Optional expression which skips the action if evaluates to expFalse. If the expression syntax is invalid, the engine will terminate, returning iesBadActionData.
+InstallExecuteSequence	Sequence	Y	-4	32767					Number that determines the sort order in which the actions are to be executed. Leave blank to suppress action.
+InstallUISequence	Action	N					Identifier		Name of action to invoke, either in the engine or the handler DLL.
+InstallUISequence	Condition	Y					Condition		Optional expression which skips the action if evaluates to expFalse. If the expression syntax is invalid, the engine will terminate, returning iesBadActionData.
+InstallUISequence	Sequence	Y	-4	32767					Number that determines the sort order in which the actions are to be executed. Leave blank to suppress action.
+LaunchCondition	Condition	N					Condition		Expression which must evaluate to TRUE in order for install to commence.
+LaunchCondition	Description	N					Formatted		Localizable text to display when condition fails and install must abort.
+Media	Cabinet	Y					Cabinet		If some or all of the files stored on the media are compressed in a cabinet, the name of that cabinet.
+Media	DiskId	N	1	32767					Primary key, integer to determine sort order for table.
+Media	DiskPrompt	Y					Text		Disk name: the visible text actually printed on the disk.  This will be used to prompt the user when this disk needs to be inserted.
+Media	LastSequence	N	0	2147483647					File sequence number for the last file for this media.
+Media	Source	Y					Property		The property defining the location of the cabinet file.
+Media	VolumeLabel	Y					Text		The label attributed to the volume.
+MsiFileHash	File_	N			File	1	Identifier		Primary key, foreign key into File table referencing file with this hash
+MsiFileHash	HashPart1	N							Size of file in bytes (long integer).
+MsiFileHash	HashPart2	N							Size of file in bytes (long integer).
+MsiFileHash	HashPart3	N							Size of file in bytes (long integer).
+MsiFileHash	HashPart4	N							Size of file in bytes (long integer).
+MsiFileHash	Options	N	0	32767					Various options and attributes for this hash.
+MsiLockPermissionsEx	Condition	Y					Formatted		Expression which must evaluate to TRUE in order for this set of permissions to be applied
+MsiLockPermissionsEx	LockObject	N					Identifier		Foreign key into Registry, File, CreateFolder, or ServiceInstall table
+MsiLockPermissionsEx	MsiLockPermissionsEx	N					Identifier		Primary key, non-localized token
+MsiLockPermissionsEx	SDDLText	N					FormattedSDDLText		String to indicate permissions to be applied to the LockObject
+MsiLockPermissionsEx	Table	N					Identifier	CreateFolder;File;Registry;ServiceInstall	Reference to another table name
+MsiServiceConfig	Argument	Y					Text		Argument(s) for service configuration. Value depends on the content of the ConfigType field
+MsiServiceConfig	Component_	N			Component	1	Identifier		Required foreign key into the Component Table that controls the configuration of the service
+MsiServiceConfig	ConfigType	N	-2147483647	2147483647					Service Configuration Option
+MsiServiceConfig	Event	N	0	7					Bit field:   0x1 = Install, 0x2 = Uninstall, 0x4 = Reinstall
+MsiServiceConfig	MsiServiceConfig	N					Identifier		Primary key, non-localized token.
+MsiServiceConfig	Name	N					Formatted		Name of a service. /, \, comma and space are invalid
+Property	Property	N					Identifier		Name of property, uppercase if settable by launcher or loader.
+Property	Value	N					Text		String value for property.  Never null or empty.
+ServiceControl	Arguments	Y					Formatted		Arguments for the service.  Separate by [~].
+ServiceControl	Component_	N			Component	1	Identifier		Required foreign key into the Component Table that controls the startup of the service
+ServiceControl	Event	N	0	187					Bit field:  Install:  0x1 = Start, 0x2 = Stop, 0x8 = Delete, Uninstall: 0x10 = Start, 0x20 = Stop, 0x80 = Delete
+ServiceControl	Name	N					Formatted		Name of a service. /, \, comma and space are invalid
+ServiceControl	ServiceControl	N					Identifier		Primary key, non-localized token.
+ServiceControl	Wait	Y	0	1					Boolean for whether to wait for the service to fully start
+ServiceInstall	Arguments	Y					Formatted		Arguments to include in every start of the service, passed to WinMain
+ServiceInstall	Component_	N			Component	1	Identifier		Required foreign key into the Component Table that controls the startup of the service
+ServiceInstall	Dependencies	Y					Formatted		Other services this depends on to start.  Separate by [~], and end with [~][~]
+ServiceInstall	Description	Y					Text		Description of service.
+ServiceInstall	DisplayName	Y					Formatted		External Name of the Service
+ServiceInstall	ErrorControl	N	-2147483647	2147483647					Severity of error if service fails to start
+ServiceInstall	LoadOrderGroup	Y					Formatted		LoadOrderGroup
+ServiceInstall	Name	N					Formatted		Internal Name of the Service
+ServiceInstall	Password	Y					Formatted		password to run service with.  (with StartName)
+ServiceInstall	ServiceInstall	N					Identifier		Primary key, non-localized token.
+ServiceInstall	ServiceType	N	-2147483647	2147483647					Type of the service
+ServiceInstall	StartName	Y					Formatted		User or object name to run service as
+ServiceInstall	StartType	N	0	4					Type of the service
+Shortcut	Arguments	Y					Formatted		The command-line arguments for the shortcut.
+Shortcut	Component_	N			Component	1	Identifier		Foreign key into the Component table denoting the component whose selection gates the the shortcut creation/deletion.
+Shortcut	Description	Y					Text		The description for the shortcut.
+Shortcut	DescriptionResourceDLL	Y					Formatted		The Formatted string providing the full path to the language neutral file containing the MUI Manifest.
+Shortcut	DescriptionResourceId	Y	0	32767					The description name index for the shortcut. This must be a non-negative number.
+Shortcut	Directory_	N			Directory	1	Identifier		Foreign key into the Directory table denoting the directory where the shortcut file is created.
+Shortcut	DisplayResourceDLL	Y					Formatted		The Formatted string providing the full path to the language neutral file containing the MUI Manifest.
+Shortcut	DisplayResourceId	Y	0	32767					The display name index for the shortcut. This must be a non-negative number.
+Shortcut	Hotkey	Y	0	32767					The hotkey for the shortcut. It has the virtual-key code for the key in the low-order byte, and the modifier flags in the high-order byte. 
+Shortcut	Icon_	Y			Icon	1	Identifier		Foreign key into the File table denoting the external icon file for the shortcut.
+Shortcut	IconIndex	Y	-32767	32767					The icon index for the shortcut.
+Shortcut	Name	N					Filename		The name of the shortcut to be created.
+Shortcut	Shortcut	N					Identifier		Primary key, non-localized token.
+Shortcut	ShowCmd	Y						1;3;7	The show command for the application window.The following values may be used.
+Shortcut	Target	N					Shortcut		The shortcut target. This is usually a property that is expanded to a file or a folder that the shortcut points to.
+Shortcut	WkDir	Y					Identifier		Name of property defining location of working directory.
+Upgrade	ActionProperty	N					UpperCase		The property to set when a product in this set is found.
+Upgrade	Attributes	N	0	2147483647					The attributes of this product set.
+Upgrade	Language	Y					Language		A comma-separated list of languages for either products in this set or products not in this set.
+Upgrade	Remove	Y					Formatted		The list of features to remove when uninstalling a product from this set.  The default is "ALL".
+Upgrade	UpgradeCode	N					Guid		The UpgradeCode GUID belonging to the products in this set.
+Upgrade	VersionMax	Y					Text		The maximum ProductVersion of the products in this set.  The set may or may not include products with this particular version.
+Upgrade	VersionMin	Y					Text		The minimum ProductVersion of the products in this set.  The set may or may not include products with this particular version.
+Wix4ServiceConfig	Component_	N			Component	1	Identifier		Foreign key, Component used to determine install state 
+Wix4ServiceConfig	FirstFailureActionType	N					Text		First failure action type for configured service to take.
+Wix4ServiceConfig	NewService	N	0	1					Whether the affected service is being installed or already exists.
+Wix4ServiceConfig	ProgramCommandLine	Y					Formatted		Command line for program to run if failure action is RUN_COMMAND.
+Wix4ServiceConfig	RebootMessage	Y					Text		Message to show to users when rebooting if failure action is REBOOT.
+Wix4ServiceConfig	ResetPeriodInDays	Y	0				Integer		Period after which to reset the failure count for the service.
+Wix4ServiceConfig	RestartServiceDelayInSeconds	Y	0				Integer		Period after which to restart the service after a given failure.
+Wix4ServiceConfig	SecondFailureActionType	N					Text		Second failure action type for configured service to take.
+Wix4ServiceConfig	ServiceName	N					Formatted		Primary key, non-localized token
+Wix4ServiceConfig	ThirdFailureActionType	N					Text		Third failure action type for configured service to take.
+## AdminExecuteSequence
+Action	Condition	Sequence
+CostFinalize		1000
+CostInitialize		800
+FileCost		900
+InstallAdminPackage		3900
+InstallFiles		4000
+InstallFinalize		6600
+InstallInitialize		1500
+InstallValidate		1400
+## AdminUISequence
+Action	Condition	Sequence
+CostFinalize		1000
+CostInitialize		800
+ExecuteAction		1300
+FileCost		900
+## AdvtExecuteSequence
+Action	Condition	Sequence
+CostFinalize		1000
+CostInitialize		800
+CreateShortcuts		4500
+InstallFinalize		6600
+InstallInitialize		1500
+InstallValidate		1400
+PublishFeatures		6300
+PublishProduct		6400
+## Binary
+Name	Data
+Wix4UtilCA_X64	<stream>
+## Component
+Component	ComponentId	Directory_	Attributes	Condition	KeyPath
+Agent	{1D9F5A8E-1C55-4F0E-9A71-0B8B0E3C0D03}	INSTALLFOLDER	256		AgentExe
+Folder	{1D9F5A8E-1C55-4F0E-9A71-0B8B0E3C0D01}	INSTALLFOLDER	256		
+License	{1D9F5A8E-1C55-4F0E-9A71-0B8B0E3C0D05}	INSTALLFOLDER	256		License
+Service	{1D9F5A8E-1C55-4F0E-9A71-0B8B0E3C0D02}	INSTALLFOLDER	256		ServiceExe
+Writer	{1D9F5A8E-1C55-4F0E-9A71-0B8B0E3C0D04}	INSTALLFOLDER	256		WriterExe
+## CreateFolder
+Directory_	Component_
+INSTALLFOLDER	Folder
+## CustomAction
+Action	Type	Source	Target	ExtendedType
+Wix4ExecServiceConfig_X64	3073	Wix4UtilCA_X64	ExecServiceConfig	
+Wix4RollbackServiceConfig_X64	3329	Wix4UtilCA_X64	RollbackServiceConfig	
+Wix4SchedServiceConfig_X64	1	Wix4UtilCA_X64	SchedServiceConfig	
+## Directory
+Directory	Directory_Parent	DefaultDir
+INSTALLFOLDER	ProgramFiles64Folder	hostspd
+ProgramFiles64Folder	TARGETDIR	PFiles64
+ProgramMenuFolder	TARGETDIR	PMenu
+TARGETDIR		SourceDir
+## Feature
+Feature	Feature_Parent	Title	Description	Display	Level	Directory_	Attributes
+Main				2	1		0
+## FeatureComponents
+Feature_	Component_
+Main	Agent
+Main	Folder
+Main	License
+Main	Service
+Main	Writer
+## File
+File	Component_	FileName	FileSize	Version	Language	Attributes	Sequence
+AgentExe	Agent	kive5sul.exe|hostspd-agent.exe	22960128			512	2
+License	License	LICENSE.txt	35149			512	1
+ServiceExe	Service	iwrbn55k.exe|hostspd-service.exe	503808			512	3
+WriterExe	Writer	0d-ahou9.exe|hostspd-writer.exe	434176			512	4
+## InstallExecuteSequence
+Action	Condition	Sequence
+CostFinalize		1000
+CostInitialize		800
+CreateFolders		3700
+CreateShortcuts		4500
+DeleteServices	VersionNT	2000
+FileCost		900
+FindRelatedProducts		25
+InstallFiles		4000
+InstallFinalize		6600
+InstallInitialize		1500
+InstallServices	VersionNT	5800
+InstallValidate		1400
+LaunchConditions		100
+MigrateFeatureStates		1200
+MsiConfigureServices	VersionNT>=600	5850
+ProcessComponents		1600
+PublishFeatures		6300
+PublishProduct		6400
+RegisterProduct		6100
+RegisterUser		6000
+RemoveExistingProducts		1401
+RemoveFiles		3500
+RemoveFolders		3600
+RemoveShortcuts		3200
+StartServices	VersionNT	5900
+StopServices	VersionNT	1900
+UnpublishFeatures		1800
+ValidateProductID		700
+Wix4SchedServiceConfig_X64	NOT REMOVE~="ALL" AND VersionNT > 400	5801
+## InstallUISequence
+Action	Condition	Sequence
+CostFinalize		1000
+CostInitialize		800
+ExecuteAction		1300
+FileCost		900
+FindRelatedProducts		25
+LaunchConditions		100
+MigrateFeatureStates		1200
+ValidateProductID		700
+## LaunchCondition
+Condition	Description
+NOT WIX_DOWNGRADE_DETECTED	A newer version of HostsPolice is already installed.
+## Media
+DiskId	LastSequence	DiskPrompt	Cabinet	VolumeLabel	Source
+1	4		#cab1.cab		
+## MsiFileHash
+File_	Options	HashPart1	HashPart2	HashPart3	HashPart4
+AgentExe	0	-1193198079	-2038174343	741201482	-801888122
+License	0	-472663266	649017154	-1967104550	1678001230
+ServiceExe	0	-1476954505	-2058459609	-1387732744	-573817742
+WriterExe	0	-1094170523	1547273375	1112530670	-109964010
+## MsiLockPermissionsEx
+MsiLockPermissionsEx	LockObject	Table	SDDLText	Condition
+pmeXNVsm9rCIGExHu9pW2WUXmHw2L4	INSTALLFOLDER	CreateFolder	O:BAG:SYD:PAI(A;OICI;FA;;;SY)(A;OICI;FA;;;BA)(A;OICI;0x1200a9;;;BU)	
+## MsiServiceConfig
+MsiServiceConfig	Name	Event	ConfigType	Argument	Component_
+hostspd.RP	hostspd	5	6	SeChangeNotifyPrivilege	Service
+hostspd.SS	hostspd	5	5	1	Service
+## Property
+Property	Value
+ALLUSERS	1
+Manufacturer	HostsPolice
+ProductCode	{C48EF475-44D7-4178-8B32-BF14F2DB86BB}
+ProductLanguage	1033
+ProductName	HostsPolice
+ProductVersion	0.0.0
+SecureCustomProperties	WIX_DOWNGRADE_DETECTED;WIX_UPGRADE_DETECTED
+UpgradeCode	{92CA71F8-653F-4F74-BEB2-26DCFA9031DC}
+## ServiceControl
+ServiceControl	Name	Event	Arguments	Wait	Component_
+Service	hostspd	163		1	Service
+## ServiceInstall
+ServiceInstall	Name	DisplayName	ServiceType	StartType	ErrorControl	LoadOrderGroup	Dependencies	StartName	Password	Arguments	Component_	Description
+Service	hostspd	HostsPolice detector	16	2	32769			NT AUTHORITY\LocalService			Service	Tells HostsPolice when a name was answered from the hosts file. Reads the DNS Client's events; never resolves names.
+## Shortcut
+Shortcut	Directory_	Name	Component_	Target	Arguments	Description	Hotkey	Icon_	IconIndex	ShowCmd	WkDir	DisplayResourceDLL	DisplayResourceId	DescriptionResourceDLL	DescriptionResourceId
+StartMenu	ProgramMenuFolder	rfvi_ew-|HostsPolice	Agent	[#AgentExe]							INSTALLFOLDER				
+## Upgrade
+UpgradeCode	VersionMin	VersionMax	Language	Attributes	Remove	ActionProperty
+{92CA71F8-653F-4F74-BEB2-26DCFA9031DC}		0.0.0	1033	1		WIX_UPGRADE_DETECTED
+{92CA71F8-653F-4F74-BEB2-26DCFA9031DC}	0.0.0		1033	2		WIX_DOWNGRADE_DETECTED
+## Wix4ServiceConfig
+ServiceName	Component_	NewService	FirstFailureActionType	SecondFailureActionType	ThirdFailureActionType	ResetPeriodInDays	RestartServiceDelayInSeconds	ProgramCommandLine	RebootMessage
+hostspd	Service	1	restart	restart	none	1	5		

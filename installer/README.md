@@ -1,0 +1,23 @@
+# Installer
+
+The HostsPolice MSI, as [ADR-0025](../docs/adr/0025-installer.md) says. CI's `msi` job builds it on
+every PR, on `dev` and on `v*` tags, and keeps it as the `msi` artefact. Releases are REL-01's.
+
+| File | Role |
+|---|---|
+| [`hostspd.wxs`](hostspd.wxs) | The package: folder and its DACL, service, agent shortcut, writer, licence |
+| [`product-codes.tsv`](product-codes.tsv) | One ProductCode per version; add a line per release, never change one |
+| [`tools.sha256`](tools.sha256) | SHA-256 of the WiX 6.0.2 and Util extension packages; the build refuses others |
+| [`build.ps1`](build.ps1) | Downloads and checks WiX, builds twice, compares the tables, runs the check, writes the SHA-256 |
+| [`dump-tables.ps1`](dump-tables.ps1) | Every table as sorted text, through Windows Installer's API (the decompiler drops the DACL row) |
+| [`check_msi.py`](check_msi.py) | The ADR-0025 rules over that dump; `--self-test` runs it on [`testdata/`](testdata/tables-0.0.0.txt) and on 13 forbidden mutations |
+
+Local build on Windows (PowerShell 5.1 or 7, .NET SDK, Python):
+
+```powershell
+cargo build --release --locked -p hostspd-service -p hostspd-agent -p hostspd-writer
+.\installer\build.ps1 -BinDir target\release -OutDir msi-out
+```
+
+Building with WiX's binaries binds you to WiX's own licence terms (its Open Source Maintenance Fee),
+not to this project's.
