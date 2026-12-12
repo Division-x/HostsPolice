@@ -4,7 +4,7 @@
 #   setup <msi>      hosts saved and fixture appended, then the MSI installed silently (smoke.ps1 -Step install)
 #   agent / show     the installed agent with its defaults (service hostspd-detector, %APPDATA% settings)
 #   install <msi>    msiexec /i /qn: exit code and the installed version (upgrade, downgrade)
-#   repair <msi>     deletes the installed writer, then msiexec /fa: whether it is back, same hash
+#   repair <msi>     deletes the installed writer, then msiexec /fpecms: whether it is back, same hash
 #   uninstall <msi>  smoke.ps1 -Step uninstall, then whether backups and hosts were left alone
 #   product          installed version, service state, backups, user settings, agents
 #   teardown         everything back, including what an uninstall leaves (ADR-0025 §7)
@@ -142,7 +142,9 @@ switch ($Cmd) {
   'repair' {
     $h = (Get-FileHash "$Pf\hostspd-writer.exe").Hash; Remove-Item -Force "$Pf\hostspd-writer.exe"
     "writer deleted: $(-not (Test-Path "$Pf\hostspd-writer.exe"))"
-    $p = Start-Process msiexec -ArgumentList '/fa', "`"$Arg`"", '/qn', '/norestart' -Wait -PassThru
+    # The default repair mode (p e c m s): missing, equal or older files, not a forced rewrite of
+    # every file (`/fa`), which needs a reboot when an agent runs in another session (run9-11).
+    $p = Start-Process msiexec -ArgumentList '/fpecms', "`"$Arg`"", '/qn', '/norestart', '/l*v', "`"$W\out\repair.log`"" -Wait -PassThru
     "msiexec exit $($p.ExitCode)"; "writer back: $(Test-Path "$Pf\hostspd-writer.exe") same hash: $((Get-FileHash "$Pf\hostspd-writer.exe" -ErrorAction SilentlyContinue).Hash -eq $h)"
   }
   'uninstall' {
