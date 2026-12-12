@@ -82,7 +82,7 @@ windows-sys = { version = "=0.59.0", features = [
 ] }
 # ADR-0022 (AGT-02): WinRT toasts for the agent only (`ui` feature). The same version Slint's
 # dependencies already bring (`accesskit_windows`, `fontique`): no new crate in the tree.
-windows = { version = "=0.62.2", optional = true, features = ["UI_Notifications", "Data_Xml_Dom"] }
+windows = { version = "=0.101.0", optional = true, features = ["UI_Notifications", "Data_Xml_Dom"] }
 
 # Lab driver for the hosts writer (WRT-01): plays the agent's side from the command line.
 [[example]]
