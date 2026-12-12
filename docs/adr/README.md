@@ -53,3 +53,4 @@ Rules:
 | [0025](0025-installer.md) | Installer: per-machine MSI built with WiX v6 (Util extension for recovery), visible name HostsPolice, internal names `hostspd` | **Accepted** (owner, 2026-12-12) |
 | [0026](0026-installer-service-name.md) | Installer service name is `hostspd-detector`, the name the code and pipe use (amends ADR-0025 §3 and §5) | **Accepted** (owner, 2026-12-12) |
 | [0027](0027-agent-restart-on-upgrade.md) | The agent restarts itself when its executable is replaced (upgrade), and exits when it is gone (uninstall) | Accepted (2026-12-12) |
+| [0028](0028-update-notice.md) | Update notice: the agent asks GitHub's releases API at most once a day, shows a link, downloads nothing; off switch | Accepted (2026-12-12) |

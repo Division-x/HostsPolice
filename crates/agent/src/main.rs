@@ -32,6 +32,7 @@
 mod settings;
 mod state;
 mod text;
+mod update;
 mod upgrade;
 
 #[cfg(windows)]

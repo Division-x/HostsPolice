@@ -25,9 +25,11 @@ wildcard_enum_match_arm = "deny"
 [features]
 # ADR-0019: the agent's Windows helpers (tray, window style, quiet state, process names). Off for
 # the service. ADR-0022 (AGT-02): native toasts through `windows`, the alert sound (Media_Audio).
+# ADR-0028 (UPD-00): WinHTTP for the update notice (Networking_WinHttp, declarations only).
 ui = [
     "dep:windows",
     "windows-sys/Win32_Media_Audio",
+    "windows-sys/Win32_Networking_WinHttp",
     "windows-sys/Win32_Security_Cryptography",
     "windows-sys/Win32_Globalization",
     "windows-sys/Win32_Graphics_Dwm",

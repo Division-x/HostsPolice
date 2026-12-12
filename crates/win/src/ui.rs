@@ -53,7 +53,7 @@ use windows_sys::Win32::UI::HiDpi::{GetDpiForMonitor, GetSystemMetricsForDpi, MD
 use windows_sys::Win32::UI::Shell::{
     NIF_ICON, NIF_MESSAGE, NIF_SHOWTIP, NIF_TIP, NIM_ADD, NIM_DELETE, NIM_MODIFY, NIM_SETVERSION,
     NIN_SELECT, NINF_KEY, NOTIFYICON_VERSION_4, NOTIFYICONDATAW, QUNS_BUSY, QUNS_PRESENTATION_MODE,
-    QUNS_RUNNING_D3D_FULL_SCREEN, SHQueryUserNotificationState, Shell_NotifyIconW,
+    QUNS_RUNNING_D3D_FULL_SCREEN, SHQueryUserNotificationState, Shell_NotifyIconW, ShellExecuteW,
 };
 use windows_sys::Win32::UI::WindowsAndMessaging::{
     CreateIconFromResourceEx, CreateWindowExW, DefWindowProcW, DestroyIcon, DestroyWindow,
@@ -841,6 +841,31 @@ pub fn set_run_at_sign_in(on: bool) -> Result<(), Error> {
         code => Err(Error::Win32 {
             call: "RegDeleteKeyValueW",
             code,
+        }),
+    }
+}
+
+/// Opens `url` in the default browser (ADR-0028: the releases page, a constant). `&'static`: no
+/// runtime string, so nothing from a response, can reach it.
+pub fn open_url(url: &'static str) -> Result<(), Error> {
+    let (verb, file) = (wide("open"), wide(url));
+    // SAFETY: both buffers are NUL-terminated and outlive the call; no owner window.
+    let r = unsafe {
+        ShellExecuteW(
+            null_mut(),
+            verb.as_ptr(),
+            file.as_ptr(),
+            null(),
+            null(),
+            windows_sys::Win32::UI::WindowsAndMessaging::SW_SHOWNORMAL,
+        )
+    };
+    // ShellExecuteW: a value above 32 is success, otherwise an error code.
+    match r as isize {
+        n if n > 32 => Ok(()),
+        n => Err(Error::Win32 {
+            call: "ShellExecuteW",
+            code: n as u32,
         }),
     }
 }
