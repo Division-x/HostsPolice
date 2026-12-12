@@ -118,7 +118,7 @@ switch ($Mode) {
     'windows' {
         $o += "titles $(Get-Titles)"
         $bar = $AE::RootElement.FindFirst($Scope::Children, (New-Object Windows.Automation.PropertyCondition($AE::ClassNameProperty, 'Shell_TrayWnd')))
-        $btn = @($bar.FindAll($Scope::Descendants, [Windows.Automation.Condition]::TrueCondition) | Where-Object { $_.Current.Name -like 'hostspd-agent*' }).Count
+        $btn = @($bar.FindAll($Scope::Descendants, [Windows.Automation.Condition]::TrueCondition) | Where-Object { ($_.Current.Name -like 'hostspd-agent*' -or $_.Current.Name -like 'HostsPolice*') }).Count
         $o += "taskbar $btn"
         # Diagnostics: what Windows tells the agent about this session (QUERY_USER_NOTIFICATION_STATE),
         # and how many top-level windows the agent has, named or not.

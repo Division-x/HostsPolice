@@ -404,16 +404,16 @@ $SmokeChecks = @(
                 # AGT-02: Settings... from the menu opens the window: named controls, the banner,
                 # the Do Not Disturb note, keyboard; switch to native toasts, sound, start at sign-in.
                 $exe = "$dir\hostspd-agent.exe"
-                $acts = 'Play a sound with each alert|Windows notification|Start hostspd when I sign in'
+                $acts = 'Play a sound with each alert|Windows notification|Start HostsPolice when I sign in'
                 $r = Invoke-Probe 'settings' $exe $acts
                 if ($r['window'] -notlike '*Settings') { $problems += "settings window did not open from the menu (titles [$($r['titles'])])" }
                 else {
                     if ($r['unnamed'] -ne '0') { $problems += "settings: $($r['unnamed']) controls without a name" }
                     if ($r['banner'] -ne 'True') { $problems += 'settings: no unreadable-settings banner' }
                     if ($r['dnd'] -ne 'True') { $problems += 'settings: no Do Not Disturb note (T-03)' }
-                    if ($r['before'] -ne 'hostspd popup=True;Windows notification=False;Play a sound with each alert=Off;Tell me when a new version is out=On;Start hostspd when I sign in=Off') { $problems += "settings: defaults not shown [$($r['before'])]" }
-                    if ($r['after'] -ne 'hostspd popup=False;Windows notification=True;Play a sound with each alert=On;Tell me when a new version is out=On;Start hostspd when I sign in=On') { $problems += "settings: changes not applied [$($r['after'])]" }
-                    if ($r['tabs'] -notlike 'Show hostspd in > hostspd popup > Windows notification > Play a sound with each alert > Tell me when a new version is out > Start hostspd when I sign in > Close*') { $problems += "settings: Tab order [$($r['tabs'])]" }
+                    if ($r['before'] -ne 'HostsPolice popup=True;Windows notification=False;Play a sound with each alert=Off;Tell me when a new version is out=On;Start HostsPolice when I sign in=Off') { $problems += "settings: defaults not shown [$($r['before'])]" }
+                    if ($r['after'] -ne 'HostsPolice popup=False;Windows notification=True;Play a sound with each alert=On;Tell me when a new version is out=On;Start HostsPolice when I sign in=On') { $problems += "settings: changes not applied [$($r['after'])]" }
+                    if ($r['tabs'] -notlike 'Show HostsPolice in > HostsPolice popup > Windows notification > Play a sound with each alert > Tell me when a new version is out > Start HostsPolice when I sign in > Close*') { $problems += "settings: Tab order [$($r['tabs'])]" }
                     $passed += 'settings window from the menu: named controls, banner, DND note, Tab order, changes applied'
                 }
                 $kept = Join-Path (Split-Path $cfg) 'settings.unreadable.ini'
@@ -424,7 +424,7 @@ $SmokeChecks = @(
                 elseif (-not (Test-Path $kept) -or [IO.File]::ReadAllText($kept) -ne $bad) { $problems += 'the unreadable file was not kept aside' }
                 else { $passed += 'saved preferences only; unreadable file kept aside' }
                 if ((Get-ItemProperty $runKey -Name 'hostspd-agent' -ErrorAction SilentlyContinue).'hostspd-agent' -ne "`"$exe`"") { $problems += 'start at sign-in: Run value not written' }
-                if ((Get-ItemProperty $aumidKey -ErrorAction SilentlyContinue).DisplayName -ne 'hostspd') { $problems += 'native mode: AUMID key not written' }
+                if ((Get-ItemProperty $aumidKey -ErrorAction SilentlyContinue).DisplayName -ne 'HostsPolice') { $problems += 'native mode: AUMID key not written' }
 
                 # OD-14 with the settings window open.
                 $agent.Refresh(); $c0 = $agent.TotalProcessorTime.TotalSeconds; $t0 = Get-Date
@@ -481,10 +481,10 @@ $SmokeChecks = @(
                 if ($r['toasts'] -ne '0') { $problems += "native toasts left after Quit: $($r['toasts'])" }
                 Start-InSession 'hostspd-battery-agent' $exe $agentArgs
                 Start-Sleep -Seconds 3
-                $r = Invoke-Probe 'settings' $exe $acts.Replace('Windows notification', 'hostspd popup')
-                if ($r['before'] -ne 'hostspd popup=False;Windows notification=True;Play a sound with each alert=On;Tell me when a new version is out=On;Start hostspd when I sign in=On' -or $r['banner'] -ne 'False') { $problems += "settings not kept across a restart [$($r['before'])], banner $($r['banner'])" }
+                $r = Invoke-Probe 'settings' $exe $acts.Replace('Windows notification', 'HostsPolice popup')
+                if ($r['before'] -ne 'HostsPolice popup=False;Windows notification=True;Play a sound with each alert=On;Tell me when a new version is out=On;Start HostsPolice when I sign in=On' -or $r['banner'] -ne 'False') { $problems += "settings not kept across a restart [$($r['before'])], banner $($r['banner'])" }
                 else { $passed += 'settings kept across a restart' }
-                if ($r['after'] -ne 'hostspd popup=True;Windows notification=False;Play a sound with each alert=Off;Tell me when a new version is out=On;Start hostspd when I sign in=Off') { $problems += "settings: switching back failed [$($r['after'])]" }
+                if ($r['after'] -ne 'HostsPolice popup=True;Windows notification=False;Play a sound with each alert=Off;Tell me when a new version is out=On;Start HostsPolice when I sign in=Off') { $problems += "settings: switching back failed [$($r['after'])]" }
                 if (Get-ItemProperty $runKey -Name 'hostspd-agent' -ErrorAction SilentlyContinue) { $problems += 'start at sign-in off: Run value still there' }
                 if (Test-Path $aumidKey) { $problems += 'popup mode: AUMID key still there' }
                 $r = Invoke-Probe 'quit' $exe

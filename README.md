@@ -57,7 +57,7 @@ flowchart LR
     app["Your app<br/>asks for a name"] --> dnscache["Windows DNS Client"]
     dnscache -- "answer from hosts or DNS" --> app
     dnscache -. "ETW events (read only)" .-> svc["hostspd service<br/>LocalService, one privilege"]
-    svc -- "only your own events" --> agent["hostspd tray<br/>your session"]
+    svc -- "only your own events" --> agent["HostsPolice tray<br/>your session"]
     agent --> you(("You"))
     you -. "Save (UAC)" .-> writer["hostspd writer<br/>elevated, one save, then exits"]
     agent -- "new content + hash<br/>(private pipe)" --> writer

@@ -1,7 +1,7 @@
 # AGT-06: Show the product name HostsPolice in the agent
 
-- **Status:** Ready
-- **Owner:** —
+- **Status:** In progress
+- **Owner:** Division-x
 - **Type:** Feature
 
 ## Objective
