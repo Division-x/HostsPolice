@@ -29,6 +29,9 @@ add_entry() {
     done
     ui_wait 'Button\|Guardar\|focusable=True\|enabled=True' >/dev/null
 }
+# Waits up to 90 s until <user> has an installed agent running (a first sign-in is slow; run1 asked
+# for the editor before the administrator's agent existed).
+wait_agent() { local t=0; while ! "$L" ed product | grep -aq "user $1 path"; do t=$((t+5)); [ $t -ge 90 ] && break; sleep 5; done; sleep 3; }
 hostsha() { "$L" ed state 2>&1 | grep -a '^hosts' | sed 's/^hosts //; s/ .*//; s/sha256=//'; }
 
 say "LAB-014 $RUN commit $SHA $(date -Iseconds)"
@@ -53,7 +56,7 @@ ed admin-create >/dev/null; ed switch hostspd-user-a
 FIX=$("$L" ed fixture | tail -1 | tr -d '\r')
 
 say "== standard user (hostspd-user-a, credential prompt)"
-ed agent; "$L" ed show editor >/dev/null; sleep 3
+ed agent; wait_agent hostspd-user-a; "$L" ed show editor >/dev/null; sleep 3
 check "user: installed agent runs from Program Files" "$("$L" ed product)" 'agent pid .* user hostspd-user-a path C:.Program Files.hostspd.hostspd-agent.exe'
 check "user: editor opens, reads hosts" "$(ui_wait 'lab014-fx-a')" 'Activa: lab014-fx-a'
 add_entry 192.0.2.70 lab014-u.hostspd.test 'lab014 user'
@@ -70,12 +73,12 @@ if ! ed switch hostspd-admin-t | grep -q 'console user: hostspd-admin-t'; then
     say "FAIL administrator part: hostspd-admin-t did not reach the console (skipped)"; FAILS=$((FAILS+1))
 else
     sleep 10; ed esc >/dev/null; sleep 2
-    ed agent; "$L" ed show editor >/dev/null; sleep 3
+    ed agent; wait_agent hostspd-admin-t; "$L" ed show editor >/dev/null; sleep 3
     check "admin: editor opens" "$(ui_wait 'lab014-fx-a')" 'Activa: lab014-fx-a'
     add_entry 192.0.2.72 lab014-adm.hostspd.test
     press_with_uac yes Guardar
     check "A1 saved (banner)" "$(ui_wait 'Guardado\. Se hizo')" 'Guardado\. Se hizo'
-    check "A1 two backups" "$("$L" ed state)" 'backups: 2'
+    check "A1 one more backup" "$("$L" ed state)" 'backups: 2'
 fi
 BEFORE=$("$L" ed product); echo "$BEFORE" >> "$LOG"
 
@@ -84,7 +87,8 @@ U=$(ed install "'$MSI1'")
 check "upgrade: msiexec succeeded" "$U" 'msiexec exit (0|3010)'
 check "upgrade: version 0.0.1, service running" "$U" 'version: 0.0.1' 
 check "upgrade: service running" "$U" 'service: Running'
-check "upgrade: backups kept" "$U" 'backups: 2'
+NB=$(grep -ao 'backups: [0-9]*' <<<"$BEFORE")
+check "upgrade: backups kept ($NB)" "$U" "^$NB\$"
 SETA=$(grep -a 'settings hostspd-user-a' <<<"$BEFORE")
 [ -n "$SETA" ] && check "upgrade: user settings kept" "$U" "$SETA" || say "note upgrade: user-a has no settings file to compare"
 say "note upgrade: agents after: $(grep -a 'agent pid' <<<"$U" | tr '\n' ';')"
@@ -102,7 +106,7 @@ ed agent-stop >/dev/null
 X=$(ed uninstall "'$MSI1'")
 check "uninstall: smoke checks (service, folder, shortcut, Installed apps gone)" "$X" 'SMOKE: PASS'
 check "uninstall: hosts not touched" "$X" 'hosts unchanged by the uninstall: True'
-check "uninstall: backups kept (ADR-0025 §7)" "$X" 'backups kept: 2 before, 2 after'
+check "uninstall: backups kept (ADR-0025 §7)" "$X" 'backups kept: ([1-9][0-9]*) before, \1 after'
 
 say "== teardown"
 ed switch hostspd-user-a >/dev/null; ed logoff hostspd-admin-t; sleep 10
