@@ -129,7 +129,7 @@ owner decisions OD-15..OD-19: [PLAN-03](items/PLAN-03.md). The writer is written
 | 9 | [AGT-04](items/AGT-04.md) | Editor window in the agent | DES-01 approved (done), CORE-04, WRT-01 (done) | In review |
 | 10 | [LAB-012](items/LAB-012.md) | Phase 3 exit run | AGT-04, WRT-01 | In review (PASS twice, LAB-004 PASS) |
 | — | [FX-24](items/FX-24.md) | Validate build 26300.10251 (ADR-0014); found by AGT-04's battery | — | Done (FX-02 capture identical) |
-| — | [AGT-05](items/AGT-05.md) | No shell error box when the writer's elevation fails; found by LAB-012 | AGT-04 | Ready |
+| — | [AGT-05](items/AGT-05.md) | No shell error box when the writer's elevation fails; found by LAB-012 | AGT-04 | In review |
 | — | [LAB-013](items/LAB-013.md) | Lab script fixes found during Phase 3 (Narrator, LAB-004 isolation, foreground) | — | Ready |
 | — | [DOC-02](items/DOC-02.md) | README brought up to date with Phases 2 and 3 (owner 2026-12-11) | DOC-01 | In review |
 

@@ -1,7 +1,7 @@
 # AGT-05: No shell error box when the writer's elevation fails
 
-- **Status:** Ready
-- **Owner:** —
+- **Status:** In review
+- **Owner:** Division-x
 - **Type:** Product fix (Phase 3)
 
 ## Objective
@@ -32,5 +32,5 @@ AGT-04
 process and finds no shell box and the editor's "not saved" result.
 
 ## Acceptance criteria
-- [ ] `SEE_MASK_FLAG_NO_UI` set; the failure maps to the editor's existing "not saved" result.
-- [ ] Lab: ending the consent process leaves no Windows error box; hosts unchanged; battery PASS.
+- [x] `SEE_MASK_FLAG_NO_UI` set; the failure maps to the editor's existing "not saved" result.
+- [x] Lab: ending the consent process leaves no Windows error box; hosts unchanged; battery PASS.

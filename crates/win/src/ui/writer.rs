@@ -31,9 +31,14 @@ use windows_sys::Win32::System::Threading::{
     QueryFullProcessImageNameW, TerminateProcess, WaitForSingleObject,
 };
 use windows_sys::Win32::UI::Shell::{
-    CSIDL_PROGRAM_FILES, SEE_MASK_NOASYNC, SEE_MASK_NOCLOSEPROCESS, SHELLEXECUTEINFOW,
-    SHGetFolderPathW, ShellExecuteExW,
+    CSIDL_PROGRAM_FILES, SEE_MASK_FLAG_NO_UI, SEE_MASK_NOASYNC, SEE_MASK_NOCLOSEPROCESS,
+    SHELLEXECUTEINFOW, SHGetFolderPathW, ShellExecuteExW,
 };
+
+/// `ShellExecuteExW` flags for the writer's launch. `SEE_MASK_FLAG_NO_UI`: when the elevation
+/// ends without an answer (the consent process ends, a policy refuses it), the shell must not
+/// show its own error box over the editor; the editor reports the failure (AGT-05).
+const LAUNCH_MASK: u32 = SEE_MASK_NOCLOSEPROCESS | SEE_MASK_NOASYNC | SEE_MASK_FLAG_NO_UI;
 
 /// How long the agent waits for the started writer to connect (ADR-0023 rule 2).
 pub const CONNECT_WAIT: Duration = Duration::from_secs(30);
@@ -190,7 +195,7 @@ impl Session {
         // the call reads.
         let mut sei: SHELLEXECUTEINFOW = unsafe { std::mem::zeroed() };
         sei.cbSize = size_of::<SHELLEXECUTEINFOW>() as u32;
-        sei.fMask = SEE_MASK_NOCLOSEPROCESS | SEE_MASK_NOASYNC;
+        sei.fMask = LAUNCH_MASK;
         sei.lpVerb = verb.as_ptr();
         sei.lpFile = file.as_ptr();
         sei.lpParameters = null();
@@ -324,4 +329,17 @@ pub fn pipe_taken_check() -> Result<bool, Error> {
     let second = create_pipe(&name);
     drop(first);
     Ok(second.is_err())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// AGT-05 regression: the shell shows no error box of its own for a failed elevation.
+    #[test]
+    fn launch_shows_no_shell_error_ui() {
+        assert_ne!(LAUNCH_MASK & SEE_MASK_FLAG_NO_UI, 0);
+        assert_ne!(LAUNCH_MASK & SEE_MASK_NOCLOSEPROCESS, 0);
+        assert_ne!(LAUNCH_MASK & SEE_MASK_NOASYNC, 0);
+    }
 }
