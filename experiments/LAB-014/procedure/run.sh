@@ -96,23 +96,37 @@ check "upgrade: backups kept ($NB)" "$U" "^$NB\$"
 SETA=$(grep -a 'settings hostspd-user-a' <<<"$BEFORE")
 check "upgrade: user settings kept" "$U" "${SETA:-no settings file before the upgrade}"
 say "note upgrade: agents before: $(grep -a 'agent pid' <<<"$BEFORE" | tr '\n' ';')"
-say "note upgrade: agents after: $(grep -a 'agent pid' <<<"$U" | tr '\n' ';')"
+say "note upgrade: agents right after msiexec: $(grep -a 'agent pid' <<<"$U" | tr '\n' ';')"
+# ADR-0027: each agent restarts into the new executable (10 s stable + 5 s poll); allow 60 s.
+pids() { grep -ao "agent pid [0-9]* user $1 " <<<"$2" | awk '{print $3}'; }
+t=0; while :; do A=$("$L" ed product); n=0
+  for u in hostspd-user-a hostspd-admin-t; do b=$(pids $u "$BEFORE"); a=$(pids $u "$A"); [ -n "$a" ] && [ "$a" != "$b" ] && n=$((n+1)); done
+  [ $n -eq 2 ] && break; t=$((t+5)); [ $t -ge 60 ] && break; sleep 5; done
+say "note upgrade: agents ${t}s later: $(grep -a 'agent pid' <<<"$A" | tr '\n' ';')"
+for u in hostspd-user-a hostspd-admin-t; do
+  check "upgrade: $u's agent restarted into the installed executable (ADR-0027)" "$(grep -a "user $u " <<<"$A")" "agent pid [0-9]+ user $u path C:.Program Files.hostspd.hostspd-agent.exe"
+  [ "$(pids $u "$A")" != "$(pids $u "$BEFORE")" ] || { say "FAIL upgrade: $u's agent kept its PID"; FAILS=$((FAILS+1)); }
+done
 check "upgrade: the installed agent is 0.0.1's" "$("$L" ps "(Get-FileHash 'C:\\Program Files\\hostspd\\hostspd-agent.exe').Hash -eq (Get-FileHash '$W\\target-up\\release\\hostspd-agent.exe').Hash")" 'True'
 say "note upgrade: restart pending (PendingFileRenameOperations mentions hostspd): $("$L" ps "@((Get-ItemProperty 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Session Manager' -Name PendingFileRenameOperations -EA 0).PendingFileRenameOperations | ? { \$_ -like '*hostspd*' }).Count")"
 
 say "== repair"
-check "repair: deleted writer restored" "$(ed repair "'$MSI1'")" 'writer back: True same hash: True'
+R=$(ed repair "'$MSI1'")
+check "repair: deleted writer restored" "$R" 'writer back: True same hash: True'
+# Agents in other sessions hold the executable: a restart may be asked (3010), never started (1641).
+check "repair: exit 0 or 3010, no restart started (ADR-0027 §6)" "$R" 'msiexec exit (0|3010)$'
 
 say "== downgrade refused"
 D=$(ed install "'$M0'")
 check "downgrade: refused" "$D" 'msiexec exit 1603'
 check "downgrade: 0.0.1 still installed" "$D" 'version: 0.0.1'
 
-say "== uninstall"
-ed agent-stop >/dev/null
+say "== uninstall (agents left running: they must exit on their own, ADR-0027)"
 X=$(ed uninstall "'$MSI1'")
 check "uninstall: smoke checks (service, folder, shortcut, Installed apps gone)" "$X" 'SMOKE: PASS'
 check "uninstall: hosts not touched" "$X" 'hosts unchanged by the uninstall: True'
+t=0; while "$L" ed product | grep -aq 'agent pid'; do t=$((t+10)); [ $t -ge 180 ] && break; sleep 10; done
+if "$L" ed product | grep -aq 'agent pid'; then say "FAIL uninstall: agents still running after ${t}s"; FAILS=$((FAILS+1)); else say "PASS uninstall: the agents exited on their own (within ${t}s)"; fi
 check "uninstall: backups kept (ADR-0025 §7)" "$X" 'backups kept: ([1-9][0-9]*) before, \1 after'
 
 say "== teardown"

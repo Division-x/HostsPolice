@@ -52,9 +52,18 @@ Then, on the same commit, the lab battery and LAB-004 (LAB-012's [`lab004.sh`](.
 | run4 | **PASS** | Every check. But the upgrade package's binaries were identical to 0.0.0's, so Windows Installer replaced nothing in use |
 | run5 | **PASS** | Upgrade with rebuilt binaries. `msiexec` 0, the agent on disk is 0.0.1's, no restart pending, and **the running agents keep their PIDs** (finding below) |
 | run6 | **PASS** | All 24 checks, now including the user's settings file kept by the upgrade; the agents again keep their PIDs |
+| run7 | FAIL 2 | INS-03 (ADR-0027) first build: the agents kept their PIDs. Their executable was identified by times and size, which the upgrade did not change |
+| run8 | FAIL 2 | Identified by volume and file index now, but both agents had their editor open (after a save) and an open editor held the restart |
+| run9 | FAIL 4 | Only unsaved edits hold it now: **both agents restarted 10 s after the upgrade**. The lab's SSH connection was lost after the repair step; restored by hand |
+| run10 | FAIL 15 | The console stayed on another user, so the standard-user steps did not run; the connection was lost after the repair again. Restored by hand |
+| run11 | FAIL 16 | With Restart Manager hooks in the agent (later removed). user-a had no session left. Connection lost after the repair. Windows Installer events 1025 (agent file in use by a process in another session), 1038 and 1005; Restart Manager closed only the service |
+| run12 | FAIL 4 | Repair in the default mode (`/fpecms`) with a log: still exit **1641**, and its command line had no `REBOOT` |
+| run13 | FAIL 5 | `REBOOT=ReallySuppress` added to `/f`: still absent from the command line, exit 1641. `msiexec /f` calls `MsiReinstallProduct`, which takes no properties |
+| run14 | **PASS** | All 28 checks: both agents restarted into 0.0.1 within 10 s of the upgrade; the repair (through `/i REINSTALL=ALL REINSTALLMODE=pecms REBOOT=ReallySuppress`) restored the writer with exit 0/3010 and no restart; the agents left on their own within 110 s of the uninstall |
 
 - Every lab run restored the state (state after = state before), except run1, whose aborted
-  first attempt left nothing installed. `hosts` was byte-identical each time.
+  first attempt left nothing installed, and runs 9–13, restored by hand once the connection was
+  back (`state-after-manual.json`: the same, except the console user). `hosts` was byte-identical each time.
 - Lab battery on the same commit: **PASS 11/11**.
 - LAB-004 on the same commit: **PASS against OD-08**, isolation 5/5 identities, 0 leaks ([`raw/lab004/`](raw/lab004/summary.txt)).
 
@@ -65,8 +74,15 @@ Then, on the same commit, the lab battery and LAB-004 (LAB-012's [`lab004.sh`](.
   - The old agents go on with the old code until their user signs in again.
   - ADR-0020 rule 3 assumed a protocol mismatch could only mean a broken install. After a future
     protocol change, it would also follow an ordinary upgrade.
+  - Fixed by [ADR-0027](../../docs/adr/0027-agent-restart-on-upgrade.md): run9 and run14 show
+    both agents restarting into the new executable within 10 s.
+- **A silent repair through `msiexec /f` restarts Windows when an agent of another session holds
+  its executable** (runs 9–13, exit 1641). `/f` calls `MsiReinstallProduct`, which takes no
+  properties, so `/norestart` and `REBOOT` never apply. Through `/i … REINSTALL=ALL
+  REINSTALLMODE=pecms REBOOT=ReallySuppress` it returns 0 or 3010 instead (run14;
+  [installer/README.md](../../installer/README.md)).
 - The product behaved as ADR-0025 and ADR-0026 say in every step the driver reached correctly.
-  All the failures were the driver's (runs 1–3).
+  The failures of runs 1–3 and 9–13 were the driver's.
 
 ## Limitations
 - LAB-004 and the battery build their own binaries: LAB-004 needs the `lab-sink` feature, and
