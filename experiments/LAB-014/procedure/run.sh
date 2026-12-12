@@ -111,7 +111,10 @@ check "upgrade: the installed agent is 0.0.1's" "$("$L" ps "(Get-FileHash 'C:\\P
 say "note upgrade: restart pending (PendingFileRenameOperations mentions hostspd): $("$L" ps "@((Get-ItemProperty 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Session Manager' -Name PendingFileRenameOperations -EA 0).PendingFileRenameOperations | ? { \$_ -like '*hostspd*' }).Count")"
 
 say "== repair"
-check "repair: deleted writer restored" "$(ed repair "'$MSI1'")" 'writer back: True same hash: True'
+R=$(ed repair "'$MSI1'")
+check "repair: deleted writer restored" "$R" 'writer back: True same hash: True'
+# Agents in other sessions hold the executable: a restart may be asked (3010), never started (1641).
+check "repair: exit 0 or 3010, no restart started (ADR-0027 §6)" "$R" 'msiexec exit (0|3010)$'
 
 say "== downgrade refused"
 D=$(ed install "'$M0'")

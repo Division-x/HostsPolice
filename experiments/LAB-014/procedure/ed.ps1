@@ -142,9 +142,9 @@ switch ($Cmd) {
   'repair' {
     $h = (Get-FileHash "$Pf\hostspd-writer.exe").Hash; Remove-Item -Force "$Pf\hostspd-writer.exe"
     "writer deleted: $(-not (Test-Path "$Pf\hostspd-writer.exe"))"
-    # The default repair mode (p e c m s): missing, equal or older files, not a forced rewrite of
-    # every file (`/fa`), which needs a reboot when an agent runs in another session (run9-11).
-    $p = Start-Process msiexec -ArgumentList '/fpecms', "`"$Arg`"", '/qn', '/norestart', '/l*v', "`"$W\out\repair.log`"" -Wait -PassThru
+    # The default repair mode (p e c m s). REBOOT as a property: msiexec ignores `/norestart` after
+    # `/f<mode> <package>` (run12's repair.log: no REBOOT on its command line, exit 1641).
+    $p = Start-Process msiexec -ArgumentList '/fpecms', "`"$Arg`"", '/qn', 'REBOOT=ReallySuppress', '/l*v', "`"$W\out\repair.log`"" -Wait -PassThru
     "msiexec exit $($p.ExitCode)"; "writer back: $(Test-Path "$Pf\hostspd-writer.exe") same hash: $((Get-FileHash "$Pf\hostspd-writer.exe" -ErrorAction SilentlyContinue).Hash -eq $h)"
   }
   'uninstall' {
