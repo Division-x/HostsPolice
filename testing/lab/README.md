@@ -120,6 +120,10 @@ It builds `hostspd-service` (`--features lab-sink`) from one commit and runs tha
    with the LAB-003 DNS server and NRPT rule as ground truth: 2,062 negatives (550 same-name,
    same-IP collisions), 550 positives, a 600 s idle window;
 3. FX-06-style isolation: five identities in sessions 0 and 1 resolve at once;
+   the console user plays the owner and must be an administrator, or the run stops with
+   `precondition failed` and changes nothing (LAB-013). With a standard test user at the
+   console, [`lab004.sh`](../../experiments/LAB-012/procedure/lab004.sh) puts a temporary
+   administrator there for the run;
 4. Dnscache restart, service crash with SCM recovery, SCM stop;
 5. removal of everything it created and a comparison of the state before and after.
 
