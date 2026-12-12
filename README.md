@@ -109,7 +109,7 @@ caught, 65 ms P95, 7.8 MB, 0.24 % idle CPU, 0 leaks across 5 identities. The edi
 run passed twice: an administrator and a standard user saving through UAC, backups, restore, a
 change by another program caught before overwriting, and `hosts` byte-identical afterwards.
 
-The installed MSI, measured on build 26300.10251 in two identical runs
+The installed MSI, measured on build 26300.10251 in two runs that agree
 ([evidence](experiments/BEN-01/README.md)):
 - **service:** 7.3 MB and 0.25–0.29 % of one core while idle;
 - **tray agent:** 12.5 MB and 0.01 % while idle;
