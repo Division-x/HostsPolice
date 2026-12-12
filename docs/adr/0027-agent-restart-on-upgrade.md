@@ -44,9 +44,11 @@ The owner decided on 2026-12-12: **an update must restart the agent** (INS-03).
 5. **Same file:** if the original file comes back, as in an installer rollback, nothing happens.
 6. **Repair:** a repair finds the agents' executable in use, by agents in other sessions that the
    Restart Manager cannot close. Windows Installer keeps the file and asks for a restart (exit
-   3010), as for any per-session program; nothing is lost. LAB-014 run9 to run12: the harness's
-   repair lacked `REBOOT=ReallySuppress` (msiexec ignored `/norestart` after `/f<mode> <package>`)
-   and returned 1641.
+   3010), as for any per-session program; nothing is lost. LAB-014 run9 to run13: the harness
+   repaired with `msiexec /f`, which calls `MsiReinstallProduct` and takes no properties, so
+   `/norestart` and `REBOOT=ReallySuppress` never applied and it returned 1641. A silent repair
+   must go through `msiexec /i <package> REINSTALL=ALL REINSTALLMODE=pecms REBOOT=ReallySuppress`
+   (installer/README.md).
 7. The decision is a platform-independent state machine (`crates/agent/src/upgrade.rs`) with
    unit tests. The agent only feeds it observations. The Windows call is a
    safe method of `hostspd-win`'s existing handle wrapper (`files::File::identity`). No new
