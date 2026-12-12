@@ -1,6 +1,6 @@
 # ADR-0028: Update notice
 
-- **Status:** Proposed
+- **Status:** Accepted (owner, 2026-12-12)
 - **Date:** 2026-12-12
 - **Decision owner:** project owner (Accepted needs the project owner)
 - **Related requirements:** OD-21, invariant 6, invariant 8
