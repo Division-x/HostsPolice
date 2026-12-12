@@ -1,0 +1,58 @@
+commit 7fe7a31
+== tool
+Puede invocar la herramienta con el comando siguiente: wix
+La herramienta "wix" (versiÃ³n '6.0.2') se instalÃ³ correctamente.
+6.0.2+b3f3403
+== build x2
+C:\AgentLab\Workspace\hostspd\FX-25\wix.wxs(20) : warning WIX1149: ServiceConfig functionality is documented in the Windows Installer SDK to "not [work] as expected." Consider replacing ServiceConfig with the WixToolset.Util.wixext ServiceConfig element.
+exit 0
+C:\AgentLab\Workspace\hostspd\FX-25\wix.wxs(20) : warning WIX1149: ServiceConfig functionality is documented in the Windows Installer SDK to "not [work] as expected." Consider replacing ServiceConfig with the WixToolset.Util.wixext ServiceConfig element.
+exit 0
+7F0912ED3DBD7C86CC0399CD70AEFCE75E26ED96C8B9916A1B86BE6D2A92C78B  fx25-a.msi  659456
+3A8FB9E586DEED2AC39A651D12F88EC90CDC7FE6635453AB1EC6650741BDC19F  fx25-b.msi  659456
+decompiled differ: 2
+=> <Package Codepage="1252" Manufacturer="HostsPolice" ProductCode="{4439AC16-33C0-4B98-8BE7-541F993BFFCB}" Language="1033" Name="HostsPolice FX-25" Version="0.0.1" UpgradeCode="{6F3B1C52-9A7E-4D0A-B1F4-25A0C0DE0025}">
+<= <Package Codepage="1252" Manufacturer="HostsPolice" ProductCode="{7172621E-86A7-4813-8526-0DF302A5C9AE}" Language="1033" Name="HostsPolice FX-25" Version="0.0.1" UpgradeCode="{6F3B1C52-9A7E-4D0A-B1F4-25A0C0DE0025}">
+== install
+msiexec exit 0
+== installed
+[SC] QueryServiceConfig CORRECTO
+
+NOMBRE_SERVICIO: hostspd-fx25
+        TIPO               : 10  WIN32_OWN_PROCESS 
+        TIPO_INICIO        : 3   DEMAND_START
+        CONTROL_ERROR      : 1   NORMAL
+        NOMBRE_RUTA_BINARIO: "C:\Program Files\HostsPolice-FX25\hostspd-service.exe"
+        GRUPO_ORDEN_CARGA  : 
+        ETIQUETA           : 0
+        NOMBRE_MOSTRAR     : HostsPolice FX-25
+        DEPENDENCIAS       : 
+        NOMBRE_INICIO_SERVICIO: NT AUTHORITY\LocalService
+[SC] QueryServiceConfig2 CORRECTO
+
+NOMBRE_DE_SERVICIO: hostspd-fx25
+TIPO_DE_SID_DE_SERVICIO:  NO_RESTRINGIDO
+[SC] QueryServiceConfig2 CORRECTO
+
+NOMBRE_DE_SERVICIO: hostspd-fx25
+        PRIVILEGIOS       : SeChangeNotifyPrivilege
+[SC] QueryServiceConfig2 CORRECTO
+
+NOMBRE_SERVICIO: hostspd-fx25
+        PERÖODO_REINICIO (en segundos): 86400
+        MENSAJE_REINICIO              : 
+        LÖNEA_COMANDOS                : 
+        ACCIONES_ERROR                 : REINICIAR - Retraso= 5000 ms
+                                         REINICIAR - Retraso= 5000 ms
+
+folder sddl: O:BAG:SYD:P(A;OICI;FA;;;SY)(A;OICI;FA;;;BA)(A;OICI;0x1200a9;;;BU)
+C:\Program Files\HostsPolice-FX25 NT AUTHORITY\SYSTEM:(OI)(CI)(F)
+                                  BUILTIN\Administradores:(OI)(CI)(F)
+                                  BUILTIN\Usuarios:(OI)(CI)(RX)
+
+Se procesaron correctamente 1 archivos; error al procesar 0 archivos
+== uninstall
+msiexec exit 0
+service left: False
+folder left: False
+lock released

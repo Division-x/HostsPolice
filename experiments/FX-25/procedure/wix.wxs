@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- FX-25 throwaway MSI for the current WiX (v4+ schema). One file, one service, per-machine.
+     Not the product installer: INS-00 decides that. -->
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs"
+     xmlns:util="http://wixtoolset.org/schemas/v4/wxs/util">
+  <Package Name="HostsPolice FX-25" Manufacturer="HostsPolice" Version="0.0.1"
+           UpgradeCode="6f3b1c52-9a7e-4d0a-b1f4-25a0c0de0025" ProductCode="6f3b1c52-9a7e-4d0a-b1f4-25a0c0de0029"
+           Scope="perMachine">
+    <MajorUpgrade DowngradeErrorMessage="A newer FX-25 package is installed." />
+    <MediaTemplate EmbedCab="yes" />
+    <StandardDirectory Id="ProgramFiles64Folder">
+      <Directory Id="INSTALLFOLDER" Name="HostsPolice-FX25">
+        <Component Id="Svc" Guid="6f3b1c52-9a7e-4d0a-b1f4-25a0c0de0026">
+          <CreateFolder>
+            <!-- Protected, not inherited: SYSTEM and Administrators full, Users read and run. -->
+            <PermissionEx Sddl="O:BAG:SYD:PAI(A;OICI;FA;;;SY)(A;OICI;FA;;;BA)(A;OICI;0x1200a9;;;BU)" />
+          </CreateFolder>
+          <File Id="SvcExe" Source="hostspd-service.exe" KeyPath="yes" />
+          <ServiceInstall Name="hostspd-fx25" DisplayName="HostsPolice FX-25" Type="ownProcess"
+                          Start="demand" ErrorControl="normal" Account="NT AUTHORITY\LocalService">
+            <ServiceConfig ServiceSid="unrestricted" OnInstall="yes" OnReinstall="yes">
+              <RequiredPrivilege Name="SeChangeNotifyPrivilege" />
+            </ServiceConfig>
+            <!-- Recovery through the Util extension: MSI's own MsiServiceConfigFailureActions failed with
+                 error 5 in run1 (Windows Installer documents it as not working as expected). -->
+            <util:ServiceConfig FirstFailureActionType="restart" SecondFailureActionType="restart"
+                                ThirdFailureActionType="none" RestartServiceDelayInSeconds="5"
+                                ResetPeriodInDays="1" />
+          </ServiceInstall>
+          <ServiceControl Id="SvcCtl" Name="hostspd-fx25" Stop="both" Remove="uninstall" Wait="yes" />
+        </Component>
+      </Directory>
+    </StandardDirectory>
+    <Feature Id="Main">
+      <ComponentRef Id="Svc" />
+    </Feature>
+  </Package>
+</Wix>

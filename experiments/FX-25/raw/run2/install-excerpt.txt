@@ -1,0 +1,29 @@
+[09:39:26:522]: Doing action: Wix4SchedServiceConfig_X64
+[09:39:26:522]: Invoking remote custom action. DLL: C:\Windows\Installer\MSI7F0B.tmp, Entrypoint: SchedServiceConfig
+MSI (s) (E4!C4) [09:39:26:569]: PROPERTY CHANGE: Adding Wix4RollbackServiceConfig_X64 property. Its value is 'SchedServiceConfig'.
+Action start 9:39:26: Wix4SchedServiceConfig_X64.
+MSI (s) (E4!C4) [09:39:26:579]: PROPERTY CHANGE: Adding Wix4ExecServiceConfig_X64 property. Its value is 'SchedServiceConfighostspd-fx251restartrestartnone15'.
+MSI (s) (E4!C4) [09:39:26:579]: Doing action: Wix4ExecServiceConfig_X64
+MSI (s) (E4!C4) [09:39:26:579]: MSI_LUA : Custom Action 'Wix4ExecServiceConfig_X64' is running with sufficient privileges.
+Action start 9:39:26: Wix4ExecServiceConfig_X64.
+Action ended 9:39:26: Wix4ExecServiceConfig_X64. Return value 1.
+[09:39:26:579]: Doing action: MsiConfigureServices
+Action ended 9:39:26: Wix4SchedServiceConfig_X64. Return value 1.
+Action start 9:39:26: MsiConfigureServices.
+Action ended 9:39:26: MsiConfigureServices. Return value 1.
+[09:39:26:611]: Executing op: CustomActionSchedule(Action=Wix4RollbackServiceConfig_X64,ActionType=3329,Source=BinaryData,Target=RollbackServiceConfig,CustomActionData=SchedServiceConfig)
+[09:39:26:615]: Executing op: ActionStart(Name=Wix4ExecServiceConfig_X64,,)
+[09:39:26:615]: Executing op: CustomActionSchedule(Action=Wix4ExecServiceConfig_X64,ActionType=3073,Source=BinaryData,Target=ExecServiceConfig,CustomActionData=SchedServiceConfighostspd-fx251restartrestartnone15)
+[09:39:26:615]: Invoking remote custom action. DLL: C:\Windows\Installer\MSI7F69.tmp, Entrypoint: ExecServiceConfig
+[09:39:26:675]: Executing op: ActionStart(Name=MsiConfigureServices,,)
+[09:39:26:675]: Executing op: ServiceConfigure(,Name=hostspd-fx25,Event=5,ConfigType=5,Argument=1)
+[09:39:26:675]: Changing configuration of service hostspd-fx25.
+[09:39:26:675]: Changed configuration of service hostspd-fx25 with ConfigType SERVICE_CONFIG_SERVICE_SID_INFO
+[09:39:26:675]: Done changing configuration of service hostspd-fx25
+[09:39:26:675]: Executing op: ServiceConfigure(,Name=hostspd-fx25,Event=5,ConfigType=6,Argument=SeChangeNotifyPrivilege)
+[09:39:26:675]: Changing configuration of service hostspd-fx25.
+[09:39:26:675]: Changed configuration of service hostspd-fx25 with ConfigType SERVICE_CONFIG_REQUIRED_PRIVILEGES_INFO
+[09:39:26:675]: Done changing configuration of service hostspd-fx25
+Property(S): Wix4ExecServiceConfig_X64 = SchedServiceConfighostspd-fx251restartrestartnone15
+Property(S): Wix4RollbackServiceConfig_X64 = SchedServiceConfig
+[09:39:26:739]: Product: HostsPolice FX-25 -- Installation completed successfully.

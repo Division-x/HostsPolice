@@ -146,7 +146,7 @@ installer is written only after its ADR (INS-00) is Accepted.
 | Order | ID | Title | Depends on | Status |
 |---|---|---|---|---|
 | 1 | [PLAN-04](items/PLAN-04.md) | Phase 4 plan | GOV-11 | Done (owner approved 2026-12-12) |
-| 2 | [FX-25](items/FX-25.md) | MSI tooling on this toolchain | OD-11 | Ready |
+| 2 | [FX-25](items/FX-25.md) | MSI tooling on this toolchain | OD-11 | In review (WiX v6 + Util) |
 | 3 | [INS-00](items/INS-00.md) | Installer ADR | FX-25, OD-02 | Ready |
 | 4 | [INS-01](items/INS-01.md) | MSI build | INS-00 Accepted | Ready |
 | 5 | [LAB-014](items/LAB-014.md) | Installer run on the lab | INS-01 | Ready |
