@@ -59,21 +59,21 @@ def check(tables):
 
     svc = t("ServiceInstall")
     s = svc[0] if len(svc) == 1 else {}
-    need(s.get("Name") == "hostspd" and s.get("ServiceType") == "16" and s.get("StartType") == "2"
+    need(s.get("Name") == "hostspd-detector" and s.get("ServiceType") == "16" and s.get("StartType") == "2"
          and s.get("StartName") == "NT AUTHORITY\\LocalService" and not s.get("Password"),
-         "§5 service is not hostspd, own process, automatic, LocalService")
+         "§5/ADR-0026 service is not hostspd-detector, own process, automatic, LocalService")
     need(s.get("DisplayName") == "HostsPolice detector", "§3 service display name")
     cfg = {(r["Name"], r["ConfigType"], r["Argument"]) for r in t("MsiServiceConfig") if int(r["Event"] or 0) & 1}
-    need(cfg == {("hostspd", "5", "1"), ("hostspd", "6", "SeChangeNotifyPrivilege")},
+    need(cfg == {("hostspd-detector", "5", "1"), ("hostspd-detector", "6", "SeChangeNotifyPrivilege")},
          "§5 SID type / required privileges are not exactly unrestricted + SeChangeNotifyPrivilege")
     need(not t("MsiServiceConfigFailureActions"), "§5 MSI's own failure actions are used (fail on 26H2, FX-25)")
     rec = t("Wix4ServiceConfig")
     need(len(rec) == 1 and (rec[0]["ServiceName"], rec[0]["FirstFailureActionType"], rec[0]["SecondFailureActionType"],
                             rec[0]["ThirdFailureActionType"], rec[0]["ResetPeriodInDays"],
-                            rec[0]["RestartServiceDelayInSeconds"]) == ("hostspd", "restart", "restart", "none", "1", "5"),
+                            rec[0]["RestartServiceDelayInSeconds"]) == ("hostspd-detector", "restart", "restart", "none", "1", "5"),
          "§5 recovery is not restart, restart, none, 5 s, reset 1 day")
     ctl = t("ServiceControl")
-    need(len(ctl) == 1 and ctl[0]["Name"] == "hostspd" and int(ctl[0]["Event"]) & 0xA3 == 0xA3,
+    need(len(ctl) == 1 and ctl[0]["Name"] == "hostspd-detector" and int(ctl[0]["Event"]) & 0xA3 == 0xA3,
          "§5 service not started on install, stopped on install/uninstall and deleted on uninstall")
 
     cas = {r["Action"] for r in t("CustomAction")}
@@ -99,7 +99,7 @@ def self_test():
         "SDDL inherited": ("D:PAI(", "D:AI("),
         "Users write": ("(A;OICI;0x1200a9;;;BU)", "(A;OICI;FA;;;BU)"),
         "LocalSystem": ("NT AUTHORITY\\LocalService", "LocalSystem"),
-        "restricted SID": ("hostspd\t5\t5\t1\t", "hostspd\t5\t5\t3\t"),
+        "restricted SID": ("hostspd-detector\t5\t5\t1\t", "hostspd-detector\t5\t5\t3\t"),
         "extra privilege": ("SeChangeNotifyPrivilege\tService", "SeChangeNotifyPrivilege[~]SeDebugPrivilege\tService"),
         "no recovery": ("\trestart\trestart\tnone\t", "\tnone\tnone\tnone\t"),
         "demand start": ("\t16\t2\t32769", "\t16\t3\t32769"),
@@ -108,6 +108,7 @@ def self_test():
         "extra custom action": ("Wix4SchedServiceConfig_X64\t1\t", "Evil\t34\tINSTALLFOLDER\tcmd.exe\t\nWix4SchedServiceConfig_X64\t1\t"),
         "extra file": ("License\tLicense\tLICENSE.txt", "License\tLicense\thosts"),
         "run entry": ("## Shortcut", "## Registry\nRegistry\tRoot\tKey\tName\tValue\tComponent_\nr\t2\tSoftware\\Microsoft\\Windows\\CurrentVersion\\Run\thostspd-agent\t[#AgentExe]\tAgent\n## Shortcut"),
+        "service named hostspd (ADR-0026)": ("Service\thostspd-detector\tHostsPolice detector", "Service\thostspd\tHostsPolice detector"),
         "no downgrade guard": ("\t1033\t2\t\tWIX_DOWNGRADE_DETECTED", "\t1033\t0\t\tWIX_DOWNGRADE_DETECTED"),
     }
     for name, (a, b) in bad.items():

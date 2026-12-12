@@ -18,10 +18,10 @@
           </CreateFolder>
         </Component>
 
-        <!-- §5: the service as ADR-0016 says. -->
+        <!-- §5: the service as ADR-0016 says; named hostspd-detector (ADR-0026). -->
         <Component Id="Service" Guid="1d9f5a8e-1c55-4f0e-9a71-0b8b0e3c0d02">
           <File Id="ServiceExe" Source="$(BinDir)\hostspd-service.exe" KeyPath="yes" />
-          <ServiceInstall Id="Service" Name="hostspd" DisplayName="HostsPolice detector"
+          <ServiceInstall Id="Service" Name="hostspd-detector" DisplayName="HostsPolice detector"
                           Description="Tells HostsPolice when a name was answered from the hosts file. Reads the DNS Client's events; never resolves names."
                           Type="ownProcess" Start="auto" ErrorControl="normal"
                           Account="NT AUTHORITY\LocalService" Vital="yes">
@@ -33,7 +33,7 @@
                                 ThirdFailureActionType="none" RestartServiceDelayInSeconds="5"
                                 ResetPeriodInDays="1" />
           </ServiceInstall>
-          <ServiceControl Id="Service" Name="hostspd" Start="install" Stop="both" Remove="uninstall" Wait="yes" />
+          <ServiceControl Id="Service" Name="hostspd-detector" Start="install" Stop="both" Remove="uninstall" Wait="yes" />
         </Component>
 
         <!-- §6: the agent, with one per-machine Start menu shortcut; no sign-in entry. -->

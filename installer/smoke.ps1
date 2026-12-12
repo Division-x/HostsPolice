@@ -7,7 +7,7 @@ $ErrorActionPreference = 'Stop'
 $Msi = (Resolve-Path $Msi).Path
 $script:fails = 0
 function Check($ok, $what) { if ($ok) { "passed  $what" } else { "FAILED  $what"; $script:fails++ } }
-$svcKey = 'HKLM:\SYSTEM\CurrentControlSet\Services\hostspd'
+$svcKey = 'HKLM:\SYSTEM\CurrentControlSet\Services\hostspd-detector'
 $dir = Join-Path $env:ProgramFiles 'hostspd'
 $lnk = Join-Path $env:ProgramData 'Microsoft\Windows\Start Menu\Programs\HostsPolice.lnk'
 $arp = { Get-ChildItem 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall' | Where-Object { (Get-ItemProperty $_.PSPath).DisplayName -eq 'HostsPolice' } }
@@ -29,7 +29,7 @@ if ($fa) {
   $acts = 0..((& $u 12) - 1) | ForEach-Object { '{0}/{1}' -f (& $u (20 + 8 * $_)), (& $u (24 + 8 * $_)) }
   Check ((& $u 0) -eq 86400 -and ($acts -join ' ') -eq '1/5000 1/5000 0/0') "recovery: restart, restart, none; reset 1 day (reset=$(& $u 0) actions=$($acts -join ' '))"
 } else { Check $false 'recovery configured (no FailureActions value)' }
-$svc = Get-Service hostspd -ErrorAction SilentlyContinue
+$svc = Get-Service hostspd-detector -ErrorAction SilentlyContinue
 "info    service state after install: $($svc.Status)"
 $acl = Get-Acl $dir
 Check ($acl.AreAccessRulesProtected) 'install folder DACL protected (nothing inherited)'
