@@ -155,7 +155,7 @@ installer is written only after its ADR (INS-00) is Accepted.
 | 8 | [BEN-01](items/BEN-01.md) | Benchmarks | INS-01 | Ready |
 | 9 | [REL-01](items/REL-01.md) | Preview release | LAB-014, BEN-01, OD-22 | Ready |
 | 10 | [LAB-015](items/LAB-015.md) | Phase 4 exit run | all Phase 4 items | Ready |
-| — | [AGT-06](items/AGT-06.md) | Show the product name HostsPolice in the agent | INS-00 | In progress |
+| — | [AGT-06](items/AGT-06.md) | Show the product name HostsPolice in the agent | INS-00 | In review |
 | — | [INS-02](items/INS-02.md) | Installer service name is `hostspd-detector` ([ADR-0026](../docs/adr/0026-installer-service-name.md)); found by LAB-014's preparation | INS-01, CI-03 | In review (ADR-0026 Accepted 2026-12-12) |
 | — | [INS-03](items/INS-03.md) | Running agents keep the old version after an upgrade; found by LAB-014 | LAB-014 | In review (LAB-014 run14 PASS) |
 
