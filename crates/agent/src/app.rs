@@ -372,10 +372,7 @@ impl App {
     fn look_at_exe(&mut self) {
         let now = self.now();
         // An open editor with nothing unsaved does not hold the restart (ADR-0027 §3).
-        let hold = self
-            .ed
-            .as_ref()
-            .is_some_and(|e| e.busy || e.model.changes() > 0);
+        let hold = self.editor_holds();
         let Some((path, watch)) = self.exe.as_mut() else {
             return;
         };
