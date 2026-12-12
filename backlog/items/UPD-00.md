@@ -1,7 +1,7 @@
 # UPD-00: Manual update notice
 
-- **Status:** Ready
-- **Owner:** —
+- **Status:** In progress
+- **Owner:** Division-x
 - **Type:** Feature
 
 ## Objective
