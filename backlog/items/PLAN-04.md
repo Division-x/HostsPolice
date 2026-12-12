@@ -1,6 +1,6 @@
 # PLAN-04: Phase 4 plan: preview
 
-- **Status:** Proposed (awaiting the owner)
+- **Status:** Done (owner approved 2026-12-12)
 - **Owner:** Division-x
 - **Type:** Planning
 
@@ -74,3 +74,7 @@ telemetry (F-48), Authenticode, per-user install (F-43 is not possible with a se
 > - Forbidden in Phase 4: an updater that downloads or runs anything, telemetry, any write to
 >   `hosts` except through the writer after an explicit user save, any setting that relaxes a
 >   security barrier (T11).
+
+## Owner decision (2026-12-12)
+Plan approved as proposed. OD-02: the product is named **HostsPolice**. OD-11: FX-25 tests WiX v6
+against one alternative and the agent decides on its evidence. OD-21 and OD-22: accepted as proposed.

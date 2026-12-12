@@ -19,7 +19,7 @@ Status legend: **Confirmed** (owner), **Proposed** (from research, not approved)
 | P-06 | English and Spanish | Confirmed |
 | P-07 | Distributed as an MSI installer | Confirmed |
 | P-08 | Main purpose: detect resolutions originating from the Windows `hosts` file | Confirmed |
-| P-09 | Name and license | License: **GPL-3.0** (OD-03 decided 2026-12-05). Name open (OD-02) |
+| P-09 | Name and license | License: **GPL-3.0** (OD-03 decided 2026-12-05). Name: **HostsPolice** (OD-02 decided 2026-12-12) |
 | P-10 | Architecture, detection mechanism, crate layout, OS APIs | **Not approved** |
 
 ## 2. Non-negotiable requirements (elimination criteria)
@@ -132,7 +132,7 @@ proposals in `docs/research/consolidated.md` §8.
 | ID | Decision | Blocks |
 |---|---|---|
 | OD-01 | May an undocumented but per-build-validated ETW signal ground `Confirmed`? **Decided 2026-12-05 (owner): yes**, provided there is sufficient evidence that the signal means what we claim. **Confirmed by the owner 2026-12-06:** "sufficient" = the FX-02/FX-04/FX-11 protocol run on that exact build against independent ground truth, with zero false `Confirmed`; numeric trial counts remain OD-08 | — |
-| OD-02 | Product name | Publication |
+| OD-02 | Product name. **Decided 2026-12-12 (owner): HostsPolice** (installer, service display name, install folder, window titles; internal names per INS-00) | — |
 | OD-03 | License: **decided, GPL-3.0** (2026-12-05) | — |
 | OD-04 | Reviewer model. **Decided 2026-12-05 (owner):** agents use the owner's account; the owner merging a PR is the human review, with protected branches and required CI as the barrier. A separate agent identity with enforced code-owner review will come as a new ADR when needed (expected at GO) | — |
 | OD-05 | Pre-v1.0 update policy (T-02) | Updater design (post-GO) |
@@ -141,7 +141,7 @@ proposals in `docs/research/consolidated.md` §8.
 | OD-08 | Numerical thresholds. **Decided 2026-12-05 (owner):** the budget in §5 is approved, and the owner accepts some overhead beyond it if a measurement needs it | — |
 | OD-09 | Phase 0 time box | Planning |
 | OD-10 | RDP disconnect/reconnect: does it end the monitoring session? | Post-GO session design |
-| OD-11 | MSI tooling (WiX v6 Open Source Maintenance Fee terms) | Installer phase |
+| OD-11 | MSI tooling. **Decided 2026-12-12 (owner):** FX-25 tests WiX v6 (and its Open Source Maintenance Fee terms) against one alternative; the agent chooses on that evidence and records it | FX-25 |
 | OD-14 | Agent resource budget (P-04, F-40): working set and idle CPU of the per-session agent. Set by the owner from DEP-02's measurements. **Decided 2026-12-08 (owner): at most 128 MB of memory and at most 3 % idle CPU, the lower the better** (DEP-02 measured 16 MB working set and 0 % idle CPU with Slint, ADR-0019) | AGT-01, LAB-007 |
 | OD-12 | Restore `windows-lab` MCP authentication (Bearer token). **Addressed 2026-12-05:** the 401 came from sessions started without `WINLAB_MCP_TOKEN`; `scripts/lab/winlab.sh` fetches the current token per session, supervises the tunnel and rotates the token with rollback (owner to run `install-tunnel` and `rotate`) | — |
 | OD-15 | Where the writer runs from before the installer. **Decided 2026-12-10 (owner):** from an admin-only folder (`Program Files\hostspd\`, created by hand on the lab); the agent refuses to elevate a writer outside a protected folder; users get the editor with the Phase 4 MSI | WRT-00 |
@@ -150,3 +150,5 @@ proposals in `docs/research/consolidated.md` §8.
 | OD-18 | Standard users. **Decided 2026-12-10 (owner):** they can view and edit; saving asks for an administrator's credentials (UAC) | FX-22, DES-01 |
 | OD-19 | Editor scope beyond F-32. **Decided 2026-12-10 (owner):** enable/disable an entry by commenting it out and a filter by name; no import, no bulk operations, no "disabled" state outside the file | DES-01 |
 | OD-20 | F-34 and security invariant 1. **Decided 2026-12-10 (owner):** invariant 1 binds the monitor; the writer flushes the DNS cache once, after a user's successful save (F-34), and that is the product's only resolver effect | FX-23, WRT-00 |
+| OD-21 | Update notice in Phase 4. **Decided 2026-12-12 (owner):** at most one request a day to the public GitHub releases API; a notice with a link; nothing downloaded or run; an off switch in settings | UPD-00 |
+| OD-22 | Preview distribution. **Decided 2026-12-12 (owner):** GitHub pre-release, unsigned (F-47) with SHA-256, marked preview, no upgrade promise beyond the next preview | REL-01 |
