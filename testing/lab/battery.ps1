@@ -351,7 +351,9 @@ $SmokeChecks = @(
                 else { $null = Invoke-Probe 'invoke' 'OK' }
                 if ([IO.File]::ReadAllText($cfg) -ne $bad) { $problems += 'the unreadable settings file was changed at start' }
                 else { $passed += 'unreadable settings: notice, defaults, file kept' }
-                if ($agent.SessionId -ne (Get-Process -Id (Get-CimInstance Win32_Process -Filter "Name='explorer.exe'" | Select-Object -First 1).ProcessId).SessionId) { $problems += 'agent not in the console session' }
+                # The console user's explorer, not the first one: other users may have sessions too.
+                $console = @(Get-Process explorer -IncludeUserName -ErrorAction SilentlyContinue | Where-Object { $_.UserName -eq $user } | ForEach-Object { $_.SessionId })
+                if ($console -notcontains $agent.SessionId) { $problems += 'agent not in the console session' }
 
                 # A confirmed card: named controls, own process name (F-03), foreground kept.
                 $r = Invoke-Probe 'alert' $name
