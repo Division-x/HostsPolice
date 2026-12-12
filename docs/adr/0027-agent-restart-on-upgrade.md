@@ -42,10 +42,23 @@ The owner decided on 2026-12-12: **an update must restart the agent** (INS-03).
    exits, with the same hold. An upgrade empties it only for the seconds between removing the old product and
    installing the new one.
 5. **Same file:** if the original file comes back, as in an installer rollback, nothing happens.
-6. The decision is a platform-independent state machine (`crates/agent/src/upgrade.rs`) with
-   unit tests. The agent only feeds it observations. The identity call is a safe method of
-   `hostspd-win`'s existing handle wrapper (`files::File::identity`). No new `unsafe` block, no
-   new dependency.
+6. **Restart Manager:** the agent also lets Windows Installer close it and start it again, for
+   any install that must replace its executable in place (a repair, or an upgrade that cannot
+   move it aside):
+   - at start it calls `RegisterApplicationRestart` with its arguments, without a one-off
+     `--show`, and with no restart after a crash, a hang or a reboot;
+   - its hidden tray window answers `WM_QUERYENDSESSION` with yes, and quits on `WM_ENDSESSION`.
+   LAB-014 run9 and run10: a repair with the agents running from the installed executable
+   (Windows Installer events 1025, "file in use", and 1038, "requires a system restart") lost
+   the lab's network connection twice, at the same step. Point 2 covers the cases where the
+   Restart Manager does not act.
+   Limit: an install that closes the agent this way does not ask about unsaved edits in the
+   editor.
+7. The decision is a platform-independent state machine (`crates/agent/src/upgrade.rs`) with
+   unit tests. The agent only feeds it observations. The Windows calls are
+   safe functions in `hostspd-win`: `files::File::identity`, on the existing handle wrapper, and
+   `ui::register_restart` (windows-sys feature `Win32_System_Recovery`, declarations only). No
+   new crate.
 
 ## Alternatives
 - **Restart Manager** (`RegisterApplicationRestart`, closing on `WM_ENDSESSION`): it depends on

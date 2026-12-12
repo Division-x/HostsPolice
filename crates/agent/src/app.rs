@@ -207,6 +207,9 @@ pub fn run(opts: Options) -> ExitCode {
     let Ok(tray) = ui::Tray::new(|e| later(move |a| a.tray_event(e))) else {
         return ExitCode::FAILURE;
     };
+    // ADR-0027: the Restart Manager starts the agent again after an install that closed it.
+    let args: Vec<String> = std::env::args().skip(1).collect();
+    let _ = ui::register_restart(&upgrade::command_line(&upgrade::restart_args(&args)));
     let link = link::start(pipe::NAME.into(), opts.service, || {
         later(App::drain);
     });
@@ -709,6 +712,11 @@ impl App {
             ui::TrayEvent::Settings => {
                 let now = self.now();
                 self.update_tray(now);
+            }
+            // ponytail: unsaved editor changes are not asked about here; the Restart Manager
+            // closes the agent only for an install that replaces its files.
+            ui::TrayEvent::EndSession => {
+                let _ = slint::quit_event_loop();
             }
         }
     }

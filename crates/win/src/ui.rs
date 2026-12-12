@@ -36,6 +36,9 @@ use windows_sys::Win32::Graphics::Dwm::{
 use windows_sys::Win32::Graphics::Gdi::{MONITOR_DEFAULTTOPRIMARY, MonitorFromPoint};
 use windows_sys::Win32::Media::Audio::{PlaySoundW, SND_ALIAS, SND_ASYNC, SND_NODEFAULT};
 use windows_sys::Win32::System::LibraryLoader::GetModuleHandleW;
+use windows_sys::Win32::System::Recovery::{
+    RESTART_NO_CRASH, RESTART_NO_HANG, RESTART_NO_REBOOT, RegisterApplicationRestart,
+};
 use windows_sys::Win32::System::Registry::{
     HKEY_CURRENT_USER, REG_SZ, RRF_RT_ANY, RRF_RT_REG_DWORD, RegDeleteKeyValueW, RegDeleteKeyW,
     RegGetValueW, RegSetKeyValueW,
@@ -62,8 +65,8 @@ use windows_sys::Win32::UI::WindowsAndMessaging::{
     RegisterWindowMessageW, SM_CXSMICON, SPI_GETWORKAREA, SW_HIDE, SW_SHOWNOACTIVATE,
     SWP_FRAMECHANGED, SWP_NOACTIVATE, SWP_NOMOVE, SWP_NOSIZE, SWP_NOZORDER, SetForegroundWindow,
     SetWindowLongPtrW, SetWindowPos, ShowWindow, SystemParametersInfoW, WM_APP, WM_CONTEXTMENU,
-    WM_POWERBROADCAST, WM_SETTINGCHANGE, WM_WTSSESSION_CHANGE, WNDCLASSW, WS_EX_APPWINDOW,
-    WS_EX_TOOLWINDOW, WS_MAXIMIZEBOX, WTS_SESSION_LOCK,
+    WM_ENDSESSION, WM_POWERBROADCAST, WM_QUERYENDSESSION, WM_SETTINGCHANGE, WM_WTSSESSION_CHANGE,
+    WNDCLASSW, WS_EX_APPWINDOW, WS_EX_TOOLWINDOW, WS_MAXIMIZEBOX, WTS_SESSION_LOCK,
 };
 
 fn wide(s: &str) -> Vec<u16> {
@@ -85,6 +88,9 @@ pub enum TrayEvent {
     Settings,
     /// A second start of the agent in this session asked to show a surface ([`show_running`]).
     Show(Surface),
+    /// The session is ending, or the Restart Manager closes the agent for an install
+    /// (`WM_ENDSESSION`, ADR-0027): quit now.
+    EndSession,
 }
 
 /// What a second start asks the running agent to show.
@@ -345,6 +351,15 @@ unsafe extern "system" fn proc_(h: HWND, msg: u32, wp: WPARAM, lp: LPARAM) -> LR
         }
         WM_SETTINGCHANGE => {
             emit(TrayEvent::Settings);
+            0
+        }
+        // ADR-0027: the Restart Manager asks (ENDSESSION_CLOSEAPP) before an install replaces the
+        // agent's files; agreeing lets it close the agent and restart it after the install.
+        WM_QUERYENDSESSION => 1,
+        WM_ENDSESSION => {
+            if wp != 0 {
+                emit(TrayEvent::EndSession);
+            }
             0
         }
         m if m != 0 && m == taskbar_created => {
@@ -843,4 +858,24 @@ pub fn set_run_at_sign_in(on: bool) -> Result<(), Error> {
             code,
         }),
     }
+}
+
+/// ADR-0027: asks Windows to start the agent again, with `args`, after the Restart Manager closed
+/// it for an install. Not after a crash, a hang or a reboot.
+pub fn register_restart(args: &str) -> Result<(), Error> {
+    let w = wide(args);
+    // SAFETY: `w` is NUL-terminated and outlives the call, which copies it.
+    let hr = unsafe {
+        RegisterApplicationRestart(
+            w.as_ptr(),
+            RESTART_NO_CRASH | RESTART_NO_HANG | RESTART_NO_REBOOT,
+        )
+    };
+    if hr < 0 {
+        return Err(Error::Win32 {
+            call: "RegisterApplicationRestart",
+            code: hr as u32,
+        });
+    }
+    Ok(())
 }

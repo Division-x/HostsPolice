@@ -99,6 +99,21 @@ pub fn restart_args(args: &[String]) -> Vec<String> {
     out
 }
 
+/// The arguments as one command line (`RegisterApplicationRestart`): an argument with a space or
+/// a quote is quoted. Our arguments are flags, a language and a settings path.
+pub fn command_line(args: &[String]) -> String {
+    args.iter()
+        .map(|a| {
+            if a.is_empty() || a.contains([' ', '\t', '"']) {
+                format!("\"{}\"", a.replace('"', "\\\""))
+            } else {
+                a.clone()
+            }
+        })
+        .collect::<Vec<_>>()
+        .join(" ")
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -172,6 +187,17 @@ mod tests {
         w.look(Some(2), false, 0);
         assert_eq!(w.look(Some(1), false, STABLE_MS), Action::Stay);
         assert_eq!(w.look(Some(1), false, STABLE_MS * 3), Action::Stay);
+    }
+
+    #[test]
+    fn command_line_quotes_what_needs_it() {
+        let a = |v: &[&str]| v.iter().map(|s| s.to_string()).collect::<Vec<_>>();
+        assert_eq!(command_line(&a(&["--lang", "es"])), "--lang es");
+        assert_eq!(
+            command_line(&a(&["--settings", "C:\\a b\\s.ini"])),
+            "--settings \"C:\\a b\\s.ini\""
+        );
+        assert_eq!(command_line(&a(&[])), "");
     }
 
     #[test]
