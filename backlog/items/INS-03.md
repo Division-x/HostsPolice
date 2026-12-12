@@ -1,7 +1,7 @@
 # INS-03: Running agents keep the old version after an upgrade
 
-- **Status:** Ready
-- **Owner:** —
+- **Status:** In progress (owner 2026-12-12: an update must restart the agent)
+- **Owner:** Division-x
 - **Type:** Fix
 
 ## Objective

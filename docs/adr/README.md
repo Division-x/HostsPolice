@@ -52,3 +52,4 @@ Rules:
 | [0024](0024-writer-descriptor-write-back.md) | Writer descriptor write-back with `SetKernelObjectSecurity`, the descriptor as read; amends one phrase of ADR-0023 rule 4 step 7 (`SetSecurityInfo` adds `AI`, C-54) | **Accepted** (owner, 2026-12-11) |
 | [0025](0025-installer.md) | Installer: per-machine MSI built with WiX v6 (Util extension for recovery), visible name HostsPolice, internal names `hostspd` | **Accepted** (owner, 2026-12-12) |
 | [0026](0026-installer-service-name.md) | Installer service name is `hostspd-detector`, the name the code and pipe use (amends ADR-0025 §3 and §5) | **Accepted** (owner, 2026-12-12) |
+| [0027](0027-agent-restart-on-upgrade.md) | The agent restarts itself when its executable is replaced (upgrade), and exits when it is gone (uninstall) | Proposed (2026-12-12) |

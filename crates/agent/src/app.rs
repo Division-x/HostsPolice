@@ -24,6 +24,7 @@ use crate::link::{self, Ev, Link};
 use crate::settings::{Alerts, Language, Loaded, Settings, Store};
 use crate::state::{self, Notice, Status, Summary};
 use crate::text::{self, Text};
+use crate::upgrade::{self, Watch};
 use hostspd_core::Class;
 use hostspd_core::view::{MuteFor, Origin, Reset, View};
 use hostspd_win::{pipe, ui};
@@ -136,6 +137,11 @@ struct App {
     quiet_timer: Timer,
     check_timer: Timer,
     menu_timer: Timer,
+    /// INS-03 (ADR-0027): the executable this agent started from, and the watch over it.
+    exe: Option<(PathBuf, Watch<ExeId>)>,
+    exe_timer: Timer,
+    /// Set when the watch asks for a restart: `run` starts the new executable after the loop.
+    restart: bool,
 }
 
 thread_local!(static APP: RefCell<Option<App>> = const { RefCell::new(None) });
@@ -173,7 +179,7 @@ fn place_corner(w: &slint::Window) {
 
 pub fn run(opts: Options) -> ExitCode {
     // One agent per session: a second start asks the first to show its history (or menu).
-    let Some(_instance) = ui::single_instance("hostspd-agent") else {
+    let Some(instance) = ui::single_instance("hostspd-agent") else {
         ui::show_running(opts.show);
         return ExitCode::SUCCESS;
     };
@@ -236,6 +242,11 @@ pub fn run(opts: Options) -> ExitCode {
         quiet_timer: Timer::default(),
         check_timer: Timer::default(),
         menu_timer: Timer::default(),
+        exe: std::env::current_exe()
+            .ok()
+            .and_then(|p| exe_id(&p).map(|id| (p, Watch::new(id)))),
+        exe_timer: Timer::default(),
+        restart: false,
     };
     APP.with(|a| *a.borrow_mut() = Some(app));
     later(move |a| {
@@ -248,6 +259,10 @@ pub fn run(opts: Options) -> ExitCode {
             let _ = ui::clear_toasts();
         }
         a.refresh();
+        a.exe_timer
+            .start(slint::TimerMode::Repeated, upgrade::POLL, || {
+                later(App::look_at_exe);
+            });
     });
     let r = slint::run_event_loop_until_quit();
     // ADR-0022: native toasts do not outlive the agent in the notification centre.
@@ -259,12 +274,36 @@ pub fn run(opts: Options) -> ExitCode {
         }
     });
     // Drops the windows and removes the tray icon.
-    APP.with(|a| a.borrow_mut().take());
+    let restart = APP
+        .with(|a| a.borrow_mut().take())
+        .and_then(|a| a.restart.then_some(a.exe));
+    if let Some(Some((exe, _))) = restart {
+        // The new agent must find the session's mutex free (ADR-0027).
+        drop(instance);
+        let args: Vec<String> = std::env::args().skip(1).collect();
+        return match std::process::Command::new(exe)
+            .args(upgrade::restart_args(&args))
+            .spawn()
+        {
+            Ok(_) => ExitCode::SUCCESS,
+            Err(_) => ExitCode::FAILURE,
+        };
+    }
     if r.is_ok() {
         ExitCode::SUCCESS
     } else {
         ExitCode::FAILURE
     }
+}
+
+/// What identifies the file at a path (ADR-0027): creation time, last-write time and size. An
+/// installed new file differs in all three; no handle is kept open on it.
+type ExeId = (u64, u64, u64);
+
+fn exe_id(path: &std::path::Path) -> Option<ExeId> {
+    use std::os::windows::fs::MetadataExt;
+    let m = std::fs::metadata(path).ok()?;
+    Some((m.creation_time(), m.last_write_time(), m.file_size()))
 }
 
 fn language(l: Language) -> &'static Text {
@@ -327,6 +366,25 @@ impl App {
     }
 
     /// Brings every surface in line with the state.
+    /// INS-03 (ADR-0027): one look at the executable; restart into a new one, exit if it is gone.
+    fn look_at_exe(&mut self) {
+        let now = self.now();
+        let editor_open = self.ed.is_some();
+        let Some((path, watch)) = self.exe.as_mut() else {
+            return;
+        };
+        match watch.look(exe_id(path), editor_open, now) {
+            upgrade::Action::Stay => {}
+            upgrade::Action::Restart => {
+                self.restart = true;
+                let _ = slint::quit_event_loop();
+            }
+            upgrade::Action::Exit => {
+                let _ = slint::quit_event_loop();
+            }
+        }
+    }
+
     fn refresh(&mut self) {
         let now = self.now();
         self.status.tick(now);
