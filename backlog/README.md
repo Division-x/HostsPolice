@@ -109,7 +109,7 @@ the owner on 2026-12-10 after one run, accepting its limitations (`experiments/L
 LAB-011 then ran it twice with remote switching, both PASS 11/11 (`experiments/LAB-011/`). The
 owner closed Phase 2 on 2026-12-10 ([GOV-10](items/GOV-10.md)).
 
-## Phase 3: hosts management (authorized 2026-12-10)
+## Phase 3: hosts management (authorized 2026-12-10, done 2026-12-12, GOV-11)
 
 Goal: the hosts editor in the agent and the per-operation elevated writer of ADR-0016. Plan and
 owner decisions OD-15..OD-19: [PLAN-03](items/PLAN-03.md). The writer is written only after its ADR
@@ -125,15 +125,17 @@ owner decisions OD-15..OD-19: [PLAN-03](items/PLAN-03.md). The writer is written
 | 6 | [CORE-04](items/CORE-04.md) | Lossless `hosts` document model | PLAN-03 | Done (#68) |
 | 7 | [WRT-00](items/WRT-00.md) | Hosts writer ADR (ADR-0023) | FX-21, FX-22, FX-23 | Done (ADR-0023 Accepted 2026-12-10) |
 | 8 | [WRT-01](items/WRT-01.md) | Hosts writer executable | WRT-00 Accepted (done), CORE-04 (done) | Done (#69) |
-| — | [DEP-04](items/DEP-04.md) | Replace the yanked owned_ttf_parser 0.25.1 (CI's cargo-deny) | — | In review |
-| 9 | [AGT-04](items/AGT-04.md) | Editor window in the agent | DES-01 approved (done), CORE-04, WRT-01 (done) | In review |
-| 10 | [LAB-012](items/LAB-012.md) | Phase 3 exit run | AGT-04, WRT-01 | In review (PASS twice, LAB-004 PASS) |
+| — | [DEP-04](items/DEP-04.md) | Replace the yanked owned_ttf_parser 0.25.1 (CI's cargo-deny) | — | Done (#75) |
+| 9 | [AGT-04](items/AGT-04.md) | Editor window in the agent | DES-01 approved (done), CORE-04, WRT-01 (done) | Done (#73) |
+| 10 | [LAB-012](items/LAB-012.md) | Phase 3 exit run | AGT-04, WRT-01 | Done (#74: PASS twice, LAB-004 PASS) |
 | — | [FX-24](items/FX-24.md) | Validate build 26300.10251 (ADR-0014); found by AGT-04's battery | — | Done (FX-02 capture identical) |
-| — | [AGT-05](items/AGT-05.md) | No shell error box when the writer's elevation fails; found by LAB-012 | AGT-04 | In review |
-| — | [LAB-013](items/LAB-013.md) | Lab script fixes found during Phase 3 (Narrator, LAB-004 isolation, foreground) | — | In review |
-| — | [DOC-02](items/DOC-02.md) | README brought up to date with Phases 2 and 3 (owner 2026-12-11) | DOC-01 | In review |
+| — | [AGT-05](items/AGT-05.md) | No shell error box when the writer's elevation fails; found by LAB-012 | AGT-04 | In review (#76) |
+| — | [LAB-013](items/LAB-013.md) | Lab script fixes found during Phase 3 (Narrator, LAB-004 isolation, foreground) | — | In review (#77) |
+| — | [DOC-02](items/DOC-02.md) | README brought up to date with Phases 2 and 3 (owner 2026-12-11) | DOC-01 | Done (#71) |
 
 **Phase 3 exit:** LAB-012 passes twice, and the owner approves the editor design (DES-01).
+
+Closing: [GOV-11](items/GOV-11.md) (In review). Next: [PLAN-04](items/PLAN-04.md), the Phase 4 plan, proposed and awaiting the owner; nothing in Phase 4 is authorized.
 
 ## Later: product validation (Phase 3+)
 
