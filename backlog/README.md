@@ -129,13 +129,34 @@ owner decisions OD-15..OD-19: [PLAN-03](items/PLAN-03.md). The writer is written
 | 9 | [AGT-04](items/AGT-04.md) | Editor window in the agent | DES-01 approved (done), CORE-04, WRT-01 (done) | Done (#73) |
 | 10 | [LAB-012](items/LAB-012.md) | Phase 3 exit run | AGT-04, WRT-01 | Done (#74: PASS twice, LAB-004 PASS) |
 | — | [FX-24](items/FX-24.md) | Validate build 26300.10251 (ADR-0014); found by AGT-04's battery | — | Done (FX-02 capture identical) |
-| — | [AGT-05](items/AGT-05.md) | No shell error box when the writer's elevation fails; found by LAB-012 | AGT-04 | In review (#76) |
-| — | [LAB-013](items/LAB-013.md) | Lab script fixes found during Phase 3 (Narrator, LAB-004 isolation, foreground) | — | In review (#77) |
+| — | [AGT-05](items/AGT-05.md) | No shell error box when the writer's elevation fails; found by LAB-012 | AGT-04 | Done (#76) |
+| — | [LAB-013](items/LAB-013.md) | Lab script fixes found during Phase 3 (Narrator, LAB-004 isolation, foreground) | — | Done (#77) |
 | — | [DOC-02](items/DOC-02.md) | README brought up to date with Phases 2 and 3 (owner 2026-12-11) | DOC-01 | Done (#71) |
 
 **Phase 3 exit:** LAB-012 passes twice, and the owner approves the editor design (DES-01).
 
-Closing: [GOV-11](items/GOV-11.md) (In review). Next: [PLAN-04](items/PLAN-04.md), the Phase 4 plan, proposed and awaiting the owner; nothing in Phase 4 is authorized.
+Closed by [GOV-11](items/GOV-11.md) (#78).
+
+## Phase 4: preview (authorized 2026-12-12)
+
+Goal: the MSI, installer tests, the manual update notice and benchmarks, then a preview release.
+Plan and owner decisions (OD-02 HostsPolice, OD-11, OD-21, OD-22): [PLAN-04](items/PLAN-04.md). The
+installer is written only after its ADR (INS-00) is Accepted.
+
+| Order | ID | Title | Depends on | Status |
+|---|---|---|---|---|
+| 1 | [PLAN-04](items/PLAN-04.md) | Phase 4 plan | GOV-11 | Done (owner approved 2026-12-12) |
+| 2 | [FX-25](items/FX-25.md) | MSI tooling on this toolchain | OD-11 | Ready |
+| 3 | [INS-00](items/INS-00.md) | Installer ADR | FX-25, OD-02 | Ready |
+| 4 | [INS-01](items/INS-01.md) | MSI build | INS-00 Accepted | Ready |
+| 5 | [LAB-014](items/LAB-014.md) | Installer run on the lab | INS-01 | Ready |
+| 6 | [CI-03](items/CI-03.md) | Install smoke on GitHub's Windows runner | INS-01 | Ready |
+| 7 | [UPD-00](items/UPD-00.md) | Manual update notice | OD-21 | Ready |
+| 8 | [BEN-01](items/BEN-01.md) | Benchmarks | INS-01 | Ready |
+| 9 | [REL-01](items/REL-01.md) | Preview release | LAB-014, BEN-01, OD-22 | Ready |
+| 10 | [LAB-015](items/LAB-015.md) | Phase 4 exit run | all Phase 4 items | Ready |
+
+**Phase 4 exit:** LAB-015 passes twice, and the owner publishes the preview (REL-01).
 
 ## Later: product validation (Phase 3+)
 

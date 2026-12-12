@@ -4,23 +4,25 @@
 that tells the user when a name resolution came from the Windows `hosts` file. These rules bind
 **humans and AI agents alike**. `CLAUDE.md` and any other agent-specific file only point here.
 
-## Project phase: between Phase 3 and Phase 4 (nothing new authorized)
+## Project phase: preview (Phase 4)
 
 Feasibility is **GO** (`docs/feasibility-decision.md`, owner approval 2026-12-06). Phase 1 built
 the detection pipeline and closed on 2026-12-08 (GOV-08). Phase 2 built the per-session agent and
-a minimal settings window and closed on 2026-12-10 (GOV-10). Phase 3 built hosts management (the
-editor in the agent and the per-operation elevated writer of ADR-0016, ADR-0023, ADR-0024) and
-closed on 2026-12-12 (GOV-11). Phase 4 (preview: installer, installer tests, manual update notice,
-benchmarks) is **not authorized**: its plan, PLAN-04, awaits the owner (`docs/roadmap.md`).
+a minimal settings window and closed on 2026-12-10 (GOV-10). Phase 3 built hosts management and
+closed on 2026-12-12 (GOV-11). Phase 4, authorized by the owner on 2026-12-12, builds the preview: the
+MSI, installer tests, the manual update notice and benchmarks (`docs/roadmap.md`,
+`backlog/README.md`, PLAN-04, OD-02, OD-11, OD-21, OD-22). The product name is **HostsPolice**.
 
 - Allowed: experiments and PoC harnesses, test infrastructure, documentation, governance, CI,
-  fixes to the Phase 1–3 crates, and planning (PLAN-04).
+  fixes to the Phase 1–3 crates, and the Phase 4 items: FX-25, INS-00, INS-01, LAB-014, CI-03,
+  UPD-00, BEN-01, REL-01, LAB-015.
 - A product crate or binary is written only when its item is eligible: the ADRs it depends on
-  are **Accepted** (not Proposed or Conditional).
-- **Forbidden until Phase 4 is authorized:** installer, updater, telemetry, any write to `hosts`
-  except through the writer after an explicit user save, any setting that relaxes a security
-  barrier (T11), and any settings beyond AGT-02's and what OD-15..OD-20 decided. Start at logon
-  stays the agent's own setting (AGT-02, ADR-0022). Do not bypass the phase gate.
+  are **Accepted** (not Proposed or Conditional). The installer is written only after INS-00 is
+  Accepted.
+- **Forbidden in Phase 4:** an updater that downloads or runs anything, telemetry, any network
+  access beyond UPD-00's (OD-21), any write to `hosts` except through the writer after an
+  explicit user save, any setting that relaxes a security barrier (T11), and any settings beyond
+  AGT-02's, OD-15..OD-20's and UPD-00's off switch. Do not bypass the phase gate.
 - PoC code stays under `poc/` in `poc-*` crates, and product crates never depend on it. Product
   code is written fresh against the ADRs; the PoC is a reference, not a source to copy.
 
