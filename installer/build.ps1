@@ -1,4 +1,5 @@
 # Builds the HostsPolice MSI (ADR-0025): verified WiX, two builds, identical tables, ADR checks.
+# Windows PowerShell 5.1 or pwsh.
 # Usage: pwsh installer/build.ps1 -BinDir target\release -OutDir out
 param([Parameter(Mandatory)][string]$BinDir, [Parameter(Mandatory)][string]$OutDir)
 $ErrorActionPreference = 'Stop'
@@ -43,18 +44,17 @@ try {
     dotnet wix build -arch x64 -pdbtype none -ext $extDll -d "Version=$ver" -d "ProductCode=$pc" `
       -d "BinDir=$BinDir" -d "RepoDir=$Root" installer\hostspd.wxs -o "$OutDir\$n.msi" | Out-Host
     if ($LASTEXITCODE) { Fail "wix build $n" }
-    dotnet wix msi decompile -ext $extDll "$OutDir\$n.msi" -o "$OutDir\$n.wxs" | Out-Host
-    if ($LASTEXITCODE) { Fail "wix decompile $n" }
+    & "$Root\installer\dump-tables.ps1" "$OutDir\$n.msi" "$OutDir\$n.tables.txt"
   }
-  if (Compare-Object (Get-Content "$OutDir\a.wxs") (Get-Content "$OutDir\b.wxs")) { Fail 'two builds gave different tables' }
-  python -I installer\check_msi.py "$OutDir\a.wxs"
+  if (Compare-Object (Get-Content "$OutDir\a.tables.txt") (Get-Content "$OutDir\b.tables.txt")) { Fail 'two builds gave different tables' }
+  python -I installer\check_msi.py "$OutDir\a.tables.txt"
   if ($LASTEXITCODE) { Fail 'the tables do not match ADR-0025' }
 } finally { Pop-Location }
 
 $name = "HostsPolice-$ver-x64"
 Move-Item -Force "$OutDir\a.msi" "$OutDir\$name.msi"
-Move-Item -Force "$OutDir\a.wxs" "$OutDir\$name.tables.wxs"
+Move-Item -Force "$OutDir\a.tables.txt" "$OutDir\$name.tables.txt"
 $h = (Get-FileHash "$OutDir\$name.msi" -Algorithm SHA256).Hash.ToLower()
 "$h  $name.msi" | Set-Content -NoNewline "$OutDir\$name.msi.sha256"
-Remove-Item -Recurse -Force "$OutDir\b.msi", "$OutDir\b.wxs", $feed, $ext, $cfg
+Remove-Item -Recurse -Force "$OutDir\b.msi", "$OutDir\b.tables.txt", $feed, $ext, $cfg
 Write-Host "INSTALLER OK: $name.msi $h"
