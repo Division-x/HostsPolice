@@ -1,0 +1,54 @@
+0.106.73-e451
+
+(wixl:54): GLib-GObject-CRITICAL **: 08:34:45.039: g_object_set_is_valid_property: object class 'WixlWixPackage' has no property named 'Platform'
+
+** (wixl:54): ERROR **: 08:34:45.039: wix.vala:235: unhandled child CreateFolder node PermissionEx
+bash: line 1:    54 Aborted                    (core dumped) wixl -a x64 -o fx25-wixl-$i.msi wixl.wxs 2>&1
+
+(wixl:55): GLib-GObject-CRITICAL **: 08:34:45.101: g_object_set_is_valid_property: object class 'WixlWixPackage' has no property named 'Platform'
+
+** (wixl:55): ERROR **: 08:34:45.101: wix.vala:235: unhandled child CreateFolder node PermissionEx
+bash: line 1:    55 Aborted                    (core dumped) wixl -a x64 -o fx25-wixl-$i.msi wixl.wxs 2>&1
+sha256sum: 'fx25-wixl-*.msi': No such file or directory
+ls: cannot access 'fx25-wixl-*.msi': No such file or directory
+== ServiceInstall
+== MsiServiceConfig
+== MsiServiceConfigFailureActions
+== MsiLockPermissionsEx
+== LockPermissions
+### wixl-a-no-permex
+** (wixl:55): ERROR **: 08:35:42.573: wix.vala:235: unhandled child ServiceInstall node ServiceConfig
+### wixl-b-permission
+** (wixl:58): ERROR **: 08:35:42.638: wix.vala:235: unhandled child CreateFolder node Permission
+### wixl-c-no-svcconfig
+** (wixl:61): ERROR **: 08:35:42.707: wix.vala:235: unhandled child ServiceInstall node ServiceConfigFailureActions
+### wixl-d-no-failure
+built
+5df1b92164d64a845832815917a09500613a1256ea7e3cc75446264e8060006d  wixl-d-no-failure.msi
+78fc0137439ff5d9231550e2371bf3c5291de163ce6aff9ae7e8ea0bd664b793  again.msi
+-rw-r--r-- 1 root root 258560 Dec 12 08:35 wixl-d-no-failure.msi
+== ServiceInstall
+SvcInst	hostspd-fx25	HostsPolice FX-25	16	3	1			NT AUTHORITY\LocalService			Svc	
+== ServiceControl
+SvcCtl	hostspd-fx25	162		1	Svc
+== MsiServiceConfig
+
+** (msiinfo:79): WARNING **: 08:35:42.815: table not found
+
+error: libmsi_database_export
+msiinfo: bad query syntax
+== MsiServiceConfigFailureActions
+
+** (msiinfo:81): WARNING **: 08:35:42.819: table not found
+
+error: libmsi_database_export
+msiinfo: bad query syntax
+== LockPermissions
+
+** (msiinfo:83): WARNING **: 08:35:42.822: table not found
+
+error: libmsi_database_export
+msiinfo: bad query syntax
+5ac3b2f21db14f1c60e0d24fccd23a1cb9b32f5b863e6790be53a6c75600cda5  r1.msi
+075726aae371c45fc80b4ff53e8441dcb6a5fb087b05d5b1a86d0d960b65c08e  r2.msi
+bash: line 1: cmp: command not found
