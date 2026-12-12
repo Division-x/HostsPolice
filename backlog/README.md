@@ -147,7 +147,7 @@ installer is written only after its ADR (INS-00) is Accepted.
 |---|---|---|---|---|
 | 1 | [PLAN-04](items/PLAN-04.md) | Phase 4 plan | GOV-11 | Done (owner approved 2026-12-12) |
 | 2 | [FX-25](items/FX-25.md) | MSI tooling on this toolchain | OD-11 | In review (WiX v6 + Util) |
-| 3 | [INS-00](items/INS-00.md) | Installer ADR | FX-25, OD-02 | Ready |
+| 3 | [INS-00](items/INS-00.md) | Installer ADR ([ADR-0025](../docs/adr/0025-installer.md)) | FX-25, OD-02 | In review (Proposed, awaiting the owner) |
 | 4 | [INS-01](items/INS-01.md) | MSI build | INS-00 Accepted | Ready |
 | 5 | [LAB-014](items/LAB-014.md) | Installer run on the lab | INS-01 | Ready |
 | 6 | [CI-03](items/CI-03.md) | Install smoke on GitHub's Windows runner | INS-01 | Ready |
@@ -155,6 +155,7 @@ installer is written only after its ADR (INS-00) is Accepted.
 | 8 | [BEN-01](items/BEN-01.md) | Benchmarks | INS-01 | Ready |
 | 9 | [REL-01](items/REL-01.md) | Preview release | LAB-014, BEN-01, OD-22 | Ready |
 | 10 | [LAB-015](items/LAB-015.md) | Phase 4 exit run | all Phase 4 items | Ready |
+| — | [AGT-06](items/AGT-06.md) | Show the product name HostsPolice in the agent | INS-00 | Ready |
 
 **Phase 4 exit:** LAB-015 passes twice, and the owner publishes the preview (REL-01).
 
