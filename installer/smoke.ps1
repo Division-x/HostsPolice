@@ -1,8 +1,8 @@
 # Silent install and uninstall of the MSI, checked against ADR-0025 §4, §5 and §7 through the
 # registry and the file system (language-independent). Needs an elevated shell. Not desktop
 # validation (ADR-0017): on GitHub's runner it proves the package, not the product.
-# Usage: smoke.ps1 <msi>
-param([Parameter(Mandatory)][string]$Msi)
+# Usage: smoke.ps1 <msi> [-Step both|install|uninstall] (LAB-014 installs, uses, then uninstalls)
+param([Parameter(Mandatory)][string]$Msi, [ValidateSet('both', 'install', 'uninstall')][string]$Step = 'both')
 $ErrorActionPreference = 'Stop'
 $Msi = (Resolve-Path $Msi).Path
 $script:fails = 0
@@ -12,6 +12,7 @@ $dir = Join-Path $env:ProgramFiles 'hostspd'
 $lnk = Join-Path $env:ProgramData 'Microsoft\Windows\Start Menu\Programs\HostsPolice.lnk'
 $arp = { Get-ChildItem 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall' | Where-Object { (Get-ItemProperty $_.PSPath).DisplayName -eq 'HostsPolice' } }
 
+if ($Step -ne 'uninstall') {
 $p = Start-Process msiexec -ArgumentList '/i', "`"$Msi`"", '/qn', '/norestart', '/l*v', 'install.log' -Wait -PassThru
 Check ($p.ExitCode -eq 0) "install exit code $($p.ExitCode)"
 if ($p.ExitCode -ne 0) { Get-Content install.log | Select-String 'Return value 3|Error \d{4}' -Context 3, 0 | Select-Object -First 5 | Out-String | Write-Host }
@@ -42,10 +43,13 @@ Check (-not (Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\R
 Check ($null -eq (Get-Process hostspd-agent -ErrorAction SilentlyContinue)) 'the MSI started no agent'
 Check ([bool](& $arp)) 'listed in Installed apps as HostsPolice'
 
+}
+if ($Step -ne 'install') {
 $p = Start-Process msiexec -ArgumentList '/x', "`"$Msi`"", '/qn', '/norestart', '/l*v', 'uninstall.log' -Wait -PassThru
 Check ($p.ExitCode -eq 0) "uninstall exit code $($p.ExitCode)"
 Check (-not (Test-Path $svcKey)) 'service removed'
 Check (-not (Test-Path $dir)) 'install folder removed'
 Check (-not (Test-Path $lnk)) 'shortcut removed'
 Check (-not (& $arp)) 'gone from Installed apps'
+}
 if ($script:fails) { "SMOKE: FAIL ($script:fails)"; exit 1 } else { 'SMOKE: PASS' }
