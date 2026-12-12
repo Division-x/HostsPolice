@@ -1,6 +1,6 @@
 # INS-00: Installer ADR
 
-- **Status:** In review (ADR-0025 Proposed, awaiting the owner)
+- **Status:** In review (ADR-0025 Accepted by the owner 2026-12-12)
 - **Owner:** Division-x
 - **Type:** ADR
 
@@ -18,7 +18,7 @@ FX-25, OD-02 (decided: HostsPolice)
 - [x] Service registration exactly as ADR-0016; the writer's folder DACL as ADR-0023 rule 1; the agent's start at logon stays the user's setting (ADR-0022)
 - [x] Upgrade, repair and uninstall; uninstall removes everything of ours except `hosts` and its backups
 - [x] No write to `hosts`, no network, unsigned per F-47 with SHA-256 published
-- [ ] Owner accepts the ADR
+- [x] Owner accepts the ADR
 
 ## Definition of Done
 See `AGENTS.md` → Definition of Done.

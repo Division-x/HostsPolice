@@ -1,6 +1,6 @@
 # ADR-0025: Installer: per-machine MSI built with WiX v6
 
-- **Status:** Proposed
+- **Status:** Accepted (owner, 2026-12-12)
 - **Date:** 2026-12-12
 - **Decision owner:** project owner (Accepted needs the project owner)
 - **Related requirements:** P-07, P-09, F-41..F-43, F-46, F-47, T-01, OD-02, OD-07, OD-11, OD-22

@@ -1,11 +1,11 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/brand/logo-readme-dark.png">
-    <img src="assets/brand/logo-readme-light.png" alt="hostspd logo: an eye drawn by two arrows" width="240">
+    <img src="assets/brand/logo-readme-light.png" alt="HostsPolice logo: an eye drawn by two arrows" width="240">
   </picture>
 </p>
 
-<h1 align="center">hostspd</h1>
+<h1 align="center">HostsPolice</h1>
 
 <p align="center">
   <b>Know when your <code>hosts</code> file answered.</b><br>
@@ -19,15 +19,16 @@
 </p>
 
 > [!NOTE]
-> **Work in progress.** The detection core and the tray app are built and validated in the lab
-> (Phases 1 and 2). Phase 3, editing `hosts` safely, is under way: the elevated writer is done
-> and the editor window is next. There is no installer yet (Phase 4). `hostspd` is a working name.
+> **Work in progress.** Detection, the tray app and the `hosts` editor are built and validated in
+> the lab (Phases 1–3). Phase 4 is under way: the MSI installer, then a preview release. Until
+> then there is no installer and nothing to download. The product is **HostsPolice**; `hostspd`
+> stays as the internal name of its binaries, service and folders.
 
 ## Why
 
 A line in `hosts` quietly wins over DNS: a test entry you forgot, a tool that blocks a domain, or
-something you did not put there. Nothing on Windows tells you when that happens. hostspd will,
-while you work:
+something you did not put there. Nothing on Windows tells you when that happens. HostsPolice
+does, while you work:
 
 - a popup names the host, the address and how sure it is;
 - the same host is grouped, with a count, instead of a flood of popups;
@@ -35,7 +36,7 @@ while you work:
 - English or Spanish, its own popup or a Windows notification, and start at sign-in, if you
   want it.
 
-And, being built now, a safe way to **edit `hosts`** (Phase 3):
+And a safe way to **edit `hosts`**:
 
 - a table of entries that checks addresses and names as you type, and keeps every comment and
   blank line exactly as it was;
@@ -47,7 +48,7 @@ And, being built now, a safe way to **edit `hosts`** (Phase 3):
 
 ## How it works
 
-It **watches**; it never sits in the way. hostspd reads the events Windows' own DNS Client
+It **watches**; it never sits in the way. HostsPolice reads the events Windows' own DNS Client
 already emits through ETW. It never sends a DNS query, never resolves a name, and never touches
 the path your applications use, so if it stops, nothing else does.
 
@@ -81,7 +82,7 @@ flowchart LR
 | **Confirmed** | Windows' own events show this answer came from `hosts`. Never a guess. |
 | **Inferred** | The name and address match your `hosts` file, but Windows gave no proof. |
 
-When in doubt, hostspd says less, never more: unknown data or lost events lower the label,
+When in doubt, HostsPolice says less, never more: unknown data or lost events lower the label,
 they never raise it.
 
 ## Measured, not promised
@@ -102,6 +103,12 @@ The tray agent, with two users signed in and switching between them, in two iden
 build 26300.10248 ([evidence](experiments/LAB-011/README.md)): at most **39.1 MB** of memory and
 **0.00 %** idle CPU per user, against a budget of 128 MB and 3 %.
 
+Re-run on build 26300.10251 at the end of Phase 3, with the editor in place
+([evidence](experiments/LAB-012/README.md)): still 0 false "Confirmed" in 2,062 traps, 550 / 550
+caught, 65 ms P95, 7.8 MB, 0.24 % idle CPU, 0 leaks across 5 identities. The editor's own exit
+run passed twice: an administrator and a standard user saving through UAC, backups, restore, a
+change by another program caught before overwriting, and `hosts` byte-identical afterwards.
+
 ## What it cannot see
 
 Being honest about blind spots is part of the design:
@@ -121,11 +128,22 @@ Default Chrome, Edge and Firefox use the Windows resolver and are covered.
 | ✅ | **0 · Feasibility** | Can Windows prove an answer came from `hosts`? Yes: [decision](docs/feasibility-decision.md) |
 | ✅ | **1 · Detection core** | Classifier, ETW reader and service, validated against the budget |
 | ✅ | **2 · Desktop** | Tray icon, popup, mutes, history, settings, English and Spanish |
-| 🚧 | **3 · Hosts management** | Done: elevated writer, document model, editor design. Next: the editor window, then the exit run |
-| ⏳ | 4 · Preview | MSI installer, update notice |
+| ✅ | **3 · Hosts management** | Editor in the tray app, elevated writer, backups and restore |
+| 🚧 | **4 · Preview** | MSI installer ([ADR-0025](docs/adr/0025-installer.md)), install tests, update notice, benchmarks, preview release |
 | ⏳ | 5 · v1.0 | Signed updates, security review |
 
 Details: [docs/roadmap.md](docs/roadmap.md) and the [backlog](backlog/README.md).
+
+## Install
+
+Not yet. Phase 4 builds a per-machine MSI for Windows 11 26H2 x64, unsigned for the preview,
+published on GitHub's releases page with its SHA-256 ([ADR-0025](docs/adr/0025-installer.md)). It
+installs the service, the tray app and the writer in `C:\Program Files\hostspd\`, adds
+**HostsPolice** to the Start menu, and does not start anything at sign-in for you: that stays
+your own switch in the settings.
+
+The MSI is built with the [WiX Toolset](https://wixtoolset.org) v6. If you rebuild it yourself with
+WiX's binaries, WiX's own licence terms (its Open Source Maintenance Fee) apply to you, not ours.
 
 ## Contributing
 
