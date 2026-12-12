@@ -1,6 +1,6 @@
 # ADR-0027: The agent restarts itself when its executable is replaced
 
-- **Status:** Proposed
+- **Status:** Accepted (owner, 2026-12-12)
 - **Date:** 2026-12-12
 - **Decision owner:** project owner (Accepted needs the project owner)
 - **Related requirements:** P-07, F-45

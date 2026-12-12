@@ -25,7 +25,7 @@ old agent would show "service unavailable" until its user signs in again.
 LAB-014.
 
 ## Acceptance criteria
-- [x] A decision recorded ([ADR-0027](../../docs/adr/0027-agent-restart-on-upgrade.md), Proposed), from options such as:
+- [x] A decision recorded ([ADR-0027](../../docs/adr/0027-agent-restart-on-upgrade.md), Accepted), from options such as:
   - the agent registers with the Restart Manager (`RegisterApplicationRestart`) and exits on its
     shutdown message, so the MSI closes and restarts it;
   - the agent notices the binary changed and restarts itself;
