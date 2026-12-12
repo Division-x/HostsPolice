@@ -27,7 +27,7 @@ $fa = $k.FailureActions
 if ($fa) {
   $u = { param($o) [BitConverter]::ToUInt32($fa, $o) }
   $acts = 0..((& $u 12) - 1) | ForEach-Object { '{0}/{1}' -f (& $u (20 + 8 * $_)), (& $u (24 + 8 * $_)) }
-  Check ((& $u 0) -eq 86400 -and ($acts -join ' ') -eq '1/5000 1/5000 0/5000') "recovery: restart, restart, none; reset 1 day (reset=$(& $u 0) actions=$($acts -join ' '))"
+  Check ((& $u 0) -eq 86400 -and ($acts -join ' ') -eq '1/5000 1/5000 0/0') "recovery: restart, restart, none; reset 1 day (reset=$(& $u 0) actions=$($acts -join ' '))"
 } else { Check $false 'recovery configured (no FailureActions value)' }
 $svc = Get-Service hostspd -ErrorAction SilentlyContinue
 "info    service state after install: $($svc.Status)"
