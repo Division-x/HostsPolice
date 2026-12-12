@@ -46,8 +46,10 @@ say "== packages"
 "$L" ps "New-Item -ItemType Directory -Force '$W\\msi' | Out-Null" >/dev/null
 scp -q -o LogLevel=ERROR "$OUT/ci/$MSI0" "winlab:C:/AgentLab/Workspace/hostspd/LAB-014/msi/$MSI0"
 "$L" build 2>&1 | grep -aoE 'exit [0-9]+' | tee -a "$LOG" | grep -q 'exit 0' || { say "FAIL build"; FAILS=$((FAILS+1)); }
-# The upgrade package: same binaries, version 0.0.1 and a throwaway ProductCode in the lab's copy only.
-"$L" ps "Set-Location '$W\\src'; (Get-Content Cargo.toml) -replace '^version = \"0.0.0\"\$','version = \"0.0.1\"' | Set-Content Cargo.toml; Add-Content installer\\product-codes.tsv \"0.0.1\`t\$([guid]::NewGuid())\"; powershell -NoProfile -ExecutionPolicy Bypass -File installer\\build.ps1 -BinDir target\\release -OutDir '$W\\msi\\up' 2>&1 | Select-String 'INSTALLER'; git checkout -q -- Cargo.toml installer\\product-codes.tsv; Remove-Item -Recurse -Force (Join-Path \$env:USERPROFILE '.nuget\\packages\\wix'),(Join-Path \$env:USERPROFILE '.nuget\\packages\\wixtoolset.util.wixext') -EA 0" 2>&1 | grep -a INSTALLER | tee -a "$LOG"
+# The upgrade package: version 0.0.1 and a throwaway ProductCode in the lab's copy only, binaries
+# rebuilt with that version so that they differ from 0.0.0's (run4: identical files were not
+# replaced, so the running agents were never in the way). Not --locked: the version is in Cargo.lock.
+"$L" ps "Set-Location '$W\\src'; (Get-Content Cargo.toml) -replace '^version = \"0.0.0\"\$','version = \"0.0.1\"' | Set-Content Cargo.toml; Add-Content installer\\product-codes.tsv \"0.0.1\`t\$([guid]::NewGuid())\"; \$env:CARGO_TARGET_DIR='$W\\target-up'; cargo build --release -p hostspd-agent -p hostspd-service -p hostspd-writer 2>&1 | Select-Object -Last 1; Remove-Item Env:CARGO_TARGET_DIR; 'agent differs from 0.0.0: ' + ((Get-FileHash target\\release\\hostspd-agent.exe).Hash -ne (Get-FileHash '$W\\target-up\\release\\hostspd-agent.exe').Hash); powershell -NoProfile -ExecutionPolicy Bypass -File installer\\build.ps1 -BinDir '$W\\target-up\\release' -OutDir '$W\\msi\\up' 2>&1 | Select-String 'INSTALLER'; git checkout -q -- Cargo.toml Cargo.lock installer\\product-codes.tsv; Remove-Item -Recurse -Force (Join-Path \$env:USERPROFILE '.nuget\\packages\\wix'),(Join-Path \$env:USERPROFILE '.nuget\\packages\\wixtoolset.util.wixext') -EA 0" 2>&1 | grep -aE 'INSTALLER|differs|Finished|error' | tee -a "$LOG"
 MSI1="$W\\msi\\up\\HostsPolice-0.0.1-x64.msi"; M0="$W\\msi\\$MSI0"
 
 say "== install ($MSI0)"
@@ -91,7 +93,10 @@ NB=$(grep -ao 'backups: [0-9]*' <<<"$BEFORE")
 check "upgrade: backups kept ($NB)" "$U" "^$NB\$"
 SETA=$(grep -a 'settings hostspd-user-a' <<<"$BEFORE")
 [ -n "$SETA" ] && check "upgrade: user settings kept" "$U" "$SETA" || say "note upgrade: user-a has no settings file to compare"
+say "note upgrade: agents before: $(grep -a 'agent pid' <<<"$BEFORE" | tr '\n' ';')"
 say "note upgrade: agents after: $(grep -a 'agent pid' <<<"$U" | tr '\n' ';')"
+check "upgrade: the installed agent is 0.0.1's" "$("$L" ps "(Get-FileHash 'C:\\Program Files\\hostspd\\hostspd-agent.exe').Hash -eq (Get-FileHash '$W\\target-up\\release\\hostspd-agent.exe').Hash")" 'True'
+say "note upgrade: restart pending (PendingFileRenameOperations mentions hostspd): $("$L" ps "@((Get-ItemProperty 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Session Manager' -Name PendingFileRenameOperations -EA 0).PendingFileRenameOperations | ? { \$_ -like '*hostspd*' }).Count")"
 
 say "== repair"
 check "repair: deleted writer restored" "$(ed repair "'$MSI1'")" 'writer back: True same hash: True'
@@ -111,7 +116,7 @@ check "uninstall: backups kept (ADR-0025 §7)" "$X" 'backups kept: ([1-9][0-9]*)
 say "== teardown"
 ed switch hostspd-user-a >/dev/null; ed logoff hostspd-admin-t; sleep 10
 ed teardown
-"$L" ps "Remove-Item -Recurse -Force '$W\\msi' -EA 0" >/dev/null
+"$L" ps "Remove-Item -Recurse -Force '$W\\msi','$W\\target-up' -EA 0" >/dev/null
 "$L" ps "$STATE" | tail -1 > "$OUT/state-after.json"; cat "$OUT/state-after.json" >> "$LOG"
 if cmp -s "$OUT/state-before.json" "$OUT/state-after.json"; then
     say "PASS restore (state after == state before)"
