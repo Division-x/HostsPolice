@@ -296,14 +296,16 @@ pub fn run(opts: Options) -> ExitCode {
     }
 }
 
-/// What identifies the file at a path (ADR-0027): creation time, last-write time and size. An
-/// installed new file differs in all three; no handle is kept open on it.
-type ExeId = (u64, u64, u64);
+/// What identifies the file at a path (ADR-0027): its volume and file index, read through a
+/// handle that only reads attributes, shares everything and is closed at once. Times and size are
+/// not enough: NTFS tunnelling gives a new file of the same name the old creation time, and an
+/// upgrade can keep the size and write time (LAB-014 run7).
+type ExeId = u128;
 
 fn exe_id(path: &std::path::Path) -> Option<ExeId> {
-    use std::os::windows::fs::MetadataExt;
-    let m = std::fs::metadata(path).ok()?;
-    Some((m.creation_time(), m.last_write_time(), m.file_size()))
+    hostspd_win::files::File::open_level(path)
+        .and_then(|f| f.identity())
+        .ok()
 }
 
 fn language(l: Language) -> &'static Text {

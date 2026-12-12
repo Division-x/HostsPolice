@@ -21,8 +21,11 @@ broken install.
 The owner decided on 2026-12-12: **an update must restart the agent** (INS-03).
 
 ## Decision
-1. Every 5 s the agent reads the identity of the executable it started from: creation time,
-   last-write time and size, read through the path, with no handle kept open.
+1. Every 5 s the agent reads the identity of the executable it started from: the volume serial
+   number and file index (`GetFileInformationByHandle`), through a handle that only reads
+   attributes, shares everything and is closed at once. Times and size are not used. NTFS
+   tunnelling gives a new file of the same name the old creation time, and in LAB-014 run7 an
+   upgraded agent was not told apart by creation time, write time and size.
 2. **Replaced:** if the path holds another file, and that file stays unchanged for 10 s, the
    install has finished. The agent then:
    - quits its event loop and removes its windows and tray icon;
@@ -38,7 +41,9 @@ The owner decided on 2026-12-12: **an update must restart the agent** (INS-03).
    installing the new one.
 5. **Same file:** if the original file comes back, as in an installer rollback, nothing happens.
 6. The decision is a platform-independent state machine (`crates/agent/src/upgrade.rs`) with
-   unit tests. The agent only feeds it observations. No `unsafe`, no new dependency.
+   unit tests. The agent only feeds it observations. The identity call is a safe method of
+   `hostspd-win`'s existing handle wrapper (`files::File::identity`). No new `unsafe` block, no
+   new dependency.
 
 ## Alternatives
 - **Restart Manager** (`RegisterApplicationRestart`, closing on `WM_ENDSESSION`): it depends on

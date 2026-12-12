@@ -10,7 +10,7 @@
 //!   seconds between removing the old product and installing the new one.
 //!
 //! Platform-independent; every call takes `now_ms`. The identity is whatever the caller can read
-//! of the file (on Windows: creation time, last-write time and size).
+//! of the file (on Windows: its volume and file index, ADR-0027).
 
 use std::time::Duration;
 
