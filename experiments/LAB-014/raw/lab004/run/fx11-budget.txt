@@ -1,0 +1,16 @@
+kind                     api              n Confirmed Inferred  none srv_saw srv_silent
+neg-collision-nohosts    dq-0x40        100         0        0   100     100          0
+neg-collision-nohosts    dq-0x48        300         0        0   300     300          0
+neg-collision-toggle     gai-unspec     150         0        0   150     150          0
+neg-plain                dq-bypass      378         0        0   378     378          0
+neg-plain                dq-std         378         0        0   378     189          0
+neg-plain                gai-inet       378         0        0   378     189          0
+neg-plain                gai-unspec     378         0        0   378     189          0
+pos                      dq-bypass      200       200        0     0       0        200
+pos                      gai-unspec     200       200        0     0       0        200
+pos-toggle               gai-unspec     150       150        0     0       0        150
+
+negatives=2062 (collisions=550) false_Confirmed=0
+positives=550 Confirmed=550 recall=1.0000
+positives not Confirmed by name: {}
+detection_to_report_ms p50=64 p95=65 max=80 (n=550)

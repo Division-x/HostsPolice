@@ -82,6 +82,8 @@ else
     check "A1 saved (banner)" "$(ui_wait 'Guardado\. Se hizo')" 'Guardado\. Se hizo'
     check "A1 one more backup" "$("$L" ed state)" 'backups: 2'
 fi
+# A settings file for hostspd-user-a (a valid one, language = es), so the upgrade has one to keep.
+"$L" ps "\$d='C:\\Users\\hostspd-user-a\\AppData\\Roaming\\hostspd'; New-Item -ItemType Directory -Force \$d | Out-Null; [IO.File]::WriteAllText(\"\$d\\settings.ini\", \"version = 1\`r\`nlanguage = es\`r\`n\")" >/dev/null
 BEFORE=$("$L" ed product); echo "$BEFORE" >> "$LOG"
 
 say "== upgrade to 0.0.1 (agents running in two sessions)"
@@ -92,7 +94,7 @@ check "upgrade: service running" "$U" 'service: Running'
 NB=$(grep -ao 'backups: [0-9]*' <<<"$BEFORE")
 check "upgrade: backups kept ($NB)" "$U" "^$NB\$"
 SETA=$(grep -a 'settings hostspd-user-a' <<<"$BEFORE")
-[ -n "$SETA" ] && check "upgrade: user settings kept" "$U" "$SETA" || say "note upgrade: user-a has no settings file to compare"
+check "upgrade: user settings kept" "$U" "${SETA:-no settings file before the upgrade}"
 say "note upgrade: agents before: $(grep -a 'agent pid' <<<"$BEFORE" | tr '\n' ';')"
 say "note upgrade: agents after: $(grep -a 'agent pid' <<<"$U" | tr '\n' ';')"
 check "upgrade: the installed agent is 0.0.1's" "$("$L" ps "(Get-FileHash 'C:\\Program Files\\hostspd\\hostspd-agent.exe').Hash -eq (Get-FileHash '$W\\target-up\\release\\hostspd-agent.exe').Hash")" 'True'

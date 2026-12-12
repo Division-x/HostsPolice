@@ -1,0 +1,1 @@
+{"account":"NT AUTHORITY\\LocalService","start":3,"type":16,"sid_type":1,"required_privileges":"SeChangeNotifyPrivilege","failure_actions":true,"failure_on_nonzero_exit":1}
