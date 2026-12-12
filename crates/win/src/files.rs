@@ -261,6 +261,15 @@ impl File {
     }
 
     /// `true` if the opened object is itself a reparse point.
+    /// The file's identity on its volume: volume serial number and file index. A newly written
+    /// file always has another one, even under the same name with the same times and size
+    /// (ADR-0027: NTFS tunnelling keeps the creation time; LAB-014 run7).
+    pub fn identity(&self) -> Result<u128, Error> {
+        let i = self.info()?;
+        let index = (u64::from(i.nFileIndexHigh) << 32) | u64::from(i.nFileIndexLow);
+        Ok((u128::from(i.dwVolumeSerialNumber) << 64) | u128::from(index))
+    }
+
     pub fn is_reparse_point(&self) -> Result<bool, Error> {
         Ok(self.info()?.dwFileAttributes & FILE_ATTRIBUTE_REPARSE_POINT != 0)
     }

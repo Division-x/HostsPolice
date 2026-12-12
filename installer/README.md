@@ -22,3 +22,16 @@ cargo build --release --locked -p hostspd-service -p hostspd-agent -p hostspd-wr
 
 Building with WiX's binaries binds you to WiX's own licence terms (its Open Source Maintenance Fee),
 not to this project's.
+
+## Silent repair and restarts
+
+A silent repair goes through `/i`, never `/f`. `msiexec /f` calls `MsiReinstallProduct`, which takes
+no properties, so `/norestart` and `REBOOT` do not apply. When an agent in another session holds
+`hostspd-agent.exe`, such a repair restarts Windows on its own (exit 1641, LAB-014 run12/run13):
+
+```
+msiexec /i HostsPolice-<version>-x64.msi REINSTALL=ALL REINSTALLMODE=pecms REBOOT=ReallySuppress /qn
+```
+
+That command returns 3010 (restart needed) instead. Agents keep running until their session
+ends ([ADR-0027](../docs/adr/0027-agent-restart-on-upgrade.md) §6).

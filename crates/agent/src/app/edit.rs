@@ -622,6 +622,13 @@ impl App {
         }
     }
 
+    /// ADR-0027 §3: unsaved edits or a running save hold an upgrade restart or exit.
+    pub(super) fn editor_holds(&self) -> bool {
+        self.ed
+            .as_ref()
+            .is_some_and(|e| e.busy || e.model.changes() > 0)
+    }
+
     /// Quit from the tray: unsaved edits are asked about first; a running writer is waited for.
     pub(super) fn quit_asked(&mut self) {
         match self.ed.as_mut() {
