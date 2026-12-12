@@ -44,7 +44,9 @@ try {
     dotnet wix build -arch x64 -pdbtype none -ext $extDll -d "Version=$ver" -d "ProductCode=$pc" `
       -d "BinDir=$BinDir" -d "RepoDir=$Root" installer\hostspd.wxs -o "$OutDir\$n.msi" | Out-Host
     if ($LASTEXITCODE) { Fail "wix build $n" }
-    & "$Root\installer\dump-tables.ps1" "$OutDir\$n.msi" "$OutDir\$n.tables.txt"
+    # Own process: Windows Installer's COM handle on the MSI closes when it exits.
+    & (Get-Process -Id $PID).Path -NoProfile -ExecutionPolicy Bypass -File "$Root\installer\dump-tables.ps1" "$OutDir\$n.msi" "$OutDir\$n.tables.txt"
+    if ($LASTEXITCODE) { Fail "table dump $n" }
   }
   if (Compare-Object (Get-Content "$OutDir\a.tables.txt") (Get-Content "$OutDir\b.tables.txt")) { Fail 'two builds gave different tables' }
   python -I installer\check_msi.py "$OutDir\a.tables.txt"
