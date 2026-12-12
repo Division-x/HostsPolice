@@ -10,6 +10,7 @@ every PR, on `dev` and on `v*` tags, and keeps it as the `msi` artefact. Release
 | [`tools.sha256`](tools.sha256) | SHA-256 of the WiX 6.0.2 and Util extension packages; the build refuses others |
 | [`build.ps1`](build.ps1) | Downloads and checks WiX, builds twice, compares the tables, runs the check, writes the SHA-256 |
 | [`dump-tables.ps1`](dump-tables.ps1) | Every table as sorted text, through Windows Installer's API (the decompiler drops the DACL row) |
+| [`smoke.ps1`](smoke.ps1) | Silent install and uninstall, checked through the registry and the file system (CI-03; also usable on the lab) |
 | [`check_msi.py`](check_msi.py) | The ADR-0025 rules over that dump; `--self-test` runs it on [`testdata/`](testdata/tables-0.0.0.txt) and on 13 forbidden mutations |
 
 Local build on Windows (PowerShell 5.1 or 7, .NET SDK, Python):
