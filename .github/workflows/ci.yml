@@ -91,7 +91,7 @@ jobs:
           $deps | Select-String -Pattern '\.dll'
 
   msi:
-    name: Windows Server · MSI build, two builds, ADR-0025 table check (INS-01)
+    name: Windows Server · MSI build, two builds, ADR-0025 table check, install smoke (INS-01, CI-03)
     runs-on: windows-2025
     timeout-minutes: 30
     steps:
@@ -108,6 +108,9 @@ jobs:
       - name: Build the MSI (pinned WiX, hash-checked)
         shell: pwsh
         run: ./installer/build.ps1 -BinDir target/release -OutDir msi-out
+      - name: Install smoke (CI-03; package only, not desktop validation)
+        shell: pwsh
+        run: ./installer/smoke.ps1 (Get-ChildItem msi-out/*.msi).FullName
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: msi
