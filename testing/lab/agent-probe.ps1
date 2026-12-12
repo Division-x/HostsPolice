@@ -168,7 +168,7 @@ switch ($Mode) {
         $h = [IntPtr]$w.Current.NativeWindowHandle
         [ProbeW]::SetForegroundWindow($h) | Out-Null; Start-Sleep -Milliseconds 400
         $f = @([Windows.Automation.AutomationElement]::FocusedElement.Current.Name)
-        foreach ($i in 1..5) {
+        foreach ($i in 1..6) {
             if ([ProbeW]::GetForegroundWindow() -ne $h) { $f += '(not in front: stopped)'; break }
             [Windows.Forms.SendKeys]::SendWait('{TAB}'); Start-Sleep -Milliseconds 300
             $f += [Windows.Automation.AutomationElement]::FocusedElement.Current.Name
