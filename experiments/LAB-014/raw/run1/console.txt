@@ -28,3 +28,17 @@ FAIL uninstall: backups kept (ADR-0025 §7) [passed  uninstall exit code 0 passe
 PASS restore (state after == state before)
 RESULT: FAIL (5)
 
+# --- log.txt, administrator section (as printed at the time) ---
+== administrator (hostspd-admin-t, consent prompt)
+at console: True (session 17, console 17)
+console user: hostspd-admin-t
+escaped
+pid 20208 session 1 ws 58MB
+FAIL admin: editor opens [fg=65870 WINDOW||hwnd=262740 ]
+no such window
+FAIL A1 saved (banner) [fg=1573780 WINDOW||hwnd=262740 ]
+installed: 1 version: 0.0.0
+service: Running
+backups: 1
+agent pid 16452 user hostspd-admin-t path C:\Program Files\hostspd\hostspd-agent.exe
+agent pid 20208 user hostspd-user-a path C:\Program Files\hostspd\hostspd-agent.exe
