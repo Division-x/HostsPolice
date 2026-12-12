@@ -34,10 +34,12 @@ The owner decided on 2026-12-12: **an update must restart the agent** (INS-03).
    - exits.
    The new agent starts as the same user, in the same session, with the same token, because the
    old agent starts it.
-3. **Editor open:** the restart waits while the hosts editor is open. Unsaved edits are never
-   lost, and a save in progress is never cut.
+3. **Unsaved edits:** the restart waits while the hosts editor holds unsaved edits or a save is
+   running, so unsaved edits are never lost and a save is never cut. An open editor with nothing
+   unsaved does not hold it: it reopens closed after the restart. LAB-014 run8: both agents had
+   their editor open after a save, and an "editor open" hold kept them on the old code.
 4. **Missing:** if the path stays empty for 2 minutes, the agent takes it as an uninstall and
-   exits. An upgrade empties it only for the seconds between removing the old product and
+   exits, with the same hold. An upgrade empties it only for the seconds between removing the old product and
    installing the new one.
 5. **Same file:** if the original file comes back, as in an installer rollback, nothing happens.
 6. The decision is a platform-independent state machine (`crates/agent/src/upgrade.rs`) with
@@ -60,8 +62,8 @@ The owner decided on 2026-12-12: **an update must restart the agent** (INS-03).
 - DOC: Windows lets a running image be renamed, which is how Windows Installer replaces it.
 
 ## Consequences
-- After an upgrade, every agent runs the new code within about 15 s, except where the editor is
-  open: there, once it closes.
+- After an upgrade, every agent runs the new code within about 15 s, except where the editor
+  holds unsaved edits: there, once they are saved or dropped.
 - After an uninstall, the agents leave within about 2 minutes, on their own.
 - A repair that rewrites the executable also restarts the agents, which is harmless.
 
@@ -72,7 +74,7 @@ The owner decided on 2026-12-12: **an update must restart the agent** (INS-03).
 
 ## Validation requirements
 - Unit tests for the state machine: stay, restart once stable, the upgrade gap, exit when gone,
-  the editor holding the restart, the original file back.
+  unsaved edits holding the restart and the exit, the original file back.
 - LAB-014's upgrade step: after the upgrade, every user's agent has a new PID, runs from the
   installed path, and started after the upgrade. Its uninstall step: the agents exit on their own
   within the grace period.

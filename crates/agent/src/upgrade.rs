@@ -5,8 +5,8 @@
 //! at the file every [`POLL`] and feeds what it sees here:
 //! - the same file it started from: stay;
 //! - another file, seen unchanged for [`STABLE_MS`]: restart into it (the install has finished
-//!   writing it), unless the editor is open, then once it closes (unsaved edits are never lost);
-//! - no file for [`GONE_MS`]: exit (uninstalled). An upgrade leaves the path empty only for the
+//!   writing it), unless the editor holds unsaved edits or a save is running, then once it does not;
+//! - no file for [`GONE_MS`]: exit (uninstalled), with the same hold. An upgrade leaves the path empty only for the
 //!   seconds between removing the old product and installing the new one.
 //!
 //! Platform-independent; every call takes `now_ms`. The identity is whatever the caller can read
@@ -59,9 +59,9 @@ impl<I: Clone + Eq> Watch<I> {
         }
     }
 
-    /// One look: `seen` is the file's identity now (`None`: no file), `editor_open` whether the
-    /// hosts editor is open (a restart waits for it).
-    pub fn look(&mut self, seen: Option<I>, editor_open: bool, now_ms: u64) -> Action {
+    /// One look: `seen` is the file's identity now (`None`: no file), `hold` whether the hosts
+    /// editor has unsaved edits or a save running (a restart or exit waits for it).
+    pub fn look(&mut self, seen: Option<I>, hold: bool, now_ms: u64) -> Action {
         self.phase = match (seen, &self.phase) {
             (Some(id), _) if id == self.start => Phase::Same,
             (Some(id), Phase::New { id: was, since }) if id == *was => {
@@ -73,13 +73,13 @@ impl<I: Clone + Eq> Watch<I> {
         };
         match self.phase {
             Phase::Same => Action::Stay,
-            Phase::New { since, .. }
-                if now_ms.saturating_sub(since) >= STABLE_MS && !editor_open =>
-            {
+            Phase::New { since, .. } if now_ms.saturating_sub(since) >= STABLE_MS && !hold => {
                 Action::Restart
             }
             Phase::New { .. } => Action::Stay,
-            Phase::Missing { since } if now_ms.saturating_sub(since) >= GONE_MS => Action::Exit,
+            Phase::Missing { since } if now_ms.saturating_sub(since) >= GONE_MS && !hold => {
+                Action::Exit
+            }
             Phase::Missing { .. } => Action::Stay,
         }
     }
@@ -147,7 +147,7 @@ mod tests {
     }
 
     #[test]
-    fn the_editor_open_holds_the_restart_until_it_closes() {
+    fn unsaved_edits_hold_the_restart_until_saved_or_dropped() {
         let mut w = Watch::new(1);
         w.look(Some(2), true, 0);
         assert_eq!(w.look(Some(2), true, STABLE_MS * 100), Action::Stay);
@@ -155,6 +155,14 @@ mod tests {
             w.look(Some(2), false, STABLE_MS * 100 + 5_000),
             Action::Restart
         );
+    }
+
+    #[test]
+    fn unsaved_edits_hold_the_exit_too() {
+        let mut w = Watch::new(1);
+        w.look(None, true, 0);
+        assert_eq!(w.look(None, true, GONE_MS * 2), Action::Stay);
+        assert_eq!(w.look(None, false, GONE_MS * 2 + 5_000), Action::Exit);
     }
 
     #[test]
