@@ -62,7 +62,7 @@ switch ($Cmd) {
   'load-done' {
     $t = Get-Date; while (@(Get-ChildItem "$Out\load-*.txt" -EA 0).Count -lt 2 -and ((Get-Date) - $t).TotalSeconds -lt 900) { Start-Sleep 2 }
     foreach ($i in 1, 2) { Unregister-ScheduledTask "hostspd-ben01-load-$i" -Confirm:$false -EA 0 }
-    Get-Content "$Out\load-*.txt" | ForEach-Object { $f = $_ -split "`t"; "worker $($f[0]) ok $($f[1]) failed $($f[2]) in $([int]$f[4] - [int64]$f[3]) ms" }
+    Get-Content "$Out\load-*.txt" | ForEach-Object { $f = $_ -split "`t"; "worker $($f[0]) ok $($f[1]) failed $($f[2]) in $([int64]$f[4] - [int64]$f[3]) ms" }
   }
   'writer-watch' {
     $t = Get-Date; $peak = 0; $first = $null; $last = $null; $ids = @{}

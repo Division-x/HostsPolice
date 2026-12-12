@@ -33,7 +33,7 @@ for f in "$P/ben.ps1" "$P/editor-time.ps1" experiments/SVC-01/procedure/load-wor
 "$L" ps "New-Item -ItemType Directory -Force '$W\\msi' | Out-Null" >/dev/null
 scp -q -o LogLevel=ERROR "$OUT/ci/$MSI" "winlab:C:/AgentLab/Workspace/hostspd/LAB-014/msi/$MSI"
 M="$W\\msi\\$MSI"
-say "windows $("$L" ps '$v=Get-ItemProperty "HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion"; "$($v.ProductName) $($v.DisplayVersion) $($v.CurrentBuild).$($v.UBR)"; "cores " + [Environment]::ProcessorCount; "power " + (Get-CimInstance Win32_Battery -EA 0 | % { if ($_.BatteryStatus -eq 2) { "AC" } else { "battery" } })' | tr '\n' ' ')"
+say "windows $("$L" ps '$v=Get-ItemProperty "HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion"; "$((Get-CimInstance Win32_OperatingSystem).Caption) $($v.DisplayVersion) $($v.CurrentBuild).$($v.UBR)"; "cores " + [Environment]::ProcessorCount; "power " + (Get-CimInstance Win32_Battery -EA 0 | % { if ($_.BatteryStatus -eq 2) { "AC" } else { "battery" } })' | tr '\n' ' ')"
 
 say "== MSI install and uninstall time (3 cycles)"
 ben msi-time "'$M'" 3 >/dev/null
@@ -53,11 +53,11 @@ ben sample idle 300 >/dev/null
 say "== editor open time (5 opens)"
 ben editor-time 5 >/dev/null
 check "editor opened 5 times" "$(grep -ac '^open [0-9] ms' "$LOG")" '^5$'
-say "== under load: 2 workers x 15000 lookups of a fixture name, sampled 120 s"
-ben load lab014-fx-a.hostspd.test 15000 >/dev/null
+say "== under load: 2 workers x 30000 lookups of a fixture name, sampled 120 s"
+ben load lab014-fx-a.hostspd.test 30000 >/dev/null
 ben sample load 120 >/dev/null
 ben load-done >/dev/null
-check "load: 2 workers, no lookup failed" "$(grep -ac '^worker .* ok 15000 failed 0 in' "$LOG")" '^2$'
+check "load: 2 workers, no lookup failed" "$(grep -ac '^worker .* ok 30000 failed 0 in' "$LOG")" '^2$'
 say "== idle again, 120 s"
 ben sample after 120 >/dev/null
 
