@@ -24,6 +24,7 @@ use crate::link::{self, Ev, Link};
 use crate::settings::{Alerts, Language, Loaded, Settings, Store};
 use crate::state::{self, Notice, Status, Summary};
 use crate::text::{self, Text};
+use crate::update;
 use crate::upgrade::{self, Watch};
 use hostspd_core::Class;
 use hostspd_core::view::{MuteFor, Origin, Reset, View};
@@ -142,6 +143,10 @@ struct App {
     exe_timer: Timer,
     /// Set when the watch asks for a restart: `run` starts the new executable after the loop.
     restart: bool,
+    /// ADR-0028: the newer release found, if any; a request in flight; the check timer.
+    update: Option<String>,
+    update_busy: bool,
+    update_timer: Timer,
 }
 
 thread_local!(static APP: RefCell<Option<App>> = const { RefCell::new(None) });
@@ -247,6 +252,9 @@ pub fn run(opts: Options) -> ExitCode {
             .and_then(|p| exe_id(&p).map(|id| (p, Watch::new(id)))),
         exe_timer: Timer::default(),
         restart: false,
+        update: None,
+        update_busy: false,
+        update_timer: Timer::default(),
     };
     APP.with(|a| *a.borrow_mut() = Some(app));
     later(move |a| {
@@ -262,6 +270,15 @@ pub fn run(opts: Options) -> ExitCode {
         a.exe_timer
             .start(slint::TimerMode::Repeated, upgrade::POLL, || {
                 later(App::look_at_exe);
+            });
+        // ADR-0028 §1: first look 5 minutes after the start, then hourly (`update::due` keeps it
+        // to one request a day).
+        a.update_timer
+            .start(slint::TimerMode::Repeated, Duration::from_secs(300), || {
+                later(|a| {
+                    a.update_timer.set_interval(Duration::from_secs(3600));
+                    a.check_update();
+                });
             });
     });
     let r = slint::run_event_loop_until_quit();
@@ -385,6 +402,53 @@ impl App {
             upgrade::Action::Exit => {
                 let _ = slint::quit_event_loop();
             }
+        }
+    }
+
+    /// ADR-0028: at most one request a day, from a worker thread; a failure shows nothing.
+    fn check_update(&mut self) {
+        if !self.prefs.update_check || self.update_busy {
+            return;
+        }
+        let now = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map_or(0, |d| d.as_secs());
+        if !update::due(self.prefs.update_checked, now) {
+            return;
+        }
+        // Kept before the request, so a failure still counts (§1). An unreadable settings file
+        // is not moved aside for this: the time then lives in memory only.
+        self.prefs.update_checked = now;
+        if let Some(st) = self.store.as_mut()
+            && !st.keeps_original()
+        {
+            let _ = st.save(self.prefs);
+        }
+        self.update_busy = true;
+        let spawned = std::thread::Builder::new()
+            .name("update-check".into())
+            .spawn(|| {
+                const VERSION: &str = env!("CARGO_PKG_VERSION");
+                let found = hostspd_win::net::https_get(
+                    update::API_HOST,
+                    update::API_PATH,
+                    concat!("HostsPolice/", env!("CARGO_PKG_VERSION")),
+                    "application/vnd.github+json",
+                    update::MAX_BODY,
+                )
+                .ok()
+                .filter(|(status, _)| *status == 200)
+                .and_then(|(_, body)| update::newer(VERSION, &body));
+                later(move |a| {
+                    a.update_busy = false;
+                    if let Some(v) = found {
+                        a.update = Some(v.to_string());
+                        a.refresh();
+                    }
+                });
+            });
+        if spawned.is_err() {
+            self.update_busy = false;
         }
     }
 
@@ -744,6 +808,12 @@ impl App {
                     a.open_editor();
                 });
             });
+            m.on_open_releases(|| {
+                later(|a| {
+                    a.close_menu();
+                    let _ = ui::open_url(update::RELEASES_URL);
+                });
+            });
             m.on_toggle_mute(|| {
                 later(|a| {
                     let on = !a.view.global_mute();
@@ -828,6 +898,7 @@ impl App {
         m.set_status_detail(detail.into());
         m.set_status_warn(warn);
         m.set_global_mute(self.view.global_mute());
+        m.set_update_version(self.update.clone().unwrap_or_default().into());
     }
 
     fn open_history(&mut self) {
@@ -950,6 +1021,7 @@ impl App {
             });
         });
         w.on_sound_toggled(|on| later(move |a| a.change(|s| s.sound = on)));
+        w.on_update_check_toggled(|on| later(move |a| a.change(|s| s.update_check = on)));
         w.on_start_toggled(|on| {
             later(move |a| {
                 if ui::set_run_at_sign_in(on).is_err() {
@@ -1001,6 +1073,7 @@ impl App {
         });
         w.set_native(self.prefs.alerts == Alerts::Native);
         w.set_sound(self.prefs.sound);
+        w.set_update_check(self.prefs.update_check);
         // The `Run` value is the truth; the file never holds it (it would be a path).
         w.set_start(ui::run_at_sign_in());
         let (title, body) = match self.banner {

@@ -59,6 +59,10 @@ export struct Strings {
     set-start-group: string,
     set-start: string,
     set-start-sub: string,
+    set-update-group: string,
+    set-update: string,
+    set-update-sub: string,
+    menu-update: string,
     set-footer: string,
     close: string,
     set-unreadable-title: string,
@@ -795,7 +799,10 @@ export component TrayMenu inherits Window {
     in property <string> status-detail;
     in property <bool> status-warn;
     in property <bool> global-mute;
+    // ADR-0028: the newer version, empty when there is none.
+    in property <string> update-version;
     callback history();
+    callback open-releases();
     callback editor();
     callback settings();
     callback toggle-mute();
@@ -837,6 +844,12 @@ export component TrayMenu inherits Window {
                         color: Theme.fg2;
                         font-size: 12px;
                     }
+                }
+                if root.update-version != "": Item {
+                    text: root.t.menu-update;
+                    state: root.update-version;
+                    state-on: true;
+                    activated => { root.open-releases(); }
                 }
                 Rectangle {
                     height: 1px;
@@ -1054,6 +1067,7 @@ export component SettingsWindow inherits Window {
     in property <int> language;
     in property <bool> native;
     in property <bool> sound;
+    in property <bool> update-check;
     in property <bool> start;
     // Empty: no banner. Unreadable file or a failed save (ADR-0022).
     in property <string> banner-title;
@@ -1061,6 +1075,7 @@ export component SettingsWindow inherits Window {
     callback language-picked(int);
     callback native-picked(bool);
     callback sound-toggled(bool);
+    callback update-check-toggled(bool);
     callback start-toggled(bool);
     callback close-requested();
     public function focus-first() { lang.focus(); }
@@ -1219,6 +1234,16 @@ export component SettingsWindow inherits Window {
                     text: root.t.set-sound;
                     checked: root.sound;
                     toggled(on) => { root.sound-toggled(on); }
+                }
+                Rectangle { height: 16px; }
+                Group { text: root.t.set-update-group; }
+                Rectangle { height: 6px; }
+                Toggle {
+                    t: root.t;
+                    text: root.t.set-update;
+                    sub: root.t.set-update-sub;
+                    checked: root.update-check;
+                    toggled(on) => { root.update-check-toggled(on); }
                 }
                 Rectangle { height: 16px; }
                 Group { text: root.t.set-start-group; }
