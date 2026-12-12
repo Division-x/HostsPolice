@@ -266,8 +266,8 @@ MsiLockPermissionsEx	LockObject	Table	SDDLText	Condition
 pmeXNVsm9rCIGExHu9pW2WUXmHw2L4	INSTALLFOLDER	CreateFolder	O:BAG:SYD:PAI(A;OICI;FA;;;SY)(A;OICI;FA;;;BA)(A;OICI;0x1200a9;;;BU)	
 ## MsiServiceConfig
 MsiServiceConfig	Name	Event	ConfigType	Argument	Component_
-hostspd.RP	hostspd	5	6	SeChangeNotifyPrivilege	Service
-hostspd.SS	hostspd	5	5	1	Service
+hostspd-detector.RP	hostspd-detector	5	6	SeChangeNotifyPrivilege	Service
+hostspd-detector.SS	hostspd-detector	5	5	1	Service
 ## Property
 Property	Value
 ALLUSERS	1
@@ -280,10 +280,10 @@ SecureCustomProperties	WIX_DOWNGRADE_DETECTED;WIX_UPGRADE_DETECTED
 UpgradeCode	{92CA71F8-653F-4F74-BEB2-26DCFA9031DC}
 ## ServiceControl
 ServiceControl	Name	Event	Arguments	Wait	Component_
-Service	hostspd	163		1	Service
+Service	hostspd-detector	163		1	Service
 ## ServiceInstall
 ServiceInstall	Name	DisplayName	ServiceType	StartType	ErrorControl	LoadOrderGroup	Dependencies	StartName	Password	Arguments	Component_	Description
-Service	hostspd	HostsPolice detector	16	2	32769			NT AUTHORITY\LocalService			Service	Tells HostsPolice when a name was answered from the hosts file. Reads the DNS Client's events; never resolves names.
+Service	hostspd-detector	HostsPolice detector	16	2	32769			NT AUTHORITY\LocalService			Service	Tells HostsPolice when a name was answered from the hosts file. Reads the DNS Client's events; never resolves names.
 ## Shortcut
 Shortcut	Directory_	Name	Component_	Target	Arguments	Description	Hotkey	Icon_	IconIndex	ShowCmd	WkDir	DisplayResourceDLL	DisplayResourceId	DescriptionResourceDLL	DescriptionResourceId
 StartMenu	ProgramMenuFolder	rfvi_ew-|HostsPolice	Agent	[#AgentExe]							INSTALLFOLDER				
@@ -293,4 +293,4 @@ UpgradeCode	VersionMin	VersionMax	Language	Attributes	Remove	ActionProperty
 {92CA71F8-653F-4F74-BEB2-26DCFA9031DC}	0.0.0		1033	2		WIX_DOWNGRADE_DETECTED
 ## Wix4ServiceConfig
 ServiceName	Component_	NewService	FirstFailureActionType	SecondFailureActionType	ThirdFailureActionType	ResetPeriodInDays	RestartServiceDelayInSeconds	ProgramCommandLine	RebootMessage
-hostspd	Service	1	restart	restart	none	1	5		
+hostspd-detector	Service	1	restart	restart	none	1	5		
