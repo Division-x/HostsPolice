@@ -31,7 +31,10 @@ try {
   dotnet tool restore --configfile $cfg | Out-Host
   if ($LASTEXITCODE) { Fail 'dotnet tool restore' }
   $ext = Join-Path $OutDir 'util'
-  Expand-Archive -Force (Join-Path $feed 'wixtoolset.util.wixext.6.0.2.nupkg') $ext
+  $zip = Join-Path $OutDir 'util.zip'  # Windows PowerShell's Expand-Archive wants .zip
+  Copy-Item (Join-Path $feed 'wixtoolset.util.wixext.6.0.2.nupkg') $zip
+  Expand-Archive -Force $zip $ext
+  Remove-Item $zip
   $extDll = (Get-ChildItem $ext -Recurse -Filter WixToolset.Util.wixext.dll | Select-Object -First 1).FullName
   if (-not $extDll) { Fail 'Util extension DLL not found in its package' }
 
