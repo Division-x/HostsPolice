@@ -51,12 +51,12 @@ Then, on the same commit, the lab battery and LAB-004 (LAB-012's [`lab004.sh`](.
 | run3 | FAIL 3 | Same symptom. Debugged by hand ([`raw/debug-admin/notes.txt`](raw/debug-admin/notes.txt)): both agents used one scheduled-task name, so the administrator's agent never started, and the driver's `--show editor` became that session's first agent, which does not open the editor. Driver fault, not the product's |
 | run4 | **PASS** | Every check. But the upgrade package's binaries were identical to 0.0.0's, so Windows Installer replaced nothing in use |
 | run5 | **PASS** | Upgrade with rebuilt binaries. `msiexec` 0, the agent on disk is 0.0.1's, no restart pending, and **the running agents keep their PIDs** (finding below) |
-| run6 | RUN6 | RUN6-NOTE |
+| run6 | **PASS** | All 24 checks, now including the user's settings file kept by the upgrade; the agents again keep their PIDs |
 
 - Every lab run restored the state (state after = state before), except run1, whose aborted
   first attempt left nothing installed. `hosts` was byte-identical each time.
-- Lab battery on the same commit: BATTERY.
-- LAB-004 on the same commit: LAB004.
+- Lab battery on the same commit: **PASS 11/11**.
+- LAB-004 on the same commit: **PASS against OD-08**, isolation 5/5 identities, 0 leaks ([`raw/lab004/`](raw/lab004/summary.txt)).
 
 ## Findings
 - **Running agents are not closed by an upgrade** (run5, now [INS-03](../../backlog/items/INS-03.md)).

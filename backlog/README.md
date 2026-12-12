@@ -149,7 +149,7 @@ installer is written only after its ADR (INS-00) is Accepted.
 | 2 | [FX-25](items/FX-25.md) | MSI tooling on this toolchain | OD-11 | In review (WiX v6 + Util) |
 | 3 | [INS-00](items/INS-00.md) | Installer ADR ([ADR-0025](../docs/adr/0025-installer.md)) | FX-25, OD-02 | In review (ADR-0025 Accepted 2026-12-12) |
 | 4 | [INS-01](items/INS-01.md) | MSI build | INS-00 Accepted | In review |
-| 5 | [LAB-014](items/LAB-014.md) | Installer run on the lab | INS-01 | Ready |
+| 5 | [LAB-014](items/LAB-014.md) | Installer run on the lab | INS-01 | In review (PASS ×3) |
 | 6 | [CI-03](items/CI-03.md) | Install smoke on GitHub's Windows runner | INS-01 | In review |
 | 7 | [UPD-00](items/UPD-00.md) | Manual update notice | OD-21 | Ready |
 | 8 | [BEN-01](items/BEN-01.md) | Benchmarks | INS-01 | Ready |
