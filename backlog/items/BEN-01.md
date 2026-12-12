@@ -1,7 +1,7 @@
 # BEN-01: Benchmarks
 
-- **Status:** Ready
-- **Owner:** —
+- **Status:** In progress
+- **Owner:** Division-x
 - **Type:** Measurement
 
 ## Objective
