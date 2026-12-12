@@ -109,6 +109,17 @@ caught, 65 ms P95, 7.8 MB, 0.24 % idle CPU, 0 leaks across 5 identities. The edi
 run passed twice: an administrator and a standard user saving through UAC, backups, restore, a
 change by another program caught before overwriting, and `hosts` byte-identical afterwards.
 
+The installed MSI, measured on build 26300.10251 in two identical runs
+([evidence](experiments/BEN-01/README.md)):
+- **service:** 7.3 MB and 0.25–0.29 % of one core while idle;
+- **tray agent:** 12.5 MB and 0.01 % while idle;
+- **editor:** opens in 31–120 ms;
+- **elevated writer:** lives about 5 s per save, at 10.5 MB at most;
+- **install:** about 2 s.
+
+Under a constant stream of about 123 detections a second, the agent takes about 8 % of one core,
+and drops back once the stream stops.
+
 ## What it cannot see
 
 Being honest about blind spots is part of the design:

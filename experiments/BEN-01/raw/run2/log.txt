@@ -1,0 +1,40 @@
+BEN-01 run2 commit 9284b0fdf5aadaffb080fa5d638d72d1016b424c 2026-12-12T23:12:19+01:00
+msi HostsPolice-0.0.0-x64.msi from CI run 49030309278 (d878258bee73144e24782bca8ffce21d0525940c) sha256 1392093aef843a4f06db15892d0f0ff2da62f931e0226a2443be9d808523713a size 8060928
+windows Microsoft Windows 11 Home 26H2 26300.10251 cores 8 power AC 
+== MSI install and uninstall time (3 cycles)
+cycle 1 install_ms 2090 exit 0 uninstall_ms 2043 exit 0
+cycle 2 install_ms 2042 exit 0 uninstall_ms 2025 exit 0
+cycle 3 install_ms 2025 exit 0 uninstall_ms 2019 exit 0
+PASS msi cycles: 3, every exit 0
+== installed, hostspd-user-a's agent
+PASS install with the fixture
+PASS console is hostspd-user-a
+PASS agent started
+== idle, 300 s (agent started 60 s before)
+idle svc: ws median 7,3 MB max 7,4 MB peak 7,5 MB private 2,2 MB handles 81 cpu 750 ms in 303 s = 0,248 % of one core, 0,031 % of 8 cores
+idle agent: ws median 12,5 MB max 15,5 MB peak 15,5 MB private 2,5 MB handles 195 cpu 31 ms in 303 s = 0,010 % of one core, 0,001 % of 8 cores
+== editor open time (5 opens)
+open 1 ms 111
+open 2 ms 31
+open 3 ms 47
+open 4 ms 47
+open 5 ms 31
+PASS editor opened 5 times
+== under load: 2 workers x 30000 lookups of a fixture name, sampled 120 s
+load started
+load svc: ws median 7,4 MB max 7,4 MB peak 7,5 MB private 2,2 MB handles 81 cpu 1.406 ms in 121 s = 1,160 % of one core, 0,145 % of 8 cores
+load agent: ws median 27,4 MB max 27,5 MB peak 27,5 MB private 6,1 MB handles 270 cpu 9.938 ms in 121 s = 8,201 % of one core, 1,025 % of 8 cores
+worker lab014-fx-a.hostspd.test ok 30000 failed 0 in 486217 ms
+worker lab014-fx-a.hostspd.test ok 30000 failed 0 in 486254 ms
+PASS load: 2 workers, no lookup failed
+== idle again, 120 s
+after svc: ws median 7,3 MB max 7,3 MB peak 7,5 MB private 2,2 MB handles 81 cpu 297 ms in 121 s = 0,245 % of one core, 0,031 % of 8 cores
+after agent: ws median 9,8 MB max 10,0 MB peak 27,5 MB private 6,1 MB handles 263 cpu 16 ms in 121 s = 0,013 % of one core, 0,002 % of 8 cores
+== writer during one save (hostspd-admin-t's credentials)
+PASS editor open
+PASS save done (banner)
+writer processes 1 peak working set 10,5 MB seen for 5152 ms
+PASS writer seen
+== teardown
+PASS restore
+RESULT: PASS
