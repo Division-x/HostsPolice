@@ -21,7 +21,7 @@
 > [!NOTE]
 > **Work in progress.** Detection, the tray app and the `hosts` editor are built and validated in
 > the lab (Phases 1–3). Phase 4 is under way: the first preview, 0.1.0, passed its exit run
-> ([LAB-015](experiments/LAB-015/README.md)) and waits for the owner's publication. Until then there is nothing to download. The product is **HostsPolice**; `hostspd`
+> ([LAB-015](experiments/LAB-015/README.md)) and is published when `dev` is merged into `main`. Until then there is nothing to download. The product is **HostsPolice**; `hostspd`
 > stays as the internal name of its binaries, service and folders.
 
 ## Why
@@ -148,6 +148,8 @@ Details: [docs/roadmap.md](docs/roadmap.md) and the [backlog](backlog/README.md)
 ## Install
 
 Not yet: the first preview, 0.1.0, is not published yet ([release notes](docs/releases/v0.1.0.md)).
+Every merge of `dev` into `main` publishes a release by itself on GitHub's releases page
+([ADR-0029](docs/adr/0029-automatic-release-on-main.md)).
 Phase 4 builds a per-machine MSI for Windows 11 26H2 x64, unsigned for the preview,
 published on GitHub's releases page with its SHA-256 ([ADR-0025](docs/adr/0025-installer.md)). It
 installs the service, the tray app and the writer in `C:\Program Files\hostspd\`, adds

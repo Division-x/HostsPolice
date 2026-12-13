@@ -1,12 +1,13 @@
 # Installer
 
 The HostsPolice MSI, as [ADR-0025](../docs/adr/0025-installer.md) says. CI's `msi` job builds it on
-every PR, on `dev` and on `v*` tags, and keeps it as the `msi` artefact. Releases are REL-01's.
+every PR and push and keeps it as the `msi` artefact. A push to `main` is a release: CI sets the
+version, then tags and publishes that build ([ADR-0029](../docs/adr/0029-automatic-release-on-main.md)).
 
 | File | Role |
 |---|---|
 | [`hostspd.wxs`](hostspd.wxs) | The package: folder and its DACL, service, agent shortcut, writer, licence |
-| [`product-codes.tsv`](product-codes.tsv) | One ProductCode per version; add a line per release, never change one |
+| [`product-codes.tsv`](product-codes.tsv) Fixed ProductCodes of early versions; any other version gets UUIDv5(UpgradeCode, version) at release time (ADR-0029). Never change a line |
 | [`tools.sha256`](tools.sha256) | SHA-256 of the WiX 6.0.2 and Util extension packages; the build refuses others |
 | [`build.ps1`](build.ps1) | Downloads and checks WiX, builds twice, compares the tables, runs the check, writes the SHA-256 |
 | [`dump-tables.ps1`](dump-tables.ps1) | Every table as sorted text, through Windows Installer's API (the decompiler drops the DACL row) |

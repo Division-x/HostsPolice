@@ -54,3 +54,4 @@ Rules:
 | [0026](0026-installer-service-name.md) | Installer service name is `hostspd-detector`, the name the code and pipe use (amends ADR-0025 §3 and §5) | **Accepted** (owner, 2026-12-12) |
 | [0027](0027-agent-restart-on-upgrade.md) | The agent restarts itself when its executable is replaced (upgrade), and exits when it is gone (uninstall) | Accepted (2026-12-12) |
 | [0028](0028-update-notice.md) | Update notice: the agent asks GitHub's releases API at most once a day, shows a link, downloads nothing; off switch | Accepted (2026-12-12) |
+| [0029](0029-automatic-release-on-main.md) | Automatic release on every push to `main`: CI sets the version, tags and publishes; no manual steps (supersedes one sentence each of ADR-0025 §1 and §2) | Proposed |
