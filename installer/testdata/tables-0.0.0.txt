@@ -226,7 +226,6 @@ InstallFinalize		6600
 InstallInitialize		1500
 InstallServices	VersionNT	5800
 InstallValidate		1400
-LaunchAgent	UILevel >= 5 AND NOT Installed AND NOT WIX_UPGRADE_DETECTED	6601
 LaunchConditions		100
 MigrateFeatureStates		1200
 MsiConfigureServices	VersionNT>=600	5850
@@ -251,6 +250,7 @@ CostInitialize		800
 ExecuteAction		1300
 FileCost		900
 FindRelatedProducts		25
+LaunchAgent	NOT Installed AND NOT WIX_UPGRADE_DETECTED	1301
 LaunchConditions		100
 MigrateFeatureStates		1200
 ValidateProductID		700

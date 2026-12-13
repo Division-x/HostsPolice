@@ -13,7 +13,7 @@ FILES = {"hostspd-agent.exe", "hostspd-service.exe", "hostspd-writer.exe", "LICE
 ALLOWED_CA = {"Wix4SchedServiceConfig_X64", "Wix4ExecServiceConfig_X64", "Wix4RollbackServiceConfig_X64", "LaunchAgent"}
 # ADR-0030: the one launch, through the user's shell (type 34, exe in a directory, + 192 async no wait).
 LAUNCH = {"Type": "226", "Source": "INSTALLFOLDER", "Target": '"[WindowsFolder]explorer.exe" "[#AgentExe]"'}
-LAUNCH_WHEN = "UILevel >= 5 AND NOT Installed AND NOT WIX_UPGRADE_DETECTED"
+LAUNCH_WHEN = "NOT Installed AND NOT WIX_UPGRADE_DETECTED"
 
 
 def parse(text):
@@ -96,9 +96,11 @@ def check(tables):
          "§6 the MSI starts an application")
     ca = {r["Action"]: r for r in t("CustomAction")}.get("LaunchAgent", {})
     need({k: ca.get(k) for k in LAUNCH} == LAUNCH, "ADR-0030 LaunchAgent does not start the agent through explorer.exe")
-    run, fin = seq.get("LaunchAgent", {}), seq.get("InstallFinalize", {})
-    need(run.get("Condition") == LAUNCH_WHEN and int(run.get("Sequence") or 0) > int(fin.get("Sequence") or 1 << 30),
-         "ADR-0030 LaunchAgent is not after InstallFinalize, on an interactive first install only")
+    ui = {r["Action"]: r for r in t("InstallUISequence")}
+    run, after = ui.get("LaunchAgent", {}), ui.get("ExecuteAction", {})
+    need("LaunchAgent" not in seq and run.get("Condition") == LAUNCH_WHEN
+         and int(run.get("Sequence") or 0) > int(after.get("Sequence") or 1 << 30),
+         "ADR-0030 LaunchAgent is not in the UI sequence after ExecuteAction, on a first install only")
     return errs
 
 
@@ -121,7 +123,7 @@ def self_test():
         "service named hostspd (ADR-0026)": ("Service\thostspd-detector\tHostsPolice detector", "Service\thostspd\tHostsPolice detector"),
         "no downgrade guard": ("\t1033\t2\t\tWIX_DOWNGRADE_DETECTED", "\t1033\t0\t\tWIX_DOWNGRADE_DETECTED"),
         "agent launched directly, maybe elevated": ('\t"[WindowsFolder]explorer.exe" "[#AgentExe]"', '\t"[#AgentExe]"'),
-        "launch on silent installs": ("LaunchAgent\tUILevel >= 5 AND ", "LaunchAgent\t"),
+        "launch from the elevated sequence": ("InstallServices\tVersionNT\t5800", "InstallServices\tVersionNT\t5800\nLaunchAgent\tNOT Installed AND NOT WIX_UPGRADE_DETECTED\t6601"),
         "launch on upgrades": (" AND NOT WIX_UPGRADE_DETECTED\t", "\t"),
         "shortcut without icon": ("\t[#AgentExe]\t\t\t\tapp.ico\t", "\t[#AgentExe]\t\t\t\t\t"),
     }

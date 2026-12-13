@@ -21,16 +21,17 @@ marked "future installer", but the MSI never used it.
    does the entry in Installed apps (`ARPPRODUCTICON`).
 2. **Start after install.** One custom action, `LaunchAgent`, runs
    `"[WindowsFolder]explorer.exe" "[#AgentExe]"`:
-   - immediate, asynchronous, after `InstallFinalize`;
-   - only when `UILevel >= 5 AND NOT Installed AND NOT WIX_UPGRADE_DETECTED`, that is on a
-     first install with the full UI (double-click). Silent installs, repairs, upgrades and
-     uninstall start nothing. On upgrade, running agents restart themselves (ADR-0027).
+   - in the **UI sequence**, after `ExecuteAction`: it runs in the `msiexec` the user started,
+     not in the elevated installer service, and only once the install succeeded;
+   - only when `NOT Installed AND NOT WIX_UPGRADE_DETECTED`, that is on a first install.
+     A silent install has no UI sequence and starts nothing. Repairs, upgrades and uninstall
+     start nothing either. On upgrade, running agents restart themselves (ADR-0027).
    - **Through the shell, never directly:** a new `explorer.exe` hands the launch to the shell
      already running in the user's session and exits. The agent then runs with the shell's
      token: the signed-in user, not elevated, in their session.
 3. No sign-in entry. Starting at sign-in stays the user's switch (ADR-0025 §6, ADR-0022 §3).
 4. `installer/check_msi.py` refuses any other launch: a custom action that runs the agent
-   directly, or one that also runs on silent installs or upgrades.
+   directly, or one in the elevated execute sequence, or one that also runs on upgrades.
 
 ## Alternatives
 - **Run the agent directly from the custom action:** it would inherit the installer's token,

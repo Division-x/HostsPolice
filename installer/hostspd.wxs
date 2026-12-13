@@ -14,16 +14,18 @@
     <Property Id="ARPPRODUCTICON" Value="app.ico" />
 
     <!-- ADR-0030 (supersedes ADR-0025 §6, first bullet): after an interactive first install, start
-         the agent through the user's shell. explorer.exe hands the launch to the running shell,
-         so the agent runs as the signed-in user, not elevated, in their session. Not on silent
-         installs, repairs, upgrades or uninstall. -->
+         the agent through the user's shell. The action is in the UI sequence, after
+         ExecuteAction: it runs in the msiexec the user started, once the install succeeded, and
+         only with a UI (a silent install has no UI sequence). explorer.exe hands the launch to
+         the running shell, so the agent runs as the signed-in user, not elevated, in their
+         session. Not on repairs, upgrades or uninstall. -->
     <CustomAction Id="LaunchAgent" Directory="INSTALLFOLDER"
                   ExeCommand="&quot;[WindowsFolder]explorer.exe&quot; &quot;[#AgentExe]&quot;"
                   Execute="immediate" Return="asyncNoWait" />
-    <InstallExecuteSequence>
-      <Custom Action="LaunchAgent" After="InstallFinalize"
-              Condition="UILevel &gt;= 5 AND NOT Installed AND NOT WIX_UPGRADE_DETECTED" />
-    </InstallExecuteSequence>
+    <InstallUISequence>
+      <Custom Action="LaunchAgent" After="ExecuteAction"
+              Condition="NOT Installed AND NOT WIX_UPGRADE_DETECTED" />
+    </InstallUISequence>
 
     <StandardDirectory Id="ProgramFiles64Folder">
       <Directory Id="INSTALLFOLDER" Name="hostspd">
