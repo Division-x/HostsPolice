@@ -181,10 +181,12 @@ Add-Type -AssemblyName System.Windows.Forms, System.Drawing
     & $PSCommandPath before
   }
   'teardown' {
+    # The test users' agents: a restore's reinstall restarts them into the old version (ADR-0027).
+    Get-Process hostspd-agent -IncludeUserName -ErrorAction SilentlyContinue | Where-Object UserName -like '*\hostspd-*' | Stop-Process -Force
     Get-ScheduledTask 'hostspd-ins04*' -ErrorAction SilentlyContinue | ForEach-Object { Stop-ScheduledTask $_.TaskName -ErrorAction SilentlyContinue; Unregister-ScheduledTask $_.TaskName -Confirm:$false }
     if (Get-LocalUser hostspd-admin-t -ErrorAction SilentlyContinue) { Remove-LocalUser hostspd-admin-t }
     Get-CimInstance Win32_UserProfile | Where-Object { $_.LocalPath -like '*\hostspd-admin-t' } | Remove-CimInstance -ErrorAction SilentlyContinue
     Remove-Item -Recurse -Force "$W\secrets", "$W\state" -ErrorAction SilentlyContinue
-    "left: admin=$([bool](Get-LocalUser hostspd-admin-t -ErrorAction SilentlyContinue)) tasks=$(@(Get-ScheduledTask -TaskName 'hostspd-ins04*' -ErrorAction SilentlyContinue).Count)"
+    "left: admin=$([bool](Get-LocalUser hostspd-admin-t -ErrorAction SilentlyContinue)) test agents=$(@(Get-Process hostspd-agent -IncludeUserName -ErrorAction SilentlyContinue | Where-Object UserName -like '*\hostspd-*').Count) tasks=$(@(Get-ScheduledTask -TaskName 'hostspd-ins04*' -ErrorAction SilentlyContinue).Count)"
   }
 }
