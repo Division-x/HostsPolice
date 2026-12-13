@@ -27,7 +27,9 @@ pub const RELEASE_KEY: [u8; 64] = [
     0x2f, 0xa5, 0xca, 0x81, 0x6e, 0x1f, 0x91, 0x99, 0xa5, 0xfb, 0x4c, 0x56, 0xcd, 0x1b, 0x72, 0xcd,
 ];
 
-/// A throwaway key for tests and lab builds; its private half is not kept anywhere that matters.
+/// A test key for tests and lab builds. Its private half is public on purpose, in
+/// `experiments/UPD-01/procedure/TEST-ONLY-update-key.pem`: anyone can sign for it, so it is
+/// never in a released binary (CI's msi job checks).
 /// [`TEST_SIGNATURE`] is its signature over `manifest([1, 2, 3], SHA-256("test msi"))`.
 pub const TEST_KEY: [u8; 64] = [
     0xb1, 0x19, 0x92, 0xce, 0x20, 0xeb, 0xa5, 0x4f, 0x1d, 0xb3, 0x84, 0x13, 0x1e, 0xe3, 0xfe, 0x46,
