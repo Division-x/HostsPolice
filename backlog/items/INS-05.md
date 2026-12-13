@@ -1,6 +1,6 @@
 # INS-05: Installer option "Start HostsPolice at sign-in, for every user"
 
-- **Status:** In progress
+- **Status:** In review
 - **Owner:** Division-x
 - **Type:** Installer
 
@@ -16,10 +16,12 @@ INS-04, ADR-0031 Accepted.
       silent installs.
 - [x] Ticked: one Active Setup entry whose stub writes the user's own `Run` value; an upgrade
       keeps it, an uninstall removes it. `check_msi.py` refuses anything else (self-test).
-- [ ] Lab: silent install with `AUTOSTART=1`, then a new sign-in starts the agent as that user,
+- [x] Lab: silent install with `AUTOSTART=1`, then a new sign-in starts the agent as that user,
       not elevated; after the user turns it off, the next sign-in does not.
-- [ ] Lab: a double-click install with the box ticked registers the entry; unticked, it does not.
-- [ ] Lab: uninstall removes the entry.
+- [x] Lab: a double-click install with the box ticked registers the entry; unticked, it does not.
+- [x] Lab: uninstall removes the entry.
+
+Evidence: [experiments/INS-05](../../experiments/INS-05/README.md), C-64 (runs 3 and 4 PASS).
 
 ## Definition of Done
 See `AGENTS.md` → Definition of Done.

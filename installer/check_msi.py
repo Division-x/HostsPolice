@@ -115,7 +115,7 @@ def check(tables):
 
 
 def self_test():
-    good = (Path(__file__).parent / "testdata" / "tables-0.0.0.txt").read_text(encoding="utf-8")
+    good = (Path(__file__).parent / "testdata" / "tables-good.txt").read_text(encoding="utf-8")
     assert check(parse(good)) == [], check(parse(good))
     bad = {
         "SDDL inherited": ("D:PAI(", "D:AI("),
@@ -134,8 +134,8 @@ def self_test():
         "no downgrade guard": ("\t1033\t2\t\tWIX_DOWNGRADE_DETECTED", "\t1033\t0\t\tWIX_DOWNGRADE_DETECTED"),
         "agent launched directly, maybe elevated": ('\t"[WindowsFolder]explorer.exe" "[#AgentExe]"', '\t"[#AgentExe]"'),
         "launch from the elevated sequence": ("InstallServices\tVersionNT\t5800", "InstallServices\tVersionNT\t5800\nLaunchAgent\tNOT Installed AND NOT WIX_UPGRADE_DETECTED\t6601"),
-        "launch on upgrades": (" AND NOT WIX_UPGRADE_DETECTED\t", "\t"),
-        "start at sign-in for everyone": ("\tAUTOSTART\t", "\t\t"),
+        "launch on upgrades": ("LaunchAgent\tNOT Installed AND NOT WIX_UPGRADE_DETECTED\t", "LaunchAgent\tNOT Installed\t"),
+        "start at sign-in for everyone": ("\t260\tAUTOSTART\t", "\t260\t\t"),
         "stub writes HKLM": ("add HKCU\\Software", "add HKLM\\Software"),
         "shortcut without icon": ("\t[#AgentExe]\t\t\t\tapp.ico\t", "\t[#AgentExe]\t\t\t\t\t"),
     }
