@@ -1,6 +1,6 @@
 # REL-02: Automatic release on every push to main
 
-- **Status:** In review
+- **Status:** Done
 - **Owner:** Division-x
 - **Type:** CI / Release
 
@@ -23,7 +23,8 @@ REL-01 (version 0.1.0, release notes), ADR-0029 Accepted, the owner's two rulese
       SHA-256 and its tables. It is a pre-release marked preview below 1.0.0, with notes in
       English and Spanish (`scripts/release/publish.sh`).
 - [x] `scripts/git/release.sh`: one owner command that opens and merges the `dev` → `main` PR.
-- [ ] The first push to `main` publishes 0.1.0 (verified after the owner's merge).
+- [x] The first push to `main` publishes 0.1.0: run 49112154127 on 089f679, all five jobs pass;
+      pre-release `v0.1.0` with the MSI, its SHA-256 (checked) and its tables.
 
 ## Definition of Done
 See `AGENTS.md` → Definition of Done.

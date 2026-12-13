@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Owner only (ADR-0029): opens the dev -> main PR, or takes the open one, waits for its checks and
+# Run by merge-stack.sh after every merge (ADR-0029), or by hand: opens the dev -> main PR, or takes the open one, waits for its checks and
 # merges it with a merge commit. The push to main makes CI tag and publish the release.
 #   scripts/git/release.sh
 set -euo pipefail

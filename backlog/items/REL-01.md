@@ -1,6 +1,6 @@
 # REL-01: Preview release
 
-- **Status:** In progress
+- **Status:** Done
 - **Owner:** Division-x
 - **Type:** Release
 
@@ -25,9 +25,9 @@ Owner decision 2026-12-13: version **0.1.0**. The MSI's version has numbers only
 LAB-014, BEN-01, OD-22 (decided)
 
 ## Acceptance criteria
-- [ ] A GitHub pre-release with the MSI and its SHA-256, clearly marked preview, unsigned (F-47)
-- [ ] Release notes in English and Spanish with the known limitations
-- [ ] Owner publishes it (by merging `dev` into `main`, REL-02)
+- [x] A GitHub pre-release with the MSI and its SHA-256, clearly marked preview, unsigned (F-47)
+- [x] Release notes in English and Spanish with the known limitations
+- [x] Owner publishes it (by merging `dev` into `main`, REL-02)
 
 ## Definition of Done
 See `AGENTS.md` → Definition of Done.
