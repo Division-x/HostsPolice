@@ -22,6 +22,33 @@
     <CustomAction Id="LaunchAgent" Directory="INSTALLFOLDER"
                   ExeCommand="&quot;[WindowsFolder]explorer.exe&quot; &quot;[#AgentExe]&quot;"
                   Execute="immediate" Return="asyncNoWait" />
+    <!-- ADR-0031: "Start HostsPolice at sign-in, for every user", off unless the user ticks it
+         (or AUTOSTART=1 on a silent install). It registers Active Setup, which runs once per
+         user at their next sign-in and turns on that user's own switch (HKCU Run, the value
+         the settings window writes, ADR-0022 §3): each user can still turn it off. No HKLM Run.
+         An upgrade keeps the choice: the search finds the key the previous version wrote. -->
+    <Property Id="AUTOSTART" Secure="yes">
+      <RegistrySearch Id="AutostartFound" Root="HKLM" Bitness="always64" Type="raw" Name="StubPath"
+                      Key="SOFTWARE\Microsoft\Active Setup\Installed Components\{9D0A9865-5DAD-40FC-823D-5D215FE50F87}" />
+    </Property>
+    <UI>
+      <Dialog Id="AutostartDlg" Width="320" Height="130" Title="HostsPolice Setup">
+        <Control Id="Text" Type="Text" X="15" Y="15" Width="290" Height="30"
+                 Text="HostsPolice will be installed for every user of this computer, and opens when setup ends." />
+        <Control Id="Autostart" Type="CheckBox" X="15" Y="55" Width="290" Height="17" Property="AUTOSTART"
+                 CheckBoxValue="1" Text="Start HostsPolice at sign-in, for every user" />
+        <Control Id="Install" Type="PushButton" X="170" Y="100" Width="66" Height="17" Default="yes" Text="Install">
+          <Publish Event="EndDialog" Value="Return" />
+        </Control>
+        <Control Id="Cancel" Type="PushButton" X="242" Y="100" Width="66" Height="17" Cancel="yes" Text="Cancel">
+          <Publish Event="EndDialog" Value="Exit" />
+        </Control>
+      </Dialog>
+      <InstallUISequence>
+        <Show Dialog="AutostartDlg" Before="ExecuteAction" Condition="NOT Installed AND NOT WIX_UPGRADE_DETECTED" />
+      </InstallUISequence>
+    </UI>
+
     <InstallUISequence>
       <Custom Action="LaunchAgent" After="ExecuteAction"
               Condition="NOT Installed AND NOT WIX_UPGRADE_DETECTED" />
@@ -66,6 +93,16 @@
           <File Id="WriterExe" Source="$(BinDir)\hostspd-writer.exe" KeyPath="yes" />
         </Component>
 
+        <!-- ADR-0031: only when AUTOSTART is set. -->
+        <Component Id="AutoStart" Guid="1d9f5a8e-1c55-4f0e-9a71-0b8b0e3c0d06" Condition="AUTOSTART" Bitness="always64">
+          <RegistryKey Root="HKLM" Key="SOFTWARE\Microsoft\Active Setup\Installed Components\{9D0A9865-5DAD-40FC-823D-5D215FE50F87}">
+            <RegistryValue Type="string" Value="HostsPolice" />
+            <RegistryValue Name="Version" Type="string" Value="1" />
+            <RegistryValue Name="StubPath" Type="string" KeyPath="yes"
+                           Value="&quot;[System64Folder]reg.exe&quot; add HKCU\Software\Microsoft\Windows\CurrentVersion\Run /v hostspd-agent /t REG_SZ /d &quot;\&quot;[#AgentExe]\&quot;&quot; /f" />
+          </RegistryKey>
+        </Component>
+
         <Component Id="License" Guid="1d9f5a8e-1c55-4f0e-9a71-0b8b0e3c0d05">
           <File Id="License" Source="$(RepoDir)\LICENSE" Name="LICENSE.txt" KeyPath="yes" />
         </Component>
@@ -79,6 +116,7 @@
       <ComponentRef Id="Agent" />
       <ComponentRef Id="Writer" />
       <ComponentRef Id="License" />
+      <ComponentRef Id="AutoStart" />
     </Feature>
   </Package>
 </Wix>

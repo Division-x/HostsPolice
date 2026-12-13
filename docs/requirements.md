@@ -154,3 +154,4 @@ proposals in `docs/research/consolidated.md` §8.
 | OD-22 | Preview distribution. **Decided 2026-12-12 (owner):** GitHub pre-release, unsigned (F-47) with SHA-256, marked preview, no upgrade promise beyond the next preview | REL-01 |
 | OD-23 | Budgets from BEN-01 (P-04, F-40). **Decided 2026-12-13 (owner):** OD-08 and OD-14 stay as they are; added: the editor opens in at most 500 ms, the writer uses at most 32 MB of working set, and the MSI installs in at most 30 s (BEN-01 measured 31–120 ms, 10.5 MB and about 2 s on build 26300.10251) | LAB-015 |
 | OD-24 | Release process. **Decided 2026-12-13 (owner):** merging `dev` into `main` releases by itself: version, tag, build and GitHub release, no manual steps (ADR-0029) | REL-02 |
+| OD-25 | Always-on tray app. **Decided 2026-12-13 (owner):** a checkbox in the installer, "Start HostsPolice at sign-in, for every user", off by default; each user can still turn it off (ADR-0031) | INS-05 |

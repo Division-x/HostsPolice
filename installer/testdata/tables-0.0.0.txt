@@ -174,6 +174,7 @@ Wix4UtilCA_X64	<stream>
 ## Component
 Component	ComponentId	Directory_	Attributes	Condition	KeyPath
 Agent	{1D9F5A8E-1C55-4F0E-9A71-0B8B0E3C0D03}	INSTALLFOLDER	256		AgentExe
+AutoStart	{1D9F5A8E-1C55-4F0E-9A71-0B8B0E3C0D06}	INSTALLFOLDER	260	AUTOSTART	reg_stub
 Folder	{1D9F5A8E-1C55-4F0E-9A71-0B8B0E3C0D01}	INSTALLFOLDER	256		
 License	{1D9F5A8E-1C55-4F0E-9A71-0B8B0E3C0D05}	INSTALLFOLDER	256		License
 Service	{1D9F5A8E-1C55-4F0E-9A71-0B8B0E3C0D02}	INSTALLFOLDER	256		ServiceExe
@@ -284,6 +285,11 @@ ProductName	HostsPolice
 ProductVersion	0.0.0
 SecureCustomProperties	WIX_DOWNGRADE_DETECTED;WIX_UPGRADE_DETECTED
 UpgradeCode	{92CA71F8-653F-4F74-BEB2-26DCFA9031DC}
+## Registry
+Registry	Root	Key	Name	Value	Component_
+reg_default	2	SOFTWARE\Microsoft\Active Setup\Installed Components\{9D0A9865-5DAD-40FC-823D-5D215FE50F87}		HostsPolice	AutoStart
+reg_stub	2	SOFTWARE\Microsoft\Active Setup\Installed Components\{9D0A9865-5DAD-40FC-823D-5D215FE50F87}	StubPath	"[System64Folder]reg.exe" add HKCU\Software\Microsoft\Windows\CurrentVersion\Run /v hostspd-agent /t REG_SZ /d "\"[#AgentExe]\"" /f	AutoStart
+reg_version	2	SOFTWARE\Microsoft\Active Setup\Installed Components\{9D0A9865-5DAD-40FC-823D-5D215FE50F87}	Version	1	AutoStart
 ## ServiceControl
 ServiceControl	Name	Event	Arguments	Wait	Component_
 Service	hostspd-detector	163		1	Service
