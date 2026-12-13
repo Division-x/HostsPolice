@@ -30,8 +30,17 @@ with `gh api` on 2026-12-05** unless marked pending. Re-verify after any change
 | Ruleset | Target | Rules |
 |---|---|---|
 | `protect-dev` | `refs/heads/dev` | PR required, **squash only**; required checks (strict, up to date); linear history; resolved review threads; no deletion, no force-push |
-| `protect-main` | `refs/heads/main` | PR required, **merge commit only** (a `dev` → `main` PR keeps `dev`'s commits, so the branches never diverge; hence no linear-history rule here); required checks (strict); resolved review threads; no deletion, no force-push |
-| `release-tags` | `refs/tags/v*` | Create/update/delete only by repository admins |
+| `protect-main` | `refs/heads/main` | PR required, **merge commit only** (a `dev` → `main` PR keeps `dev`'s commits, so the branches never diverge; hence no linear-history rule here); required checks, **not strict** (ADR-0029: after the first merge commit `dev` can never be "up to date" with `main`); resolved review threads; no deletion, no force-push |
+| `release-tags` | `refs/tags/v*` | No update, no deletion: a release stays where it was made. Creation is open, so that CI's release job can tag (ADR-0029) |
+
+The two ADR-0029 changes, applied by the owner:
+
+```bash
+gh api -X PUT repos/Division-x/HostsPolice/rulesets/28823311 --input - <<<'{"rules":[{"type":"update"},{"type":"deletion"},{"type":"non_fast_forward"}]}'
+id=$(gh api repos/Division-x/HostsPolice/rulesets -q '.[]|select(.name=="protect-main")|.id')
+gh api repos/Division-x/HostsPolice/rulesets/$id -q '{rules: [.rules[] | if .type == "required_status_checks" then .parameters.strict_required_status_checks_policy = false else . end]}' \
+  | gh api -X PUT repos/Division-x/HostsPolice/rulesets/$id --input -
+```
 
 Required status checks (GitHub Actions, job names from `.github/workflows/ci.yml`):
 `Linux · fmt, clippy, tests, docs integrity`,

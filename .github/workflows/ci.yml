@@ -11,7 +11,6 @@ name: CI
 on:
   push:
     branches: [main, dev]
-    tags: ['v*']
   pull_request:
   workflow_dispatch:
 
@@ -60,6 +59,8 @@ jobs:
         run: bash scripts/git/test-merge-stack.sh
       - name: MSI table check refuses what ADR-0025 forbids (INS-01, self-test)
         run: python3 -I installer/check_msi.py --self-test
+      - name: Release version rule (ADR-0029, self-test)
+        run: python3 -I scripts/release/version.py --self-test
 
   build-test-windows-server:
     name: Windows Server · build and tests (not desktop validation)
@@ -103,6 +104,13 @@ jobs:
         run: |
           channel=$(sed -n 's/^channel = "\(.*\)"$/\1/p' rust-toolchain.toml)
           rustup toolchain install "$channel" --profile minimal
+      - name: Release version (push to main only, ADR-0029)
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        shell: bash
+        run: |
+          tags=$(git ls-remote --tags --refs "https://github.com/${GITHUB_REPOSITORY}.git" 'v*' | sed 's#.*refs/tags/##')
+          python -I scripts/release/version.py . $tags
+          cargo metadata --format-version 1 > /dev/null
       - name: Release binaries
         run: cargo build --release --locked -p hostspd-service -p hostspd-agent -p hostspd-writer
       - name: Build the MSI (pinned WiX, hash-checked)
@@ -145,3 +153,26 @@ jobs:
           rm -rf deny.tgz "${name}"
       - name: cargo deny check
         run: cargo deny --locked check
+
+  release:
+    # ADR-0029: every push to main publishes the MSI the msi job built and checked, after every
+    # other job passed. The only job with write access.
+    name: Release (push to main only, ADR-0029)
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [lint-test-linux, build-test-windows-server, msi, cargo-deny]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
+        with:
+          name: msi
+          path: dist
+      - name: Tag and publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash scripts/release/publish.sh dist
