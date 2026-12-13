@@ -10,6 +10,7 @@
 # targets dev, each next one targets the previous one's branch and contains its tip), and the
 # first must merge into dev without conflicts. Otherwise it stops and changes nothing.
 # `--check` runs only the preflight: run it before handing PRs to the owner.
+# After the last merge it runs scripts/git/release.sh: dev goes to main and CI publishes.
 set -euo pipefail
 # The checkouts below can rewrite this very file; run from a copy.
 if [ -z "${MERGE_STACK_COPY:-}" ]; then
@@ -73,3 +74,6 @@ for pr in "$@"; do
   echo "#$pr merged"
   prev=$tip
 done
+
+# The stack is in dev: promote dev to main, which releases (ADR-0029). No second command.
+[ -n "${MERGE_STACK_NO_RELEASE:-}" ] || exec bash scripts/git/release.sh

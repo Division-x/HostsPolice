@@ -41,7 +41,7 @@ case "$2" in
 esac
 EOF
 chmod +x "$w/bin/gh" "$w/bin/sleep"
-export PATH="$w/bin:$PATH"
+export PATH="$w/bin:$PATH" MERGE_STACK_NO_RELEASE=1
 
 scenario() {
 export STUB_REMOTE="$w/$1/remote.git" STUB_PRS="$w/$1/prs"
