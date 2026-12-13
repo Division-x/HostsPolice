@@ -183,6 +183,7 @@ Directory_	Component_
 INSTALLFOLDER	Folder
 ## CustomAction
 Action	Type	Source	Target	ExtendedType
+LaunchAgent	226	INSTALLFOLDER	"[WindowsFolder]explorer.exe" "[#AgentExe]"	
 Wix4ExecServiceConfig_X64	3073	Wix4UtilCA_X64	ExecServiceConfig	
 Wix4RollbackServiceConfig_X64	3329	Wix4UtilCA_X64	RollbackServiceConfig	
 Wix4SchedServiceConfig_X64	1	Wix4UtilCA_X64	SchedServiceConfig	
@@ -208,6 +209,9 @@ AgentExe	Agent	kive5sul.exe|hostspd-agent.exe	22963200			512	2
 License	License	LICENSE.txt	35149			512	1
 ServiceExe	Service	iwrbn55k.exe|hostspd-service.exe	503296			512	3
 WriterExe	Writer	0d-ahou9.exe|hostspd-writer.exe	434688			512	4
+## Icon
+Name	Data
+app.ico	<stream>
 ## InstallExecuteSequence
 Action	Condition	Sequence
 CostFinalize		1000
@@ -222,6 +226,7 @@ InstallFinalize		6600
 InstallInitialize		1500
 InstallServices	VersionNT	5800
 InstallValidate		1400
+LaunchAgent	UILevel >= 5 AND NOT Installed AND NOT WIX_UPGRADE_DETECTED	6601
 LaunchConditions		100
 MigrateFeatureStates		1200
 MsiConfigureServices	VersionNT>=600	5850
@@ -271,6 +276,7 @@ hostspd_detector.SS	hostspd-detector	5	5	1	Service
 ## Property
 Property	Value
 ALLUSERS	1
+ARPPRODUCTICON	app.ico
 Manufacturer	HostsPolice
 ProductCode	{C48EF475-44D7-4178-8B32-BF14F2DB86BB}
 ProductLanguage	1033
@@ -286,7 +292,7 @@ ServiceInstall	Name	DisplayName	ServiceType	StartType	ErrorControl	LoadOrderGrou
 Service	hostspd-detector	HostsPolice detector	16	2	32769			NT AUTHORITY\LocalService			Service	Tells HostsPolice when a name was answered from the hosts file. Reads the DNS Client's events; never resolves names.
 ## Shortcut
 Shortcut	Directory_	Name	Component_	Target	Arguments	Description	Hotkey	Icon_	IconIndex	ShowCmd	WkDir	DisplayResourceDLL	DisplayResourceId	DescriptionResourceDLL	DescriptionResourceId
-StartMenu	ProgramMenuFolder	rfvi_ew-|HostsPolice	Agent	[#AgentExe]							INSTALLFOLDER				
+StartMenu	ProgramMenuFolder	rfvi_ew-|HostsPolice	Agent	[#AgentExe]				app.ico			INSTALLFOLDER				
 ## Upgrade
 UpgradeCode	VersionMin	VersionMax	Language	Attributes	Remove	ActionProperty
 {92CA71F8-653F-4F74-BEB2-26DCFA9031DC}		0.0.0	1033	1		WIX_UPGRADE_DETECTED

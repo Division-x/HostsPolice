@@ -9,6 +9,22 @@
     <MajorUpgrade DowngradeErrorMessage="A newer version of HostsPolice is already installed." />
     <MediaTemplate EmbedCab="yes" />
 
+    <!-- ADR-0030: the app icon on the Start menu shortcut and in Installed apps. -->
+    <Icon Id="app.ico" SourceFile="$(RepoDir)\assets\icons\app.ico" />
+    <Property Id="ARPPRODUCTICON" Value="app.ico" />
+
+    <!-- ADR-0030 (supersedes ADR-0025 §6, first bullet): after an interactive first install, start
+         the agent through the user's shell. explorer.exe hands the launch to the running shell,
+         so the agent runs as the signed-in user, not elevated, in their session. Not on silent
+         installs, repairs, upgrades or uninstall. -->
+    <CustomAction Id="LaunchAgent" Directory="INSTALLFOLDER"
+                  ExeCommand="&quot;[WindowsFolder]explorer.exe&quot; &quot;[#AgentExe]&quot;"
+                  Execute="immediate" Return="asyncNoWait" />
+    <InstallExecuteSequence>
+      <Custom Action="LaunchAgent" After="InstallFinalize"
+              Condition="UILevel &gt;= 5 AND NOT Installed AND NOT WIX_UPGRADE_DETECTED" />
+    </InstallExecuteSequence>
+
     <StandardDirectory Id="ProgramFiles64Folder">
       <Directory Id="INSTALLFOLDER" Name="hostspd">
         <!-- §4: explicit, protected DACL, the one ADR-0023 §1's protected-path check expects. -->
@@ -40,7 +56,7 @@
         <Component Id="Agent" Guid="1d9f5a8e-1c55-4f0e-9a71-0b8b0e3c0d03">
           <File Id="AgentExe" Source="$(BinDir)\hostspd-agent.exe" KeyPath="yes">
             <Shortcut Id="StartMenu" Directory="ProgramMenuFolder" Name="HostsPolice"
-                      WorkingDirectory="INSTALLFOLDER" Advertise="no" />
+                      WorkingDirectory="INSTALLFOLDER" Advertise="no" Icon="app.ico" />
           </File>
         </Component>
 
