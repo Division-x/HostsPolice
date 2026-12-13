@@ -1,0 +1,71 @@
+commit 69d5ab5; msi HostsPolice-0.1.0-x64.msi sha256 15e64b30b6ac68f0fc88f1632857bc659fd5fd16d8402fb93461a4a5b890e628
+app.ico sha256 D122DC452624C4032FABC1E474D6B7F464F4D352558ABE92CEF1CECBEE5DB44E
+windows 26H2 build 26300.10251
+> before
+installed: HostsPolice 0.1.1
+console: <owner>
+agent user=<owner> session=3 elevated=0 integrity=0x2000 path=C:\Program Files\hostspd\hostspd-agent.exe parent=svchost.exe/<owner> session=0
+> uninstall
+uninstall exit 0
+agent user=<owner> session=3 elevated=0 integrity=0x2000 path=C:\Program Files\hostspd\hostspd-agent.exe parent=svchost.exe/<owner> session=0
+> admin-create
+admin created
+== A: administrator, double-click install, consent prompt
+> switch hostspd-admin-t
+at console: True (session 11, console 11)
+console user: hostspd-admin-t
+> esc
+escaped
+> install-ui 'C:\AgentLab\Workspace\hostspd\INS-04\new.msi'
+started as hostspd-admin-t
+> uac yes
+error no prompt on the secure desktop
+> wait-install
+Action start 16:08:36: ExecuteAction.
+console user: hostspd-admin-t session=11
+agents: none
+> icon
+no shortcut
+> shot
+shot: True
+> uninstall
+not installed
+== B: standard user, double-click install, administrator's credentials
+> switch hostspd-user-a
+at console: True (session 1, console 1)
+console user: hostspd-user-a
+> esc
+escaped
+> install-ui 'C:\AgentLab\Workspace\hostspd\INS-04\new.msi'
+started as hostspd-user-a
+> uac credentials
+error no prompt on the secure desktop
+> wait-install
+Action start 16:14:30: ExecuteAction.
+console user: hostspd-user-a session=1
+agents: none
+> icon
+no shortcut
+> uninstall
+not installed
+== C: silent install
+> install-qn 'C:\AgentLab\Workspace\hostspd\INS-04\new.msi'
+msiexec exit 1618
+agents: none
+LaunchAgent in the log: 0
+> uninstall
+not installed
+== restore
+> switch before
+at console: True (session 3, console 3)
+console user: <owner>
+> logoff hostspd-admin-t
+signed out True
+> restore 'C:\AgentLab\Workspace\hostspd\INS-04\old.msi'
+reinstall exit 0
+installed: HostsPolice 0.1.1
+console: <owner>
+agent user=<owner> session=3 elevated=0 integrity=0x2000 path=C:\Program Files\hostspd\hostspd-agent.exe parent=svchost.exe/<owner> session=0
+> teardown
+left: admin=False tasks=0
+done

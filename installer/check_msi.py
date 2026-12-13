@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Checks an MSI's table dump (installer/dump-tables.ps1) against ADR-0025.
+"""Checks an MSI's table dump (installer/dump-tables.ps1) against ADR-0025 and ADR-0030.
 
 Usage: check_msi.py <tables.txt> | --self-test
 Exit 0 if every rule holds; 1 with one line per broken rule otherwise.
@@ -10,7 +10,14 @@ from pathlib import Path
 UPGRADE_CODE = "{92CA71F8-653F-4F74-BEB2-26DCFA9031DC}"
 SDDL = "O:BAG:SYD:PAI(A;OICI;FA;;;SY)(A;OICI;FA;;;BA)(A;OICI;0x1200a9;;;BU)"
 FILES = {"hostspd-agent.exe", "hostspd-service.exe", "hostspd-writer.exe", "LICENSE.txt"}
-ALLOWED_CA = {"Wix4SchedServiceConfig_X64", "Wix4ExecServiceConfig_X64", "Wix4RollbackServiceConfig_X64"}
+ALLOWED_CA = {"Wix4SchedServiceConfig_X64", "Wix4ExecServiceConfig_X64", "Wix4RollbackServiceConfig_X64", "LaunchAgent"}
+# ADR-0030: the one launch, through the user's shell (type 34, exe in a directory, + 192 async no wait).
+LAUNCH = {"Type": "226", "Source": "INSTALLFOLDER", "Target": '"[WindowsFolder]explorer.exe" "[#AgentExe]"'}
+LAUNCH_WHEN = "NOT Installed AND NOT WIX_UPGRADE_DETECTED"
+# ADR-0031: the opt-in start at sign-in, through Active Setup into each user's own Run value.
+ACTIVE_SETUP = "SOFTWARE\\Microsoft\\Active Setup\\Installed Components\\{9D0A9865-5DAD-40FC-823D-5D215FE50F87}"
+STUB = ('"[System64Folder]reg.exe" add HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run '
+        '/v hostspd-agent /t REG_SZ /d "\\"[#AgentExe]\\"" /f')
 
 
 def parse(text):
@@ -83,17 +90,32 @@ def check(tables):
     run = [r for r in t("Registry") if "\\run" in r.get("Key", "").lower()]
     need(not run, "§6 a sign-in (Run) entry is registered")
     need(not t("Environment") and not t("IniFile"), "§2 environment or INI changes")
+    reg = t("Registry")
+    need(all(r["Root"] == "2" and r["Key"] == ACTIVE_SETUP and r["Component_"] == "AutoStart" for r in reg)
+         and {r["Name"]: r["Value"] for r in reg}.get("StubPath") == STUB,
+         "ADR-0031 registry writes other than the Active Setup entry, or its StubPath changed")
+    need(comps.get("AutoStart", {}).get("Condition") == "AUTOSTART",
+         "ADR-0031 the start at sign-in is not opt-in (AutoStart component not conditioned on AUTOSTART)")
     sc = t("Shortcut")
     need(len(sc) == 1 and sc[0]["Directory_"] == "ProgramMenuFolder" and sc[0]["Name"].split("|")[-1] == "HostsPolice"
          and sc[0]["Target"] == "[#AgentExe]", "§6 not exactly one Start menu shortcut HostsPolice to the agent")
-    seq = {r["Action"] for r in t("InstallExecuteSequence")}
+    need(sc[0:1] and sc[0]["Icon_"] == "app.ico" and {r["Name"] for r in t("Icon")} == {"app.ico"}
+         and prop.get("ARPPRODUCTICON") == "app.ico", "ADR-0030 the shortcut or Installed apps has no app icon")
+    seq = {r["Action"]: r for r in t("InstallExecuteSequence")}
     need("LaunchApplication" not in seq and not any(a.startswith("Wix4CloseApplications") for a in seq),
          "§6 the MSI starts an application")
+    ca = {r["Action"]: r for r in t("CustomAction")}.get("LaunchAgent", {})
+    need({k: ca.get(k) for k in LAUNCH} == LAUNCH, "ADR-0030 LaunchAgent does not start the agent through explorer.exe")
+    ui = {r["Action"]: r for r in t("InstallUISequence")}
+    run, after = ui.get("LaunchAgent", {}), ui.get("ExecuteAction", {})
+    need("LaunchAgent" not in seq and run.get("Condition") == LAUNCH_WHEN
+         and int(run.get("Sequence") or 0) > int(after.get("Sequence") or 1 << 30),
+         "ADR-0030 LaunchAgent is not in the UI sequence after ExecuteAction, on a first install only")
     return errs
 
 
 def self_test():
-    good = (Path(__file__).parent / "testdata" / "tables-0.0.0.txt").read_text(encoding="utf-8")
+    good = (Path(__file__).parent / "testdata" / "tables-good.txt").read_text(encoding="utf-8")
     assert check(parse(good)) == [], check(parse(good))
     bad = {
         "SDDL inherited": ("D:PAI(", "D:AI("),
@@ -110,6 +132,12 @@ def self_test():
         "run entry": ("## Shortcut", "## Registry\nRegistry\tRoot\tKey\tName\tValue\tComponent_\nr\t2\tSoftware\\Microsoft\\Windows\\CurrentVersion\\Run\thostspd-agent\t[#AgentExe]\tAgent\n## Shortcut"),
         "service named hostspd (ADR-0026)": ("Service\thostspd-detector\tHostsPolice detector", "Service\thostspd\tHostsPolice detector"),
         "no downgrade guard": ("\t1033\t2\t\tWIX_DOWNGRADE_DETECTED", "\t1033\t0\t\tWIX_DOWNGRADE_DETECTED"),
+        "agent launched directly, maybe elevated": ('\t"[WindowsFolder]explorer.exe" "[#AgentExe]"', '\t"[#AgentExe]"'),
+        "launch from the elevated sequence": ("InstallServices\tVersionNT\t5800", "InstallServices\tVersionNT\t5800\nLaunchAgent\tNOT Installed AND NOT WIX_UPGRADE_DETECTED\t6601"),
+        "launch on upgrades": ("LaunchAgent\tNOT Installed AND NOT WIX_UPGRADE_DETECTED\t", "LaunchAgent\tNOT Installed\t"),
+        "start at sign-in for everyone": ("\t260\tAUTOSTART\t", "\t260\t\t"),
+        "stub writes HKLM": ("add HKCU\\Software", "add HKLM\\Software"),
+        "shortcut without icon": ("\t[#AgentExe]\t\t\t\tapp.ico\t", "\t[#AgentExe]\t\t\t\t\t"),
     }
     for name, (a, b) in bad.items():
         assert good.count(a) == 1, f"mutation {name!r}: anchor not found once"

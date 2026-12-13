@@ -1,0 +1,43 @@
+commit 85d9381; msi HostsPolice-0.1.0-x64.msi sha256 15e64b30b6ac68f0fc88f1632857bc659fd5fd16d8402fb93461a4a5b890e628
+app.ico sha256 D122DC452624C4032FABC1E474D6B7F464F4D352558ABE92CEF1CECBEE5DB44E
+windows 26H2 build 26300.10251
+> before
+installed: HostsPolice 0.1.1
+console: <owner>
+agent user=<owner> session=3 elevated=0 integrity=0x2000 path=C:\Program Files\hostspd\hostspd-agent.exe parent=explorer.exe/<owner> session=3
+> uninstall
+uninstall exit 0
+agent user=<owner> session=3 elevated=0 integrity=0x2000 path=C:\Program Files\hostspd\hostspd-agent.exe parent=explorer.exe/<owner> session=3
+> admin-create
+admin created
+== A: administrator, double-click install, consent prompt
+> switch hostspd-admin-t
+at console: True (session 9, console 9)
+console user: hostspd-admin-t
+> esc
+escaped
+> install-ui 'C:\AgentLab\Workspace\hostspd\INS-04\new.msi'
+started as hostspd-admin-t
+> uac yes
+error no prompt on the secure desktop
+> wait-install
+Action start 15:48:27: ExecuteAction.
+console user: hostspd-admin-t session=9
+agents: none
+> icon
+no shortcut
+> shot
+shot: True
+> uninstall
+not installed
+== B: standard user, double-click install, administrator's credentials
+> switch hostspd-user-a
+at console: True (session 1, console 1)
+console user: hostspd-user-a
+> esc
+escaped
+> install-ui 'C:\AgentLab\Workspace\hostspd\INS-04\new.msi'
+started as hostspd-user-a
+> uac credentials
+error no prompt on the secure desktop
+> wait-install

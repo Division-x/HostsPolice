@@ -1,0 +1,101 @@
+commit 81e0224; msi HostsPolice-0.1.0-x64.msi sha256 15e64b30b6ac68f0fc88f1632857bc659fd5fd16d8402fb93461a4a5b890e628
+app.ico sha256 D122DC452624C4032FABC1E474D6B7F464F4D352558ABE92CEF1CECBEE5DB44E
+windows 26H2 build 26300.10251
+> before
+installed: HostsPolice 0.1.0
+console: hostspd-admin-t
+agent user=hostspd-admin-t session=10 elevated=0 integrity=0x2000 path=C:\Program Files\hostspd\hostspd-agent.exe parent=gone
+agent user=<owner> session=3 elevated=0 integrity=0x2000 path=C:\Program Files\hostspd\hostspd-agent.exe parent=gone
+> uninstall
+uninstall exit 0
+agent user=hostspd-admin-t session=10 elevated=0 integrity=0x2000 path=C:\Program Files\hostspd\hostspd-agent.exe parent=gone
+agent user=<owner> session=3 elevated=0 integrity=0x2000 path=C:\Program Files\hostspd\hostspd-agent.exe parent=gone
+> admin-create
+#< CLIXML
+<Objs Version="1.1.0.1" xmlns="http://schemas.microsoft.com/powershell/2004/04"><S S="Error">New-LocalUser : El usuario hostspd-admin-t ya existe._x000D__x000A_</S><S S="Error">En C:\AgentLab\Workspace\hostspd\INS-04\ed.ps1: 151 Car cter: 5_x000D__x000A_</S><S S="Error">+     New-LocalUser hostspd-admin-t -Password (ConvertTo-SecureString $ ..._x000D__x000A_</S><S S="Error">+     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~_x000D__x000A_</S><S S="Error">    + CategoryInfo          : ResourceExists: (hostspd-admin-t:LocalUser) [New-LocalUser], UserEx _x000D__x000A_</S><S S="Error">   istsException_x000D__x000A_</S><S S="Error">    + FullyQualifiedErrorId : UserExists,Microsoft.PowerShell.Commands.NewLocalUserCommand_x000D__x000A_</S><S S="Error"> _x000D__x000A_</S><S S="Error">Add-LocalGroupMember : <lab>\hostspd-admin-t ya es un miembro del grupo S-1-5-32-544._x000D__x000A_</S><S S="Error">En C:\AgentLab\Workspace\hostspd\INS-04\ed.ps1: 152 Car cter: 5_x000D__x000A_</S><S S="Error">+     Add-LocalGroupMember -SID 'S-1-5-32-544' -Member hostspd-admin-t_x000D__x000A_</S><S S="Error">+     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~_x000D__x000A_</S><S S="Error">    + CategoryInfo          : ResourceExists: (S-1-5-32-544:SecurityIdentifier) [Add-LocalGroupMe _x000D__x000A_</S><S S="Error">   mber], MemberExistsException_x000D__x000A_</S><S S="Error">    + FullyQualifiedErrorId : MemberExists,Microsoft.PowerShell.Commands.AddLocalGroupMemberComma _x000D__x000A_</S><S S="Error">   nd_x000D__x000A_</S><S S="Error"> _x000D__x000A_</S></Objs>admin created
+== A: administrator, double-click install, consent prompt
+> switch hostspd-admin-t
+hostspd-admin-t already at the console (session 10)
+console user: hostspd-admin-t
+> esc
+escaped
+> install-ui 'C:\AgentLab\Workspace\hostspd\INS-04\new.msi'
+started as hostspd-admin-t
+> uac yes
+prompt after 0,1 s
+opened details [Ocultar detalles]
+prompt contents:
+pressed Yes
+prompt still shown: False
+> wait-install
+Action start 16:01:54: ExecuteAction.
+Property(S): CLIENTUILEVEL = 0
+Property(S): UILevel = 5
+Action start 16:01:58: LaunchAgent.
+Action ended 16:01:58: LaunchAgent. Return value 0.
+Property(C): CLIENTUILEVEL = 0
+Property(C): UILevel = 5
+Windows Installer installed the product. Product Name: HostsPolice. Product Version: 0.1.0. Product Language: 1033. Manufacturer: HostsPolice. Installation success or error status: 0.
+console user: hostspd-admin-t session=10
+agent user=hostspd-admin-t session=10 elevated=0 integrity=0x2000 path=C:\Program Files\hostspd\hostspd-agent.exe parent=gone
+agent user=<owner> session=3 elevated=0 integrity=0x2000 path=C:\Program Files\hostspd\hostspd-agent.exe parent=gone
+> icon
+shortcut icon: app.ico sha256=D122DC452624C4032FABC1E474D6B7F464F4D352558ABE92CEF1CECBEE5DB44E
+installed apps icon: app.ico sha256=D122DC452624C4032FABC1E474D6B7F464F4D352558ABE92CEF1CECBEE5DB44E
+> shot
+shot: True
+> uninstall
+uninstall exit 0
+agent user=hostspd-admin-t session=10 elevated=0 integrity=0x2000 path=C:\Program Files\hostspd\hostspd-agent.exe parent=gone
+agent user=<owner> session=3 elevated=0 integrity=0x2000 path=C:\Program Files\hostspd\hostspd-agent.exe parent=gone
+== B: standard user, double-click install, administrator's credentials
+> switch hostspd-user-a
+at console: True (session 1, console 1)
+console user: hostspd-user-a
+> esc
+escaped
+> install-ui 'C:\AgentLab\Workspace\hostspd\INS-04\new.msi'
+started as hostspd-user-a
+> uac credentials
+prompt after 0,1 s
+opened details [Ocultar detalles]
+prompt contents:
+opened more choices
+admin item selected
+accounts shown: 4; first is the test admin: True
+password typed
+pressed Yes
+prompt still shown: True
+> wait-install
+Action start 16:03:09: ExecuteAction.
+Property(C): CLIENTUILEVEL = 0
+Property(C): UILevel = 5
+Windows Installer installed the product. Product Name: HostsPolice. Product Version: 0.1.0. Product Language: 1033. Manufacturer: HostsPolice. Installation success or error status: 1602.
+console user: hostspd-user-a session=1
+agents: none
+> icon
+no shortcut
+> uninstall
+not installed
+== C: silent install
+> install-qn 'C:\AgentLab\Workspace\hostspd\INS-04\new.msi'
+msiexec exit 0
+agents: none
+LaunchAgent in the log: 0
+> uninstall
+uninstall exit 0
+agents: none
+== restore
+> switch before
+at console: True (session 3, console 3)
+console user: <owner>
+> logoff hostspd-admin-t
+signed out True
+> restore 'C:\AgentLab\Workspace\hostspd\INS-04\old.msi'
+reinstall exit 0
+installed: HostsPolice 0.1.1
+console: <owner>
+agent user=<owner> session=3 elevated=0 integrity=0x2000 path=C:\Program Files\hostspd\hostspd-agent.exe parent=svchost.exe/<owner> session=0
+> teardown
+left: admin=False tasks=0
+done
