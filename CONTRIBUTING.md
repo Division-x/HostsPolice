@@ -66,7 +66,8 @@ When item B needs item A's changes before A is merged:
    branch** (A's PR targets `dev`, B's PR targets A, …). Each PR then shows only its own
    item's diff. Say in the description that it is stacked and on what.
 3. Merge **bottom-up, only with `scripts/git/merge-stack.sh <PR> <PR> …`**, never with the
-   GitHub buttons. `dev` accepts squash only (ruleset `protect-dev`), and after a squash the
+   GitHub buttons. When the stack is in `dev`, the script promotes `dev` to `main`
+   (`scripts/git/release.sh`) and CI publishes the release (ADR-0029). `dev` accepts squash only (ruleset `protect-dev`), and after a squash the
    next branch shares no commit with `dev`. GitHub's **Update branch** then makes a real merge
    that conflicts on any file two items touched, and **Update with rebase** force-pushes and
    orphans every branch above. The script merges `dev` into the next branch keeping its tree

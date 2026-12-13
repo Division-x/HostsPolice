@@ -15,14 +15,19 @@
 
 <p align="center">
   <a href="https://github.com/Division-x/HostsPolice/actions/workflows/ci.yml"><img src="https://github.com/Division-x/HostsPolice/actions/workflows/ci.yml/badge.svg?branch=dev" alt="CI"></a>
+  &nbsp;<a href="https://github.com/Division-x/HostsPolice/releases"><img src="https://img.shields.io/github/v/release/Division-x/HostsPolice?include_prereleases&label=download" alt="Download"></a>
   &nbsp;<a href="LICENSE">GPL-3.0</a> · Windows 11 26H2 x64 · English / Español
 </p>
 
+<p align="center">
+  <b><a href="https://github.com/Division-x/HostsPolice/releases">⬇ Download the installer (MSI)</a></b>
+</p>
+
 > [!NOTE]
-> **Work in progress.** Detection, the tray app and the `hosts` editor are built and validated in
-> the lab (Phases 1–3). Phase 4 is under way: the first preview, 0.1.0, passed its exit run
-> ([LAB-015](experiments/LAB-015/README.md)) and is published when `dev` is merged into `main`. Until then there is nothing to download. The product is **HostsPolice**; `hostspd`
-> stays as the internal name of its binaries, service and folders.
+> **Preview.** Detection, the tray app and the `hosts` editor work and are validated in the lab;
+> the installer is ready to try ([Install](#install)). It is a preview: unsigned, and the next
+> release may change things. The product is **HostsPolice**; `hostspd` stays as the internal
+> name of its binaries, service and folders.
 
 ## Why
 
@@ -147,17 +152,28 @@ Details: [docs/roadmap.md](docs/roadmap.md) and the [backlog](backlog/README.md)
 
 ## Install
 
-Not yet: the first preview, 0.1.0, is not published yet ([release notes](docs/releases/v0.1.0.md)).
-Every merge of `dev` into `main` publishes a release by itself on GitHub's releases page
+No compiling needed. On Windows 11 26H2 x64:
+
+1. Open the [releases page](https://github.com/Division-x/HostsPolice/releases) and download
+   `HostsPolice-<version>-x64.msi` from the newest release.
+2. Optional, recommended: check the file against the `.sha256` published next to it. In
+   PowerShell, `Get-FileHash .\HostsPolice-<version>-x64.msi` must print the same hash.
+3. Run the MSI. It is not signed yet, so Windows SmartScreen may warn you: **More info → Run
+   anyway**. Windows asks for an administrator's approval to install.
+4. Open **HostsPolice** from the Start menu. It lives in the tray; its settings can start it at
+   sign-in.
+
+To remove it: **Settings → Apps → Installed apps → HostsPolice → Uninstall**.
+
+What it installs: the service, the tray app and the writer in `C:\Program Files\hostspd\`
+([ADR-0025](docs/adr/0025-installer.md)). Nothing starts at sign-in unless you switch it on.
+Installing a newer MSI upgrades in place, and a running tray app restarts itself into the new
+version within seconds ([ADR-0027](docs/adr/0027-agent-restart-on-upgrade.md)). Once a day it
+asks GitHub whether a newer release exists and, if so, says so in its menu with a link: it never
+downloads anything, and a switch in the settings turns it off
+([ADR-0028](docs/adr/0028-update-notice.md)). Release notes: [docs/releases](docs/releases/).
+Every merge into `main` publishes a release by itself
 ([ADR-0029](docs/adr/0029-automatic-release-on-main.md)).
-Phase 4 builds a per-machine MSI for Windows 11 26H2 x64, unsigned for the preview,
-published on GitHub's releases page with its SHA-256 ([ADR-0025](docs/adr/0025-installer.md)). It
-installs the service, the tray app and the writer in `C:\Program Files\hostspd\`, adds
-**HostsPolice** to the Start menu, and does not start anything at sign-in for you: that stays
-your own switch in the settings. After an upgrade, a running tray app restarts itself into the
-new version within seconds ([ADR-0027](docs/adr/0027-agent-restart-on-upgrade.md)). Once a day it asks
-GitHub whether a newer release exists and, if so, says so in its menu with a link: it never
-downloads anything, and a switch in the settings turns it off ([ADR-0028](docs/adr/0028-update-notice.md)).
 
 The MSI is built with the [WiX Toolset](https://wixtoolset.org) v6. If you rebuild it yourself with
 WiX's binaries, WiX's own licence terms (its Open Source Maintenance Fee) apply to you, not ours.

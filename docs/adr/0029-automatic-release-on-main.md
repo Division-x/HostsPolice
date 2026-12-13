@@ -1,6 +1,6 @@
 # ADR-0029: Automatic release on every push to main
 
-- **Status:** Proposed
+- **Status:** Accepted (owner, 2026-12-13)
 - **Date:** 2026-12-13
 - **Decision owner:** project owner (Accepted needs the project owner)
 - **Related requirements:** OD-22, OD-24, F-47, invariant 8
