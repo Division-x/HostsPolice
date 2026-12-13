@@ -12,8 +12,9 @@
 //!   never buffers more than its kind allows ([`max_body`]).
 //! - Truncated or malformed bodies and bytes left over are rejected; a decoded frame re-encodes
 //!   to the same bytes. Decoding never panics (fuzzed in the tests).
-//! - Nothing on the wire is a path, a file name or a command: content bytes, SHA-256 hashes and
-//!   `u64` backup identifiers only (invariant 5).
+//! - Nothing on the wire is a path, a file name or a command: content bytes, SHA-256 hashes,
+//!   `u64` backup identifiers, and for an update (ADR-0032) a version, a signature and the
+//!   package bytes (invariant 5).
 //!
 //! The writer's decisions that need no Windows API live here too: result precedence
 //! ([`Code`]'s order), backup names ([`backup_name`], [`parse_backup_name`]), the next backup
@@ -35,6 +36,8 @@ const K_RESULT: u8 = 0x02;
 const K_SAVE: u8 = 0x80;
 const K_LIST: u8 = 0x81;
 const K_RESTORE: u8 = 0x82;
+const K_UPDATE: u8 = 0x83;
+const UPDATE_HEAD: usize = 12 + crate::update::SIG_LEN;
 const BACKUP_ENTRY: usize = 8 + 4 + 32;
 
 /// Why a frame was rejected.
@@ -63,6 +66,13 @@ pub enum Request {
     ListBackups,
     /// Put backup `backup` back, if the current bytes hash to `expected`.
     Restore { backup: u64, expected: Hash },
+    /// Install `msi` if `signature` verifies over its manifest and `version` is above the
+    /// writer's own (ADR-0032 §3).
+    InstallUpdate {
+        version: crate::update::Version,
+        signature: [u8; crate::update::SIG_LEN],
+        msi: Vec<u8>,
+    },
 }
 
 /// One backup as the writer lists it.
@@ -102,6 +112,12 @@ pub enum Code {
     FlushFailed,
     /// Saved, verified, descriptor restored, flushed, unchanged through the watch window.
     Saved,
+    /// Update: the signature does not verify over the package received (ADR-0032 §3).
+    BadSignature,
+    /// Update: the package could not be started (`detail`: Win32 error).
+    StartFailed,
+    /// Update: verified, written to the protected folder and handed to msiexec.
+    UpdateStarted,
 }
 
 impl Code {
@@ -124,7 +140,10 @@ impl Code {
             | Self::ReadOnly
             | Self::Conflict
             | Self::BackupFailed
-            | Self::WriteFailed => false,
+            | Self::WriteFailed
+            | Self::BadSignature
+            | Self::StartFailed
+            | Self::UpdateStarted => false,
             Self::VerifyFailed
             | Self::SecurityNotRestored
             | Self::ChangedAfterSave
@@ -147,6 +166,9 @@ impl Code {
             Self::SecurityNotRestored => 8,
             Self::ChangedAfterSave => 9,
             Self::FlushFailed => 10,
+            Self::BadSignature => 11,
+            Self::StartFailed => 12,
+            Self::UpdateStarted => 13,
             Self::Unknown(c) => c,
         }
     }
@@ -164,6 +186,9 @@ impl Code {
             8 => Self::SecurityNotRestored,
             9 => Self::ChangedAfterSave,
             10 => Self::FlushFailed,
+            11 => Self::BadSignature,
+            12 => Self::StartFailed,
+            13 => Self::UpdateStarted,
             c => Self::Unknown(c),
         }
     }
@@ -186,6 +211,7 @@ pub fn max_body(kind: u8) -> Option<usize> {
         K_SAVE => Some(32 + MAX_CONTENT),
         K_LIST => Some(0),
         K_RESTORE => Some(8 + 32),
+        K_UPDATE => Some(UPDATE_HEAD + crate::update::MAX_MSI),
         _ => None,
     }
 }
@@ -216,6 +242,21 @@ impl Request {
             Self::Restore { backup, expected } => {
                 frame(K_RESTORE, &[&backup.to_le_bytes(), expected], out)
             }
+            Self::InstallUpdate {
+                version: [a, b, c],
+                signature,
+                msi,
+            } => frame(
+                K_UPDATE,
+                &[
+                    &a.to_le_bytes(),
+                    &b.to_le_bytes(),
+                    &c.to_le_bytes(),
+                    signature,
+                    msi,
+                ],
+                out,
+            ),
         }
     }
 
@@ -230,6 +271,14 @@ impl Request {
             K_LIST => Some(Self::ListBackups),
             K_RESTORE => match (r.u64(), r.array()) {
                 (Some(backup), Some(expected)) => Some(Self::Restore { backup, expected }),
+                _ => None,
+            },
+            K_UPDATE => match (r.u32(), r.u32(), r.u32(), r.array()) {
+                (Some(a), Some(b), Some(c), Some(signature)) => Some(Self::InstallUpdate {
+                    version: [a, b, c],
+                    signature,
+                    msi: r.rest().to_vec(),
+                }),
                 _ => None,
             },
             _ => None,
@@ -434,6 +483,11 @@ mod tests {
                 backup: 1_765_000_000_000,
                 expected: [9; 32],
             },
+            Request::InstallUpdate {
+                version: [0, 1, 3],
+                signature: [5; 64],
+                msi: b"MSI bytes".to_vec(),
+            },
         ]
     }
 
@@ -498,7 +552,7 @@ mod tests {
         v2[0] = 2;
         assert_eq!(Request::decode(&v2), Err(Error::Version(2)));
         assert_eq!(Request::decode(&[2]), Err(Error::Version(2)));
-        for k in [0x00, 0x03, 0x7f, 0x83, 0xff] {
+        for k in [0x00, 0x03, 0x7f, 0x84, 0xff] {
             assert_eq!(
                 header(&[1, k, 0, 0, 0, 0], true),
                 Err(Error::UnknownKind(k))
@@ -587,6 +641,46 @@ mod tests {
     }
 
     #[test]
+    fn update_layout_and_limits() {
+        let b = enc_req(&Request::InstallUpdate {
+            version: [1, 2, 0x0304_0506],
+            signature: [0xee; 64],
+            msi: vec![0x4d; 3],
+        });
+        assert_eq!(&b[..HEADER], &[1, 0x83, 79, 0, 0, 0]);
+        assert_eq!(
+            &b[HEADER..HEADER + 12],
+            &[1, 0, 0, 0, 2, 0, 0, 0, 6, 5, 4, 3]
+        );
+        assert_eq!(&b[HEADER + 12..HEADER + 76], &[0xee; 64]);
+        assert_eq!(&b[HEADER + 76..], &[0x4d; 3]);
+        // The largest package is accepted; one byte more is refused from the header.
+        let max = UPDATE_HEAD + crate::update::MAX_MSI;
+        let mut h = [1, 0x83, 0, 0, 0, 0];
+        h[2..].copy_from_slice(&u32::try_from(max).unwrap().to_le_bytes());
+        assert_eq!(header(&h, true), Ok((0x83, max)));
+        h[2..].copy_from_slice(&u32::try_from(max + 1).unwrap().to_le_bytes());
+        assert_eq!(
+            header(&h, true),
+            Err(Error::Oversize {
+                kind: 0x83,
+                len: max + 1
+            })
+        );
+        // Shorter than version and signature; an empty package is a valid frame.
+        assert_eq!(
+            Request::decode_body(0x83, &[0; UPDATE_HEAD - 1]),
+            Err(Error::Malformed(0x83))
+        );
+        assert!(matches!(
+            Request::decode_body(0x83, &[0; UPDATE_HEAD]),
+            Ok(Request::InstallUpdate { msi, .. }) if msi.is_empty()
+        ));
+        // The writer never sends it.
+        assert_eq!(Reply::decode(&b), Err(Error::UnknownKind(0x83)));
+    }
+
+    #[test]
     fn precedence_follows_the_adr_list() {
         use Code::*;
         let order = [
@@ -601,6 +695,9 @@ mod tests {
             ChangedAfterSave,
             FlushFailed,
             Saved,
+            BadSignature,
+            StartFailed,
+            UpdateStarted,
         ];
         for (i, a) in order.iter().enumerate() {
             for b in &order[i..] {

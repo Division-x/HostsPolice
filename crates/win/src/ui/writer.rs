@@ -2,7 +2,7 @@
 //! check, the pipe the agent serves, `ShellExecuteExW` "runas" and the client checks. The editor
 //! (AGT-04) calls [`Session::start`], sends one [`Request`] and reads the [`Reply`]s.
 use crate::files::{File, Handle, check_protected, last, path_from, system_dir, wide, wide_path};
-pub use crate::files::{Unprotected, sha256};
+pub use crate::files::{Unprotected, sha256, verify_p256};
 use crate::pipe::Conn;
 use crate::sys::Error;
 use hostspd_core::writer::{self as proto, HEADER, Reply, Request};

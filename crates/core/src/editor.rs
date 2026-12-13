@@ -459,7 +459,12 @@ impl Outcome {
             Code::Unsafe => Self::Unsafe,
             Code::BackupFailed => Self::BackupFailed,
             Code::WriteFailed => Self::WriteFailed(detail),
-            Code::Rejected | Code::Unknown(_) => Self::Unknown,
+            // Update codes never answer a save: a hostspd bug.
+            Code::Rejected
+            | Code::BadSignature
+            | Code::StartFailed
+            | Code::UpdateStarted
+            | Code::Unknown(_) => Self::Unknown,
         }
     }
 

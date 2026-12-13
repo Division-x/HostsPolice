@@ -144,9 +144,97 @@ struct App {
     /// Set when the watch asks for a restart: `run` starts the new executable after the loop.
     restart: bool,
     /// ADR-0028: the newer release found, if any; a request in flight; the check timer.
-    update: Option<String>,
+    update: Option<update::Version>,
     update_busy: bool,
     update_timer: Timer,
+    /// ADR-0032: where the Update button's install is.
+    install: Install,
+}
+
+/// The Update button's steps (ADR-0032 §2).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Install {
+    Idle,
+    Downloading,
+    /// The UAC prompt is up.
+    Approving,
+    /// msiexec runs; the new agent replaces this one (ADR-0027).
+    Installing,
+    Failed(InstallFail),
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum InstallFail {
+    Download,
+    /// The signature does not verify: nothing is installed.
+    Signature,
+    /// The writer did not take it.
+    Start,
+    /// Still this version 5 minutes after msiexec started.
+    Unfinished,
+}
+
+/// How long the agent waits to be replaced after msiexec started (ADR-0032 §3).
+const INSTALL_WAIT: Duration = Duration::from_secs(300);
+
+/// ADR-0032 §2: download the package and its signature, check them here, then hand them to the
+/// elevated writer, which checks them again (§3). Runs on its own thread.
+fn run_install(v: hostspd_core::update::Version) {
+    use hostspd_core::update as up;
+    use hostspd_core::writer::{Code, Reply, Request};
+    use hostspd_win::net;
+    use hostspd_win::ui::writer;
+    const UA: &str = concat!("HostsPolice/", env!("CARGO_PKG_VERSION"));
+    let step = |s: Install| later(move |a| a.install_step(s));
+    let fail = |f: InstallFail| step(Install::Failed(f));
+    let got = net::download(&up::asset_path(v, true), UA, up::SIG_LEN)
+        .ok()
+        .and_then(|s| <[u8; up::SIG_LEN]>::try_from(s.as_slice()).ok())
+        .and_then(|sig| {
+            net::download(&up::asset_path(v, false), UA, up::MAX_MSI)
+                .ok()
+                .map(|msi| (sig, msi))
+        });
+    let Some((signature, msi)) = got else {
+        return fail(InstallFail::Download);
+    };
+    // The agent's own check: a bad file never brings up UAC.
+    let authentic = writer::sha256(&msi)
+        .ok()
+        .map(|h| up::manifest(v, &h))
+        .is_some_and(|m| writer::verify_p256(&up::PUBLIC_KEY, &m, &signature) == Ok(true));
+    if !authentic {
+        return fail(InstallFail::Signature);
+    }
+    step(Install::Approving);
+    let session = match writer::writer_path()
+        .map_err(writer::Failure::Launch)
+        .and_then(|p| writer::Session::start(&p))
+    {
+        Ok(s) => s,
+        // The user's No: nothing changed.
+        Err(writer::Failure::Cancelled) => return step(Install::Idle),
+        Err(_) => return fail(InstallFail::Start),
+    };
+    let reply = session
+        .send(&Request::InstallUpdate {
+            version: v,
+            signature,
+            msi,
+        })
+        .and_then(|()| session.recv());
+    match reply {
+        Ok(Reply::Result {
+            code: Code::UpdateStarted,
+            ..
+        }) => step(Install::Installing),
+        Ok(Reply::Result {
+            code: Code::BadSignature,
+            ..
+        }) => fail(InstallFail::Signature),
+        Ok(Reply::Result { .. } | Reply::Backups(_)) | Err(_) => fail(InstallFail::Start),
+    }
+    let _ = session.wait(Duration::from_secs(10));
 }
 
 thread_local!(static APP: RefCell<Option<App>> = const { RefCell::new(None) });
@@ -255,6 +343,7 @@ pub fn run(opts: Options) -> ExitCode {
         update: None,
         update_busy: false,
         update_timer: Timer::default(),
+        install: Install::Idle,
     };
     APP.with(|a| *a.borrow_mut() = Some(app));
     later(move |a| {
@@ -442,7 +531,7 @@ impl App {
                 later(move |a| {
                     a.update_busy = false;
                     if let Some(v) = found {
-                        a.update = Some(v.to_string());
+                        a.update = Some(v);
                         a.refresh();
                     }
                 });
@@ -450,6 +539,38 @@ impl App {
         if spawned.is_err() {
             self.update_busy = false;
         }
+    }
+
+    /// The Update button (ADR-0032 §2): one install at a time; a failed one can be retried.
+    fn start_install(&mut self) {
+        let Some(v) = self.update.and_then(update::Version::release) else {
+            return;
+        };
+        if !matches!(self.install, Install::Idle | Install::Failed(_)) {
+            return;
+        }
+        self.install = Install::Downloading;
+        let spawned = std::thread::Builder::new()
+            .name("update-install".into())
+            .spawn(move || run_install(v));
+        if spawned.is_err() {
+            self.install = Install::Failed(InstallFail::Start);
+        }
+        self.update_menu(self.now());
+    }
+
+    fn install_step(&mut self, s: Install) {
+        self.install = s;
+        if s == Install::Installing {
+            Timer::single_shot(INSTALL_WAIT, || {
+                later(|a| {
+                    if a.install == Install::Installing {
+                        a.install_step(Install::Failed(InstallFail::Unfinished));
+                    }
+                });
+            });
+        }
+        self.update_menu(self.now());
     }
 
     fn refresh(&mut self) {
@@ -808,6 +929,7 @@ impl App {
                     a.open_editor();
                 });
             });
+            m.on_install_update(|| later(App::start_install));
             m.on_open_releases(|| {
                 later(|a| {
                     a.close_menu();
@@ -898,7 +1020,32 @@ impl App {
         m.set_status_detail(detail.into());
         m.set_status_warn(warn);
         m.set_global_mute(self.view.global_mute());
-        m.set_update_version(self.update.clone().unwrap_or_default().into());
+        m.set_update_version(
+            self.update
+                .map(|v| v.to_string())
+                .unwrap_or_default()
+                .into(),
+        );
+        // ADR-0032: the button only for a release (a preview has no signed package).
+        let t = &self.t;
+        let (step, error) = match self.install {
+            Install::Idle => ("", ""),
+            Install::Downloading => (t.upd_downloading, ""),
+            Install::Approving => (t.upd_approving, ""),
+            Install::Installing => (t.upd_installing, ""),
+            Install::Failed(f) => (
+                "",
+                match f {
+                    InstallFail::Download => t.upd_fail_download,
+                    InstallFail::Signature => t.upd_fail_signature,
+                    InstallFail::Start => t.upd_fail_start,
+                    InstallFail::Unfinished => t.upd_fail_unfinished,
+                },
+            ),
+        };
+        m.set_update_installable(self.update.and_then(update::Version::release).is_some());
+        m.set_update_step(step.into());
+        m.set_update_error(error.into());
     }
 
     fn open_history(&mut self) {

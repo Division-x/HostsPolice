@@ -21,7 +21,9 @@ use windows_sys::Win32::Security::Authorization::{
     SDDL_REVISION_1, SE_FILE_OBJECT,
 };
 use windows_sys::Win32::Security::Cryptography::{
-    BCRYPT_SHA256_ALG_HANDLE, BCRYPT_USE_SYSTEM_PREFERRED_RNG, BCryptGenRandom, BCryptHash,
+    BCRYPT_ECCPUBLIC_BLOB, BCRYPT_ECDSA_P256_ALG_HANDLE, BCRYPT_ECDSA_PUBLIC_P256_MAGIC,
+    BCRYPT_KEY_HANDLE, BCRYPT_SHA256_ALG_HANDLE, BCRYPT_USE_SYSTEM_PREFERRED_RNG, BCryptDestroyKey,
+    BCryptGenRandom, BCryptHash, BCryptImportKeyPair, BCryptVerifySignature,
 };
 use windows_sys::Win32::Security::{
     ACCESS_ALLOWED_ACE, ACE_HEADER, ACL, ACL_SIZE_INFORMATION, AclSizeInformation,
@@ -117,6 +119,72 @@ pub fn sha256(data: &[u8]) -> Result<[u8; 32], Error> {
         });
     }
     Ok(out)
+}
+
+/// `STATUS_INVALID_SIGNATURE`.
+const INVALID_SIGNATURE: i32 = 0xC000_A000_u32 as i32;
+
+struct Key(BCRYPT_KEY_HANDLE);
+
+impl Drop for Key {
+    fn drop(&mut self) {
+        // SAFETY: a key BCryptImportKeyPair returned, destroyed once, here.
+        unsafe { BCryptDestroyKey(self.0) };
+    }
+}
+
+/// ECDSA P-256 over SHA-256 (ADR-0032 §1): whether `signature` (`r || s`) is `key`'s (`X || Y`)
+/// over `message`. `Ok(false)` for a signature that does not verify; `Err` if CNG fails
+/// otherwise (the caller refuses then too).
+pub fn verify_p256(key: &[u8; 64], message: &[u8], signature: &[u8; 64]) -> Result<bool, Error> {
+    let digest = sha256(message)?;
+    let mut blob = Vec::with_capacity(8 + 64);
+    blob.extend_from_slice(&BCRYPT_ECDSA_PUBLIC_P256_MAGIC.to_le_bytes());
+    blob.extend_from_slice(&32u32.to_le_bytes());
+    blob.extend_from_slice(key);
+    let mut h: BCRYPT_KEY_HANDLE = null_mut();
+    // SAFETY: the P-256 ECDSA pseudo-handle needs no open or close; `blob` is a
+    // BCRYPT_ECCKEY_BLOB header followed by X and Y, readable for its length; `h` receives a key
+    // owned by `Key` below.
+    let status = unsafe {
+        BCryptImportKeyPair(
+            BCRYPT_ECDSA_P256_ALG_HANDLE,
+            null_mut(),
+            BCRYPT_ECCPUBLIC_BLOB,
+            &mut h,
+            blob.as_ptr(),
+            blob.len() as u32,
+            0,
+        )
+    };
+    if status != 0 {
+        return Err(Error::Win32 {
+            call: "BCryptImportKeyPair",
+            code: status as u32,
+        });
+    }
+    let key = Key(h);
+    // SAFETY: `key.0` is live; no padding for ECDSA; the digest is 32 bytes and the signature
+    // 64, both readable.
+    let status = unsafe {
+        BCryptVerifySignature(
+            key.0,
+            null(),
+            digest.as_ptr(),
+            32,
+            signature.as_ptr(),
+            64,
+            0,
+        )
+    };
+    match status {
+        0 => Ok(true),
+        INVALID_SIGNATURE => Ok(false),
+        s => Err(Error::Win32 {
+            call: "BCryptVerifySignature",
+            code: s as u32,
+        }),
+    }
 }
 
 /// 16 lowercase hex digits from the system RNG.
@@ -542,4 +610,37 @@ pub fn system_dir() -> Result<PathBuf, Error> {
         return Err(last("GetSystemDirectoryW"));
     }
     Ok(path_from(&buf))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use hostspd_core::update::{RELEASE_KEY, TEST_KEY, TEST_SIGNATURE, manifest};
+
+    /// ADR-0032: the fixed vector made with `scripts/release/sign.py`'s code and a test key.
+    #[test]
+    fn p256_signature_vectors() {
+        let msi = sha256(b"test msi").unwrap();
+        let m = manifest([1, 2, 3], &msi);
+        assert_eq!(verify_p256(&TEST_KEY, &m, &TEST_SIGNATURE), Ok(true));
+        // Another version, another package, another key, a changed signature: refused.
+        assert_eq!(
+            verify_p256(&TEST_KEY, &manifest([1, 2, 4], &msi), &TEST_SIGNATURE),
+            Ok(false)
+        );
+        let other = sha256(b"test msj").unwrap();
+        assert_eq!(
+            verify_p256(&TEST_KEY, &manifest([1, 2, 3], &other), &TEST_SIGNATURE),
+            Ok(false)
+        );
+        assert_eq!(verify_p256(&RELEASE_KEY, &m, &TEST_SIGNATURE), Ok(false));
+        for i in [0, 31, 32, 63] {
+            let mut bad = TEST_SIGNATURE;
+            bad[i] ^= 1;
+            assert_eq!(verify_p256(&TEST_KEY, &m, &bad), Ok(false), "byte {i}");
+        }
+        assert!(!matches!(verify_p256(&TEST_KEY, &m, &[0; 64]), Ok(true)));
+        // A point not on the curve is not a key.
+        assert!(verify_p256(&[0; 64], &m, &TEST_SIGNATURE).is_err());
+    }
 }

@@ -6,7 +6,7 @@
 //! Nothing here takes a path from a caller outside this crate's fixed ones except the backup
 //! folder's children, which are named only by [`hostspd_core::writer::backup_name`].
 pub use crate::files::system_dir;
-pub use crate::files::{Descriptor, Unprotected, sha256};
+pub use crate::files::{Descriptor, Unprotected, sha256, verify_p256};
 use crate::files::{File, Handle, check_folder, last, path_from, random_hex16, wide, wide_path};
 use crate::pipe::{Conn, connect};
 use crate::sys::Error;
@@ -549,14 +549,7 @@ impl Backups {
     /// Creates the missing levels with `D:P(A;OICI;FA;;;SY)(A;OICI;FA;;;BA)`; every level that
     /// already exists must pass [`check_folder`].
     pub fn open() -> Result<Self, FolderError> {
-        let root = program_data().map_err(FolderError::Io)?;
-        let mut path = root;
-        for level in ["hostspd", "backups"] {
-            path = path.join(level);
-            create_protected(&path).map_err(FolderError::Io)?;
-            check_folder(&path).map_err(FolderError::Unsafe)?;
-        }
-        Ok(Self(path))
+        protected_folder("backups").map(Self)
     }
 
     /// The folder's path.
@@ -590,6 +583,73 @@ impl Backups {
         f.flush()?;
         Ok(())
     }
+}
+
+/// `<ProgramData>\hostspd\<leaf>`: missing levels created with the protected DACL, every
+/// level checked ([`Backups::open`]).
+fn protected_folder(leaf: &str) -> Result<PathBuf, FolderError> {
+    let mut path = program_data().map_err(FolderError::Io)?;
+    for level in ["hostspd", leaf] {
+        path = path.join(level);
+        create_protected(&path).map_err(FolderError::Io)?;
+        check_folder(&path).map_err(FolderError::Unsafe)?;
+    }
+    Ok(path)
+}
+
+/// The update folder, `<ProgramData>\hostspd\update` (ADR-0032 §3): protected and checked like
+/// the backup folder.
+#[derive(Debug)]
+pub struct UpdateFolder(PathBuf);
+
+impl UpdateFolder {
+    pub fn open() -> Result<Self, FolderError> {
+        protected_folder("update").map(Self)
+    }
+
+    /// Deletes the earlier packages: every file in the folder, each checked by handle.
+    pub fn clear(&self) -> Result<(), Check> {
+        let rd = std::fs::read_dir(&self.0).map_err(|e| Error::Win32 {
+            call: "read_dir (update)",
+            code: e.raw_os_error().map_or(0, |c| c as u32),
+        })?;
+        for e in rd.filter_map(Result::ok) {
+            delete_checked(&e.path())?;
+        }
+        Ok(())
+    }
+
+    /// Writes `bytes` as `name` (`CREATE_NEW`, checked by handle, flushed) and closes it, so
+    /// msiexec can read it. Returns its path.
+    pub fn write(&self, name: &str, bytes: &[u8]) -> Result<PathBuf, Check> {
+        let path = self.0.join(name);
+        let f = File::open(&path, GENERIC_WRITE | READ_CONTROL, 0, CREATE_NEW, false)?;
+        check_file(&f, &path)?;
+        f.write_all(bytes)?;
+        f.flush()?;
+        Ok(path)
+    }
+}
+
+/// `%SystemRoot%\System32\msiexec.exe /i "<package>" /qn /norestart`, not waited for (ADR-0032
+/// §3): no `PATH` search, no shell, no window, fixed arguments.
+pub fn start_msiexec(package: &Path) -> Result<(), Error> {
+    use std::os::windows::process::CommandExt;
+    const CREATE_NO_WINDOW: u32 = 0x0800_0000;
+    std::process::Command::new(system_dir()?.join("msiexec.exe"))
+        .arg("/i")
+        .arg(package)
+        .args(["/qn", "/norestart"])
+        .stdin(std::process::Stdio::null())
+        .stdout(std::process::Stdio::null())
+        .stderr(std::process::Stdio::null())
+        .creation_flags(CREATE_NO_WINDOW)
+        .spawn()
+        .map(drop)
+        .map_err(|e| Error::Win32 {
+            call: "msiexec (start)",
+            code: e.raw_os_error().map_or(0, |c| c as u32),
+        })
 }
 
 /// Creates `path` with the protected DACL unless it exists. An existing level is left as it is.

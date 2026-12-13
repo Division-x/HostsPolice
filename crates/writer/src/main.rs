@@ -1,5 +1,5 @@
 //! `hostspd-writer`: the only elevated code in the product (ADR-0016 rule 4, ADR-0023). The agent
-//! starts it through UAC for one save or restore; it then exits.
+//! starts it through UAC for one save, restore or update (ADR-0032); it then exits.
 //!
 //! - **No input but the pipe.** No arguments, environment variables or configuration are read;
 //!   every path comes from the system (`GetSystemDirectoryW`, `FOLDERID_ProgramData`). No window,
@@ -16,6 +16,12 @@
 //!   Every failure before the replace leaves `hosts` untouched.
 //! - **Backups** (rule 5): `<ProgramData>\hostspd\backups`, created protected or refused if a
 //!   level someone else made fails the check; the newest 20 kept.
+//! - **Update** (ADR-0032 §3): the package's SHA-256 → its manifest verified against the key
+//!   compiled in ([`hostspd_core::update::PUBLIC_KEY`]) → version above this writer's own → the
+//!   earlier packages deleted from `<ProgramData>\hostspd\update` (protected, checked like the
+//!   backups) → the package written there → `msiexec /i <it> /qn /norestart` started, not
+//!   waited for → `UpdateStarted` → exit, so this executable is not in use when msiexec
+//!   replaces it.
 //!
 //! Exit codes: 0 after a result was sent, 2 channel refused, 3 hardening failed, 4 pipe error.
 #![cfg_attr(windows, windows_subsystem = "windows")]
@@ -35,6 +41,7 @@ fn main() -> ExitCode {
 
 #[cfg(windows)]
 mod run {
+    use hostspd_core::update;
     use hostspd_core::writer::{
         self as proto, Backup, Code, HEADER, Hash, MAX_CONTENT, Reply, Request,
     };
@@ -83,6 +90,11 @@ mod run {
             Err(_) => (Code::Rejected, 0),
             Ok(Request::Save { expected, content }) => sequence(&expected, &content),
             Ok(Request::Restore { backup, expected }) => restore(backup, &expected),
+            Ok(Request::InstallUpdate {
+                version,
+                signature,
+                msi,
+            }) => install(version, &signature, &msi),
             Ok(Request::ListBackups) => match list() {
                 Err(o) => o,
                 Ok(entries) => {
@@ -91,9 +103,14 @@ mod run {
                         // The agent closed the pipe: the user picked nothing.
                         Err(_) => return Ok(()),
                         Ok(Ok(Request::Restore { backup, expected })) => restore(backup, &expected),
-                        Ok(Ok(Request::Save { .. } | Request::ListBackups) | Err(_)) => {
-                            (Code::Rejected, 0)
-                        }
+                        Ok(
+                            Ok(
+                                Request::Save { .. }
+                                | Request::ListBackups
+                                | Request::InstallUpdate { .. },
+                            )
+                            | Err(_),
+                        ) => (Code::Rejected, 0),
                     }
                 }
             },
@@ -195,6 +212,42 @@ mod run {
             Err(o) => return o,
         };
         sequence(expected, &content)
+    }
+
+    /// ADR-0032 §3: signature, version, protected folder, msiexec. Nothing is written before the
+    /// first two checks pass.
+    fn install(version: update::Version, signature: &[u8; update::SIG_LEN], msi: &[u8]) -> Outcome {
+        if msi.len() > update::MAX_MSI {
+            return (Code::Rejected, 0);
+        }
+        let manifest = match w::sha256(msi) {
+            Ok(h) => update::manifest(version, &h),
+            Err(e) => return (Code::BadSignature, detail(&e)),
+        };
+        match w::verify_p256(&update::PUBLIC_KEY, &manifest, signature) {
+            Ok(true) => {}
+            Ok(false) => return (Code::BadSignature, 0),
+            Err(e) => return (Code::BadSignature, detail(&e)),
+        }
+        if !update::is_newer(version, env!("CARGO_PKG_VERSION")) {
+            return (Code::Rejected, 0);
+        }
+        let folder = match w::UpdateFolder::open() {
+            Ok(f) => f,
+            Err(FolderError::Unsafe(_)) => return (Code::Unsafe, 0),
+            Err(FolderError::Io(e)) => return (Code::WriteFailed, detail(&e)),
+        };
+        if let Err(c) = folder.clear() {
+            return (Code::Unsafe, c.detail());
+        }
+        let package = match folder.write(&update::msi_name(version), msi) {
+            Ok(p) => p,
+            Err(c) => return (Code::WriteFailed, c.detail()),
+        };
+        match w::start_msiexec(&package) {
+            Ok(()) => (Code::UpdateStarted, 0),
+            Err(e) => (Code::StartFailed, detail(&e)),
+        }
     }
 
     fn hash_of(path: &Path) -> Option<Hash> {

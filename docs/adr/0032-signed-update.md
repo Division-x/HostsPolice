@@ -1,6 +1,6 @@
 # ADR-0032: Signed update from the tray menu ("Update")
 
-- **Status:** Proposed
+- **Status:** Accepted (project owner, 2026-12-13)
 - **Date:** 2026-12-13
 - **Decision owner:** project owner (Accepted needs the project owner)
 - **Related requirements:** OD-21, OD-26, invariant 8, invariant 5
