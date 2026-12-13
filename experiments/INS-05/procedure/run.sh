@@ -25,6 +25,8 @@ ed before; ed uninstall
 ed admin-create | tee /dev/stderr | grep -q 'admin created' || { echo 'not executed: leftover test admin'; labps "Remove-Item '$LOCK'"; exit 1; }
 echo "== D: administrator ticks the box"
 ed switch hostspd-admin-t; ed esc
+# A new profile's first minute opens windows of its own (run2: the dialog's clicks landed elsewhere).
+sleep 60; ed esc
 ed install-ui "'$W\new.msi'"; ed5 dialog tick; ed uac yes; ed wait-install; ed5 entry
 echo "-- new sign-in"
 signin hostspd-admin-t; ed5 user hostspd-admin-t; ed agents
@@ -40,4 +42,5 @@ ed5 install-qn "'$W\new.msi'"; ed uninstall; ed5 entry
 echo "== restore"
 ed switch before; ed logoff hostspd-admin-t; ed restore "'$W\old.msi'"; ed teardown
 labps "Remove-Item '$LOCK'"
+scp -q -o LogLevel=ERROR "winlab:C:/AgentLab/Workspace/hostspd/INS-04/out/dialog.png" "${TMPDIR:-/tmp}/ins05-dialog.png" 2>/dev/null || true
 echo "done"

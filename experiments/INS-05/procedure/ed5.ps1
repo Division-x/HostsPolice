@@ -37,6 +37,9 @@ try {
     [K.M]::mouse_event(2, 0, 0, 0, [UIntPtr]::Zero); [K.M]::mouse_event(4, 0, 0, 0, [UIntPtr]::Zero); Start-Sleep -Milliseconds 500
     'clicked [' + `$name + ']'
   }
+  Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+  `$b = [Windows.Forms.Screen]::PrimaryScreen.Bounds; `$bmp = New-Object Drawing.Bitmap `$b.Width, `$b.Height
+  [Drawing.Graphics]::FromImage(`$bmp).CopyFromScreen(`$b.Location, [Drawing.Point]::Empty, `$b.Size); `$bmp.Save('$W\out\dialog.png')
   if ('$Arg' -eq 'tick') { `$o += Click 'Start HostsPolice at sign-in, for every user' }
   `$o += Click 'Install'
 } catch { `$o += 'error ' + `$_.Exception.Message }
