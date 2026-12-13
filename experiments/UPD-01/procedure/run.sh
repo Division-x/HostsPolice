@@ -29,6 +29,8 @@ labps "'windows ' + (Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows NT\Curre
 
 echo "== build A and B (test key)"
 labps "New-Item -ItemType Directory -Force '$W','$E' | Out-Null; Remove-Item -Recurse -Force '$W\src-*' -ErrorAction SilentlyContinue"
+# Run1: this copy came after the builds, so nothing was built.
+scp -q -o LogLevel=ERROR experiments/UPD-01/procedure/upd.ps1 "winlab:C:/AgentLab/Workspace/hostspd/UPD-01/"
 for v in $A $B; do
   d="$tmp/src-$v"; mkdir -p "$d"; git archive HEAD | tar -x -C "$d"
   sed -i "0,/^version = \".*\"$/s//version = \"$v\"/" "$d/Cargo.toml"
@@ -36,10 +38,9 @@ for v in $A $B; do
   (cd "$tmp" && tar -cf "src-$v.tar" "src-$v")
   scp -q -o LogLevel=ERROR "$tmp/src-$v.tar" "winlab:C:/AgentLab/Workspace/hostspd/UPD-01/"
   labps "Set-Location '$W'; tar -xf src-$v.tar; Remove-Item src-$v.tar; 'unpacked $v'"
-  up build $v
+  up build $v | tee /dev/stderr | grep -q "^built " || { echo "build $v failed: not executed"; labps "Remove-Item '$LOCK'"; exit 1; }
 done
 for f in experiments/INS-04/procedure/ed.ps1 experiments/FX-22/procedure/uac.ps1; do scp -q -o LogLevel=ERROR "$f" "winlab:C:/AgentLab/Workspace/hostspd/INS-04/"; done
-scp -q -o LogLevel=ERROR experiments/UPD-01/procedure/upd.ps1 "winlab:C:/AgentLab/Workspace/hostspd/UPD-01/"
 scp -q -o LogLevel=ERROR "$OLD" "winlab:C:/AgentLab/Workspace/hostspd/INS-04/old.msi"
 labps "Copy-Item '$W\HostsPolice-$A-x64.msi' '$E\new.msi' -Force"
 

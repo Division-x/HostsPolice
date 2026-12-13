@@ -14,12 +14,15 @@ ADR-0032 Accepted; the owner's release key in the repository secret `RELEASE_SIG
 (public half committed as `installer/release-signing.pub.pem`).
 
 ## Acceptance criteria
-- [ ] The release job signs the manifest and publishes `.msi.sig`. It refuses to publish without
-      the secret, or with a key that does not match the committed public key.
-- [ ] `hostspd_core`: manifest, `InstallUpdate` frame, version rule, unit tests and negative tests.
-- [ ] Writer: `InstallUpdate`, with signature (CNG, test vectors), version, protected folder and
-      msiexec start; negative tests.
-- [ ] Agent: Update button, download with the redirect allowlist and size limit, its own check,
+- [x] The release job signs the manifest and publishes `.msi.sig`. It refuses to publish without
+      the secret, or with a key that does not match the committed public key
+      (`scripts/release/sign.py`, its self-test in CI; CI's msi job also refuses binaries that
+      carry the test key).
+- [x] `hostspd_core`: manifest, `InstallUpdate` frame, version rule, unit tests and negative tests
+      (`hostspd_core::update`, `hostspd_core::writer`).
+- [x] Writer: `InstallUpdate`, with signature (CNG, test vectors), version, protected folder and
+      msiexec start; negative tests (`hostspd_win::files::verify_p256`, run on Windows in CI).
+- [x] Agent: Update button, download with the redirect allowlist and size limit, its own check,
       the steps shown and failures (EN/ES).
 - [ ] Lab: N → N+1 from the button, for an administrator and for a standard user with
       credentials; a bad signature, a lower version and a UAC No change nothing; battery passes.
