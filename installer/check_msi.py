@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Checks an MSI's table dump (installer/dump-tables.ps1) against ADR-0025.
+"""Checks an MSI's table dump (installer/dump-tables.ps1) against ADR-0025 and ADR-0030.
 
 Usage: check_msi.py <tables.txt> | --self-test
 Exit 0 if every rule holds; 1 with one line per broken rule otherwise.
@@ -10,7 +10,10 @@ from pathlib import Path
 UPGRADE_CODE = "{92CA71F8-653F-4F74-BEB2-26DCFA9031DC}"
 SDDL = "O:BAG:SYD:PAI(A;OICI;FA;;;SY)(A;OICI;FA;;;BA)(A;OICI;0x1200a9;;;BU)"
 FILES = {"hostspd-agent.exe", "hostspd-service.exe", "hostspd-writer.exe", "LICENSE.txt"}
-ALLOWED_CA = {"Wix4SchedServiceConfig_X64", "Wix4ExecServiceConfig_X64", "Wix4RollbackServiceConfig_X64"}
+ALLOWED_CA = {"Wix4SchedServiceConfig_X64", "Wix4ExecServiceConfig_X64", "Wix4RollbackServiceConfig_X64", "LaunchAgent"}
+# ADR-0030: the one launch, through the user's shell (type 34, exe in a directory, + 192 async no wait).
+LAUNCH = {"Type": "226", "Source": "INSTALLFOLDER", "Target": '"[WindowsFolder]explorer.exe" "[#AgentExe]"'}
+LAUNCH_WHEN = "NOT Installed AND NOT WIX_UPGRADE_DETECTED"
 
 
 def parse(text):
@@ -86,9 +89,18 @@ def check(tables):
     sc = t("Shortcut")
     need(len(sc) == 1 and sc[0]["Directory_"] == "ProgramMenuFolder" and sc[0]["Name"].split("|")[-1] == "HostsPolice"
          and sc[0]["Target"] == "[#AgentExe]", "§6 not exactly one Start menu shortcut HostsPolice to the agent")
-    seq = {r["Action"] for r in t("InstallExecuteSequence")}
+    need(sc[0:1] and sc[0]["Icon_"] == "app.ico" and {r["Name"] for r in t("Icon")} == {"app.ico"}
+         and prop.get("ARPPRODUCTICON") == "app.ico", "ADR-0030 the shortcut or Installed apps has no app icon")
+    seq = {r["Action"]: r for r in t("InstallExecuteSequence")}
     need("LaunchApplication" not in seq and not any(a.startswith("Wix4CloseApplications") for a in seq),
          "§6 the MSI starts an application")
+    ca = {r["Action"]: r for r in t("CustomAction")}.get("LaunchAgent", {})
+    need({k: ca.get(k) for k in LAUNCH} == LAUNCH, "ADR-0030 LaunchAgent does not start the agent through explorer.exe")
+    ui = {r["Action"]: r for r in t("InstallUISequence")}
+    run, after = ui.get("LaunchAgent", {}), ui.get("ExecuteAction", {})
+    need("LaunchAgent" not in seq and run.get("Condition") == LAUNCH_WHEN
+         and int(run.get("Sequence") or 0) > int(after.get("Sequence") or 1 << 30),
+         "ADR-0030 LaunchAgent is not in the UI sequence after ExecuteAction, on a first install only")
     return errs
 
 
@@ -110,6 +122,10 @@ def self_test():
         "run entry": ("## Shortcut", "## Registry\nRegistry\tRoot\tKey\tName\tValue\tComponent_\nr\t2\tSoftware\\Microsoft\\Windows\\CurrentVersion\\Run\thostspd-agent\t[#AgentExe]\tAgent\n## Shortcut"),
         "service named hostspd (ADR-0026)": ("Service\thostspd-detector\tHostsPolice detector", "Service\thostspd\tHostsPolice detector"),
         "no downgrade guard": ("\t1033\t2\t\tWIX_DOWNGRADE_DETECTED", "\t1033\t0\t\tWIX_DOWNGRADE_DETECTED"),
+        "agent launched directly, maybe elevated": ('\t"[WindowsFolder]explorer.exe" "[#AgentExe]"', '\t"[#AgentExe]"'),
+        "launch from the elevated sequence": ("InstallServices\tVersionNT\t5800", "InstallServices\tVersionNT\t5800\nLaunchAgent\tNOT Installed AND NOT WIX_UPGRADE_DETECTED\t6601"),
+        "launch on upgrades": (" AND NOT WIX_UPGRADE_DETECTED\t", "\t"),
+        "shortcut without icon": ("\t[#AgentExe]\t\t\t\tapp.ico\t", "\t[#AgentExe]\t\t\t\t\t"),
     }
     for name, (a, b) in bad.items():
         assert good.count(a) == 1, f"mutation {name!r}: anchor not found once"
