@@ -87,6 +87,8 @@ document. A proposal: keep OD-08 and OD-14 as they are, and add three:
 
 Each is several times the measured figure, so a regression shows before a user notices it.
 
+**Owner decision 2026-12-13 (OD-23):** accepted as proposed.
+
 ## Limitations
 - One machine and one build. The figures are of this laptop.
 - Polling resolution: `Start-Sleep -Milliseconds 10` sleeps about 15 ms on Windows, so editor
