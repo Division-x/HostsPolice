@@ -22,19 +22,23 @@ try {
   do { Start-Sleep -Milliseconds 500; `$win = `$AE::RootElement.FindFirst([Windows.Automation.TreeScope]::Children, (New-Object Windows.Automation.PropertyCondition(`$AE::NameProperty, 'HostsPolice Setup'))) } while (-not `$win -and ((Get-Date) - `$t).TotalSeconds -lt 60)
   if (-not `$win) { throw 'no setup dialog' }
   `$all = `$win.FindAll([Windows.Automation.TreeScope]::Descendants, [Windows.Automation.Condition]::TrueCondition)
-  `$o += 'dialog: ' + ((`$all | ForEach-Object { '[' + `$_.Current.Name + ']' }) -join ' ')
-  `$box = `$all | Where-Object { `$_.Current.ControlType -eq [Windows.Automation.ControlType]::CheckBox } | Select-Object -First 1
-  `$tg = `$box.GetCurrentPattern([Windows.Automation.TogglePattern]::Pattern)
-  `$o += 'checkbox at start: ' + `$tg.Current.ToggleState
-  if ('$Arg' -eq 'tick' -and `$tg.Current.ToggleState -ne 'On') { `$tg.Toggle() }
-  `$o += 'checkbox now: ' + `$tg.Current.ToggleState
-  # A user's click gives the dialog the foreground, and UAC then prompts on the secure desktop.
-  # Same here: press and release Alt (this process owns the last input), then bring it forward.
-  Add-Type -Namespace K -Name F -MemberDefinition '[DllImport("user32.dll")] public static extern void keybd_event(byte v, byte s, uint f, System.UIntPtr e); [DllImport("user32.dll")] public static extern bool SetForegroundWindow(System.IntPtr h);'
-  [K.F]::keybd_event(0x12, 0, 0, [UIntPtr]::Zero); [K.F]::keybd_event(0x12, 0, 2, [UIntPtr]::Zero)
-  `$o += 'dialog to the foreground: ' + [K.F]::SetForegroundWindow([IntPtr]`$win.Current.NativeWindowHandle)
-  `$btn = `$all | Where-Object { `$_.Current.Name -eq 'Install' } | Select-Object -First 1
-  `$btn.GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke(); `$o += 'pressed Install'
+  `$o += 'dialog: ' + ((`$all | ForEach-Object { '[' + `$_.Current.Name + '|' + (`$_.Current.ControlType.ProgrammaticName -replace 'ControlType\.', '') + '|' + ((`$_.GetSupportedPatterns() | ForEach-Object { `$_.ProgrammaticName -replace 'PatternIdentifiers\.Pattern', '' }) -join ',') + ']' }) -join ' ')
+  # Windows Installer's controls show to UI Automation as bare panes, with no toggle or invoke,
+  # and a task's process may not take the foreground (SetForegroundWindow refused). So, as a
+  # user does: mouse clicks at the controls' centres. A click gives the dialog the foreground,
+  # and UAC then prompts on the secure desktop. DPI-aware, so UIA's and the cursor's
+  # coordinates are both physical pixels.
+  Add-Type -Namespace K -Name M -MemberDefinition '[DllImport("user32.dll")] public static extern bool SetProcessDPIAware(); [DllImport("user32.dll")] public static extern bool SetCursorPos(int x, int y); [DllImport("user32.dll")] public static extern void mouse_event(uint f, uint x, uint y, uint d, System.UIntPtr e);'
+  [void][K.M]::SetProcessDPIAware()
+  function Click(`$name) {
+    `$e = `$win.FindFirst([Windows.Automation.TreeScope]::Descendants, (New-Object Windows.Automation.PropertyCondition(`$AE::NameProperty, `$name)))
+    `$r = `$e.Current.BoundingRectangle
+    [void][K.M]::SetCursorPos([int](`$r.X + `$r.Width / 2), [int](`$r.Y + `$r.Height / 2)); Start-Sleep -Milliseconds 200
+    [K.M]::mouse_event(2, 0, 0, 0, [UIntPtr]::Zero); [K.M]::mouse_event(4, 0, 0, 0, [UIntPtr]::Zero); Start-Sleep -Milliseconds 500
+    'clicked [' + `$name + ']'
+  }
+  if ('$Arg' -eq 'tick') { `$o += Click 'Start HostsPolice at sign-in, for every user' }
+  `$o += Click 'Install'
 } catch { `$o += 'error ' + `$_.Exception.Message }
 `$o | Set-Content '$W\out\dialog.txt'
 "@
