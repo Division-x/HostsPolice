@@ -1,6 +1,6 @@
 # ADR-0031: The installer offers "Start HostsPolice at sign-in, for every user", off by default
 
-- **Status:** Proposed
+- **Status:** Accepted (owner, 2026-12-13)
 - **Date:** 2026-12-13
 - **Decision owner:** project owner (Accepted needs the project owner)
 - **Related requirements:** OD-02, ADR-0022 §3
