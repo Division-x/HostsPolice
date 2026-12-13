@@ -28,6 +28,11 @@ try {
   `$o += 'checkbox at start: ' + `$tg.Current.ToggleState
   if ('$Arg' -eq 'tick' -and `$tg.Current.ToggleState -ne 'On') { `$tg.Toggle() }
   `$o += 'checkbox now: ' + `$tg.Current.ToggleState
+  # A user's click gives the dialog the foreground, and UAC then prompts on the secure desktop.
+  # Same here: press and release Alt (this process owns the last input), then bring it forward.
+  Add-Type -Namespace K -Name F -MemberDefinition '[DllImport("user32.dll")] public static extern void keybd_event(byte v, byte s, uint f, System.UIntPtr e); [DllImport("user32.dll")] public static extern bool SetForegroundWindow(System.IntPtr h);'
+  [K.F]::keybd_event(0x12, 0, 0, [UIntPtr]::Zero); [K.F]::keybd_event(0x12, 0, 2, [UIntPtr]::Zero)
+  `$o += 'dialog to the foreground: ' + [K.F]::SetForegroundWindow([IntPtr]`$win.Current.NativeWindowHandle)
   `$btn = `$all | Where-Object { `$_.Current.Name -eq 'Install' } | Select-Object -First 1
   `$btn.GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke(); `$o += 'pressed Install'
 } catch { `$o += 'error ' + `$_.Exception.Message }
