@@ -41,7 +41,7 @@ public static class Tok {
 }
 "@
 function InSession([string]$exe, [string]$argv, [string]$task, [string]$as = $user) {
-  $a = New-ScheduledTaskAction -Execute $exe -Argument $argv
+  $a = if ($argv) { New-ScheduledTaskAction -Execute $exe -Argument $argv } else { New-ScheduledTaskAction -Execute $exe }
   $p = New-ScheduledTaskPrincipal -UserId $as -LogonType Interactive -RunLevel Limited
   $s = New-ScheduledTaskSettingsSet -ExecutionTimeLimit (New-TimeSpan -Hours 1) -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries
   Register-ScheduledTask -TaskName $task -Action $a -Principal $p -Settings $s -Force | Out-Null
@@ -70,8 +70,17 @@ switch ($Cmd) {
     "console: $(Nm $user)"; Agents
   }
   'install-ui' {
+    # A double-click comes from the foreground. A task's process does not have it, and then UAC
+    # only flashes in the taskbar. The starter presses and releases Alt (it then owns the last
+    # input, which lets it give the foreground away) and starts msiexec, which inherits that.
     Remove-Item "$W\out\install-ui.log" -ErrorAction SilentlyContinue
-    InSession 'msiexec.exe' "/i `"$Arg`" /l*v `"$W\out\install-ui.log`"" 'hostspd-ins04-msi'
+    $c = @"
+Add-Type -Namespace K -Name I -MemberDefinition '[DllImport("user32.dll")] public static extern void keybd_event(byte v, byte s, uint f, System.UIntPtr e);'
+[K.I]::keybd_event(0x12, 0, 0, [UIntPtr]::Zero); [K.I]::keybd_event(0x12, 0, 2, [UIntPtr]::Zero)
+Start-Process msiexec.exe -ArgumentList '/i', '"$Arg"', '/l*v', '"$W\out\install-ui.log"'
+"@
+    $e = [Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($c))
+    InSession 'powershell.exe' "-NoProfile -WindowStyle Hidden -EncodedCommand $e" 'hostspd-ins04-msi'
     "started as $(Nm $user)"
   }
   'install-qn' {
@@ -100,7 +109,8 @@ switch ($Cmd) {
     if (-not (Test-Path $Lnk)) { 'no shortcut'; break }
     $ico = ((New-Object -ComObject WScript.Shell).CreateShortcut($Lnk).IconLocation) -replace ',-?\d+$', ''
     "shortcut icon: $(if (Test-Path $ico) { "$(Split-Path $ico -Leaf) sha256=$((Get-FileHash $ico).Hash)" } else { "missing [$ico]" })"
-    $d = (Product).DisplayIcon -replace ',-?\d+$', ''
+    # Installed apps takes an MSI product's icon from ProductIcon (ARPPRODUCTICON), not DisplayIcon.
+    $d = (Get-ChildItem 'HKLM:\SOFTWARE\Classes\Installer\Products' | ForEach-Object { Get-ItemProperty $_.PSPath } | Where-Object ProductName -eq 'HostsPolice').ProductIcon
     "installed apps icon: $(if ($d -and (Test-Path $d)) { "$(Split-Path $d -Leaf) sha256=$((Get-FileHash $d).Hash)" } else { "missing [$d]" })"
   }
   'shot' {
@@ -159,7 +169,8 @@ Add-Type -AssemblyName System.Windows.Forms, System.Drawing
     $p = Start-Process msiexec -ArgumentList '/i', "`"$Arg`"", '/qn', '/norestart' -Wait -PassThru
     "reinstall exit $($p.ExitCode)"
     $was = Get-Content "$W\state\console.txt"
-    if ((Get-Content "$W\state\agent.txt") -eq 'True' -and $user -eq $was) {
+    $running = Get-Process hostspd-agent -IncludeUserName -ErrorAction SilentlyContinue | Where-Object UserName -eq $was
+    if ((Get-Content "$W\state\agent.txt") -eq 'True' -and $user -eq $was -and -not $running) {
       InSession "$env:ProgramFiles\hostspd\hostspd-agent.exe" '' 'hostspd-ins04-agent' $was; Start-Sleep 5
       Unregister-ScheduledTask 'hostspd-ins04-agent' -Confirm:$false -ErrorAction SilentlyContinue
     }
