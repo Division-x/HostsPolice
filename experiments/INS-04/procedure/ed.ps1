@@ -70,18 +70,14 @@ switch ($Cmd) {
     "console: $(Nm $user)"; Agents
   }
   'install-ui' {
-    # A double-click comes from the foreground. A task's process does not have it, and then UAC
-    # only flashes in the taskbar. The starter presses and releases Alt (it then owns the last
-    # input, which lets it give the foreground away) and starts msiexec, which inherits that.
+    # As a double-click: the shell starts it. A task's process has no foreground rights, so a
+    # msiexec it starts stays behind other windows, and UAC only flashes in the taskbar (run3).
+    # The shell opens a shortcut to msiexec /i <msi> /l*v <log>, which carries the log switch.
     Remove-Item "$W\out\install-ui.log" -ErrorAction SilentlyContinue
-    $c = @"
-Add-Type -Namespace K -Name I -MemberDefinition '[DllImport("user32.dll")] public static extern void keybd_event(byte v, byte s, uint f, System.UIntPtr e);'
-[K.I]::keybd_event(0x12, 0, 0, [UIntPtr]::Zero); [K.I]::keybd_event(0x12, 0, 2, [UIntPtr]::Zero)
-Start-Process msiexec.exe -ArgumentList '/i', '"$Arg"', '/l*v', '"$W\out\install-ui.log"'
-"@
-    $e = [Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($c))
-    InSession 'powershell.exe' "-NoProfile -WindowStyle Hidden -EncodedCommand $e" 'hostspd-ins04-msi'
-    "started as $(Nm $user)"
+    $l = (New-Object -ComObject WScript.Shell).CreateShortcut("$W\out\install.lnk")
+    $l.TargetPath = "$env:SystemRoot\System32\msiexec.exe"; $l.Arguments = "/i `"$Arg`" /l*v `"$W\out\install-ui.log`""; $l.Save()
+    InSession "$env:SystemRoot\explorer.exe" "`"$W\out\install.lnk`"" 'hostspd-ins04-msi'
+    "started as $(Nm $user), through the shell"
   }
   'install-qn' {
     $p = Start-Process msiexec -ArgumentList '/i', "`"$Arg`"", '/qn', '/norestart', '/l*v', "`"$W\out\install-qn.log`"" -Wait -PassThru
