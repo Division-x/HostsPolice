@@ -97,6 +97,12 @@ Start-Process msiexec.exe -ArgumentList '/i', '"$Arg"', '/l*v', '"$W\out\install
   'wait-install' {
     $log = "$W\out\install-ui.log"; $t = Get-Date
     do { Start-Sleep 2; $done = (Test-Path $log) -and (Select-String -Path $log -Pattern 'Installation success or error status' -Quiet) } while (-not $done -and ((Get-Date) - $t).TotalSeconds -lt 180)
+    if (-not $done) {
+      # Never leave a pending install behind: it blocks every later one (run3: 1618).
+      'install did not finish in 180 s: cancelled'
+      Get-Process msiexec -IncludeUserName -ErrorAction SilentlyContinue | Where-Object UserName -eq $user | Stop-Process -Force
+      Get-Process consent -ErrorAction SilentlyContinue | Stop-Process -Force
+    }
     Select-String -Path $log -Pattern 'Installation success or error status|UILevel = |Action start .*(LaunchAgent|ExecuteAction)|Action ended .*LaunchAgent' -ErrorAction SilentlyContinue | ForEach-Object { $_.Line -replace '^MSI \([cs]\) \([0-9A-F:]+\) \[[0-9:]+\]: ', '' -replace 'Product: HostsPolice -- ', '' }
     $t = Get-Date; do { Start-Sleep 2 } while (-not (Get-Process hostspd-agent -ErrorAction SilentlyContinue) -and ((Get-Date) - $t).TotalSeconds -lt 30)
     Start-Sleep 3
