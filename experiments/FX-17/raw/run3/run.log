@@ -1,0 +1,50 @@
+2026-12-08T21:28:23.5566183+01:00 run start console_session=1
+2026-12-08T21:28:23.6238559+01:00 config: [SC] QueryServiceConfig CORRECTO NOMBRE_SERVICIO: hostspd-fx17 TIPO : 10 WIN32_OWN_PROCESS TIPO_INICIO : 3 DEMAND_START CONTROL_ERROR : 1 NORMAL NOMBRE_RUTA_BINARIO: C:\AgentLab\Workspace\hostspd\FX-17\run3\bin\fx17.exe service C:\AgentLab\Workspace\hostspd\FX-17\run3\cfg\server-prod.cfg GRUPO_ORDEN_CARGA : ETIQUETA : 0 NOMBRE_MOSTRAR : hostspd-fx17 DEPENDENCIAS : NOMBRE_INICIO_SERVICIO: NT AUTHORITY\LocalService sidtype: [SC] QueryServiceConfig2 CORRECTO NOMBRE_DE_SERVICIO: hostspd-fx17 TIPO_DE_SID_DE_SERVICIO: NO_RESTRINGIDO privs: [SC] QueryServiceConfig2 CORRECTO NOMBRE_DE_SERVICIO: hostspd-fx17 PRIVILEGIOS : SeChangeNotifyPrivilege
+2026-12-08T21:28:24.7237850+01:00 service start server-prod ->  NOMBRE_SERVICIO: hostspd-fx17 TIPO : 10 WIN32_OWN_PROCESS ESTADO : 4 RUNNING (STOPPABLE, NOT_PAUSABLE, IGNORES_SHUTDOWN) CÓD_SALIDA_WIN32 : 0 (0x0) CÓD_SALIDA_SERVICIO: 0 (0x0) PUNTO_COMPROB. : 0x0 INDICACIÓN_INICIO : 0x0 PID : 17256 MARCAS : 
+2026-12-08T21:28:24.7629258+01:00 spawn[a s0] spawn user=hostspd-user-a session=0 pid=7356 exit=0
+2026-12-08T21:28:24.8027564+01:00 spawn[a s1] spawn user=hostspd-user-a session=1 pid=11188 exit=0
+2026-12-08T21:28:24.8343151+01:00 spawn[b s0] spawn user=hostspd-user-b session=0 pid=6772 exit=0
+2026-12-08T21:28:24.8742933+01:00 spawn[b s1] spawn user=hostspd-user-b session=1 pid=13536 exit=0
+2026-12-08T21:28:24.9078493+01:00 spawn[a s1] spawn user=hostspd-user-a session=1 pid=16516 exit=0
+2026-12-08T21:28:24.9298005+01:00 spawn[b s0] spawn user=hostspd-user-b session=0 pid=12240 exit=0
+2026-12-08T21:28:24.9614923+01:00 spawn[a s0] spawn user=hostspd-user-a session=0 pid=5720 exit=0
+2026-12-08T21:28:25.0029139+01:00 spawn[b s1] spawn user=hostspd-user-b session=1 pid=2692 exit=0
+2026-12-08T21:28:25.0350587+01:00 spawn[b s0] spawn user=hostspd-user-b session=0 pid=3724 exit=0
+2026-12-08T21:28:25.0668580+01:00 spawn[a s1] spawn user=hostspd-user-a session=1 pid=6124 exit=0
+2026-12-08T21:28:25.0874820+01:00 spawn[a s1] spawn user=hostspd-user-a session=1 pid=3396 exit=0
+2026-12-08T21:28:25.1260013+01:00 spawn[a s1] spawn user=hostspd-user-a session=1 pid=1236 exit=0
+2026-12-08T21:28:25.1672639+01:00 spawn[a s1] spawn user=hostspd-user-a session=1 pid=14276 exit=5
+2026-12-08T21:28:25.2150177+01:00 spawn[b s0] spawn user=hostspd-user-b session=0 pid=2516 exit=5
+2026-12-08T21:28:25.2624555+01:00 squat-sys-f0 exit=5
+2026-12-08T21:28:25.3101318+01:00 spawn[a s1] spawn user=hostspd-user-a session=1 pid=6016 exit=5
+2026-12-08T21:28:25.3410771+01:00 spawn[b s0] spawn user=hostspd-user-b session=0 pid=7612 exit=5
+2026-12-08T21:28:25.3724034+01:00 squat-sys-f1 exit=5
+2026-12-08T21:28:25.4038459+01:00 spawn[a s1] spawn user=hostspd-user-a session=1 pid=16756 exit=259
+2026-12-08T21:28:28.4512638+01:00 spawn[b s0] spawn user=hostspd-user-b session=0 pid=16216 exit=5
+2026-12-08T21:28:36.4880067+01:00 spawn[a s1] spawn user=hostspd-user-a session=1 pid=13624 exit=0
+2026-12-08T21:28:36.5328414+01:00 spawn[a s1] spawn user=hostspd-user-a session=1 pid=15296 exit=0
+2026-12-08T21:28:36.5699129+01:00 spawn[a s1] spawn user=hostspd-user-a session=1 pid=15976 exit=0
+2026-12-08T21:28:36.6047171+01:00 service stop ->  NOMBRE_DE_SERVICIO: hostspd-fx17 TIPO : 10 WIN32_OWN_PROCESS ESTADO : 1 STOPPED CÓDIGO_DE_SALIDA_DE_WIN32 : 0 (0x0) CÓDIGO_DE_SALIDA_DEL_SERVICIO: 0 (0x0) PUNTO_DE_CONTROL : 0x0 ESPERA : 0x0 PID : 0 MARCAS : 
+2026-12-08T21:28:37.6500306+01:00 service start server-remote-control ->  NOMBRE_SERVICIO: hostspd-fx17 TIPO : 10 WIN32_OWN_PROCESS ESTADO : 4 RUNNING (STOPPABLE, NOT_PAUSABLE, IGNORES_SHUTDOWN) CÓD_SALIDA_WIN32 : 0 (0x0) CÓD_SALIDA_SERVICIO: 0 (0x0) PUNTO_COMPROB. : 0x0 INDICACIÓN_INICIO : 0x0 PID : 14644 MARCAS : 
+2026-12-08T21:28:37.6819181+01:00 spawn[a s1] spawn user=hostspd-user-a session=1 pid=15496 exit=0
+2026-12-08T21:28:37.7135610+01:00 spawn[a s1] spawn user=hostspd-user-a session=1 pid=15244 exit=0
+2026-12-08T21:28:37.7609995+01:00 service stop ->  NOMBRE_DE_SERVICIO: hostspd-fx17 TIPO : 10 WIN32_OWN_PROCESS ESTADO : 1 STOPPED CÓDIGO_DE_SALIDA_DE_WIN32 : 0 (0x0) CÓDIGO_DE_SALIDA_DEL_SERVICIO: 0 (0x0) PUNTO_DE_CONTROL : 0x0 ESPERA : 0x0 PID : 0 MARCAS : 
+2026-12-08T21:28:38.8153086+01:00 service start server-remote-flag ->  NOMBRE_SERVICIO: hostspd-fx17 TIPO : 10 WIN32_OWN_PROCESS ESTADO : 4 RUNNING (STOPPABLE, NOT_PAUSABLE, IGNORES_SHUTDOWN) CÓD_SALIDA_WIN32 : 0 (0x0) CÓD_SALIDA_SERVICIO: 0 (0x0) PUNTO_COMPROB. : 0x0 INDICACIÓN_INICIO : 0x0 PID : 14996 MARCAS : 
+2026-12-08T21:28:38.8489653+01:00 spawn[a s1] spawn user=hostspd-user-a session=1 pid=4756 exit=0
+2026-12-08T21:28:38.8788812+01:00 spawn[a s1] spawn user=hostspd-user-a session=1 pid=9364 exit=0
+2026-12-08T21:28:38.9164303+01:00 service stop ->  NOMBRE_DE_SERVICIO: hostspd-fx17 TIPO : 10 WIN32_OWN_PROCESS ESTADO : 1 STOPPED CÓDIGO_DE_SALIDA_DE_WIN32 : 0 (0x0) CÓDIGO_DE_SALIDA_DEL_SERVICIO: 0 (0x0) PUNTO_DE_CONTROL : 0x0 ESPERA : 0x0 PID : 0 MARCAS : 
+2026-12-08T21:28:38.9423416+01:00 spawn[a s1] spawn user=hostspd-user-a session=1 pid=7476 exit=259
+2026-12-08T21:28:52.2391190+01:00 service start server-prod ->  NOMBRE_DE_SERVICIO: hostspd-fx17 TIPO : 10 WIN32_OWN_PROCESS ESTADO : 1 STOPPED CÓDIGO_DE_SALIDA_DE_WIN32 : 5 (0x5) CÓDIGO_DE_SALIDA_DEL_SERVICIO: 0 (0x0) PUNTO_DE_CONTROL : 0x0 ESPERA : 0x0 PID : 0 MARCAS : 
+2026-12-08T21:28:52.2748996+01:00 spawn[b s0] spawn user=hostspd-user-b session=0 pid=4252 exit=0
+2026-12-08T21:28:52.3091953+01:00 spawn[b s1] spawn user=hostspd-user-b session=1 pid=12092 exit=0
+2026-12-08T21:28:52.3457170+01:00 spawn[b s0] spawn user=hostspd-user-b session=0 pid=15388 exit=0
+2026-12-08T21:28:52.3652383+01:00 service stop ->  NOMBRE_DE_SERVICIO: hostspd-fx17 TIPO : 10 WIN32_OWN_PROCESS ESTADO : 1 STOPPED CÓDIGO_DE_SALIDA_DE_WIN32 : 5 (0x5) CÓDIGO_DE_SALIDA_DEL_SERVICIO: 0 (0x0) PUNTO_DE_CONTROL : 0x0 ESPERA : 0x0 PID : 0 MARCAS : 
+2026-12-08T21:28:53.4184823+01:00 service start server-prod-nofirst ->  NOMBRE_SERVICIO: hostspd-fx17 TIPO : 10 WIN32_OWN_PROCESS ESTADO : 4 RUNNING (STOPPABLE, NOT_PAUSABLE, IGNORES_SHUTDOWN) CÓD_SALIDA_WIN32 : 0 (0x0) CÓD_SALIDA_SERVICIO: 0 (0x0) PUNTO_COMPROB. : 0x0 INDICACIÓN_INICIO : 0x0 PID : 16744 MARCAS : 
+2026-12-08T21:28:53.4558861+01:00 spawn[b s0] spawn user=hostspd-user-b session=0 pid=17176 exit=0
+2026-12-08T21:28:53.4834120+01:00 spawn[b s0] spawn user=hostspd-user-b session=0 pid=4728 exit=0
+2026-12-08T21:28:53.5290413+01:00 spawn[b s0] spawn user=hostspd-user-b session=0 pid=748 exit=0
+2026-12-08T21:28:53.5646284+01:00 spawn[b s0] spawn user=hostspd-user-b session=0 pid=11972 exit=0
+2026-12-08T21:28:53.6042567+01:00 service stop ->  NOMBRE_DE_SERVICIO: hostspd-fx17 TIPO : 10 WIN32_OWN_PROCESS ESTADO : 1 STOPPED CÓDIGO_DE_SALIDA_DE_WIN32 : 0 (0x0) CÓDIGO_DE_SALIDA_DEL_SERVICIO: 0 (0x0) PUNTO_DE_CONTROL : 0x0 ESPERA : 0x0 PID : 0 MARCAS : 
+2026-12-08T21:28:53.6241336+01:00 killed still-running pid 7476
+2026-12-08T21:28:53.6554622+01:00 service deleted: [SC] EnumQueryServicesStatus:OpenService ERROR 1060: El servicio especificado no existe como servicio instalado. 
+2026-12-08T21:28:53.6554622+01:00 run done

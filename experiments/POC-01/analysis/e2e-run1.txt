@@ -1,0 +1,28 @@
+stimulus (ground truth)                 api                monitor reported    n
+dns                                     DnsQuery_W-bypass  no report           5
+dns                                     DnsQuery_W-std     no report           5
+dns                                     gai-family         no report           5
+dns                                     gai-unspec         no report           5
+dns (before hosts add)                  gai-unspec         no report           1
+dns (warm cache)                        DnsQuery_W-bypass  no report           5
+dns (warm cache)                        DnsQuery_W-std     no report           5
+dns (warm cache)                        gai-family         no report           5
+dns (warm cache)                        gai-unspec         no report           5
+dns-internet                            DnsQuery_W-bypass  no report           5
+dns-internet                            DnsQuery_W-std     no report           5
+dns-internet                            gai-family         no report           5
+dns-internet                            gai-unspec         no report           5
+hosts                                   DnsQuery_W-bypass  Confirmed           10
+hosts                                   DnsQuery_W-std     Inferred            10
+hosts                                   gai-family         Inferred            10
+hosts                                   gai-unspec         Confirmed           10
+hosts (DNS has same name+IP)            DnsQuery_W-bypass  Confirmed           5
+hosts (DNS has same name+IP)            DnsQuery_W-std     Inferred            5
+hosts (DNS has same name+IP)            gai-family         Inferred            5
+hosts (DNS has same name+IP)            gai-unspec         Confirmed           5
+hosts (after add, DNS had it cached)    gai-family         Confirmed|Inferred  1
+hosts (after add, DNS had it cached)    gai-unspec         no report           1
+nxdomain                                DnsQuery_W-bypass  no report           5
+nxdomain                                DnsQuery_W-std     no report           5
+nxdomain                                gai-family         no report           5
+nxdomain                                gai-unspec         no report           5

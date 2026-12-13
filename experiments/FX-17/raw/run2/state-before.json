@@ -1,0 +1,21 @@
+{
+    "build":  "26300.9974",
+    "display_version":  "26H2",
+    "services":  [
+
+                 ],
+    "tasks":  [
+
+              ],
+    "pipes":  [
+
+              ],
+    "fx17_processes":  0,
+    "test_accounts":  [
+                          "hostspd-user-a enabled=True",
+                          "hostspd-user-b enabled=True"
+                      ],
+    "lanmanserver":  "Running",
+    "console_session":  1,
+    "exe_sha256":  "E2C75199274115024045BBB5249659D2A9CD603640F3EC10AA2961CFB82B049D"
+}

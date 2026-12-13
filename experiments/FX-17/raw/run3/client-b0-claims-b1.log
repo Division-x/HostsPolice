@@ -1,0 +1,6 @@
+1796761705031 pid=3724 client start user=hostspd-user-b session=0 pipe=\\.\pipe\hostspd-fx17 sqos=ident verify=verify claim=USER-B_1
+1796761705033 pid=3724 open ok server_pid=17256 expected_pid=Ok(17256) pid_match=true owner=service trusted=true
+1796761705033 pid=3724 recv EVT B-S0-1
+1796761705033 pid=3724 recv EVT B-S0-2
+1796761705033 pid=3724 recv END 2
+1796761705033 pid=3724 client done

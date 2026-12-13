@@ -1,0 +1,18 @@
+{
+    "services":  [
+
+                 ],
+    "tasks":  [
+
+              ],
+    "pipes":  [
+
+              ],
+    "fx17_processes":  0,
+    "test_accounts":  [
+                          "hostspd-user-a enabled=True",
+                          "hostspd-user-b enabled=True"
+                      ],
+    "lanmanserver":  "Running",
+    "work_folder_gone":  true
+}

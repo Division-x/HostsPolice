@@ -1,0 +1,28 @@
+== b2 (session user hostspd-user-a, writer public, mode normal, uac no)
+-- agent:
+agent pid=17452 user_admin_role=False mode=normal writer=C:\Users\Public\hostspd-fx22\writer.exe
+protected_check=False reason=[S-1-5-4 has DeleteSubdirectoriesAndFiles, Modify, Synchronize on C:\Users\Public\hostspd-fx22\writer.exe]
+RESULT refused to elevate (writer not in a protected folder)
+-- uac:
+== b3 (session user hostspd-user-a, writer public, mode nocheck, uac no)
+-- agent:
+agent pid=8332 user_admin_role=False mode=nocheck writer=C:\Users\Public\hostspd-fx22\writer.exe
+protected_check=False reason=[S-1-5-4 has DeleteSubdirectoriesAndFiles, Modify, Synchronize on C:\Users\Public\hostspd-fx22\writer.exe]
+agent creates pipe: ok
+same-user limited process opens the pipe: refused: UnauthorizedAccessException MethodInvocationException
+runas: err=1223 writer_pid=0 after 2,6 s
+RESULT elevation not done (err 1223)
+-- uac:
+prompt after 3,5 s
+prompt contents:
+  [writer.exe] Text id=[ProgramName]
+  [Editor: Desconocido] Text id=[PublisherNameLine]
+  [Origen del archivo: Unidad de disco duro en este equipo] Text id=[ProgramOriginLine]
+  [Ubicaci¢n del programa: "C:\Users\Public\hostspd-fx22\writer.exe"] Text id=[ExpandedTextLine]
+  [Para continuar, escriba un nombre de usuario y una contrase¤a de administrador.] Text id=[]
+  [<lab-admin>] Text id=[StaticTextField_0]
+  [<machine>\<lab-admin>] Text id=[StaticTextField_16]
+  [M s opciones] Hyperlink id=[ChooseAnotherOption]
+  [M s opciones] Text id=[]
+pressed No
+prompt still shown: False

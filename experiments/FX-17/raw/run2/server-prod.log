@@ -1,0 +1,14 @@
+1796761441134 pid=10516 server start self=Ok(("LOCALSERVICE", 0)) first=true reject_remote=true fake=false svc_sid_known=true
+1796761441134 pid=10516 create ok owner=Ok("SVC")
+1796761442196 pid=10516 conn client_pid=16692 kernel_session=0 read_ok=1 claim="CLAIM USER-A_0" token_user=USER-A token_session=0 imp_level=1 sent=["A-S0-1", "A-S0-2"] write_ok=1
+1796761442236 pid=10516 conn client_pid=6112 kernel_session=1 read_ok=1 claim="CLAIM USER-A_1" token_user=USER-A token_session=1 imp_level=1 sent=["A-S1-1", "A-S1-2"] write_ok=1
+1796761442280 pid=10516 conn client_pid=15236 kernel_session=0 read_ok=1 claim="CLAIM USER-B_0" token_user=USER-B token_session=0 imp_level=1 sent=["B-S0-1", "B-S0-2"] write_ok=1
+1796761442311 pid=10516 conn client_pid=10636 kernel_session=1 read_ok=1 claim="CLAIM USER-B_1" token_user=USER-B token_session=1 imp_level=1 sent=["B-S1-1", "B-S1-2"] write_ok=1
+1796761442346 pid=10516 conn client_pid=12020 kernel_session=1 read_ok=1 claim="CLAIM USER-B_0" token_user=USER-A token_session=1 imp_level=1 sent=["A-S1-1", "A-S1-2"] write_ok=1
+1796761442380 pid=10516 conn client_pid=10264 kernel_session=0 read_ok=1 claim="CLAIM USER-A_1" token_user=USER-B token_session=0 imp_level=1 sent=["B-S0-1", "B-S0-2"] write_ok=1
+1796761442411 pid=10516 conn client_pid=14680 kernel_session=0 read_ok=1 claim="CLAIM USER-A_1" token_user=USER-A token_session=0 imp_level=1 sent=["A-S0-1", "A-S0-2"] write_ok=1
+1796761442445 pid=10516 conn client_pid=13620 kernel_session=1 read_ok=1 claim="CLAIM USER-B_0" token_user=USER-B token_session=1 imp_level=1 sent=["B-S1-1", "B-S1-2"] write_ok=1
+1796761442487 pid=10516 conn client_pid=4404 kernel_session=0 read_ok=1 claim="CLAIM USER-B_1" token_user=USER-B token_session=0 imp_level=1 sent=["B-S0-1", "B-S0-2"] write_ok=1
+1796761442521 pid=10516 conn client_pid=3044 kernel_session=1 read_ok=1 claim="CLAIM USER-A_0" token_user=USER-A token_session=1 imp_level=1 sent=["A-S1-1", "A-S1-2"] write_ok=1
+1796761442560 pid=10516 conn client_pid=10460 kernel_session=1 read_ok=1 claim="CLAIM USER-A_1" identity_err=open-thread-token:1347 write_ok=1
+1796761442591 pid=10516 conn client_pid=9076 kernel_session=1 read_ok=1 claim="CLAIM USER-A_1" token_user=USER-A token_session=1 imp_level=1 sent=["A-S1-1", "A-S1-2"] write_ok=1

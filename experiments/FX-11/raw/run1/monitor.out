@@ -1,0 +1,766 @@
+1796470033639 h4.hostspd.test -> 192.0.2.10 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470033735 h4.hostspd.test -> 192.0.2.10 | Confirmed (S2 bypass-cache hit) | powershell.exe (pid 11624)
+1796470033895 c3.hostspd.test -> 192.0.2.50 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470034023 c3.hostspd.test -> 192.0.2.50 | Confirmed (S2 bypass-cache hit) | powershell.exe (pid 11624)
+1796470034152 h4.hostspd.test -> 192.0.2.10 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470034281 h4.hostspd.test -> 192.0.2.10 | Confirmed (S2 bypass-cache hit) | powershell.exe (pid 11624)
+1796470034409 c3.hostspd.test -> 192.0.2.50 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470034538 c3.hostspd.test -> 192.0.2.50 | Confirmed (S2 bypass-cache hit) | powershell.exe (pid 11624)
+1796470034666 h4.hostspd.test -> 192.0.2.10 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470034793 h4.hostspd.test -> 192.0.2.10 | Confirmed (S2 bypass-cache hit) | powershell.exe (pid 11624)
+1796470034921 c3.hostspd.test -> 192.0.2.50 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470035049 c3.hostspd.test -> 192.0.2.50 | Confirmed (S2 bypass-cache hit) | powershell.exe (pid 11624)
+1796470035177 h4.hostspd.test -> 192.0.2.10 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470035306 h4.hostspd.test -> 192.0.2.10 | Confirmed (S2 bypass-cache hit) | powershell.exe (pid 11624)
+1796470035434 c3.hostspd.test -> 192.0.2.50 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470035562 c3.hostspd.test -> 192.0.2.50 | Confirmed (S2 bypass-cache hit) | powershell.exe (pid 11624)
+1796470035690 h4.hostspd.test -> 192.0.2.10 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470035818 h4.hostspd.test -> 192.0.2.10 | Confirmed (S2 bypass-cache hit) | powershell.exe (pid 11624)
+1796470035946 c3.hostspd.test -> 192.0.2.50 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470036075 c3.hostspd.test -> 192.0.2.50 | Confirmed (S2 bypass-cache hit) | powershell.exe (pid 11624)
+1796470036203 h4.hostspd.test -> 192.0.2.10 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470036331 h4.hostspd.test -> 192.0.2.10 | Confirmed (S2 bypass-cache hit) | powershell.exe (pid 11624)
+1796470036459 c3.hostspd.test -> 192.0.2.50 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470036587 c3.hostspd.test -> 192.0.2.50 | Confirmed (S2 bypass-cache hit) | powershell.exe (pid 11624)
+1796470036715 h4.hostspd.test -> 192.0.2.10 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470036842 h4.hostspd.test -> 192.0.2.10 | Confirmed (S2 bypass-cache hit) | powershell.exe (pid 11624)
+1796470036971 c3.hostspd.test -> 192.0.2.50 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470037099 c3.hostspd.test -> 192.0.2.50 | Confirmed (S2 bypass-cache hit) | powershell.exe (pid 11624)
+1796470037227 h4.hostspd.test -> 192.0.2.10 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470037355 h4.hostspd.test -> 192.0.2.10 | Confirmed (S2 bypass-cache hit) | powershell.exe (pid 11624)
+1796470037483 c3.hostspd.test -> 192.0.2.50 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470037611 c3.hostspd.test -> 192.0.2.50 | Confirmed (S2 bypass-cache hit) | powershell.exe (pid 11624)
+1796470037739 h4.hostspd.test -> 192.0.2.10 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470037867 h4.hostspd.test -> 192.0.2.10 | Confirmed (S2 bypass-cache hit) | powershell.exe (pid 11624)
+1796470037995 c3.hostspd.test -> 192.0.2.50 | Inferred (matches hosts, no resolver signal) | powershell.exe (pid 11624)
+1796470038123 c3.hostspd.test -> 192.0.2.50 | Confirmed (S2 bypass-cache hit) | powershell.exe (pid 11624)
+1796470038252 h4.hostspd.test -> 192.0.2.10 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470038379 h4.hostspd.test -> 192.0.2.10 | Confirmed (S2 bypass-cache hit) | powershell.exe (pid 11624)
+1796470038508 c3.hostspd.test -> 192.0.2.50 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470038636 c3.hostspd.test -> 192.0.2.50 | Confirmed (S2 bypass-cache hit) | powershell.exe (pid 11624)
+1796470038764 h4.hostspd.test -> 192.0.2.10 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470038892 h4.hostspd.test -> 192.0.2.10 | Confirmed (S2 bypass-cache hit) | powershell.exe (pid 11624)
+1796470039019 c3.hostspd.test -> 192.0.2.50 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470039116 c3.hostspd.test -> 192.0.2.50 | Confirmed (S2 bypass-cache hit) | powershell.exe (pid 11624)
+1796470039276 h4.hostspd.test -> 192.0.2.10 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470039404 h4.hostspd.test -> 192.0.2.10 | Confirmed (S2 bypass-cache hit) | powershell.exe (pid 11624)
+1796470039532 c3.hostspd.test -> 192.0.2.50 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470039660 c3.hostspd.test -> 192.0.2.50 | Confirmed (S2 bypass-cache hit) | powershell.exe (pid 11624)
+1796470039787 h4.hostspd.test -> 192.0.2.10 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470039916 h4.hostspd.test -> 192.0.2.10 | Confirmed (S2 bypass-cache hit) | powershell.exe (pid 11624)
+1796470040044 c3.hostspd.test -> 192.0.2.50 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470040172 c3.hostspd.test -> 192.0.2.50 | Confirmed (S2 bypass-cache hit) | powershell.exe (pid 11624)
+1796470040301 h4.hostspd.test -> 192.0.2.10 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470040429 h4.hostspd.test -> 192.0.2.10 | Confirmed (S2 bypass-cache hit) | powershell.exe (pid 11624)
+1796470040557 c3.hostspd.test -> 192.0.2.50 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470040686 c3.hostspd.test -> 192.0.2.50 | Confirmed (S2 bypass-cache hit) | powershell.exe (pid 11624)
+1796470040814 h4.hostspd.test -> 192.0.2.10 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470040942 h4.hostspd.test -> 192.0.2.10 | Confirmed (S2 bypass-cache hit) | powershell.exe (pid 11624)
+1796470041071 c3.hostspd.test -> 192.0.2.50 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470041199 c3.hostspd.test -> 192.0.2.50 | Confirmed (S2 bypass-cache hit) | powershell.exe (pid 11624)
+1796470041328 h4.hostspd.test -> 192.0.2.10 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470041456 h4.hostspd.test -> 192.0.2.10 | Confirmed (S2 bypass-cache hit) | powershell.exe (pid 11624)
+1796470041584 c3.hostspd.test -> 192.0.2.50 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470041712 c3.hostspd.test -> 192.0.2.50 | Confirmed (S2 bypass-cache hit) | powershell.exe (pid 11624)
+1796470041840 h4.hostspd.test -> 192.0.2.10 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470041968 h4.hostspd.test -> 192.0.2.10 | Confirmed (S2 bypass-cache hit) | powershell.exe (pid 11624)
+1796470042097 c3.hostspd.test -> 192.0.2.50 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470042225 c3.hostspd.test -> 192.0.2.50 | Confirmed (S2 bypass-cache hit) | powershell.exe (pid 11624)
+1796470042354 h4.hostspd.test -> 192.0.2.10 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470042482 h4.hostspd.test -> 192.0.2.10 | Confirmed (S2 bypass-cache hit) | powershell.exe (pid 11624)
+1796470042610 c3.hostspd.test -> 192.0.2.50 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470042738 c3.hostspd.test -> 192.0.2.50 | Confirmed (S2 bypass-cache hit) | powershell.exe (pid 11624)
+1796470042866 h4.hostspd.test -> 192.0.2.10 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470042994 h4.hostspd.test -> 192.0.2.10 | Confirmed (S2 bypass-cache hit) | powershell.exe (pid 11624)
+1796470043122 c3.hostspd.test -> 192.0.2.50 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470043251 c3.hostspd.test -> 192.0.2.50 | Confirmed (S2 bypass-cache hit) | powershell.exe (pid 11624)
+1796470043379 h4.hostspd.test -> 192.0.2.10 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470043506 h4.hostspd.test -> 192.0.2.10 | Confirmed (S2 bypass-cache hit) | powershell.exe (pid 11624)
+1796470043634 c3.hostspd.test -> 192.0.2.50 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470043762 c3.hostspd.test -> 192.0.2.50 | Confirmed (S2 bypass-cache hit) | powershell.exe (pid 11624)
+1796470043889 h4.hostspd.test -> 192.0.2.10 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470044018 h4.hostspd.test -> 192.0.2.10 | Confirmed (S2 bypass-cache hit) | powershell.exe (pid 11624)
+1796470044145 c3.hostspd.test -> 192.0.2.50 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470044274 c3.hostspd.test -> 192.0.2.50 | Confirmed (S2 bypass-cache hit) | powershell.exe (pid 11624)
+1796470044403 h4.hostspd.test -> 192.0.2.10 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470044530 h4.hostspd.test -> 192.0.2.10 | Confirmed (S2 bypass-cache hit) | powershell.exe (pid 11624)
+1796470044658 c3.hostspd.test -> 192.0.2.50 | Inferred (matches hosts, no resolver signal) | powershell.exe (pid 11624)
+1796470044787 c3.hostspd.test -> 192.0.2.50 | Confirmed (S2 bypass-cache hit) | powershell.exe (pid 11624)
+1796470044915 h4.hostspd.test -> 192.0.2.10 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470045043 h4.hostspd.test -> 192.0.2.10 | Confirmed (S2 bypass-cache hit) | powershell.exe (pid 11624)
+1796470045172 c3.hostspd.test -> 192.0.2.50 | Inferred (matches hosts, no resolver signal) | powershell.exe (pid 11624)
+1796470045300 c3.hostspd.test -> 192.0.2.50 | Confirmed (S2 bypass-cache hit) | powershell.exe (pid 11624)
+1796470045427 h4.hostspd.test -> 192.0.2.10 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470045555 h4.hostspd.test -> 192.0.2.10 | Confirmed (S2 bypass-cache hit) | powershell.exe (pid 11624)
+1796470045683 c3.hostspd.test -> 192.0.2.50 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470045811 c3.hostspd.test -> 192.0.2.50 | Confirmed (S2 bypass-cache hit) | powershell.exe (pid 11624)
+1796470045939 h4.hostspd.test -> 192.0.2.10 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470046067 h4.hostspd.test -> 192.0.2.10 | Confirmed (S2 bypass-cache hit) | powershell.exe (pid 11624)
+1796470046179 c3.hostspd.test -> 192.0.2.50 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470046324 c3.hostspd.test -> 192.0.2.50 | Confirmed (S2 bypass-cache hit) | powershell.exe (pid 11624)
+1796470046453 h4.hostspd.test -> 192.0.2.10 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470046580 h4.hostspd.test -> 192.0.2.10 | Confirmed (S2 bypass-cache hit) | powershell.exe (pid 11624)
+1796470046708 c3.hostspd.test -> 192.0.2.50 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470046836 c3.hostspd.test -> 192.0.2.50 | Confirmed (S2 bypass-cache hit) | powershell.exe (pid 11624)
+1796470046963 h4.hostspd.test -> 192.0.2.10 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470047091 h4.hostspd.test -> 192.0.2.10 | Confirmed (S2 bypass-cache hit) | powershell.exe (pid 11624)
+1796470047219 c3.hostspd.test -> 192.0.2.50 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470047347 c3.hostspd.test -> 192.0.2.50 | Confirmed (S2 bypass-cache hit) | powershell.exe (pid 11624)
+1796470047474 h4.hostspd.test -> 192.0.2.10 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470047602 h4.hostspd.test -> 192.0.2.10 | Confirmed (S2 bypass-cache hit) | powershell.exe (pid 11624)
+1796470047730 c3.hostspd.test -> 192.0.2.50 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470047858 c3.hostspd.test -> 192.0.2.50 | Confirmed (S2 bypass-cache hit) | powershell.exe (pid 11624)
+1796470047986 h4.hostspd.test -> 192.0.2.10 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470048114 h4.hostspd.test -> 192.0.2.10 | Confirmed (S2 bypass-cache hit) | powershell.exe (pid 11624)
+1796470048242 c3.hostspd.test -> 192.0.2.50 | Inferred (matches hosts, no resolver signal) | powershell.exe (pid 11624)
+1796470048370 c3.hostspd.test -> 192.0.2.50 | Confirmed (S2 bypass-cache hit) | powershell.exe (pid 11624)
+1796470048499 h4.hostspd.test -> 192.0.2.10 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470048627 h4.hostspd.test -> 192.0.2.10 | Confirmed (S2 bypass-cache hit) | powershell.exe (pid 11624)
+1796470048756 c3.hostspd.test -> 192.0.2.50 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470048884 c3.hostspd.test -> 192.0.2.50 | Confirmed (S2 bypass-cache hit) | powershell.exe (pid 11624)
+1796470049012 h4.hostspd.test -> 192.0.2.10 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470049140 h4.hostspd.test -> 192.0.2.10 | Confirmed (S2 bypass-cache hit) | powershell.exe (pid 11624)
+1796470049268 c3.hostspd.test -> 192.0.2.50 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470049396 c3.hostspd.test -> 192.0.2.50 | Confirmed (S2 bypass-cache hit) | powershell.exe (pid 11624)
+1796470049524 h4.hostspd.test -> 192.0.2.10 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470049652 h4.hostspd.test -> 192.0.2.10 | Confirmed (S2 bypass-cache hit) | powershell.exe (pid 11624)
+1796470049780 c3.hostspd.test -> 192.0.2.50 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470049908 c3.hostspd.test -> 192.0.2.50 | Confirmed (S2 bypass-cache hit) | powershell.exe (pid 11624)
+1796470050036 h4.hostspd.test -> 192.0.2.10 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470050164 h4.hostspd.test -> 192.0.2.10 | Confirmed (S2 bypass-cache hit) | powershell.exe (pid 11624)
+1796470050292 c3.hostspd.test -> 192.0.2.50 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470050420 c3.hostspd.test -> 192.0.2.50 | Confirmed (S2 bypass-cache hit) | powershell.exe (pid 11624)
+1796470050549 h4.hostspd.test -> 192.0.2.10 | Inferred (matches hosts, no resolver signal) | powershell.exe (pid 11624)
+1796470050677 h4.hostspd.test -> 192.0.2.10 | Confirmed (S2 bypass-cache hit) | powershell.exe (pid 11624)
+1796470050805 c3.hostspd.test -> 192.0.2.50 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470050934 c3.hostspd.test -> 192.0.2.50 | Confirmed (S2 bypass-cache hit) | powershell.exe (pid 11624)
+1796470051062 h4.hostspd.test -> 192.0.2.10 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470051191 h4.hostspd.test -> 192.0.2.10 | Confirmed (S2 bypass-cache hit) | powershell.exe (pid 11624)
+1796470051319 c3.hostspd.test -> 192.0.2.50 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470051447 c3.hostspd.test -> 192.0.2.50 | Confirmed (S2 bypass-cache hit) | powershell.exe (pid 11624)
+1796470051576 h4.hostspd.test -> 192.0.2.10 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470051703 h4.hostspd.test -> 192.0.2.10 | Confirmed (S2 bypass-cache hit) | powershell.exe (pid 11624)
+1796470051832 c3.hostspd.test -> 192.0.2.50 | Inferred (matches hosts, no resolver signal) | powershell.exe (pid 11624)
+1796470051960 c3.hostspd.test -> 192.0.2.50 | Confirmed (S2 bypass-cache hit) | powershell.exe (pid 11624)
+1796470052089 h4.hostspd.test -> 192.0.2.10 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470052217 h4.hostspd.test -> 192.0.2.10 | Confirmed (S2 bypass-cache hit) | powershell.exe (pid 11624)
+1796470052344 c3.hostspd.test -> 192.0.2.50 | Inferred (matches hosts, no resolver signal) | powershell.exe (pid 11624)
+1796470052472 c3.hostspd.test -> 192.0.2.50 | Confirmed (S2 bypass-cache hit) | powershell.exe (pid 11624)
+1796470052601 h4.hostspd.test -> 192.0.2.10 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470052729 h4.hostspd.test -> 192.0.2.10 | Confirmed (S2 bypass-cache hit) | powershell.exe (pid 11624)
+1796470052857 c3.hostspd.test -> 192.0.2.50 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470052986 c3.hostspd.test -> 192.0.2.50 | Confirmed (S2 bypass-cache hit) | powershell.exe (pid 11624)
+1796470053114 h4.hostspd.test -> 192.0.2.10 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470053243 h4.hostspd.test -> 192.0.2.10 | Confirmed (S2 bypass-cache hit) | powershell.exe (pid 11624)
+1796470053371 c3.hostspd.test -> 192.0.2.50 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470053499 c3.hostspd.test -> 192.0.2.50 | Confirmed (S2 bypass-cache hit) | powershell.exe (pid 11624)
+1796470053628 h4.hostspd.test -> 192.0.2.10 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470053756 h4.hostspd.test -> 192.0.2.10 | Confirmed (S2 bypass-cache hit) | powershell.exe (pid 11624)
+1796470053884 c3.hostspd.test -> 192.0.2.50 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470054013 c3.hostspd.test -> 192.0.2.50 | Confirmed (S2 bypass-cache hit) | powershell.exe (pid 11624)
+1796470054142 h4.hostspd.test -> 192.0.2.10 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470054270 h4.hostspd.test -> 192.0.2.10 | Confirmed (S2 bypass-cache hit) | powershell.exe (pid 11624)
+1796470054398 c3.hostspd.test -> 192.0.2.50 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470054527 c3.hostspd.test -> 192.0.2.50 | Confirmed (S2 bypass-cache hit) | powershell.exe (pid 11624)
+1796470054655 h4.hostspd.test -> 192.0.2.10 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470054784 h4.hostspd.test -> 192.0.2.10 | Confirmed (S2 bypass-cache hit) | powershell.exe (pid 11624)
+1796470054912 c3.hostspd.test -> 192.0.2.50 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470055040 c3.hostspd.test -> 192.0.2.50 | Confirmed (S2 bypass-cache hit) | powershell.exe (pid 11624)
+1796470055168 h4.hostspd.test -> 192.0.2.10 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470055296 h4.hostspd.test -> 192.0.2.10 | Confirmed (S2 bypass-cache hit) | powershell.exe (pid 11624)
+1796470055423 c3.hostspd.test -> 192.0.2.50 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470055551 c3.hostspd.test -> 192.0.2.50 | Confirmed (S2 bypass-cache hit) | powershell.exe (pid 11624)
+1796470055680 h4.hostspd.test -> 192.0.2.10 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470055809 h4.hostspd.test -> 192.0.2.10 | Confirmed (S2 bypass-cache hit) | powershell.exe (pid 11624)
+1796470055937 c3.hostspd.test -> 192.0.2.50 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470056065 c3.hostspd.test -> 192.0.2.50 | Confirmed (S2 bypass-cache hit) | powershell.exe (pid 11624)
+1796470056193 h4.hostspd.test -> 192.0.2.10 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470056322 h4.hostspd.test -> 192.0.2.10 | Confirmed (S2 bypass-cache hit) | powershell.exe (pid 11624)
+1796470056450 c3.hostspd.test -> 192.0.2.50 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470056578 c3.hostspd.test -> 192.0.2.50 | Confirmed (S2 bypass-cache hit) | powershell.exe (pid 11624)
+1796470056706 h4.hostspd.test -> 192.0.2.10 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470056834 h4.hostspd.test -> 192.0.2.10 | Confirmed (S2 bypass-cache hit) | powershell.exe (pid 11624)
+1796470056963 c3.hostspd.test -> 192.0.2.50 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470057091 c3.hostspd.test -> 192.0.2.50 | Confirmed (S2 bypass-cache hit) | powershell.exe (pid 11624)
+1796470057219 h4.hostspd.test -> 192.0.2.10 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470057347 h4.hostspd.test -> 192.0.2.10 | Confirmed (S2 bypass-cache hit) | powershell.exe (pid 11624)
+1796470057476 c3.hostspd.test -> 192.0.2.50 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470057604 c3.hostspd.test -> 192.0.2.50 | Confirmed (S2 bypass-cache hit) | powershell.exe (pid 11624)
+1796470057732 h4.hostspd.test -> 192.0.2.10 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470057860 h4.hostspd.test -> 192.0.2.10 | Confirmed (S2 bypass-cache hit) | powershell.exe (pid 11624)
+1796470057988 c3.hostspd.test -> 192.0.2.50 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470058116 c3.hostspd.test -> 192.0.2.50 | Confirmed (S2 bypass-cache hit) | powershell.exe (pid 11624)
+1796470058244 h4.hostspd.test -> 192.0.2.10 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470058373 h4.hostspd.test -> 192.0.2.10 | Confirmed (S2 bypass-cache hit) | powershell.exe (pid 11624)
+1796470058500 c3.hostspd.test -> 192.0.2.50 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470058628 c3.hostspd.test -> 192.0.2.50 | Confirmed (S2 bypass-cache hit) | powershell.exe (pid 11624)
+1796470058757 h4.hostspd.test -> 192.0.2.10 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470058885 h4.hostspd.test -> 192.0.2.10 | Confirmed (S2 bypass-cache hit) | powershell.exe (pid 11624)
+1796470059013 c3.hostspd.test -> 192.0.2.50 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470059141 c3.hostspd.test -> 192.0.2.50 | Confirmed (S2 bypass-cache hit) | powershell.exe (pid 11624)
+1796470059269 h4.hostspd.test -> 192.0.2.10 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470059397 h4.hostspd.test -> 192.0.2.10 | Confirmed (S2 bypass-cache hit) | powershell.exe (pid 11624)
+1796470059525 c3.hostspd.test -> 192.0.2.50 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470059653 c3.hostspd.test -> 192.0.2.50 | Confirmed (S2 bypass-cache hit) | powershell.exe (pid 11624)
+1796470059781 h4.hostspd.test -> 192.0.2.10 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470059909 h4.hostspd.test -> 192.0.2.10 | Confirmed (S2 bypass-cache hit) | powershell.exe (pid 11624)
+1796470060038 c3.hostspd.test -> 192.0.2.50 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470060166 c3.hostspd.test -> 192.0.2.50 | Confirmed (S2 bypass-cache hit) | powershell.exe (pid 11624)
+1796470060294 h4.hostspd.test -> 192.0.2.10 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470060422 h4.hostspd.test -> 192.0.2.10 | Confirmed (S2 bypass-cache hit) | powershell.exe (pid 11624)
+1796470060550 c3.hostspd.test -> 192.0.2.50 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470060679 c3.hostspd.test -> 192.0.2.50 | Confirmed (S2 bypass-cache hit) | powershell.exe (pid 11624)
+1796470060807 h4.hostspd.test -> 192.0.2.10 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470060935 h4.hostspd.test -> 192.0.2.10 | Confirmed (S2 bypass-cache hit) | powershell.exe (pid 11624)
+1796470061064 c3.hostspd.test -> 192.0.2.50 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470061192 c3.hostspd.test -> 192.0.2.50 | Confirmed (S2 bypass-cache hit) | powershell.exe (pid 11624)
+1796470061320 h4.hostspd.test -> 192.0.2.10 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470061449 h4.hostspd.test -> 192.0.2.10 | Confirmed (S2 bypass-cache hit) | powershell.exe (pid 11624)
+1796470061577 c3.hostspd.test -> 192.0.2.50 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470061706 c3.hostspd.test -> 192.0.2.50 | Confirmed (S2 bypass-cache hit) | powershell.exe (pid 11624)
+1796470061834 h4.hostspd.test -> 192.0.2.10 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470061962 h4.hostspd.test -> 192.0.2.10 | Confirmed (S2 bypass-cache hit) | powershell.exe (pid 11624)
+1796470062089 c3.hostspd.test -> 192.0.2.50 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470062217 c3.hostspd.test -> 192.0.2.50 | Confirmed (S2 bypass-cache hit) | powershell.exe (pid 11624)
+1796470062345 h4.hostspd.test -> 192.0.2.10 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470062473 h4.hostspd.test -> 192.0.2.10 | Confirmed (S2 bypass-cache hit) | powershell.exe (pid 11624)
+1796470062601 c3.hostspd.test -> 192.0.2.50 | Inferred (matches hosts, no resolver signal) | powershell.exe (pid 11624)
+1796470062729 c3.hostspd.test -> 192.0.2.50 | Confirmed (S2 bypass-cache hit) | powershell.exe (pid 11624)
+1796470062858 h4.hostspd.test -> 192.0.2.10 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470062986 h4.hostspd.test -> 192.0.2.10 | Confirmed (S2 bypass-cache hit) | powershell.exe (pid 11624)
+1796470063115 c3.hostspd.test -> 192.0.2.50 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470063243 c3.hostspd.test -> 192.0.2.50 | Confirmed (S2 bypass-cache hit) | powershell.exe (pid 11624)
+1796470063371 h4.hostspd.test -> 192.0.2.10 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470063500 h4.hostspd.test -> 192.0.2.10 | Confirmed (S2 bypass-cache hit) | powershell.exe (pid 11624)
+1796470063628 c3.hostspd.test -> 192.0.2.50 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470063756 c3.hostspd.test -> 192.0.2.50 | Confirmed (S2 bypass-cache hit) | powershell.exe (pid 11624)
+1796470063884 h4.hostspd.test -> 192.0.2.10 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470064011 h4.hostspd.test -> 192.0.2.10 | Confirmed (S2 bypass-cache hit) | powershell.exe (pid 11624)
+1796470064140 c3.hostspd.test -> 192.0.2.50 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470064267 c3.hostspd.test -> 192.0.2.50 | Confirmed (S2 bypass-cache hit) | powershell.exe (pid 11624)
+1796470064395 h4.hostspd.test -> 192.0.2.10 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470064523 h4.hostspd.test -> 192.0.2.10 | Confirmed (S2 bypass-cache hit) | powershell.exe (pid 11624)
+1796470064651 c3.hostspd.test -> 192.0.2.50 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470064779 c3.hostspd.test -> 192.0.2.50 | Confirmed (S2 bypass-cache hit) | powershell.exe (pid 11624)
+1796470064907 h4.hostspd.test -> 192.0.2.10 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470065035 h4.hostspd.test -> 192.0.2.10 | Confirmed (S2 bypass-cache hit) | powershell.exe (pid 11624)
+1796470065164 c3.hostspd.test -> 192.0.2.50 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470065291 c3.hostspd.test -> 192.0.2.50 | Confirmed (S2 bypass-cache hit) | powershell.exe (pid 11624)
+1796470065420 h4.hostspd.test -> 192.0.2.10 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470065548 h4.hostspd.test -> 192.0.2.10 | Confirmed (S2 bypass-cache hit) | powershell.exe (pid 11624)
+1796470065677 c3.hostspd.test -> 192.0.2.50 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470065805 c3.hostspd.test -> 192.0.2.50 | Confirmed (S2 bypass-cache hit) | powershell.exe (pid 11624)
+1796470065934 h4.hostspd.test -> 192.0.2.10 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470066063 h4.hostspd.test -> 192.0.2.10 | Confirmed (S2 bypass-cache hit) | powershell.exe (pid 11624)
+1796470066191 c3.hostspd.test -> 192.0.2.50 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470066319 c3.hostspd.test -> 192.0.2.50 | Confirmed (S2 bypass-cache hit) | powershell.exe (pid 11624)
+1796470066447 h4.hostspd.test -> 192.0.2.10 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470066576 h4.hostspd.test -> 192.0.2.10 | Confirmed (S2 bypass-cache hit) | powershell.exe (pid 11624)
+1796470066704 c3.hostspd.test -> 192.0.2.50 | Inferred (matches hosts, no resolver signal) | powershell.exe (pid 11624)
+1796470066831 c3.hostspd.test -> 192.0.2.50 | Confirmed (S2 bypass-cache hit) | powershell.exe (pid 11624)
+1796470066959 h4.hostspd.test -> 192.0.2.10 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470067087 h4.hostspd.test -> 192.0.2.10 | Confirmed (S2 bypass-cache hit) | powershell.exe (pid 11624)
+1796470067216 c3.hostspd.test -> 192.0.2.50 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470067344 c3.hostspd.test -> 192.0.2.50 | Confirmed (S2 bypass-cache hit) | powershell.exe (pid 11624)
+1796470067472 h4.hostspd.test -> 192.0.2.10 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470067601 h4.hostspd.test -> 192.0.2.10 | Confirmed (S2 bypass-cache hit) | powershell.exe (pid 11624)
+1796470067729 c3.hostspd.test -> 192.0.2.50 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470067857 c3.hostspd.test -> 192.0.2.50 | Confirmed (S2 bypass-cache hit) | powershell.exe (pid 11624)
+1796470067986 h4.hostspd.test -> 192.0.2.10 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470068114 h4.hostspd.test -> 192.0.2.10 | Confirmed (S2 bypass-cache hit) | powershell.exe (pid 11624)
+1796470068242 c3.hostspd.test -> 192.0.2.50 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470068371 c3.hostspd.test -> 192.0.2.50 | Confirmed (S2 bypass-cache hit) | powershell.exe (pid 11624)
+1796470068500 h4.hostspd.test -> 192.0.2.10 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470068629 h4.hostspd.test -> 192.0.2.10 | Confirmed (S2 bypass-cache hit) | powershell.exe (pid 11624)
+1796470068757 c3.hostspd.test -> 192.0.2.50 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470068885 c3.hostspd.test -> 192.0.2.50 | Confirmed (S2 bypass-cache hit) | powershell.exe (pid 11624)
+1796470069014 h4.hostspd.test -> 192.0.2.10 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470069141 h4.hostspd.test -> 192.0.2.10 | Confirmed (S2 bypass-cache hit) | powershell.exe (pid 11624)
+1796470069270 c3.hostspd.test -> 192.0.2.50 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470069398 c3.hostspd.test -> 192.0.2.50 | Confirmed (S2 bypass-cache hit) | powershell.exe (pid 11624)
+1796470069526 h4.hostspd.test -> 192.0.2.10 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470069654 h4.hostspd.test -> 192.0.2.10 | Confirmed (S2 bypass-cache hit) | powershell.exe (pid 11624)
+1796470069782 c3.hostspd.test -> 192.0.2.50 | Inferred (matches hosts, no resolver signal) | powershell.exe (pid 11624)
+1796470069910 c3.hostspd.test -> 192.0.2.50 | Confirmed (S2 bypass-cache hit) | powershell.exe (pid 11624)
+1796470070039 h4.hostspd.test -> 192.0.2.10 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470070166 h4.hostspd.test -> 192.0.2.10 | Confirmed (S2 bypass-cache hit) | powershell.exe (pid 11624)
+1796470070295 c3.hostspd.test -> 192.0.2.50 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470070424 c3.hostspd.test -> 192.0.2.50 | Confirmed (S2 bypass-cache hit) | powershell.exe (pid 11624)
+1796470070552 h4.hostspd.test -> 192.0.2.10 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470070680 h4.hostspd.test -> 192.0.2.10 | Confirmed (S2 bypass-cache hit) | powershell.exe (pid 11624)
+1796470070808 c3.hostspd.test -> 192.0.2.50 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470070935 c3.hostspd.test -> 192.0.2.50 | Confirmed (S2 bypass-cache hit) | powershell.exe (pid 11624)
+1796470071064 h4.hostspd.test -> 192.0.2.10 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470071192 h4.hostspd.test -> 192.0.2.10 | Confirmed (S2 bypass-cache hit) | powershell.exe (pid 11624)
+1796470071319 c3.hostspd.test -> 192.0.2.50 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470071447 c3.hostspd.test -> 192.0.2.50 | Confirmed (S2 bypass-cache hit) | powershell.exe (pid 11624)
+1796470071575 h4.hostspd.test -> 192.0.2.10 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470071704 h4.hostspd.test -> 192.0.2.10 | Confirmed (S2 bypass-cache hit) | powershell.exe (pid 11624)
+1796470071831 c3.hostspd.test -> 192.0.2.50 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470071959 c3.hostspd.test -> 192.0.2.50 | Confirmed (S2 bypass-cache hit) | powershell.exe (pid 11624)
+1796470072087 h4.hostspd.test -> 192.0.2.10 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470072215 h4.hostspd.test -> 192.0.2.10 | Confirmed (S2 bypass-cache hit) | powershell.exe (pid 11624)
+1796470072343 c3.hostspd.test -> 192.0.2.50 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470072472 c3.hostspd.test -> 192.0.2.50 | Confirmed (S2 bypass-cache hit) | powershell.exe (pid 11624)
+1796470072600 h4.hostspd.test -> 192.0.2.10 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470072729 h4.hostspd.test -> 192.0.2.10 | Confirmed (S2 bypass-cache hit) | powershell.exe (pid 11624)
+1796470072858 c3.hostspd.test -> 192.0.2.50 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470072985 c3.hostspd.test -> 192.0.2.50 | Confirmed (S2 bypass-cache hit) | powershell.exe (pid 11624)
+1796470073114 h4.hostspd.test -> 192.0.2.10 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470073242 h4.hostspd.test -> 192.0.2.10 | Confirmed (S2 bypass-cache hit) | powershell.exe (pid 11624)
+1796470073370 c3.hostspd.test -> 192.0.2.50 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470073498 c3.hostspd.test -> 192.0.2.50 | Confirmed (S2 bypass-cache hit) | powershell.exe (pid 11624)
+1796470073626 h4.hostspd.test -> 192.0.2.10 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470073754 h4.hostspd.test -> 192.0.2.10 | Confirmed (S2 bypass-cache hit) | powershell.exe (pid 11624)
+1796470073883 c3.hostspd.test -> 192.0.2.50 | Inferred (matches hosts, no resolver signal) | powershell.exe (pid 11624)
+1796470074010 c3.hostspd.test -> 192.0.2.50 | Confirmed (S2 bypass-cache hit) | powershell.exe (pid 11624)
+1796470074139 h4.hostspd.test -> 192.0.2.10 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470074266 h4.hostspd.test -> 192.0.2.10 | Confirmed (S2 bypass-cache hit) | powershell.exe (pid 11624)
+1796470074395 c3.hostspd.test -> 192.0.2.50 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470074523 c3.hostspd.test -> 192.0.2.50 | Confirmed (S2 bypass-cache hit) | powershell.exe (pid 11624)
+1796470074652 h4.hostspd.test -> 192.0.2.10 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470074780 h4.hostspd.test -> 192.0.2.10 | Confirmed (S2 bypass-cache hit) | powershell.exe (pid 11624)
+1796470074908 c3.hostspd.test -> 192.0.2.50 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470075036 c3.hostspd.test -> 192.0.2.50 | Confirmed (S2 bypass-cache hit) | powershell.exe (pid 11624)
+1796470075166 h4.hostspd.test -> 192.0.2.10 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470075293 h4.hostspd.test -> 192.0.2.10 | Confirmed (S2 bypass-cache hit) | powershell.exe (pid 11624)
+1796470075421 c3.hostspd.test -> 192.0.2.50 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470075549 c3.hostspd.test -> 192.0.2.50 | Confirmed (S2 bypass-cache hit) | powershell.exe (pid 11624)
+1796470075678 h4.hostspd.test -> 192.0.2.10 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470075806 h4.hostspd.test -> 192.0.2.10 | Confirmed (S2 bypass-cache hit) | powershell.exe (pid 11624)
+1796470075935 c3.hostspd.test -> 192.0.2.50 | Inferred (matches hosts, no resolver signal) | powershell.exe (pid 11624)
+1796470076064 c3.hostspd.test -> 192.0.2.50 | Confirmed (S2 bypass-cache hit) | powershell.exe (pid 11624)
+1796470076192 h4.hostspd.test -> 192.0.2.10 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470076320 h4.hostspd.test -> 192.0.2.10 | Confirmed (S2 bypass-cache hit) | powershell.exe (pid 11624)
+1796470076449 c3.hostspd.test -> 192.0.2.50 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470076577 c3.hostspd.test -> 192.0.2.50 | Confirmed (S2 bypass-cache hit) | powershell.exe (pid 11624)
+1796470076705 h4.hostspd.test -> 192.0.2.10 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470076834 h4.hostspd.test -> 192.0.2.10 | Confirmed (S2 bypass-cache hit) | powershell.exe (pid 11624)
+1796470076962 c3.hostspd.test -> 192.0.2.50 | Inferred (matches hosts, no resolver signal) | powershell.exe (pid 11624)
+1796470077043 c3.hostspd.test -> 192.0.2.50 | Confirmed (S2 bypass-cache hit) | powershell.exe (pid 11624)
+1796470077220 h4.hostspd.test -> 192.0.2.10 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470077348 h4.hostspd.test -> 192.0.2.10 | Confirmed (S2 bypass-cache hit) | powershell.exe (pid 11624)
+1796470077476 c3.hostspd.test -> 192.0.2.50 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470077604 c3.hostspd.test -> 192.0.2.50 | Confirmed (S2 bypass-cache hit) | powershell.exe (pid 11624)
+1796470077733 h4.hostspd.test -> 192.0.2.10 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470077862 h4.hostspd.test -> 192.0.2.10 | Confirmed (S2 bypass-cache hit) | powershell.exe (pid 11624)
+1796470077990 c3.hostspd.test -> 192.0.2.50 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470078118 c3.hostspd.test -> 192.0.2.50 | Confirmed (S2 bypass-cache hit) | powershell.exe (pid 11624)
+1796470078247 h4.hostspd.test -> 192.0.2.10 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470078375 h4.hostspd.test -> 192.0.2.10 | Confirmed (S2 bypass-cache hit) | powershell.exe (pid 11624)
+1796470078503 c3.hostspd.test -> 192.0.2.50 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470078632 c3.hostspd.test -> 192.0.2.50 | Confirmed (S2 bypass-cache hit) | powershell.exe (pid 11624)
+1796470078759 h4.hostspd.test -> 192.0.2.10 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470078903 h4.hostspd.test -> 192.0.2.10 | Confirmed (S2 bypass-cache hit) | powershell.exe (pid 11624)
+1796470079031 c3.hostspd.test -> 192.0.2.50 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470079160 c3.hostspd.test -> 192.0.2.50 | Confirmed (S2 bypass-cache hit) | powershell.exe (pid 11624)
+1796470079288 h4.hostspd.test -> 192.0.2.10 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470079416 h4.hostspd.test -> 192.0.2.10 | Confirmed (S2 bypass-cache hit) | powershell.exe (pid 11624)
+1796470079545 c3.hostspd.test -> 192.0.2.50 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470079673 c3.hostspd.test -> 192.0.2.50 | Confirmed (S2 bypass-cache hit) | powershell.exe (pid 11624)
+1796470079802 h4.hostspd.test -> 192.0.2.10 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470079930 h4.hostspd.test -> 192.0.2.10 | Confirmed (S2 bypass-cache hit) | powershell.exe (pid 11624)
+1796470080057 c3.hostspd.test -> 192.0.2.50 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470080185 c3.hostspd.test -> 192.0.2.50 | Confirmed (S2 bypass-cache hit) | powershell.exe (pid 11624)
+1796470080314 h4.hostspd.test -> 192.0.2.10 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470080441 h4.hostspd.test -> 192.0.2.10 | Confirmed (S2 bypass-cache hit) | powershell.exe (pid 11624)
+1796470080569 c3.hostspd.test -> 192.0.2.50 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470080698 c3.hostspd.test -> 192.0.2.50 | Confirmed (S2 bypass-cache hit) | powershell.exe (pid 11624)
+1796470080826 h4.hostspd.test -> 192.0.2.10 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470080955 h4.hostspd.test -> 192.0.2.10 | Confirmed (S2 bypass-cache hit) | powershell.exe (pid 11624)
+1796470081083 c3.hostspd.test -> 192.0.2.50 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470081211 c3.hostspd.test -> 192.0.2.50 | Confirmed (S2 bypass-cache hit) | powershell.exe (pid 11624)
+1796470081340 h4.hostspd.test -> 192.0.2.10 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470081467 h4.hostspd.test -> 192.0.2.10 | Confirmed (S2 bypass-cache hit) | powershell.exe (pid 11624)
+1796470081595 c3.hostspd.test -> 192.0.2.50 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470081723 c3.hostspd.test -> 192.0.2.50 | Confirmed (S2 bypass-cache hit) | powershell.exe (pid 11624)
+1796470081852 h4.hostspd.test -> 192.0.2.10 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470081980 h4.hostspd.test -> 192.0.2.10 | Confirmed (S2 bypass-cache hit) | powershell.exe (pid 11624)
+1796470082107 c3.hostspd.test -> 192.0.2.50 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470082236 c3.hostspd.test -> 192.0.2.50 | Confirmed (S2 bypass-cache hit) | powershell.exe (pid 11624)
+1796470082364 h4.hostspd.test -> 192.0.2.10 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470082492 h4.hostspd.test -> 192.0.2.10 | Confirmed (S2 bypass-cache hit) | powershell.exe (pid 11624)
+1796470082620 c3.hostspd.test -> 192.0.2.50 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470082749 c3.hostspd.test -> 192.0.2.50 | Confirmed (S2 bypass-cache hit) | powershell.exe (pid 11624)
+1796470082877 h4.hostspd.test -> 192.0.2.10 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470083006 h4.hostspd.test -> 192.0.2.10 | Confirmed (S2 bypass-cache hit) | powershell.exe (pid 11624)
+1796470083134 c3.hostspd.test -> 192.0.2.50 | Inferred (matches hosts, no resolver signal) | powershell.exe (pid 11624)
+1796470083262 c3.hostspd.test -> 192.0.2.50 | Confirmed (S2 bypass-cache hit) | powershell.exe (pid 11624)
+1796470083392 h4.hostspd.test -> 192.0.2.10 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470083519 h4.hostspd.test -> 192.0.2.10 | Confirmed (S2 bypass-cache hit) | powershell.exe (pid 11624)
+1796470083648 c3.hostspd.test -> 192.0.2.50 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470083776 c3.hostspd.test -> 192.0.2.50 | Confirmed (S2 bypass-cache hit) | powershell.exe (pid 11624)
+1796470083904 h4.hostspd.test -> 192.0.2.10 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470084032 h4.hostspd.test -> 192.0.2.10 | Confirmed (S2 bypass-cache hit) | powershell.exe (pid 11624)
+1796470084160 c3.hostspd.test -> 192.0.2.50 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470084287 c3.hostspd.test -> 192.0.2.50 | Confirmed (S2 bypass-cache hit) | powershell.exe (pid 11624)
+1796470084416 h4.hostspd.test -> 192.0.2.10 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470084543 h4.hostspd.test -> 192.0.2.10 | Confirmed (S2 bypass-cache hit) | powershell.exe (pid 11624)
+1796470084671 c3.hostspd.test -> 192.0.2.50 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470084800 c3.hostspd.test -> 192.0.2.50 | Confirmed (S2 bypass-cache hit) | powershell.exe (pid 11624)
+1796470085264 d4.hostspd.test -> 192.0.2.20 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470085456 hosts file modified
+1796470086867 d4.hostspd.test -> 192.0.2.20 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470087491 hosts file modified
+1796470088436 d4.hostspd.test -> 192.0.2.20 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470088500 hosts file modified
+1796470089540 hosts file modified
+1796470090051 d4.hostspd.test -> 192.0.2.20 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470090549 hosts file modified
+1796470091571 hosts file modified
+1796470091635 d4.hostspd.test -> 192.0.2.20 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470092597 hosts file modified
+1796470093221 d4.hostspd.test -> 192.0.2.20 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470093606 hosts file modified
+1796470094614 hosts file modified
+1796470094822 d4.hostspd.test -> 192.0.2.20 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470095656 hosts file modified
+1796470096410 d4.hostspd.test -> 192.0.2.20 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470096666 hosts file modified
+1796470097676 hosts file modified
+1796470097997 d4.hostspd.test -> 192.0.2.20 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470098718 hosts file modified
+1796470099600 d4.hostspd.test -> 192.0.2.20 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470099728 hosts file modified
+1796470101187 d4.hostspd.test -> 192.0.2.20 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470101765 hosts file modified
+1796470102788 hosts file modified
+1796470102791 d4.hostspd.test -> 192.0.2.20 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470103797 hosts file modified
+1796470104373 d4.hostspd.test -> 192.0.2.20 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470104820 hosts file modified
+1796470105844 hosts file modified
+1796470105924 d4.hostspd.test -> 192.0.2.20 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470106853 hosts file modified
+1796470107572 d4.hostspd.test -> 192.0.2.20 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470107894 hosts file modified
+1796470108919 hosts file modified
+1796470109175 d4.hostspd.test -> 192.0.2.20 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470109960 hosts file modified
+1796470110790 d4.hostspd.test -> 192.0.2.20 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470110983 hosts file modified
+1796470112358 d4.hostspd.test -> 192.0.2.20 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470112999 hosts file modified
+1796470113962 d4.hostspd.test -> 192.0.2.20 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470114027 hosts file modified
+1796470115050 hosts file modified
+1796470115545 d4.hostspd.test -> 192.0.2.20 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470116074 hosts file modified
+1796470117099 hosts file modified
+1796470117163 d4.hostspd.test -> 192.0.2.20 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470118123 hosts file modified
+1796470118747 d4.hostspd.test -> 192.0.2.20 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470119133 hosts file modified
+1796470120157 hosts file modified
+1796470120348 d4.hostspd.test -> 192.0.2.20 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470121165 hosts file modified
+1796470121919 d4.hostspd.test -> 192.0.2.20 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470122175 hosts file modified
+1796470123201 hosts file modified
+1796470123521 d4.hostspd.test -> 192.0.2.20 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470124211 hosts file modified
+1796470125107 d4.hostspd.test -> 192.0.2.20 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470125236 hosts file modified
+1796470126710 d4.hostspd.test -> 192.0.2.20 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470127270 hosts file modified
+1796470128281 hosts file modified
+1796470128284 d4.hostspd.test -> 192.0.2.20 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470129306 hosts file modified
+1796470129883 d4.hostspd.test -> 192.0.2.20 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470130316 hosts file modified
+1796470131341 hosts file modified
+1796470131453 d4.hostspd.test -> 192.0.2.20 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470132353 hosts file modified
+1796470133055 d4.hostspd.test -> 192.0.2.20 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470133376 hosts file modified
+1796470134401 hosts file modified
+1796470134641 d4.hostspd.test -> 192.0.2.20 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470135410 hosts file modified
+1796470136259 d4.hostspd.test -> 192.0.2.20 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470136451 hosts file modified
+1796470137814 d4.hostspd.test -> 192.0.2.20 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470138487 hosts file modified
+1796470139448 d4.hostspd.test -> 192.0.2.20 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470139513 hosts file modified
+1796470140551 hosts file modified
+1796470141063 d4.hostspd.test -> 192.0.2.20 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470141575 hosts file modified
+1796470142601 hosts file modified
+1796470142664 d4.hostspd.test -> 192.0.2.20 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470143626 hosts file modified
+1796470144249 d4.hostspd.test -> 192.0.2.20 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470144632 hosts file modified
+1796470145659 hosts file modified
+1796470145851 d4.hostspd.test -> 192.0.2.20 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470146701 hosts file modified
+1796470147453 d4.hostspd.test -> 192.0.2.20 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470147709 hosts file modified
+1796470148733 hosts file modified
+1796470149021 d4.hostspd.test -> 192.0.2.20 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470149742 hosts file modified
+1796470150623 d4.hostspd.test -> 192.0.2.20 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470150752 hosts file modified
+1796470152228 d4.hostspd.test -> 192.0.2.20 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470152805 hosts file modified
+1796470153831 hosts file modified
+1796470153832 d4.hostspd.test -> 192.0.2.20 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470154839 hosts file modified
+1796470155415 d4.hostspd.test -> 192.0.2.20 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470155848 hosts file modified
+1796470156875 hosts file modified
+1796470156987 d4.hostspd.test -> 192.0.2.20 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470157934 hosts file modified
+1796470158575 d4.hostspd.test -> 192.0.2.20 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470158958 hosts file modified
+1796470159983 hosts file modified
+1796470160175 d4.hostspd.test -> 192.0.2.20 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470160992 hosts file modified
+1796470161747 d4.hostspd.test -> 192.0.2.20 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470162002 hosts file modified
+1796470163044 hosts file modified
+1796470163380 d4.hostspd.test -> 192.0.2.20 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470164068 hosts file modified
+1796470164965 d4.hostspd.test -> 192.0.2.20 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470165092 hosts file modified
+1796470166569 d4.hostspd.test -> 192.0.2.20 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470167146 hosts file modified
+1796470168154 hosts file modified
+1796470168155 d4.hostspd.test -> 192.0.2.20 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470169179 hosts file modified
+1796470169756 d4.hostspd.test -> 192.0.2.20 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470170204 hosts file modified
+1796470171226 hosts file modified
+1796470171354 d4.hostspd.test -> 192.0.2.20 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470172251 hosts file modified
+1796470172938 d4.hostspd.test -> 192.0.2.20 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470173259 hosts file modified
+1796470174284 hosts file modified
+1796470174539 d4.hostspd.test -> 192.0.2.20 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470175309 hosts file modified
+1796470176141 d4.hostspd.test -> 192.0.2.20 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470176333 hosts file modified
+1796470177744 d4.hostspd.test -> 192.0.2.20 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470178383 hosts file modified
+1796470179330 d4.hostspd.test -> 192.0.2.20 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470179395 hosts file modified
+1796470180404 hosts file modified
+1796470180917 d4.hostspd.test -> 192.0.2.20 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470181429 hosts file modified
+1796470182453 hosts file modified
+1796470182501 d4.hostspd.test -> 192.0.2.20 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470183475 hosts file modified
+1796470184115 d4.hostspd.test -> 192.0.2.20 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470184499 hosts file modified
+1796470185507 hosts file modified
+1796470185700 d4.hostspd.test -> 192.0.2.20 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470186532 hosts file modified
+1796470187301 d4.hostspd.test -> 192.0.2.20 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470187557 hosts file modified
+1796470188580 hosts file modified
+1796470188900 d4.hostspd.test -> 192.0.2.20 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470189619 hosts file modified
+1796470190481 d4.hostspd.test -> 192.0.2.20 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470190675 hosts file modified
+1796470192099 d4.hostspd.test -> 192.0.2.20 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470192724 hosts file modified
+1796470193669 d4.hostspd.test -> 192.0.2.20 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470193733 hosts file modified
+1796470194757 hosts file modified
+1796470195268 d4.hostspd.test -> 192.0.2.20 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470195781 hosts file modified
+1796470196806 hosts file modified
+1796470196886 d4.hostspd.test -> 192.0.2.20 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470197847 hosts file modified
+1796470198487 d4.hostspd.test -> 192.0.2.20 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470198872 hosts file modified
+1796470199881 hosts file modified
+1796470200073 d4.hostspd.test -> 192.0.2.20 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470200906 hosts file modified
+1796470201658 d4.hostspd.test -> 192.0.2.20 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470201915 hosts file modified
+1796470202923 hosts file modified
+1796470203244 d4.hostspd.test -> 192.0.2.20 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470203933 hosts file modified
+1796470204827 d4.hostspd.test -> 192.0.2.20 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470204955 hosts file modified
+1796470206429 d4.hostspd.test -> 192.0.2.20 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470206990 hosts file modified
+1796470208014 hosts file modified
+1796470208030 d4.hostspd.test -> 192.0.2.20 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470209055 hosts file modified
+1796470209631 d4.hostspd.test -> 192.0.2.20 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470210080 hosts file modified
+1796470211101 hosts file modified
+1796470211229 d4.hostspd.test -> 192.0.2.20 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470212127 hosts file modified
+1796470212831 d4.hostspd.test -> 192.0.2.20 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470213152 hosts file modified
+1796470214163 hosts file modified
+1796470214403 d4.hostspd.test -> 192.0.2.20 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470215171 hosts file modified
+1796470216020 d4.hostspd.test -> 192.0.2.20 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470216212 hosts file modified
+1796470217606 d4.hostspd.test -> 192.0.2.20 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470218247 hosts file modified
+1796470219192 d4.hostspd.test -> 192.0.2.20 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470219256 hosts file modified
+1796470220265 hosts file modified
+1796470220774 d4.hostspd.test -> 192.0.2.20 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470221286 hosts file modified
+1796470222311 hosts file modified
+1796470222358 d4.hostspd.test -> 192.0.2.20 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470223321 hosts file modified
+1796470223961 d4.hostspd.test -> 192.0.2.20 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470224346 hosts file modified
+1796470225387 hosts file modified
+1796470225562 d4.hostspd.test -> 192.0.2.20 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470226395 hosts file modified
+1796470227163 d4.hostspd.test -> 192.0.2.20 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470227420 hosts file modified
+1796470228444 hosts file modified
+1796470228748 d4.hostspd.test -> 192.0.2.20 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470229452 hosts file modified
+1796470230349 d4.hostspd.test -> 192.0.2.20 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470230478 hosts file modified
+1796470231937 d4.hostspd.test -> 192.0.2.20 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470232514 hosts file modified
+1796470233541 hosts file modified
+1796470233544 d4.hostspd.test -> 192.0.2.20 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470234564 hosts file modified
+1796470235142 d4.hostspd.test -> 192.0.2.20 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470235591 hosts file modified
+1796470236615 hosts file modified
+1796470236743 d4.hostspd.test -> 192.0.2.20 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470237640 hosts file modified
+1796470238328 d4.hostspd.test -> 192.0.2.20 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470238648 hosts file modified
+1796470239674 hosts file modified
+1796470239930 d4.hostspd.test -> 192.0.2.20 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470240698 hosts file modified
+1796470241531 d4.hostspd.test -> 192.0.2.20 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470241724 hosts file modified
+1796470243148 d4.hostspd.test -> 192.0.2.20 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470243789 hosts file modified
+1796470244733 d4.hostspd.test -> 192.0.2.20 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470244797 hosts file modified
+1796470245838 hosts file modified
+1796470246350 d4.hostspd.test -> 192.0.2.20 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470246879 hosts file modified
+1796470247905 hosts file modified
+1796470247968 d4.hostspd.test -> 192.0.2.20 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470248929 hosts file modified
+1796470249570 d4.hostspd.test -> 192.0.2.20 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470249954 hosts file modified
+1796470250995 hosts file modified
+1796470251171 d4.hostspd.test -> 192.0.2.20 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470252005 hosts file modified
+1796470252775 d4.hostspd.test -> 192.0.2.20 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470253031 hosts file modified
+1796470254057 hosts file modified
+1796470254362 d4.hostspd.test -> 192.0.2.20 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470255115 hosts file modified
+1796470255947 d4.hostspd.test -> 192.0.2.20 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470256140 hosts file modified
+1796470257531 d4.hostspd.test -> 192.0.2.20 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470258171 hosts file modified
+1796470259133 d4.hostspd.test -> 192.0.2.20 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470259198 hosts file modified
+1796470260207 hosts file modified
+1796470260703 d4.hostspd.test -> 192.0.2.20 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470261233 hosts file modified
+1796470262259 hosts file modified
+1796470262323 d4.hostspd.test -> 192.0.2.20 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470263286 hosts file modified
+1796470263925 d4.hostspd.test -> 192.0.2.20 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470264309 hosts file modified
+1796470265318 hosts file modified
+1796470265510 d4.hostspd.test -> 192.0.2.20 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470266343 hosts file modified
+1796470267096 d4.hostspd.test -> 192.0.2.20 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470267353 hosts file modified
+1796470268378 hosts file modified
+1796470268697 d4.hostspd.test -> 192.0.2.20 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470269402 hosts file modified
+1796470270298 d4.hostspd.test -> 192.0.2.20 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470270425 hosts file modified
+1796470271900 d4.hostspd.test -> 192.0.2.20 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470272476 hosts file modified
+1796470273489 hosts file modified
+1796470273504 d4.hostspd.test -> 192.0.2.20 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470274514 hosts file modified
+1796470275088 d4.hostspd.test -> 192.0.2.20 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470275536 hosts file modified
+1796470276560 hosts file modified
+1796470276688 d4.hostspd.test -> 192.0.2.20 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470277585 hosts file modified
+1796470278289 d4.hostspd.test -> 192.0.2.20 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470278610 hosts file modified
+1796470279635 hosts file modified
+1796470279907 d4.hostspd.test -> 192.0.2.20 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470280676 hosts file modified
+1796470281506 d4.hostspd.test -> 192.0.2.20 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470281698 hosts file modified
+1796470283107 d4.hostspd.test -> 192.0.2.20 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470283747 hosts file modified
+1796470284707 d4.hostspd.test -> 192.0.2.20 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470284771 hosts file modified
+1796470285795 hosts file modified
+1796470286307 d4.hostspd.test -> 192.0.2.20 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470286820 hosts file modified
+1796470287846 hosts file modified
+1796470287909 d4.hostspd.test -> 192.0.2.20 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470288854 hosts file modified
+1796470289492 d4.hostspd.test -> 192.0.2.20 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470289875 hosts file modified
+1796470290884 hosts file modified
+1796470291075 d4.hostspd.test -> 192.0.2.20 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470291908 hosts file modified
+1796470292677 d4.hostspd.test -> 192.0.2.20 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470292933 hosts file modified
+1796470293940 hosts file modified
+1796470294261 d4.hostspd.test -> 192.0.2.20 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470294981 hosts file modified
+1796470295877 d4.hostspd.test -> 192.0.2.20 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470296006 hosts file modified
+1796470297462 d4.hostspd.test -> 192.0.2.20 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470298037 hosts file modified
+1796470299047 hosts file modified
+1796470299050 d4.hostspd.test -> 192.0.2.20 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470300072 hosts file modified
+1796470300648 d4.hostspd.test -> 192.0.2.20 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470301081 hosts file modified
+1796470302105 hosts file modified
+1796470302232 d4.hostspd.test -> 192.0.2.20 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470303127 hosts file modified
+1796470303814 d4.hostspd.test -> 192.0.2.20 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470304134 hosts file modified
+1796470305158 hosts file modified
+1796470305413 d4.hostspd.test -> 192.0.2.20 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470306167 hosts file modified
+1796470306998 d4.hostspd.test -> 192.0.2.20 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470307191 hosts file modified
+1796470308599 d4.hostspd.test -> 192.0.2.20 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470309224 hosts file modified
+1796470310184 d4.hostspd.test -> 192.0.2.20 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470310248 hosts file modified
+1796470311276 hosts file modified
+1796470311804 d4.hostspd.test -> 192.0.2.20 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470312317 hosts file modified
+1796470313340 hosts file modified
+1796470313388 d4.hostspd.test -> 192.0.2.20 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470314349 hosts file modified
+1796470314989 d4.hostspd.test -> 192.0.2.20 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470315374 hosts file modified
+1796470316384 hosts file modified
+1796470316560 d4.hostspd.test -> 192.0.2.20 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470317392 hosts file modified
+1796470318176 d4.hostspd.test -> 192.0.2.20 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470318432 hosts file modified
+1796470319456 hosts file modified
+1796470319777 d4.hostspd.test -> 192.0.2.20 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470320482 hosts file modified
+1796470321403 d4.hostspd.test -> 192.0.2.20 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470321521 hosts file modified
+1796470322995 d4.hostspd.test -> 192.0.2.20 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 11624)
+1796470323573 hosts file modified
+1796470828100 h4.hostspd.test -> 192.0.2.10 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 15912)

@@ -1,0 +1,21 @@
+hostspd Phase 2 exit run: two users (LAB-007)
+script    sha256 a5f2e3516224c6cfd2c2c3e3735691f727861ff30bef1436705012d1b054fdae
+commit    006cdeb0ab1a37dc1d1f23fd6cda7c8b365114d4
+windows   Microsoft Windows 11 Home 26H2 26300.10248 64 bits
+operator  Division-x
+date      2026-12-10T13:34:16+01:00
+
+passed        start at sign-in (F-10) :: both agents started from their Run value at a real Fast User Switching sign-in
+passed        two sessions at once, 0 leaks (invariant 4) :: 4 identities resolved at once (7/6/8/7 lookups, 0 probes with failures); A: rows 7, attributed 7, foreign 0; B: rows 6, attributed 6, foreign 0; service registered 2
+passed        popup and aggregation (F-12..F-14) :: A: one card at a time, counts x4 and x3, stays 12 s until Dismiss; B: one card at a time, counts x4 and x2, stays 12 s until Dismiss
+passed        mutes and global mute (F-15, F-16) :: A: session and timed mute keep the name quiet, Mute all on/off, history kept recording (A: rows 6, attributed 6, foreign 0); B: session and timed mute keep the name quiet, Mute all on/off, history kept recording (B: rows 6, attributed 6, foreign 0)
+passed        F-21 reset: service restart :: A: notice after 15 s; B: notice after 2 s; A: cleared after 11 s; B: cleared after 11 s; A: Mute all off, name shown again; B: Mute all off, name shown again
+passed        F-21 reset: lock :: A: Mute all off, name shown again; same agent process True, same service process True (so only the lock could reset)
+passed        F-21 reset: logoff and logon :: B: agent and session ended at logoff True; after signing in again B: Mute all off, name shown again
+passed        LAB-004 with the agents connected :: RESULT: PASS against OD-08 (0 failed); its service registered up to 2 agents per instance; agents alive 2/2; histories unchanged by LAB-004's resolutions: True
+passed        agent resources (OD-14: 128 MB, 3 % idle CPU) :: A: peak 38,8 MB, idle CPU 0,00 %; B: peak 37,6 MB, idle CPU 0,00 %; A through LAB-004: peak 38,8 MB, mean CPU 0,00 %; B through LAB-004: peak 39 MB, mean CPU 0,00 %
+passed        histories at the end, 0 leaks (invariant 4) :: A: rows 4, attributed 4, foreign 0; B: rows 1, attributed 1, foreign 0
+passed        restore :: machine changed=[]; test profiles changed=[]; agents quit from their menu True; both accounts signed out
+
+duration  33 min
+RESULT: PASS

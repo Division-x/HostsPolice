@@ -1,0 +1,4 @@
+iso-sys.hostspd.test expect=[SID-SYSTEM session 0] detections=5 matching=5 leaks=0
+iso-b.hostspd.test expect=[SID-OWNER session 1] detections=5 matching=5 leaks=0
+iso-a.hostspd.test expect=[SID-OWNER session 1] detections=5 matching=5 leaks=0
+iso-ssh.hostspd.test expect=[SID-SSH session 0] detections=5 matching=5 leaks=0

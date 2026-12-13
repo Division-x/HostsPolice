@@ -1,0 +1,18 @@
+﻿{"test":"latency","block":1,"monitor":"off","name":"load-h.hostspd.test","n":2000,"p50_us":139.20000000000002,"p95_us":154.60000000000002,"p99_us":186.70000000000002,"mean_us":141.8797000000001}
+{"test":"latency","block":1,"monitor":"off","name":"d4.hostspd.test","n":2000,"p50_us":144.2,"p95_us":162.6,"p99_us":185.20000000000002,"mean_us":146.57619999999994}
+{"test":"latency","block":1,"monitor":"on","name":"load-h.hostspd.test","n":2000,"p50_us":174.70000000000002,"p95_us":204.8,"p99_us":450.5,"mean_us":183.38019999999997}
+{"test":"latency","block":1,"monitor":"on","name":"d4.hostspd.test","n":2000,"p50_us":167.70000000000002,"p95_us":319.3,"p99_us":398.1,"mean_us":182.90180000000018}
+{"test":"latency","block":2,"monitor":"off","name":"load-h.hostspd.test","n":2000,"p50_us":152.10000000000002,"p95_us":222.10000000000002,"p99_us":349.50000000000006,"mean_us":166.89910000000017}
+{"test":"latency","block":2,"monitor":"off","name":"d4.hostspd.test","n":2000,"p50_us":154.60000000000002,"p95_us":334.7,"p99_us":358.1,"mean_us":179.71934999999985}
+{"test":"latency","block":2,"monitor":"on","name":"load-h.hostspd.test","n":2000,"p50_us":174.9,"p95_us":202.5,"p99_us":240.1,"mean_us":175.43710000000033}
+{"test":"latency","block":2,"monitor":"on","name":"d4.hostspd.test","n":2000,"p50_us":167.90000000000003,"p95_us":284.7,"p99_us":396.6,"mean_us":181.68630000000005}
+{"test":"latency","block":3,"monitor":"off","name":"load-h.hostspd.test","n":2000,"p50_us":151.9,"p95_us":338.7,"p99_us":370.40000000000003,"mean_us":168.00874999999979}
+{"test":"latency","block":3,"monitor":"off","name":"d4.hostspd.test","n":2000,"p50_us":153.10000000000002,"p95_us":312.20000000000005,"p99_us":335,"mean_us":166.43704999999969}
+{"test":"latency","block":3,"monitor":"on","name":"load-h.hostspd.test","n":2000,"p50_us":174.00000000000003,"p95_us":202.70000000000002,"p99_us":450.40000000000003,"mean_us":178.19700000000009}
+{"test":"latency","block":3,"monitor":"on","name":"d4.hostspd.test","n":2000,"p50_us":169.1,"p95_us":243.50000000000003,"p99_us":369.1,"mean_us":181.21160000000009}
+{"test":"burst","threads":8,"seconds":15,"hosts_calls":196461,"dns_calls":196457,"errors":0,"monitor_cpu_ms":14172,"monitor_ws_mb":12.6,"monitor_private_mb":5.8,"etw_events_lost":1069527}
+{"test":"burst-reported","lines":109982}
+{"test":"paced","rate_per_s":100,"hosts_calls":1000,"errors":0,"etw_events_lost":0,"reported":1000,"monitor":"events_seen=4024 dropped: queue_full=0 unattributed=26 ui_full=0"}
+{"test":"paced","rate_per_s":1000,"hosts_calls":9997,"errors":0,"etw_events_lost":0,"reported":9997,"monitor":"events_seen=40024 dropped: queue_full=0 unattributed=36 ui_full=0"}
+{"test":"burst-no-monitor","hosts_calls":261304,"dns_calls":261301,"errors":0}
+{"test":"burst-monitor-killed-midway","hosts_calls":219577,"dns_calls":219570,"errors":0}

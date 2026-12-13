@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- FX-25 throwaway MSI for msitools' wixl (WiX v3 schema). Same content as wix.wxs. -->
+<Wix xmlns="http://schemas.microsoft.com/wix/2006/wi">
+  <Product Id="*" Name="HostsPolice FX-25" Manufacturer="HostsPolice" Version="0.0.1" Language="1033"
+           UpgradeCode="6f3b1c52-9a7e-4d0a-b1f4-25a0c0de0025">
+    <Package InstallerVersion="500" Compressed="yes" InstallScope="perMachine" Platform="x64" />
+    <MajorUpgrade DowngradeErrorMessage="A newer FX-25 package is installed." />
+    <Media Id="1" Cabinet="fx25.cab" EmbedCab="yes" />
+    <Directory Id="TARGETDIR" Name="SourceDir">
+      <Directory Id="ProgramFiles64Folder">
+        <Directory Id="INSTALLFOLDER" Name="HostsPolice-FX25">
+          <Component Id="Svc" Guid="6f3b1c52-9a7e-4d0a-b1f4-25a0c0de0027" Win64="yes">
+            <CreateFolder>
+              <PermissionEx Sddl="O:BAG:SYD:PAI(A;OICI;FA;;;SY)(A;OICI;FA;;;BA)(A;OICI;0x1200a9;;;BU)" />
+            </CreateFolder>
+            <File Id="SvcExe" Source="hostspd-service.exe" KeyPath="yes" />
+            <ServiceInstall Id="SvcInst" Name="hostspd-fx25" DisplayName="HostsPolice FX-25" Type="ownProcess"
+                            Start="demand" ErrorControl="normal" Account="NT AUTHORITY\LocalService">
+              <ServiceConfig ServiceSid="unrestricted" OnInstall="yes" OnReinstall="yes" />
+              <ServiceConfigFailureActions OnInstall="yes" OnReinstall="yes" ResetPeriod="86400">
+                <Failure Action="restartService" Delay="5000" />
+                <Failure Action="restartService" Delay="30000" />
+                <Failure Action="none" Delay="0" />
+              </ServiceConfigFailureActions>
+            </ServiceInstall>
+            <ServiceControl Id="SvcCtl" Name="hostspd-fx25" Stop="both" Remove="uninstall" Wait="yes" />
+          </Component>
+        </Directory>
+      </Directory>
+    </Directory>
+    <Feature Id="Main" Level="1">
+      <ComponentRef Id="Svc" />
+    </Feature>
+  </Product>
+</Wix>

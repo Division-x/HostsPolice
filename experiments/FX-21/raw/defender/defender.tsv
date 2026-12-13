@@ -1,0 +1,10 @@
+case	result
+env	defender 4.18.26100.4 engine 1.1.26110.6 signatures 1.465.30.0 rt=True tamper=True
+before	detections=0
+candidate [0.0.0.0 telemetry.microsoft.com]	written; detection_after_s=none; file=[entry-present@2s] ; threats=[]; last_detection=[]; events=[]
+restore	ok=True
+candidate [0.0.0.0 vortex.data.microsoft.com]	written; detection_after_s=none; file=[entry-present@2s] ; threats=[]; last_detection=[]; events=[]
+restore	ok=True
+candidate [0.0.0.0 settings-win.data.microsoft.com]	written; detection_after_s=2; file=[entry-present@2s] ; threats=[SettingsModifier:Win32/PossibleHostsFileHijack severity=2 active=True]; last_detection=[action=True status=1 resources=file:_C:\Windows\System32\drivers\etc\hosts]; events=[1116@17:50:12 https://go.microsoft.com/fwlink/?linkid=37020&name=SettingsModifier:Win32/PossibleHostsFileHijack&threatid=14994&enterprise=0 | Nombre: SettingsModifier:Win32/PossibleHostsFileHijack | Ruta de acceso: file:_C:\Windows\System32\drivers\etc\hosts | Nombre de proceso: C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe]
+restore	ok=True
+final	restored=True detections=1

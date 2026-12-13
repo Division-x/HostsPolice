@@ -1,0 +1,4 @@
+# ProductCode per product version (ADR-0025 §2): fixed in the source, never "*". Add one line
+# per release; never change or reuse a line. UpgradeCode is fixed in hostspd.wxs.
+0.0.0	c48ef475-44d7-4178-8b32-bf14f2db86bb
+0.1.0	0dea4b5a-ad21-4301-8f1b-5c1bfa60b33f

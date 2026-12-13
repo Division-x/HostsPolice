@@ -1,0 +1,23 @@
+owner SID-SERVICE
+hello 17827772519742749307
+resolution own.svc02.hostspd.test inferred 192.0.2.25
+resolution own.svc02.hostspd.test inferred 192.0.2.25
+resolution own.svc02.hostspd.test inferred 192.0.2.25
+resolution own.svc02.hostspd.test inferred 192.0.2.25
+resolution own.svc02.hostspd.test inferred 192.0.2.25
+resolution own.svc02.hostspd.test inferred 192.0.2.25
+resolution own.svc02.hostspd.test inferred 192.0.2.25
+resolution own.svc02.hostspd.test inferred 192.0.2.25
+resolution own.svc02.hostspd.test inferred 192.0.2.25
+resolution own.svc02.hostspd.test inferred 192.0.2.25
+resolution own.svc02.hostspd.test inferred 192.0.2.25
+resolution own.svc02.hostspd.test inferred 192.0.2.25
+resolution own.svc02.hostspd.test inferred 192.0.2.25
+resolution own.svc02.hostspd.test inferred 192.0.2.25
+resolution own.svc02.hostspd.test inferred 192.0.2.25
+resolution own.svc02.hostspd.test inferred 192.0.2.25
+resolution own.svc02.hostspd.test inferred 192.0.2.25
+resolution own.svc02.hostspd.test inferred 192.0.2.25
+resolution own.svc02.hostspd.test inferred 192.0.2.25
+resolution own.svc02.hostspd.test inferred 192.0.2.25
+end timeout

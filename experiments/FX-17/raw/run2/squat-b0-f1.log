@@ -1,0 +1,2 @@
+1796761482862 pid=15040 server start self=Ok(("SID-OTHER", 0)) first=true reject_remote=false fake=true svc_sid_known=false
+1796761482863 pid=15040 create ok owner=Ok("SID-OTHER")

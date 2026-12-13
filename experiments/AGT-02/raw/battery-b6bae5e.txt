@@ -1,0 +1,20 @@
+hostspd lab battery (ADR-0017 rule 10)
+battery   sha256 05971a0e88063178098fd0b4192136c3c1e6d6d7e9afcf7fd2276ff5cb1a1ece
+commit    b6bae5e874c8a97e71dd4e7f5a1105711f5cbd3a
+windows   Microsoft Windows 11 Home 26H2 26300.10248 64 bits
+operator  Division-x
+date      2026-12-09T20:13:29+01:00
+
+passed       preconditions -- desktop build 26300, elevated admin, 0 secret-like env vars removed
+passed       checkout -- b6bae5e874c8a97e71dd4e7f5a1105711f5cbd3a
+passed       build (cargo build --workspace --release --locked) -- rustc 1.99.1 (58cf8f9c3 2026-10-13) / 1.99.1-x86_64-pc-windows-msvc
+passed       tests (cargo test --workspace) -- exit 0, 139 passed, 0 failed, 11 ignored
+passed       needs:windows-lab tests (-- --ignored) -- 11 passed
+passed       poc loss probe (DEP-01): session starts, reports, stops -- 3 modes; QUERY ok; session gone after each
+passed       detector service (SVC-01): SCM start as LocalService, ETW session, SCM stop -- Running as LocalService with its session (listed after 0,3 s); Stopped with exit 0 and no session left
+passed       agent pipe (SVC-02): owner, no foreign instance, own detection, hosts notice -- owner = service SID; second instance refused; own detection received; hosts-changed received; 0 other resolutions; stopped with exit 0, pipe gone
+passed       agent GUI (AGT-01, AGT-02): card, mute, degraded notice, settings window, menu quit, OD-14 resources -- unreadable settings: notice, defaults, file kept; Confirmed card with named controls and process name, foreground kept; session mute holds; peak working set 45 MB, idle CPU 0,00 % of 8 cores; degraded notice 12 s after the stop, cleared 4 s after the start; mutes reset by a service restart; settings window from the menu: named controls, banner, DND note, Tab order, changes applied; saved preferences only; unreadable file kept aside; settings open: peak working set 48 MB, CPU 0,00 %; native toast, Confirmed first, no card; second start opened the menu, Quit ended the agent; settings kept across a restart
+passed       restore (state after == state before) -- unchanged: hosts, sessions, processes, services, dnscache, tasks, pipe, trayicons, agentkeys
+
+RESULT: PASS (10 passed)
+winlab: lock released (restore passed)

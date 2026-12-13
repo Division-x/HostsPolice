@@ -1,0 +1,6 @@
+1796761442486 pid=4404 client start user=hostspd-user-b session=0 pipe=\\.\pipe\hostspd-fx17 sqos=ident verify=verify claim=USER-B_1
+1796761442487 pid=4404 open ok server_pid=10516 expected_pid=Ok(10516) pid_match=true owner=service trusted=true
+1796761442487 pid=4404 recv EVT B-S0-1
+1796761442487 pid=4404 recv EVT B-S0-2
+1796761442487 pid=4404 recv END 2
+1796761442487 pid=4404 client done

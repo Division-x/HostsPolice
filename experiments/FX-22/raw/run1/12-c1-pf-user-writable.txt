@@ -1,0 +1,8 @@
+
+== c1 (session user hostspd-user-a, writer pf, mode normal, uac no)
+protected_check=False reason=[S-1-5-32-545 has Write, Synchronize on C:\Program 
+Files\hostspd\writer.exe]
+RESULT refused to elevate (writer not in a protected folder)
+acl restored: True
+
+

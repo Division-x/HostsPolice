@@ -1,0 +1,232 @@
+AGT-04 manual lab runs, 2026-12-11. Output of experiments/AGT-04/procedure (lab.sh, ed.ps1,
+probe.ps1, narrate.ps1, FX-22's uac.ps1) as printed, in order. Commits built: 1cd6835 (first runs),
+53a6bdb (from "restore" on), 4f866b5 (keyboard row menu, Narrator). Spanish display language.
+Lines in [] are notes added afterwards, not output.
+
+== sign-in (testing/lab/session.ps1, password from a file deleted on reading)
+curtain up
+tile selected
+password typed
+submitted
+at console: True (session 1, console 1)
+pw file left: False
+hostspd-user-a session 1 (console)
+
+== setup (hostspd-user-a: standard user; hostspd-admin-t: temporary administrator, random password generated on the lab)
+writer sha256 20C0443D2467B69BEE06E29E5A02E5B985CAB3A6D2346B7E32F76EF5C73006A6
+setup ok
+Running
+admin created
+pid 8460 session 1 ws 31MB
+shown
+w1 hostspd - Archivo hosts rect=32,32,1048,854 dpi=120          [raw/01-opened.png]
+
+== UI Automation of the editor (excerpt)
+  Edit|Filtrar por nombre|focusable=True|enabled=True
+  Button|+ Añadir entrada|focusable=True|enabled=True
+  Button|Copias de seguridad…|focusable=True|enabled=True
+    ListItem|Activa: No. 0.0.0.0 agt04-off.hostspd.test  |focusable=True|enabled=True
+      CheckBox|Activa: agt04-off.hostspd.test|focusable=True|enabled=True
+      Button|Más acciones: agt04-off.hostspd.test|focusable=True|enabled=True
+  Text|19 líneas de comentario, en blanco o ilegibles, se dejan tal cual|focusable=False|enabled=True
+  Text|Sin cambios|focusable=False|enabled=True
+  Button|Descartar cambios|focusable=True|enabled=False
+  Button|Guardar|focusable=True|enabled=False
+
+== case 1: toggle agt04-off, Save, credential prompt answered with hostspd-admin-t
+toggled                                                           [raw/02-one-change.png]
+hosts sha256=C6F1DA0F3E2F5588D0B873F30C1FF41F2497424914036A06EA3DFE90013DB3C0 sddl=O:SYG:SYD:(A;ID;FA;;;SY)(A;ID;FA;;;BA)(A;ID;0x1200a9;;;BU)(A;ID;0x1200a9;;;AC)(A;ID;0x1200a9;;;S-1-15-2-2) attrs=Archive
+backups: 0
+invoked                                                           [raw/03-waiting-for-approval.png]
+[the first UAC driver, started detached, was ended with the SSH connection; run again in the foreground:]
+prompt after 0,1 s
+opened details [Ocultar detalles]
+opened more choices
+admin item selected
+accounts shown: 4; first is the test admin: True
+password typed
+pressed Yes
+prompt still shown: False
+hosts sha256=10DA9770E82B2BE5631BD2A27619FF3274F4F91053CE6765EAE27FCD87EF274D sddl=O:SYG:SYD:(A;ID;FA;;;SY)(A;ID;FA;;;BA)(A;ID;0x1200a9;;;BU)(A;ID;0x1200a9;;;AC)(A;ID;0x1200a9;;;S-1-15-2-2) attrs=Archive
+backups: 1
+0.0.0.0 agt04-off.hostspd.test                                    [raw/04-saved.png]
+
+== case 2: toggle agt04-v6, Save, UAC answered No
+toggled
+invoked
+prompt after 5,2 s
+pressed No
+prompt still shown: False
+hosts sha256=10DA9770E82B2BE5631BD2A27619FF3274F4F91053CE6765EAE27FCD87EF274D (unchanged) backups: 1
+                                                                  [raw/05-approval-cancelled.png]
+
+== case 3: another program appends to hosts with the edit pending (HostsChanged)
+appended
+[conflict dialog: "+ 192.0.2.41 agt04-ext.hostspd.test"]          [raw/06-external-change.png]
+-- Keep editing, then Save: the writer refuses with Conflict
+invoked
+invoked
+pressed Yes
+prompt still shown: False
+hosts sha256=1C71C4E465E0D6484ED204885B27C948F4D8913418CE7778E9C6DDEB9DAFCF91 (the external change only) backups: 1
+  Button|Guardar los míos|focusable=True|enabled=True            [conflict dialog again]
+-- Save mine anyway
+invoked
+pressed Yes
+prompt still shown: False
+hosts sha256=B99F35D968424F0C81D2A044286E6B3BFF56BF64C4EF6EBD04FD45E9FFAC6B8A backups: 2
+192.0.2.40 agt04-a.hostspd.test agt04-b.hostspd.test # lab
+0.0.0.0 agt04-off.hostspd.test
+#::1 agt04-v6.hostspd.test
+  Text|Guardado. Se hizo una copia de seguridad del archivo anterior y se vació la caché DNS de Windows. Los cambios ya están en uso.
+
+== case 4: another program appends with no edit pending: reloaded
+appended
+3                                   [UI Automation elements naming agt04-ext2: row, checkbox, button]
+
+== case 5: Backups…, credential prompt, restore the oldest backup
+invoked
+pressed Yes
+prompt still shown: False
+WINDOW|hostspd - Copias de seguridad
+    ListItem|Hoy, 09:27:55, 1010 bytes
+      Button|Restaurar…
+    ListItem|Hoy, 09:25:16, 976 bytes
+      Button|Restaurar…                                           [raw/07-backups.png]
+invoked                                                           [raw/08-restore-confirm.png]
+invoked
+hosts sha256=C6F1DA0F3E2F5588D0B873F30C1FF41F2497424914036A06EA3DFE90013DB3C0 (= the fixture before case 1) sddl unchanged backups: 3
+#0.0.0.0 agt04-off.hostspd.test
+w1 hostspd - Archivo hosts                                        [raw/09-restored.png; banner said "Guardado."; fixed to "Copia restaurada." in 53a6bdb]
+
+== case 6 (53a6bdb): add an entry with a bad address, fix it, save with Ctrl+S
+invoked
+      Edit|Dirección
+      Edit|Nombres
+      Edit|Comentario
+      Text|«» no es una dirección IPv4 ni IPv6.        [empty address; own text added after this run]
+  Text|1 cambio sin guardar · 1 por corregir antes de guardar
+  Button|Guardar|focusable=True|enabled=False
+set: 192.0.2.300
+set: agt04-new.hostspd.test
+set: nueva                                                        [raw/10-invalid-address.png]
+set: 192.0.2.43
+^s -> ControlType.Pane|
+pressed Yes
+prompt still shown: False
+hosts sha256=BA7D23586DE4395DF9648DE4EA382EC9AC66102A0001FF4FD34DDD5F61DA7C47 sddl unchanged backups: 4
+192.0.2.43 agt04-new.hostspd.test # nueva
+
+== case 7: close with an unsaved change; Esc; Don't save
+toggled
+invoked
+  Text|¿Guardar los cambios?
+  Text|Cambios sin guardar en el archivo hosts: 1. Si cierras sin guardar, se pierden.
+  Button|Cancelar
+  Button|No guardar
+  Button|Guardar                                                    [raw/11-close-with-changes.png]
+{ESC} -> ControlType.Window|hostspd - Archivo hosts
+0                                    [the dialog is gone]
+invoked
+invoked
+WINDOW||hwnd=656192                  [the editor is closed]
+hosts sha256=BA7D23586DE4395DF9648DE4EA382EC9AC66102A0001FF4FD34DDD5F61DA7C47 (unchanged)
+
+== case 8: tray menu
+WINDOW|Menú de hostspd
+  Button|Detecciones recientes
+  Button|Editar archivo hosts…
+  Button|Silenciar todo: No
+  Button|Ajustes…
+  Button|Salir
+invoked Editar archivo hosts…
+AFTER|hostspd - Archivo hosts
+-- Quit with an unsaved change: asks first; Cancel, Discard, Quit
+toggled
+invoked Salir
+AFTER|hostspd - Archivo hosts
+  Text|¿Guardar los cambios?
+1                                    [agents running]
+invoked
+invoked
+invoked Salir
+agents 0
+
+== case 9: keyboard (Tab from the filter field, Space, row menu)
+{TAB} -> ControlType.Button|+ Añadir entrada
+{TAB} -> ControlType.Button|Copias de seguridad…
+{TAB} -> ControlType.CheckBox|Activa: rhino.acme.com
+{TAB} -> ControlType.Button|Más acciones: rhino.acme.com
+{TAB} -> ControlType.CheckBox|Activa: x.acme.com
+{TAB} -> ControlType.Button|Más acciones: x.acme.com
+{TAB} -> ControlType.CheckBox|Activa: localhost
+  -> ControlType.CheckBox|Activa: localhost
+{TAB} -> ControlType.Button|Más acciones: localhost
+{ENTER} -> ControlType.Window|hostspd - Archivo hosts           [raw/12-row-menu.png: menu open, no item focused]
+{DOWN} -> ControlType.Window|hostspd - Archivo hosts
+{ESC} -> ControlType.Button|Más acciones: localhost
++{TAB} -> ControlType.CheckBox|Activa: localhost
++{TAB} -> ControlType.Button|Más acciones: x.acme.com
+  Text|1 cambio sin guardar
+-- after 4f866b5 (first item focused when the menu opens, arrows move):
+{TAB} -> ControlType.Button|+ Añadir entrada
+{TAB} -> ControlType.Button|Copias de seguridad…
+{TAB} -> ControlType.CheckBox|Activa: rhino.acme.com
+{TAB} -> ControlType.Button|Más acciones: rhino.acme.com
+{ENTER} -> ControlType.Button|Editar
+{DOWN} -> ControlType.Button|Duplicar
+{DOWN} -> ControlType.Button|Eliminar
+{ENTER} -> ControlType.Window|hostspd - Archivo hosts
+  Text|1 cambio sin guardar
+
+== case 10: Narrator (narrate.ps1; audio muted for the run and restored)
+-- as hostspd-user-a (standard user): the speech recap's text is not readable from a standard
+   token (its tree: Pane|DesktopWindowXamlSource > Pane|); Narrator was then ended and the audio
+   unmuted by the driver: "audio muted: False narrator: 0" (twice)
+-- as hostspd-admin-t (session 2, elevated token):
+audio muted before: False
+audio muted now: True
+EDITOR shown: hostspd - Archivo hosts
+RECAP editor-tab window=Resumen de voz
+hostspd - Archivo hosts región, Filtrar por nombre, editar,
++ Añadir entrada, botón,
+Copias de seguridad…, botón,
+Activa: rhino.acme.com casilla desactivada,
+Más acciones: rhino.acme.com, botón,
+RECAP editor-toggle window=Resumen de voz
+hostspd - Archivo hosts región, Más acciones: rhino.acme.com, botón,
+Espacio
+Editar, botón,
+RECAP row-menu window=Resumen de voz
+hostspd - Archivo hosts región, Editar, botón,
+Duplicar, botón,
+Dirección, editar, 102.54.94.97,
+RECAP discard window=Resumen de voz
+hostspd - Archivo hosts  región, Dirección, editar, 102.54.94.97,
+hostspd - Archivo hosts  región, Descartar cambios, botón,
+Descartar cambios deshabilitado.
+narrator left running: 0
+audio muted restored: False (was False)
+[the first Tab landed one control further than the script assumed, so Space opened the row menu
+and Enter chose Duplicate: the duplicate row took the focus on its Address field; Discard undid it]
+
+== case 11: administrator account, consent prompt (Yes)
+toggled
+[the first UAC driver looked in session 1; run again for the console session:]
+prompt after 0,1 s
+pressed Yes
+prompt still shown: False
+hosts sha256=D40C3B4845BBCC26FA92A81509B9F5B10833FF81C33DC8A5377A25EE72C228E1 sddl unchanged backups: 5
+#192.0.2.43 agt04-new.hostspd.test # nueva
+  Text|Guardado. Se hizo una copia de seguridad del archivo anterior y se vació la caché DNS de Windows. Los cambios ya están en uso.
+
+== teardown
+connect 1 -> console 2 : True err 0
+at console: True (session 1, console 1)
+logoff hostspd-admin-t session 2: True
+signed out True
+hosts sha256=2D6BDFB341BE3A6234B24742377F93AA7C7CFB0D9FD64EFA9282C87852E57085 sddl=O:SYG:SYD:(A;ID;FA;;;SY)(A;ID;FA;;;BA)(A;ID;0x1200a9;;;BU)(A;ID;0x1200a9;;;AC)(A;ID;0x1200a9;;;S-1-15-2-2) attrs=Archive
+same as saved: True
+backups: 0
+left: service=False folders=0 admin=False tasks=0 agents=0
+[the account's profile folder stayed: its hive was still loaded after the sign-out ("in use")]

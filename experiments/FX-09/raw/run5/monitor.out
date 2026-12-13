@@ -1,0 +1,34 @@
+1796465313359 n-curl.hostspd.test -> 127.0.0.1 | Inferred (matches hosts, no resolver signal) | pid 15448
+1796465313584 n-ping.hostspd.test -> 127.0.0.1 | Confirmed (S1 hosts-only companion) | pid 13456
+1796465314434 n-ping4.hostspd.test -> 127.0.0.1 | Inferred (matches hosts, no resolver signal) | pid 15692
+1796465314689 n-pygai.hostspd.test -> 127.0.0.1 | Confirmed (S1 hosts-only companion) | pid 13900
+1796465315586 n-pyghbn.hostspd.test -> 127.0.0.1 | Inferred (matches hosts, no resolver signal) | pid 9680
+1796465315841 n-node.hostspd.test -> 127.0.0.1 | Confirmed (S1 hosts-only companion) | pid 21008
+1796465316387 n-ps5iwr.hostspd.test -> 127.0.0.1 | Confirmed (S1 hosts-only companion) | powershell.exe (pid 19060)
+1796465320145 n-edge.hostspd.test -> 127.0.0.1 | Confirmed (S1 hosts-only companion) | msedge.exe (pid 7444)
+1796465320162 n-edge.hostspd.test -> 127.0.0.1 | Confirmed (S1 hosts-only companion) | msedge.exe (pid 7444)
+1796465322264 n-chrome.hostspd.test -> 127.0.0.1 | Confirmed (S1 hosts-only companion) | chrome.exe (pid 8488)
+1796465323690 n-firefox.hostspd.test -> 127.0.0.1 | Confirmed (S1 hosts-only companion) | firefox.exe (pid 18784)
+1796465323690 n-firefox.hostspd.test -> 127.0.0.1 | Confirmed (S1 hosts-only companion) | firefox.exe (pid 18784)
+1796465344013 n-curl.hostspd.test -> 127.0.0.1 | Inferred (matches hosts, no resolver signal) | pid 10612
+1796465344238 n-ping.hostspd.test -> 127.0.0.1 | Confirmed (S1 hosts-only companion) | pid 13380
+1796465345088 n-ping4.hostspd.test -> 127.0.0.1 | Inferred (matches hosts, no resolver signal) | pid 3960
+1796465345328 n-pygai.hostspd.test -> 127.0.0.1 | Confirmed (S1 hosts-only companion) | pid 9620
+1796465346209 n-pyghbn.hostspd.test -> 127.0.0.1 | Inferred (matches hosts, no resolver signal) | pid 8800
+1796465346465 n-node.hostspd.test -> 127.0.0.1 | Confirmed (S1 hosts-only companion) | pid 7532
+1796465350393 n-edge.hostspd.test -> 127.0.0.1 | Confirmed (S1 hosts-only companion) | msedge.exe (pid 13680)
+1796465350393 n-edge.hostspd.test -> 127.0.0.1 | Confirmed (S1 hosts-only companion) | msedge.exe (pid 13680)
+1796465352117 n-chrome.hostspd.test -> 127.0.0.1 | Confirmed (S1 hosts-only companion) | chrome.exe (pid 15300)
+1796465353089 n-firefox.hostspd.test -> 127.0.0.1 | Confirmed (S1 hosts-only companion) | firefox.exe (pid 19248)
+1796465353089 n-firefox.hostspd.test -> 127.0.0.1 | Confirmed (S1 hosts-only companion) | firefox.exe (pid 19248)
+1796465373627 n-curl.hostspd.test -> 127.0.0.1 | Inferred (matches hosts, no resolver signal) | pid 4224
+1796465373851 n-ping.hostspd.test -> 127.0.0.1 | Confirmed (S1 hosts-only companion) | pid 16916
+1796465374699 n-ping4.hostspd.test -> 127.0.0.1 | Inferred (matches hosts, no resolver signal) | pid 18388
+1796465374939 n-pygai.hostspd.test -> 127.0.0.1 | Confirmed (S1 hosts-only companion) | pid 6288
+1796465375847 n-pyghbn.hostspd.test -> 127.0.0.1 | Inferred (matches hosts, no resolver signal) | pid 9448
+1796465376088 n-node.hostspd.test -> 127.0.0.1 | Confirmed (S1 hosts-only companion) | pid 20604
+1796465379998 n-edge.hostspd.test -> 127.0.0.1 | Confirmed (S1 hosts-only companion) | msedge.exe (pid 5740)
+1796465379999 n-edge.hostspd.test -> 127.0.0.1 | Confirmed (S1 hosts-only companion) | msedge.exe (pid 5740)
+1796465381646 n-chrome.hostspd.test -> 127.0.0.1 | Confirmed (S1 hosts-only companion) | chrome.exe (pid 1964)
+1796465382648 n-firefox.hostspd.test -> 127.0.0.1 | Confirmed (S1 hosts-only companion) | firefox.exe (pid 6212)
+1796465382648 n-firefox.hostspd.test -> 127.0.0.1 | Confirmed (S1 hosts-only companion) | firefox.exe (pid 6212)

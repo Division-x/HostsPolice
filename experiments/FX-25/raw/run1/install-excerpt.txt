@@ -1,0 +1,28 @@
+[09:38:08:099]: Doing action: MsiConfigureServices
+La acción se inició a las 9:38:08: MsiConfigureServices.
+La acción terminó a las 9:38:08: MsiConfigureServices. Valor devuelto 1.
+[09:38:08:147]: Executing op: ActionStart(Name=MsiConfigureServices,,)
+[09:38:08:147]: Executing op: ServiceConfigure(,Name=hostspd-fx25,Event=5,ConfigType=5,Argument=1)
+[09:38:08:147]: Changing configuration of service hostspd-fx25.
+[09:38:08:147]: Changed configuration of service hostspd-fx25 with ConfigType SERVICE_CONFIG_SERVICE_SID_INFO
+[09:38:08:147]: Done changing configuration of service hostspd-fx25
+[09:38:08:147]: Executing op: ServiceConfigure(,Name=hostspd-fx25,Event=5,ConfigType=6,Argument=SeChangeNotifyPrivilege)
+[09:38:08:147]: Changing configuration of service hostspd-fx25.
+[09:38:08:147]: Changed configuration of service hostspd-fx25 with ConfigType SERVICE_CONFIG_REQUIRED_PRIVILEGES_INFO
+[09:38:08:147]: Done changing configuration of service hostspd-fx25
+[09:38:08:147]: Executing op: ServiceConfigureFailureAction(,Name=hostspd-fx25,Event=5,ResetPeriod=86400,RebootMessage=[~],Command=[~],Actions=1[~]1[~]0,DelayActions=5000[~]30000[~]0)
+[09:38:08:147]: Changing configuration of failure action for service hostspd-fx25.
+[09:38:08:147]: Error: 5. Failed to change current configuration of failure action for service hostspd-fx25
+[09:38:08:147]: Failed to change configuration of failure action for service hostspd-fx25
+[09:38:08:147]: Producto: HostsPolice FX-25 -- Error 1939. El servicio 'HostsPolice FX-25' (hostspd-fx25) no se pudo configurar. Es posible que se trate de un problema con el paquete o con sus permisos. Compruebe que dispone de suficientes privilegios para configurar servicios del sistema.
+Error 1939. El servicio 'HostsPolice FX-25' (hostspd-fx25) no se pudo configurar. Es posible que se trate de un problema con el paquete o con sus permisos. Compruebe que dispone de suficientes privilegios para configurar servicios del sistema.
+[09:38:08:163]: Executing op: ActionStart(Name=MsiConfigureServices,,)
+[09:38:08:163]: Executing op: ServiceConfigure(,Name=hostspd-fx25,,ConfigType=6,)
+[09:38:08:163]: Changing configuration of service hostspd-fx25.
+[09:38:08:163]: Error: invalid argument ''. Failed to change current configuration of service hostspd-fx25 with ConfigType SERVICE_CONFIG_REQUIRED_PRIVILEGES_INFO
+[09:38:08:163]: Failed to change configuration of service hostspd-fx25.
+[09:38:08:163]: Executing op: ServiceConfigure(,Name=hostspd-fx25,,ConfigType=5,Argument=0)
+[09:38:08:163]: Changing configuration of service hostspd-fx25.
+[09:38:08:163]: Changed configuration of service hostspd-fx25 with ConfigType SERVICE_CONFIG_SERVICE_SID_INFO
+[09:38:08:163]: Done changing configuration of service hostspd-fx25
+[09:38:08:195]: Producto: HostsPolice FX-25 -- Error en la instalación.

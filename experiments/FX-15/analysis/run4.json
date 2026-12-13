@@ -1,0 +1,14 @@
+{
+ "extended_sid": {
+  "forged": [
+   "SID-STANDARD-USER",
+   "SID-VICTIM-USER"
+  ],
+  "genuine": [
+   "S-1-5-20"
+  ]
+ },
+ "forged_rejected": 400,
+ "forger_pids": 2,
+ "genuine_accepted": 160
+}

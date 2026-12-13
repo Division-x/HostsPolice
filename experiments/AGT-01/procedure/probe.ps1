@@ -1,0 +1,110 @@
+# Runs in the interactive session (scheduled task, limited token). Never prints names to public output.
+param([string]$Mode, [string]$Arg = '', [string]$Out)
+$ErrorActionPreference = 'Stop'
+trap { "$_" | Set-Content "$Out.err"; exit 1 }
+"start" | Set-Content "$Out.started"
+Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes, System.Drawing
+Add-Type @"
+using System; using System.Runtime.InteropServices;
+public static class W {
+  [DllImport("user32.dll")] public static extern bool PrintWindow(IntPtr h, IntPtr dc, uint f);
+  [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr h, out RECT r);
+  [DllImport("user32.dll")] public static extern IntPtr GetForegroundWindow();
+  [DllImport("user32.dll")] public static extern bool SetProcessDpiAwarenessContext(IntPtr v);
+  [DllImport("user32.dll")] public static extern uint GetDpiForWindow(IntPtr h);
+  [DllImport("user32.dll")] public static extern IntPtr GetThreadDpiAwarenessContext();
+  [DllImport("user32.dll")] public static extern uint GetWindowThreadProcessId(IntPtr h, out uint pid);
+  public delegate bool EnumProc(IntPtr h, IntPtr l);
+  [DllImport("user32.dll")] public static extern bool EnumWindows(EnumProc f, IntPtr l);
+  [DllImport("user32.dll")] public static extern bool IsWindowVisible(IntPtr h);
+  [DllImport("user32.dll")] public static extern IntPtr GetWindowLongPtrW(IntPtr h, int i);
+  [DllImport("user32.dll", CharSet=CharSet.Unicode)] public static extern int GetClassNameW(IntPtr h, System.Text.StringBuilder s, int n);
+  [DllImport("user32.dll", CharSet=CharSet.Unicode)] public static extern int GetWindowTextW(IntPtr h, System.Text.StringBuilder s, int n);
+  [DllImport("user32.dll")] public static extern IntPtr GetWindow(IntPtr h, uint c);
+  [StructLayout(LayoutKind.Sequential)] public struct RECT { public int L, T, R, B; }
+}
+"@
+$script:aware = [W]::SetProcessDpiAwarenessContext([IntPtr](-4))
+function AgentWindows {
+  $p = Get-Process hostspd-agent -ErrorAction SilentlyContinue | Select-Object -First 1
+  if (-not $p) { return @() }
+  $c = New-Object Windows.Automation.PropertyCondition([Windows.Automation.AutomationElement]::ProcessIdProperty, $p.Id)
+  @([Windows.Automation.AutomationElement]::RootElement.FindAll([Windows.Automation.TreeScope]::Children, $c))
+}
+function Dump($e, $d) {
+  $r = @()
+  $kids = $e.FindAll([Windows.Automation.TreeScope]::Children, [Windows.Automation.Condition]::TrueCondition)
+  foreach ($k in $kids) {
+    $ct = $k.Current.ControlType.ProgrammaticName -replace 'ControlType\.',''
+    $r += ('  ' * $d) + "$ct|$($k.Current.Name)|focusable=$($k.Current.IsKeyboardFocusable)|enabled=$($k.Current.IsEnabled)"
+    $r += Dump $k ($d + 1)
+  }
+  $r
+}
+switch ($Mode) {
+  'resolve' { $r = try { [Net.Dns]::GetHostAddresses($Arg) | Out-Null; 'ok' } catch { 'fail' }; $r | Set-Content $Out }
+  'resolve4' { $r = (ping.exe -4 -n 1 -w 200 $Arg) -join ' '; ($r -match '192|0\.0\.0\.0') | Set-Content $Out }
+  'linger' { [Net.Dns]::GetHostAddresses($Arg) | Out-Null; Start-Sleep 5; 'ok' | Set-Content $Out }
+  'tray' {
+    $tw = [Windows.Automation.AutomationElement]::RootElement.FindFirst([Windows.Automation.TreeScope]::Children, (New-Object Windows.Automation.PropertyCondition([Windows.Automation.AutomationElement]::ClassNameProperty, 'Shell_TrayWnd')))
+    $all = $tw.FindAll([Windows.Automation.TreeScope]::Descendants, [Windows.Automation.Condition]::TrueCondition)
+    $hit = @($all | Where-Object { $_.Current.Name -like 'hostspd*' })
+    $btns = @($all | Where-Object { $_.Current.ControlType -eq [Windows.Automation.ControlType]::Button } | % { $_.Current.AutomationId + '/' + $_.Current.ClassName })
+    $o = @("found=$($hit.Count)", "buttons=$($btns -join ';')")
+    foreach ($h in $hit) { $o += "name=$($h.Current.Name) class=$($h.Current.ClassName)" }
+    if ($Arg -eq 'invoke' -and $hit.Count -gt 0) { $hit[0].GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke(); $o += 'invoked' }
+    $o | Set-Content -Encoding UTF8 $Out
+  }
+  'wins' {
+    $p = (Get-Process hostspd-agent | Select -First 1).Id; $o = @()
+    [W]::EnumWindows({ param($h, $l) $pp = 0; [W]::GetWindowThreadProcessId($h, [ref]$pp) | Out-Null
+      if ($pp -eq $p) { $c = New-Object Text.StringBuilder 256; $t = New-Object Text.StringBuilder 256; [W]::GetClassNameW($h, $c, 256) | Out-Null; [W]::GetWindowTextW($h, $t, 256) | Out-Null
+        $r = New-Object W+RECT; [W]::GetWindowRect($h, [ref]$r) | Out-Null
+        $script:o += "h=$h vis=$([W]::IsWindowVisible($h)) style=0x$('{0:x}' -f [int64][W]::GetWindowLongPtrW($h,-16)) ex=0x$('{0:x}' -f [int64][W]::GetWindowLongPtrW($h,-20)) owner=$([W]::GetWindow($h,4)) class=$c title=$t rect=$($r.L),$($r.T),$($r.R),$($r.B)" }
+      $true }, [IntPtr]::Zero) | Out-Null
+    $script:o | Set-Content -Encoding UTF8 $Out
+  }
+  'focus' {
+    $m = [Windows.UI.Shell.FocusSessionManager,Windows.UI.Shell,ContentType=WindowsRuntime]::GetDefault()
+    if ($Arg -eq 'on') { $null = $m.TryStartFocusSession() } elseif ($Arg -eq 'off') { $m.DeactivateFocus() }
+    "supported=$([Windows.UI.Shell.FocusSessionManager,Windows.UI.Shell,ContentType=WindowsRuntime]::IsSupported) active=$($m.IsFocusActive)" | Set-Content $Out
+  }
+  'esc' {
+    # Keyboard check: focus the card's Dismiss button through UI Automation, and press Esc only
+    # if the agent's card really is the foreground window (never into another window).
+    Add-Type -AssemblyName System.Windows.Forms
+    $w = AgentWindows | Where-Object { $_.Current.Name -match 'Confirmed|Inferred' } | Select-Object -First 1
+    if (-not $w) { 'no card' | Set-Content $Out; break }
+    $b = $w.FindFirst([Windows.Automation.TreeScope]::Descendants, (New-Object Windows.Automation.PropertyCondition([Windows.Automation.AutomationElement]::NameProperty, 'Dismiss')))
+    $b.SetFocus(); Start-Sleep -Milliseconds 300
+    $fg = [W]::GetForegroundWindow(); $h = [IntPtr]$w.Current.NativeWindowHandle
+    if ($fg -ne $h) { "not foreground ($fg vs $h): no key sent" | Set-Content $Out; break }
+    [Windows.Forms.SendKeys]::SendWait('{ESC}'); Start-Sleep -Milliseconds 500
+    "esc sent; card still shown: $(@(AgentWindows | Where-Object { $_.Current.NativeWindowHandle -eq [int]$h }).Count -gt 0)" | Set-Content $Out
+  }
+  'uia' {
+    $o = @("fg=$([W]::GetForegroundWindow())")
+    foreach ($w in AgentWindows) { $o += "WINDOW|$($w.Current.Name)|hwnd=$($w.Current.NativeWindowHandle)"; $o += Dump $w 1 }
+    $o | Set-Content -Encoding UTF8 $Out
+  }
+  'invoke' {
+    $done = 'not found'
+    foreach ($w in AgentWindows) {
+      $c = New-Object Windows.Automation.PropertyCondition([Windows.Automation.AutomationElement]::NameProperty, $Arg)
+      $b = $w.FindFirst([Windows.Automation.TreeScope]::Descendants, $c)
+      if ($b) { $b.GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke(); $done = 'invoked'; break }
+    }
+    $done | Set-Content $Out
+  }
+  'capture' {
+    $i = 0
+    foreach ($w in AgentWindows) {
+      $h = [IntPtr]$w.Current.NativeWindowHandle; $r = New-Object W+RECT; [W]::GetWindowRect($h, [ref]$r) | Out-Null
+      $bmp = New-Object Drawing.Bitmap ([Math]::Max(1,$r.R - $r.L)), ([Math]::Max(1,$r.B - $r.T))
+      $g = [Drawing.Graphics]::FromImage($bmp); $dc = $g.GetHdc(); [W]::PrintWindow($h, $dc, 2) | Out-Null; $g.ReleaseHdc($dc); $g.Dispose()
+      $bmp.Save("$Out-$i.png"); $bmp.Dispose(); $i++
+      "w$i rect=$($r.L),$($r.T),$($r.R),$($r.B) dpi=$([W]::GetDpiForWindow($h)) aware=$script:aware" | Add-Content "$Out.info"
+    }
+    "$i" | Set-Content "$Out.txt"
+  }
+}

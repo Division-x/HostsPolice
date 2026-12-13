@@ -1,0 +1,21 @@
+hostspd Phase 2 exit run: two users (LAB-007), REHEARSAL
+script    sha256 456aeb9bef23ab60627e13ee4e507a0e205dbd10381cb70f2c55dccd6595a215
+commit    e88c27bf0797f9c087ffef7c0d7af3cf5810d98c
+windows   Microsoft Windows 11 Home 26H2 26300.10248 64 bits
+operator  Division-x
+date      2026-12-10T10:42:00+01:00
+
+skipped       start at sign-in (F-10) :: rehearsal: agent started by a task
+passed        two sessions at once, 0 leaks (invariant 4) :: 2 identities resolved at once (7/7 lookups, 0 probes with failures); A: rows 7, attributed 7, foreign 0; service registered 1
+passed        popup and aggregation (F-12..F-14) :: A: one card at a time, counts x4 and x3, stays 12 s until Dismiss
+passed        mutes and global mute (F-15, F-16) :: A: session and timed mute keep the name quiet, Mute all on/off, history kept recording (A: rows 6, attributed 6, foreign 0)
+passed        F-21 reset: service restart :: A: notice after 14 s; A: cleared after 2 s; A: Mute all off, name shown again
+skipped       F-21 reset: lock :: rehearsal
+skipped       F-21 reset: logoff and logon :: rehearsal
+passed        LAB-004 with the agents connected :: rehearsal, -Quick: RESULT: FAIL against OD-08 (1 failed); its service registered up to 1 agents per instance; agents alive 1/1; histories unchanged by LAB-004's resolutions: False
+passed        agent resources (OD-14: 128 MB, 3 % idle CPU) :: A: peak 36,5 MB, idle CPU 0,00 %; A through LAB-004: peak 36,7 MB, mean CPU 0,01 %
+passed        histories at the end, 0 leaks (invariant 4) :: A: rows 2, attributed 2, foreign 0
+passed        restore :: machine changed=[]; test profiles changed=[]; agents quit from their menu True; rehearsal: nobody signed out
+
+duration  8 min
+RESULT: REHEARSAL (not a LAB-007 verdict), failed 0

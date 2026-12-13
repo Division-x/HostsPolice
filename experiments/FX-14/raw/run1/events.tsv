@@ -1,0 +1,61 @@
+134410405147347771	Service Control Manager	7031		Cliente DNS
+134410432969859998	Microsoft-Windows-Kernel-Power	566		
+134410432969865209	Microsoft-Windows-Kernel-Power	506		
+134410432975830425	Microsoft-Windows-Kernel-Power	566		
+134410432975851807	Microsoft-Windows-Kernel-General	24		
+134410432975853384	Microsoft-Windows-Kernel-General	1		
+134410434439504338	Microsoft-Windows-Kernel-Power	507		
+134410434439506378	Microsoft-Windows-Kernel-Power	566		
+134410434858502471	Microsoft-Windows-Kernel-Power	187		
+134410434858509061	Microsoft-Windows-Kernel-Power	566		
+134410434875141988	Microsoft-Windows-Kernel-Power	42		
+134410434909261098	Microsoft-Windows-Kernel-Power	107		
+134410438985004461	Microsoft-Windows-Kernel-General	1		
+134410438987240072	Microsoft-Windows-Kernel-Power	566		
+134410438987248150	Microsoft-Windows-Kernel-Power	506		
+134410438997972769	Microsoft-Windows-Kernel-Power	507		
+134410438997975062	Microsoft-Windows-Kernel-Power	566		
+134410438998044334	Microsoft-Windows-Power-Troubleshooter	1		
+134410439005462542	Microsoft-Windows-Kernel-General	16		
+134410439181382612	Microsoft-Windows-TerminalServices-LocalSessionManager	39		
+134410439181382672	Microsoft-Windows-TerminalServices-LocalSessionManager	40		
+134410439182977082	Microsoft-Windows-TerminalServices-LocalSessionManager	24	1	
+134410439407706424	Microsoft-Windows-TerminalServices-LocalSessionManager	41	2	
+134410439407714068	Microsoft-Windows-TerminalServices-LocalSessionManager	42	2	
+134410439408537006	Microsoft-Windows-Kernel-General	16		
+134410439415538626	Microsoft-Windows-TerminalServices-LocalSessionManager	21	2	
+134410439416397764	Microsoft-Windows-TerminalServices-LocalSessionManager	22	2	
+134410439451362895	Microsoft-Windows-Kernel-General	16		
+134410439470551075	Microsoft-Windows-Kernel-General	16		
+134410439476651530	Microsoft-Windows-Kernel-General	16		
+134410439480339594	Microsoft-Windows-Kernel-General	16		
+134410439505820804	Microsoft-Windows-Kernel-General	16		
+134410439705964474	Microsoft-Windows-Kernel-General	16		
+134410441564922103	Microsoft-Windows-TerminalServices-LocalSessionManager	39		
+134410441564922346	Microsoft-Windows-TerminalServices-LocalSessionManager	40		
+134410441566284059	Microsoft-Windows-TerminalServices-LocalSessionManager	24	2	
+134410441583370171	Microsoft-Windows-TerminalServices-LocalSessionManager	41	3	
+134410441583391697	Microsoft-Windows-TerminalServices-LocalSessionManager	40		
+134410441584270176	Microsoft-Windows-TerminalServices-LocalSessionManager	40		
+134410441585176732	Microsoft-Windows-TerminalServices-LocalSessionManager	25	1	
+134410441585178147	Microsoft-Windows-TerminalServices-LocalSessionManager	42	3	
+134410441631601355	Microsoft-Windows-TerminalServices-LocalSessionManager	39		
+134410441631601481	Microsoft-Windows-TerminalServices-LocalSessionManager	40		
+134410441633112082	Microsoft-Windows-TerminalServices-LocalSessionManager	24	1	
+134410441864470402	Microsoft-Windows-TerminalServices-LocalSessionManager	41	4	
+134410441864475453	Microsoft-Windows-TerminalServices-LocalSessionManager	40		
+134410441865396836	Microsoft-Windows-TerminalServices-LocalSessionManager	40		
+134410441865790862	Microsoft-Windows-TerminalServices-LocalSessionManager	25	2	
+134410441865792000	Microsoft-Windows-TerminalServices-LocalSessionManager	42	4	
+134410441971183161	Microsoft-Windows-TerminalServices-LocalSessionManager	23	2	
+134410441972036588	Microsoft-Windows-TerminalServices-LocalSessionManager	39		
+134410441972036643	Microsoft-Windows-TerminalServices-LocalSessionManager	40		
+134410441973035780	Microsoft-Windows-TerminalServices-LocalSessionManager	24	2	
+134410442047725746	Microsoft-Windows-TerminalServices-LocalSessionManager	41	5	
+134410442047734711	Microsoft-Windows-TerminalServices-LocalSessionManager	40		
+134410442048531899	Microsoft-Windows-TerminalServices-LocalSessionManager	40		
+134410442049015495	Microsoft-Windows-TerminalServices-LocalSessionManager	25	1	
+134410442049016700	Microsoft-Windows-TerminalServices-LocalSessionManager	42	5	
+134410442112952056	Microsoft-Windows-Kernel-Power	105		
+134410442533748254	Microsoft-Windows-Kernel-Power	105		
+134410443156004315	Service Control Manager	7034		hostspd-fx14

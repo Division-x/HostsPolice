@@ -1,0 +1,6 @@
+spawn user=hostspd-user-a session=0 pid=4076 exit=259
+spawn user=hostspd-user-a session=1 pid=5748 exit=259
+spawn user=hostspd-user-b session=0 pid=7576 exit=259
+spawn user=hostspd-user-b session=1 pid=11976 exit=259
+waited 121 s; missing: A-S0,A-S1,B-S0,B-S1
+S1=1

@@ -1,0 +1,13 @@
+# systemd --user unit: keeps the SSH local forward to the lab MCP up (installed by `winlab.sh install-tunnel`).
+[Unit]
+Description=SSH tunnel to the hostspd Windows lab MCP (127.0.0.1:8000)
+After=network-online.target
+StartLimitIntervalSec=0
+
+[Service]
+ExecStart=/usr/bin/ssh -NT -o BatchMode=yes -o ExitOnForwardFailure=yes -o ServerAliveInterval=15 -o ServerAliveCountMax=3 -L 127.0.0.1:8000:127.0.0.1:8000 winlab
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=default.target

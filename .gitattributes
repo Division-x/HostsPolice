@@ -1,0 +1,12 @@
+* text=auto eol=lf
+*.ps1 text eol=crlf
+*.cmd text eol=crlf
+*.bat text eol=crlf
+# Hosts-file fixtures must keep their exact bytes (encodings, BOMs, CRLF).
+testing/fixtures/hosts/** -text
+*.etl binary
+*.evtx binary
+*.pcapng binary
+# Raw evidence is stored byte-for-byte as produced (experiments/README.md rule 1).
+docs/lab/private/** -text
+experiments/*/raw/** -text

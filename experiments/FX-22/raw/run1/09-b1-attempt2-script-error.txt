@@ -1,0 +1,9 @@
+== b1 (session user hostspd-user-a, writer pf, mode normal, uac credentials)
+-- uac:
+opened more choices
+admin item selected
+error No se puede convertir el argumento "scope", con el valor: "", para "FindAll", al tipo "System.Windows.Automation.TreeScope" [...]
+--- no password typed; the hand-over file was deleted; the prompt was then closed with No:
+pressed No ; prompt still shown: False
+runas: err=1223 writer_pid=0 after 108,5 s
+RESULT elevation not done (err 1223)

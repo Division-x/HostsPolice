@@ -1,0 +1,20 @@
+[package]
+name = "poc-ui-webview"
+description = "EXPERIMENTAL DEP-02 candidate D: the owner's UI design as HTML in WebView2 (wry + tao). Not product code."
+version = "0.0.0"
+edition = "2024"
+publish = false
+license = "GPL-3.0-only"
+
+# Outside the product workspace on purpose: DEP-02 prototypes only (experiments/DEP-02).
+[workspace]
+
+[dependencies]
+tao = "=0.38.0"
+wry = "=0.58.2"
+
+[profile.release]
+debug = false
+strip = true
+lto = "thin"
+opt-level = "s"

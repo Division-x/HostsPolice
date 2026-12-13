@@ -1,0 +1,16 @@
+[package]
+name = "hostspd-writer"
+description = "The elevated hosts writer (WRT-01, ADR-0023): started by the agent through UAC for one save or restore, then exits."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+license.workspace = true
+
+# `unsafe_code = "forbid"` from the workspace: the FFI is in hostspd-win's `writer` feature.
+[lints]
+workspace = true
+
+[target.'cfg(windows)'.dependencies]
+hostspd-core = { path = "../core" }
+hostspd-win = { path = "../win", features = ["writer"] }

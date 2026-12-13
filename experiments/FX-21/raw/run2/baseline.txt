@@ -1,0 +1,6 @@
+owner=NT AUTHORITY\SYSTEM
+sddl=O:SYG:SYD:(A;ID;FA;;;SY)(A;ID;FA;;;BA)(A;ID;0x1200a9;;;BU)(A;ID;0x1200a9;;;AC)(A;ID;0x1200a9;;;S-1-15-2-2)
+dacl=D:(A;ID;FA;;;SY)(A;ID;FA;;;BA)(A;ID;0x1200a9;;;BU)(A;ID;0x1200a9;;;AC)(A;ID;0x1200a9;;;S-1-15-2-2)
+attrs=Archive
+info=attr=0x20 reparse=False links=1 id=00300000000267c1
+etc_owner=NT SERVICE\TrustedInstaller

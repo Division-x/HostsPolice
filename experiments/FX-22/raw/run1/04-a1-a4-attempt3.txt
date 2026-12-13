@@ -1,0 +1,33 @@
+== a1 (session user <owner>, writer pf, mode normal, uac yes)
+-- agent:
+agent pid=25224 user_admin_role=False mode=normal writer=C:\Program Files\hostspd\writer.exe
+protected_check=True reason=[protected]
+agent creates pipe: ok
+same-user limited process opens the pipe: refused: UnauthorizedAccessException MethodInvocationException
+runas: err=0 writer_pid=24740 after 2,4 s
+client pid=24740 is_started_writer=True image=C:\Program Files\hostspd\writer.exe image_matches=True
+writer answer: ok bytes=53 sha256=B4A063E3A5CC655D215D0F6B24C01652AC1E9D01EACC2CE08829ADAD49EF55E9 admin_role=True / writer pid=24740 parent=25224 admin_role=True user_is_system=False image=C:\Program Files\hostspd\writer.exe / pipe server pid=25224 is_parent=True / 
+RESULT content delivered: True
+-- uac:
+prompt after 3,5 s
+opened details [Ocultar detalles]
+prompt contents:
+  [Ubicaci¢n del programa: "C:\Program Files\hostspd\writer.exe"] Text id=[ExpandedTextLine]
+pressed Yes
+prompt still shown: False
+== a4 (session user <owner>, writer pf, mode squat, uac yes)
+-- agent:
+agent pid=26136 user_admin_role=False mode=squat writer=C:\Program Files\hostspd\writer.exe
+protected_check=True reason=[protected]
+squatter pid=18492 serves hostspd-fx22-26136: True
+agent creates pipe: failed err=231
+runas: err=0 writer_pid=12488 after 2,3 s
+writer report: 
+RESULT squat case done
+-- uac:
+prompt after 3,6 s
+opened details [Ocultar detalles]
+prompt contents:
+  [Ubicaci¢n del programa: "C:\Program Files\hostspd\writer.exe"] Text id=[ExpandedTextLine]
+pressed Yes
+prompt still shown: False

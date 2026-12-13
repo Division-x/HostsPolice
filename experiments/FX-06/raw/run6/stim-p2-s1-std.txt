@@ -1,0 +1,1 @@
+p2-s1-std pid=14004 session=1 user=1006 elevated=False

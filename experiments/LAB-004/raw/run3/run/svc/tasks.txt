@@ -1,0 +1,4 @@
+hostspd-svc01-a last_result=0x0
+hostspd-svc01-b last_result=0x0
+hostspd-svc01-launch last_result=0x0
+hostspd-svc01-sys last_result=0x0

@@ -1,0 +1,14 @@
+label,t,cpu_pct,ws_mb,private_mb,handles,threads
+card-and-history,10,0.020,26.6,7.8,304,15
+card-and-history,20,0.019,25.3,7.8,307,16
+card-and-history,30,0.000,24.3,7.8,307,16
+card-and-history,40,0.020,23.5,7.7,307,13
+card-and-history,50,0.000,22.6,7.6,309,9
+card-and-history,60,0.020,22.4,7.6,309,9
+card-and-history,70,0.019,22.4,7.6,309,9
+card-and-history,80,0.020,22.4,7.6,309,9
+card-and-history,90,0.000,22.4,7.6,309,9
+card-and-history,100,0.020,22.4,7.6,309,9
+card-and-history,110,0.020,22.4,7.6,309,9
+card-and-history,120,0.039,22.0,7.5,303,6
+# card-and-history: mean cpu 0.016 % of 8 cores over 120 s; peak working set 32.1 MB

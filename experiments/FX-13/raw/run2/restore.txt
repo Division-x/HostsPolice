@@ -1,0 +1,1 @@
+task_left=0 etw_sessions=0 hosts_restored=True

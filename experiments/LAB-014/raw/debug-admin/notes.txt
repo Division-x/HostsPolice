@@ -1,0 +1,11 @@
+LAB-014 debug after run3 (2026-12-12), under the lock, by hand with the LAB-014 driver; lab restored
+(hosts hash equal, nothing of ours left), lock released.
+1. MSI installed, hostspd-admin-t alone at the console, `ed agent`, 8 s, `ed show editor`:
+   WINDOW|hostspd - Archivo hosts  -> the editor opens (also when asked right after the start).
+2. hostspd-user-a's agent started first (task hostspd-lab014-agent, user-a), console switched to
+   hostspd-admin-t, `ed agent`: it printed only user-a's agent (pid 14952 session 1); no agent of
+   admin-t was started. Register-ScheduledTask -Force replaced the task while its instance was
+   running, and Start-ScheduledTask did not start a second instance. `ed show editor` then became
+   the first agent of admin-t's session, and a first start does not open the editor:
+   WINDOW||hwnd=...  -> runs 1-3's administrator failures were the driver's task name, not the product.
+Fix: one task per user (hostspd-lab014-agent-<user>); agent-stop stops them all.

@@ -1,0 +1,5 @@
+writer sha256 576AD53AD749587D07933754CFD4B8B6F274FE86E7ABF5A3ED0ED7F724E11FB6
+pf acl: C:\Program Files\hostspd NT SERVICE\TrustedInstaller:(I)(F) ; NT SERVICE\TrustedInstaller:(I)(CI)(IO)(F) ; NT AUTHORITY\SYSTEM:(I)(F) ; NT AUTHORITY\SYSTEM:(I)(OI)(CI)(IO)(F) ; BUILTIN\Administradores:(I)(F) ; BUILTIN\Administradores:(I)(OI)(CI)(IO)(F) ; BUILTIN\Usuarios:(I)(RX) ; BUILTIN\Usuarios:(I)(OI)(CI)(IO)(GR,GE)
+public acl: C:\Users\Public\hostspd-fx22 BUILTIN\Administradores:(I)(OI)(CI)(F) ; CREATOR OWNER:(I)(OI)(CI)(IO)(F) ; NT AUTHORITY\SYSTEM:(I)(OI)(CI)(F) ; NT AUTHORITY\INTERACTIVE:(I)(OI)(CI)(M,DC) ; NT AUTHORITY\SERVICIO:(I)(OI)(CI)(M,DC) ; NT AUTHORITY\BATCH:(I)(OI)(CI)(M,DC)
+created hostspd-admin-t (Administrators)
+UAC: EnableLUA=1 ConsentPromptBehaviorAdmin=5 ConsentPromptBehaviorUser=3 PromptOnSecureDesktop=1 ValidateAdminCodeSignatures=0 EnableSecureUIAPaths=1

@@ -1,0 +1,1 @@
+p1-s1-me-elevated pid=4556 session=1 user=1000 elevated=True

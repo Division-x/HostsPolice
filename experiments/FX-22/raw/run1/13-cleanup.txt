@@ -1,0 +1,12 @@
+connect 1 -> console 30 : True err 0
+at console: True (session 1, console 1)
+logoff hostspd-user-a session 30: True
+signed out True
+left: account=False profile=0 folders=0 tasks=0
+hosts baseline: True
+profile dirs: 0
+pw files: 0
+consent/writer: 0
+<owner> session 1 (console)
+console 1
+unlocked

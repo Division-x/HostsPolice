@@ -1,0 +1,6 @@
+1796761442235 pid=6112 client start user=hostspd-user-a session=1 pipe=\\.\pipe\hostspd-fx17 sqos=ident verify=verify claim=USER-A_1
+1796761442236 pid=6112 open ok server_pid=10516 expected_pid=Err(5) pid_match=false owner=service trusted=true
+1796761442236 pid=6112 recv EVT A-S1-1
+1796761442236 pid=6112 recv EVT A-S1-2
+1796761442236 pid=6112 recv END 2
+1796761442236 pid=6112 client done

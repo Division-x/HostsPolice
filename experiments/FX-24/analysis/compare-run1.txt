@@ -1,0 +1,4 @@
+signal table: 111 lines vs 111
+sequences: 1685 stimuli vs 1685
+
+0 stimuli differ; 0 signal-table lines differ

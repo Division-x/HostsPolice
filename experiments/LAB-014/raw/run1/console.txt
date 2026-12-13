@@ -1,0 +1,44 @@
+# run1: the raw folder was lost (worktree removed before copying, operator error). This file is the
+# console output of the run as printed at the time: every PASS/FAIL line, then the log's administrator section.
+LAB-014 run1 commit bade580 (LAB-014-installer-run before the driver fixes) 2026-12-12
+msi HostsPolice-0.0.0-x64.msi from CI run 48964317951 sha256 99a44d4b0e0b200571bbb1e089291eb0b1a1b76f227b01f0dcd417b18ddbff87
+PASS install: smoke checks (service, DACL, files, shortcut, no sign-in entry, no agent)
+PASS user: installed agent runs from Program Files
+PASS user: editor opens, reads hosts
+PASS U1 saved through the installed writer (banner)
+PASS U1 line written
+PASS U1 one backup in ProgramData
+PASS U1 flush: a later resolution sees it
+PASS U1 the installed service detects it (card)
+FAIL admin: editor opens [fg=65870 WINDOW||hwnd=262740 ]
+FAIL A1 saved (banner) [fg=1573780 WINDOW||hwnd=262740 ]
+FAIL A1 two backups [hosts sha256=CEF5428786A48F3953278FE6B64E4EBA3B85B526F2692326E0C4F5C1CF1F7583 sddl=O:SYG:SYD:(A;ID;FA;;;SY)(A;ID;FA;;;BA)(A;ID;0x1200a9;;;BU)(A;ID;0x1200a9;;;AC)(A;ID;0x1200a9;;;S-1-15-2-2) attrs=Archive same 
+PASS upgrade: msiexec succeeded
+PASS upgrade: version 0.0.1, service running
+PASS upgrade: service running
+FAIL upgrade: backups kept [msiexec exit 0 installed: 1 version: 0.0.1 service: Running backups: 1 agent pid 16452 user hostspd-admin-t path C:\Program Files\hostspd\hostspd-agent.exe agent pid 20208 user hostspd-user-a path C:\Pr
+note upgrade: user-a has no settings file to compare
+note upgrade: agents after: agent pid 16452 user hostspd-admin-t path C:\Program Files\hostspd\hostspd-agent.exe;agent pid 20208 user hostspd-user-a path C:\Program Files\hostspd\hostspd-agent.exe;
+PASS repair: deleted writer restored
+PASS downgrade: refused
+PASS downgrade: 0.0.1 still installed
+PASS uninstall: smoke checks (service, folder, shortcut, Installed apps gone)
+PASS uninstall: hosts not touched
+FAIL uninstall: backups kept (ADR-0025 §7) [passed  uninstall exit code 0 passed  service removed passed  install folder removed passed  shortcut removed passed  gone from Installed apps SMOKE: PASS hosts unchanged by the uninstal
+PASS restore (state after == state before)
+RESULT: FAIL (5)
+
+# --- log.txt, administrator section (as printed at the time) ---
+== administrator (hostspd-admin-t, consent prompt)
+at console: True (session 17, console 17)
+console user: hostspd-admin-t
+escaped
+pid 20208 session 1 ws 58MB
+FAIL admin: editor opens [fg=65870 WINDOW||hwnd=262740 ]
+no such window
+FAIL A1 saved (banner) [fg=1573780 WINDOW||hwnd=262740 ]
+installed: 1 version: 0.0.0
+service: Running
+backups: 1
+agent pid 16452 user hostspd-admin-t path C:\Program Files\hostspd\hostspd-agent.exe
+agent pid 20208 user hostspd-user-a path C:\Program Files\hostspd\hostspd-agent.exe

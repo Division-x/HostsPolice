@@ -1,0 +1,35 @@
+
+Proveedor                                 GUID
+-------------------------------------------------------------------------------
+Microsoft-Windows-DNS-Client             {1C95126E-7EEA-49A9-A3FE-A378B03DDB4D}
+
+Valor               Palabra clave        Descripción
+-------------------------------------------------------------------------------
+0x0000000000000100  ut:GenericEvent      
+0x0000000010000000  ut:DnsAutoLogKeyword 
+0x0000000020000000  ut:PolicyTable       
+0x0000000040000000  ut:PerfCheckPoints   
+0x0000000080000000  ut:RegistrationEvent 
+0x0000000100000000  ut:SendPath          
+0x0000000200000000  ut:ReceivePath       
+0x0000000400000000  ut:L3ConnectPath     
+0x0000000800000000  ut:L2ConnectPath     
+0x0000001000000000  ut:ClosePath         
+0x0000002000000000  ut:Authentication    
+0x0000004000000000  ut:Configuration     
+0x0000008000000000  ut:Global            
+0x0000010000000000  ut:Dropped           
+0x0000020000000000  ut:PiiPresent        
+0x0000040000000000  ut:Packet            
+0x0000080000000000  ut:Address           
+0x0000100000000000  ut:StdTemplateHint   
+0x8000000000000000  Microsoft-Windows-DNS-Client/Operational Microsoft-Windows-DNS Client Events/Operativo 
+0x4000000000000000  System               Sistema 
+
+Valor               Nivel                Descripción
+-------------------------------------------------------------------------------
+0x02                win:Error            Error 
+0x03                win:Warning          Advertencia 
+0x04                win:Informational    Información 
+
+[SANITIZED: PID/image table of 61 process rows removed; see analysis/sanitization.md]

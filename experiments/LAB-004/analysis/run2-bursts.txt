@@ -1,0 +1,3 @@
+dnscache-before    lookups=20 succeeded=20 confirmed=20
+dnscache-after     lookups=20 succeeded=20 confirmed=20
+service-restarted  lookups=20 succeeded=20 confirmed=20

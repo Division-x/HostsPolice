@@ -1,0 +1,8 @@
+case	result
+env	Microsoft Windows 11 Home 26H2 26300.10248; defender 4.18.26100.4 rt=True
+write inplace attrs=[Archive]	err=0 bytes_ok=True pickup_ms=32 owner=NT AUTHORITY\SYSTEM owner_kept=True dacl_kept=True attrs=Archive id_kept=True links=65536
+write replace attrs=[Archive]	err=0 bytes_ok=True pickup_ms=2 owner=BUILTIN\Administradores owner_kept=False dacl_kept=False attrs=Archive id_kept=False links=2293760
+write replace attrs=[Archive]	RESTORE FAILED owner=NT AUTHORITY\SYSTEM attrs=Archive dacl_same=False
+ERROR	restore failed after write replace attrs=[Archive]
+final	RESTORE FAILED owner=NT AUTHORITY\SYSTEM attrs=Archive dacl_same=False
+final	hash_ok=True owner=NT AUTHORITY\SYSTEM owner_kept=True dacl_kept=False attrs=Archive id_kept=False links=2293760 temp_left=0 backup=FX-21-20261210T173719.hosts

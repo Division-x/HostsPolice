@@ -1,0 +1,93 @@
+[package]
+name = "hostspd-win"
+description = "Windows ETW crate: real-time DNS-Client session, TDH decoding, identity and provenance checks (ADR-0005, ADR-0006, ADR-0016, ADR-0018)."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+license.workspace = true
+
+# ADR-0011: the one Windows FFI crate. `unsafe` is denied here and allowed only on the `sys` and
+# `svc` modules (`#[allow(unsafe_code)]` in lib.rs); every block carries a `// SAFETY:` comment.
+[lints.rust]
+unsafe_code = "deny"
+missing_debug_implementations = "warn"
+
+[lints.clippy]
+unwrap_used = "deny"
+expect_used = "deny"
+panic = "deny"
+todo = "deny"
+unimplemented = "deny"
+dbg_macro = "deny"
+wildcard_enum_match_arm = "deny"
+
+[features]
+# ADR-0019: the agent's Windows helpers (tray, window style, quiet state, process names). Off for
+# the service. ADR-0022 (AGT-02): native toasts through `windows`, the alert sound (Media_Audio).
+# ADR-0028 (UPD-00): WinHTTP for the update notice (Networking_WinHttp, declarations only).
+ui = [
+    "dep:windows",
+    "windows-sys/Win32_Media_Audio",
+    "windows-sys/Win32_Networking_WinHttp",
+    "windows-sys/Win32_Security_Cryptography",
+    "windows-sys/Win32_Globalization",
+    "windows-sys/Win32_Graphics_Dwm",
+    "windows-sys/Win32_Graphics_Gdi",
+    "windows-sys/Win32_System_LibraryLoader",
+    "windows-sys/Win32_System_RemoteDesktop",
+    "windows-sys/Win32_System_SystemInformation",
+    "windows-sys/Win32_UI_HiDpi",
+    "windows-sys/Win32_UI_Shell",
+    "windows-sys/Win32_UI_WindowsAndMessaging",
+]
+# ADR-0023 (WRT-01): the hosts writer's Windows side, for `hostspd-writer` only. New features:
+# Cryptography (CNG SHA-256 and RNG, also in `ui` for the agent's hash), Diagnostics_ToolHelp
+# (the parent PID), LibraryLoader (SetDefaultDllDirectories). SystemInformation
+# (GetSystemDirectoryW) and UI_Shell (SHGetFolderPathW for ProgramData) are already in `ui`.
+# Declarations only: no new crate.
+writer = [
+    "windows-sys/Win32_Security_Cryptography",
+    "windows-sys/Win32_System_Diagnostics_ToolHelp",
+    "windows-sys/Win32_System_LibraryLoader",
+    "windows-sys/Win32_System_SystemInformation",
+    "windows-sys/Win32_UI_Shell",
+]
+
+[dependencies]
+hostspd-core = { path = "../core" }
+
+[target.'cfg(windows)'.dependencies]
+# ADR-0018: own bindings, pinned. Features as used: ETW/TDH session and decoding, Time for
+# EVENT_TRACE_LOGFILEW, Services for the Dnscache PID (ADR-0016 rule 5), Registry for the build
+# number (ADR-0014) and the service's SCM dispatcher (SVC-01). SVC-02's pipe (ADR-0016 rule 3,
+# FX-17): Pipes, Storage_FileSystem (ReadFile/WriteFile/CreateFileW, pipe flags), IO
+# (CancelIoEx), Security and Security_Authorization (token identity, SDDL, pipe owner),
+# Threading (process and thread tokens). AGT-01's `ui` feature adds, for the agent only:
+# Globalization (UI language), Graphics_Dwm (rounded corners, dark title bar), Graphics_Gdi and
+# UI_HiDpi (primary monitor DPI), LibraryLoader (module handle for the tray window class),
+# RemoteDesktop (lock notice for F-21, session of a PID for F-03), SystemInformation (local time
+# for history), UI_Shell (tray icon, SHQueryUserNotificationState for F-17) and
+# UI_WindowsAndMessaging (tray window, styles, work area). Declarations only: no new crate.
+windows-sys = { version = "=0.59.0", features = [
+    "Win32_Foundation",
+    "Win32_Security",
+    "Win32_Security_Authorization",
+    "Win32_Storage_FileSystem",
+    "Win32_System_Diagnostics_Etw",
+    "Win32_System_IO",
+    "Win32_System_Pipes",
+    "Win32_System_Registry",
+    "Win32_System_Services",
+    "Win32_System_Threading",
+    "Win32_System_Time",
+] }
+# ADR-0022 (AGT-02): WinRT toasts for the agent only (`ui` feature). The same version Slint's
+# dependencies already bring (`accesskit_windows`, `fontique`): no new crate in the tree.
+windows = { version = "=0.62.2", optional = true, features = ["UI_Notifications", "Data_Xml_Dom"] }
+
+# Lab driver for the hosts writer (WRT-01): plays the agent's side from the command line.
+[[example]]
+name = "writer-drive"
+path = "examples/writer_drive.rs"
+required-features = ["ui"]

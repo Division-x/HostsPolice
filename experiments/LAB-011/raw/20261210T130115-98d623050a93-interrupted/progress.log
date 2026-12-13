@@ -1,0 +1,20 @@
+13:01:24 build
+13:05:22 SWITCH 1: switch user to hostspd-user-a, then switch user to hostspd-user-b, then switch back to your own account (remote)
+13:05:37 switch to A: at console: True 
+13:06:12 switch to B: at console: True 
+13:06:36 switch to console user: at console: True 
+13:06:37 OWNER step observed
+13:06:38 passed start at sign-in (F-10)
+13:06:40 service registered 2 agents
+13:07:04 passed two sessions at once, 0 leaks (invariant 4)
+13:08:17 passed popup and aggregation (F-12..F-14)
+13:10:42 passed mutes and global mute (F-15, F-16)
+13:12:11 passed F-21 reset: service restart
+13:12:43 SWITCH 2: switch user to hostspd-user-a (unlock it), then switch user to hostspd-user-b (sign in again), then switch back to your own account (remote)
+13:12:46 switch to A: at console: True 
+13:13:07 switch to B: at console: True 
+13:13:31 switch to console user: at console: True 
+13:13:32 OWNER step observed
+13:13:47 passed F-21 reset: lock
+13:13:59 passed F-21 reset: logoff and logon
+13:14:51 LAB-004 (about 25 min)

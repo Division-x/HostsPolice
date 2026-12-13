@@ -1,0 +1,920 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<provider name="Microsoft-Windows-DNS-Client" guid="1c95126e-7eea-49a9-a3fe-a378b03ddb4d" helpLink="" resourceFileName="%SystemRoot%\system32\dnsapi.dll" messageFileName="%SystemRoot%\system32\dnsapi.dll" message="Microsoft-Windows-DNS Client Events" xmlns="http://schemas.microsoft.com/win/2004/08/events">
+  <channels>
+    <channel name="Microsoft-Windows-DNS-Client/Operational" id="16" flags="0" message="Microsoft-Windows-DNS Client Events/Operativo">
+    </channel>
+    <channel name="System" id="8" flags="1" message="Sistema">
+    </channel>
+  </channels>
+  <levels>
+    <level name="win:Error" value="2" message="Error">
+    </level>
+    <level name="win:Warning" value="3" message="Advertencia">
+    </level>
+    <level name="win:Informational" value="4" message="Información">
+    </level>
+  </levels>
+  <opcodes>
+    <opcode name="win:Info" value="0" message="Información">
+    </opcode>
+    <opcode name="ut:Start" value="11796480" message="Start State">
+    </opcode>
+    <opcode name="ut:End" value="11862016" message="End State">
+    </opcode>
+    <opcode name="ut:Closed" value="11927552" message="Closed State">
+    </opcode>
+    <opcode name="ut:Open" value="11993088" message="Open State">
+    </opcode>
+    <opcode name="ut:Connect" value="12058624" message="Connect State">
+    </opcode>
+    <opcode name="ut:Listen" value="12124160" message="Listen State">
+    </opcode>
+    <opcode name="ut:Association" value="12189696" message="Association State">
+    </opcode>
+    <opcode name="ut:Authentication" value="12255232" message="Authentication State">
+    </opcode>
+    <opcode name="ut:Established" value="12320768" message="Established State">
+    </opcode>
+  </opcodes>
+  <tasks>
+    <task name="DnsActivityStart" value="60001" eventGUID="00000000-0000-0000-0000-000000000000" message="">
+    </task>
+    <task name="DnsActivityStop" value="60002" eventGUID="00000000-0000-0000-0000-000000000000" message="">
+    </task>
+    <task name="DnsActivityTransfer" value="60003" eventGUID="00000000-0000-0000-0000-000000000000" message="">
+    </task>
+    <task name="DnsNetError" value="60004" eventGUID="00000000-0000-0000-0000-000000000000" message="">
+    </task>
+    <task name="DnsNetWarning" value="60005" eventGUID="00000000-0000-0000-0000-000000000000" message="">
+    </task>
+    <task name="DnsStateTransition" value="60006" eventGUID="00000000-0000-0000-0000-000000000000" message="">
+    </task>
+    <task name="DnsContextUpdate" value="60007" eventGUID="00000000-0000-0000-0000-000000000000" message="">
+    </task>
+    <task name="DnsPolicyReadError" value="60008" eventGUID="00000000-0000-0000-0000-000000000000" message="">
+    </task>
+    <task name="DnsV4Tuple" value="60101" eventGUID="00000000-0000-0000-0000-000000000000" message="">
+    </task>
+    <task name="DnsV6Tuple" value="60102" eventGUID="00000000-0000-0000-0000-000000000000" message="">
+    </task>
+    <task name="DnsInterfaceInfo" value="60103" eventGUID="00000000-0000-0000-0000-000000000000" message="">
+    </task>
+    <task name="DnsNoServerConfigV4" value="1000" eventGUID="00000000-0000-0000-0000-000000000000" message="">
+    </task>
+    <task name="DnsServerForInterface" value="1001" eventGUID="00000000-0000-0000-0000-000000000000" message="">
+    </task>
+    <task name="DnsServerQueryChange" value="1002" eventGUID="00000000-0000-0000-0000-000000000000" message="">
+    </task>
+    <task name="DnsServerValidationSuccess" value="1003" eventGUID="00000000-0000-0000-0000-000000000000" message="">
+    </task>
+    <task name="DnsServerValidationSuccessSystem" value="1004" eventGUID="00000000-0000-0000-0000-000000000000" message="">
+    </task>
+    <task name="DnsServerValidationFailure" value="1005" eventGUID="00000000-0000-0000-0000-000000000000" message="">
+    </task>
+    <task name="DnsServerValidationFailureSystem" value="1006" eventGUID="00000000-0000-0000-0000-000000000000" message="">
+    </task>
+    <task name="DnsMissingPrimarySuffix" value="1007" eventGUID="00000000-0000-0000-0000-000000000000" message="">
+    </task>
+    <task name="DnsMissingPrimarySuffixSystem" value="1008" eventGUID="00000000-0000-0000-0000-000000000000" message="">
+    </task>
+    <task name="DnsNonMatchingSuffix" value="1009" eventGUID="00000000-0000-0000-0000-000000000000" message="">
+    </task>
+    <task name="DnsNonMatchingSuffixSystem" value="1010" eventGUID="00000000-0000-0000-0000-000000000000" message="">
+    </task>
+    <task name="DnsHostFileError" value="1011" eventGUID="00000000-0000-0000-0000-000000000000" message="">
+    </task>
+    <task name="DnsHostFileErrorSystem" value="1012" eventGUID="00000000-0000-0000-0000-000000000000" message="">
+    </task>
+    <task name="DnsAllServersTimeout" value="1013" eventGUID="00000000-0000-0000-0000-000000000000" message="">
+    </task>
+    <task name="DnsAllServersTimeoutSystem" value="1014" eventGUID="00000000-0000-0000-0000-000000000000" message="">
+    </task>
+    <task name="DnsServerTimeout" value="1015" eventGUID="00000000-0000-0000-0000-000000000000" message="">
+    </task>
+    <task name="DnsNameError" value="1016" eventGUID="00000000-0000-0000-0000-000000000000" message="">
+    </task>
+    <task name="DnsAuthoritativeResponse" value="1017" eventGUID="00000000-0000-0000-0000-000000000000" message="">
+    </task>
+    <task name="DnsLinkLocal" value="1018" eventGUID="00000000-0000-0000-0000-000000000000" message="">
+    </task>
+    <task name="DnsNoServerConfigV6" value="1019" eventGUID="00000000-0000-0000-0000-000000000000" message="">
+    </task>
+    <task name="DnsReadPolicyTable" value="1020" eventGUID="00000000-0000-0000-0000-000000000000" message="">
+    </task>
+    <task name="DnsMatchPolicyInfo" value="1021" eventGUID="00000000-0000-0000-0000-000000000000" message="">
+    </task>
+    <task name="DnsSecureNoFallback" value="1022" eventGUID="00000000-0000-0000-0000-000000000000" message="">
+    </task>
+    <task name="DnsPolicySystemReadError" value="1023" eventGUID="00000000-0000-0000-0000-000000000000" message="">
+    </task>
+    <task name="DnsQueryBadXid" value="1024" eventGUID="00000000-0000-0000-0000-000000000000" message="">
+    </task>
+    <task name="DnsQueryInvalidServerIp" value="1025" eventGUID="00000000-0000-0000-0000-000000000000" message="">
+    </task>
+    <task name="DnsQueryInvalidQuestion" value="1026" eventGUID="00000000-0000-0000-0000-000000000000" message="">
+    </task>
+    <task name="DnsQueryVerbose" value="1027" eventGUID="00000000-0000-0000-0000-000000000000" message="">
+    </task>
+    <task name="DnsRegistration" value="1028" eventGUID="00000000-0000-0000-0000-000000000000" message="">
+    </task>
+    <task name="DnsGenericError" value="1029" eventGUID="00000000-0000-0000-0000-000000000000" message="">
+    </task>
+    <task name="DnsInterception" value="1030" eventGUID="00000000-0000-0000-0000-000000000000" message="">
+    </task>
+    <task name="DnsResolverInitFailure" value="1031" eventGUID="00000000-0000-0000-0000-000000000000" message="">
+    </task>
+  </tasks>
+  <keywords>
+    <keyword name="ut:GenericEvent" mask="100" message="">
+    </keyword>
+    <keyword name="ut:DnsAutoLogKeyword" mask="10000000" message="">
+    </keyword>
+    <keyword name="ut:PolicyTable" mask="20000000" message="">
+    </keyword>
+    <keyword name="ut:PerfCheckPoints" mask="40000000" message="">
+    </keyword>
+    <keyword name="ut:RegistrationEvent" mask="80000000" message="">
+    </keyword>
+    <keyword name="ut:SendPath" mask="100000000" message="">
+    </keyword>
+    <keyword name="ut:ReceivePath" mask="200000000" message="">
+    </keyword>
+    <keyword name="ut:L3ConnectPath" mask="400000000" message="">
+    </keyword>
+    <keyword name="ut:L2ConnectPath" mask="800000000" message="">
+    </keyword>
+    <keyword name="ut:ClosePath" mask="1000000000" message="">
+    </keyword>
+    <keyword name="ut:Authentication" mask="2000000000" message="">
+    </keyword>
+    <keyword name="ut:Configuration" mask="4000000000" message="">
+    </keyword>
+    <keyword name="ut:Global" mask="8000000000" message="">
+    </keyword>
+    <keyword name="ut:Dropped" mask="10000000000" message="">
+    </keyword>
+    <keyword name="ut:PiiPresent" mask="20000000000" message="">
+    </keyword>
+    <keyword name="ut:Packet" mask="40000000000" message="">
+    </keyword>
+    <keyword name="ut:Address" mask="80000000000" message="">
+    </keyword>
+    <keyword name="ut:StdTemplateHint" mask="100000000000" message="">
+    </keyword>
+  </keywords>
+  <events>
+    <event value="1000" version="0" opcode="0" channel="16" level="4" task="1000" keywords="0x8000000000000000" message="No hay servidores DNS IPv4 configurados para ninguna interfaz de este host. Configure el servidor DNS o renueve la configuración IP dinámica.">
+    </event>
+    <event value="1001" version="0" opcode="0" channel="16" level="4" task="1001" keywords="0x8000000000000000" message="Interfaz: %1 Número total de servidores DNS: %2 Índice: %3 Dirección: %6 (%4)">
+    </event>
+    <event value="1002" version="0" opcode="0" channel="16" level="4" task="1002" keywords="0x8000000000000000" message="El servidor DNS consultado para la interfaz %1 ha cambiado a %3">
+    </event>
+    <event value="1002" version="1" opcode="0" channel="16" level="4" task="1002" keywords="0x8000000000000000" message="El servidor DNS consultado para la interfaz %1 ha cambiado a %3, pid de cliente %4">
+    </event>
+    <event value="1003" version="0" opcode="0" channel="16" level="4" task="1003" keywords="0x8000000000000000" message="Los siguientes servidores DNS se validaron correctamente como servidores activos que pueden ofrecer servicio a este cliente. %2">
+    </event>
+    <event value="1005" version="0" opcode="0" channel="16" level="2" task="1005" keywords="0x8000000000000000" message="El cliente no pudo validar que los siguientes son servidores DNS activos que pueden ofrecer servicio a este cliente. Es posible que los servidores no estén disponibles temporalmente o estén configurados de forma incorrecta. %2">
+    </event>
+    <event value="1007" version="0" opcode="0" channel="16" level="2" task="1007" keywords="0x8000000000000000" message="Falta el sufijo DNS principal de este equipo. En ausencia de un sufijo DNS principal, los nombres cortos no completos no pueden resolverse mediante DNS.">
+    </event>
+    <event value="1008" version="0" opcode="0" channel="8" level="3" task="1008" keywords="0x4000000010000000" message="Falta el sufijo DNS principal de este equipo. En ausencia de un sufijo DNS principal, los nombres cortos no completos no pueden resolverse mediante DNS.">
+    </event>
+    <event value="1009" version="0" opcode="0" channel="16" level="2" task="1009" keywords="0x8000000000000000" message="El sufijo DNS principal de este equipo (%1) no coincide con el dominio de Active Directory (%2) al que está unido actualmente.">
+    </event>
+    <event value="1010" version="0" opcode="0" channel="8" level="3" task="1010" keywords="0x4000000010000000" message="El sufijo DNS principal de este equipo (%1) no coincide con el dominio de Active Directory (%2) al que está unido actualmente.">
+    </event>
+    <event value="1011" version="0" opcode="0" channel="16" level="2" task="1011" keywords="0x8000000000000000" message="Error al intentar leer el archivo local de hosts.">
+    </event>
+    <event value="1012" version="0" opcode="0" channel="8" level="2" task="1012" keywords="0x4000000010000000" message="Error al intentar leer el archivo local de hosts.">
+    </event>
+    <event value="1013" version="0" opcode="0" channel="16" level="2" task="1013" keywords="0x8000000000000000" message="Se agotó el tiempo de espera para la resolución del nombre %1 después de que ninguno de los servidores DNS configurados respondiese.">
+    </event>
+    <event value="1013" version="1" opcode="0" channel="16" level="2" task="1013" keywords="0x8000000000000000" message="La resolución de nombres para el nombre %1 agotó el tiempo de espera después de que ninguno de los servidores DNS configurados respondiera. PID de cliente %4.">
+    </event>
+    <event value="1014" version="0" opcode="0" channel="8" level="3" task="1014" keywords="0x4000000010000000" message="Se agotó el tiempo de espera para la resolución del nombre %1 después de que ninguno de los servidores DNS configurados respondiese.">
+    </event>
+    <event value="1014" version="1" opcode="0" channel="8" level="3" task="1014" keywords="0x4000000010000000" message="La resolución de nombres para el nombre %1 agotó el tiempo de espera después de que ninguno de los servidores DNS configurados respondiera. PID de cliente %4.">
+    </event>
+    <event value="1015" version="0" opcode="0" channel="16" level="4" task="1015" keywords="0x8000000000000000" message="Se agotó el tiempo de espera para la resolución del nombre %1 después de que el servidor DNS %3 no respondiese.">
+    </event>
+    <event value="1015" version="1" opcode="0" channel="16" level="4" task="1015" keywords="0x8000000000000000" message="La resolución de nombres para el nombre %1 agotó el tiempo de espera después de que el servidor DNS %3 no respondiera. PID de cliente %4.">
+    </event>
+    <event value="1016" version="0" opcode="0" channel="16" level="4" task="1016" keywords="0x8000000000000000" message="Se devolvió un error de nombre no encontrado para el nombre %1. Compruebe que el nombre es correcto. La respuesta fue enviada por el servidor de %3.">
+    </event>
+    <event value="1016" version="1" opcode="0" channel="16" level="4" task="1016" keywords="0x8000000000000000" message="Se devolvió un error de nombre no encontrado para el nombre %1. Asegúrese de que el nombre es correcto. El servidor envió la respuesta en %3. PID de cliente %4.">
+    </event>
+    <event value="1016" version="2" opcode="0" channel="16" level="4" task="1016" keywords="0x8000000000000000" message="Se devolvió un error de nombre no encontrado para el nombre %1. Asegúrese de que el nombre es correcto. El servidor envió la respuesta en %3. PID de cliente %4. Enviar blob %5. %6  de contexto">
+    </event>
+    <event value="1017" version="0" opcode="0" channel="16" level="4" task="1017" keywords="0x8000000000000000" message="La respuesta del servidor DNS a una consulta relativa al nombre %1 indica que no hay disponibles registros del tipo consultado, aunque también podría indicar que existen otros registros para el mismo nombre.">
+    </event>
+    <event value="1017" version="1" opcode="0" channel="16" level="4" task="1017" keywords="0x8000000000000000" message="La respuesta del servidor DNS a una consulta relativa al nombre %1 indica que no hay disponibles registros del tipo consultado, aunque también podría indicar que existen otros registros para el mismo nombre. Cliente PIDF %4.">
+    </event>
+    <event value="1017" version="2" opcode="0" channel="16" level="4" task="1017" keywords="0x8000000000000000" message="La respuesta del servidor DNS a una consulta para el nombre %1 indica que no hay registros del tipo consultado disponibles, pero podría indicar que hay otros registros para el mismo nombre. Cliente PID %4. Blob de envío %5. Contexto %6">
+    </event>
+    <event value="1018" version="0" opcode="0" channel="16" level="4" task="1018" keywords="0x8000000000000000" message="La respuesta a la consulta %1 fue una dirección IP local de vínculos %3. La respuesta fue enviada por el servidor de %5.">
+    </event>
+    <event value="1018" version="1" opcode="0" channel="16" level="4" task="1018" keywords="0x8000000000000000" message="La respuesta a la consulta %1 era una dirección IP local de vínculo %3. El servidor envió la respuesta en %5. PID de cliente %6.">
+    </event>
+    <event value="1018" version="2" opcode="0" channel="16" level="4" task="1018" keywords="0x8000000000000000" message="La respuesta a la consulta %1 era una dirección IP local de vínculo %3. El servidor envió la respuesta en %5. pid de cliente %6. Enviar blob %7. %8  de contexto">
+    </event>
+    <event value="1019" version="0" opcode="0" channel="16" level="4" task="1019" keywords="0x8000000000000000" message="No hay servidores DNS IPv6 configurados para ninguna interfaz de este host. Configure el servidor DNS o renueve la configuración IP dinámica.">
+    </event>
+    <event value="1020" version="0" opcode="0" channel="16" level="4" task="1020" keywords="0x8000000020000000" message="Tabla de directivas de resolución de nombres DNS de lectura: nombre de clave %1: configuración de DNSSEC: DnsSecValidationRequired %2, DnsQueryOverIPSec %3, DnsEncryption %4 Configuración de acceso directo: DirectAccessServerList %5, EnableRemoteIPSEC %6  RemoteEncryption %7 ProxyType %8 ProxyName %9">
+    </event>
+    <event value="1021" version="0" opcode="0" channel="16" level="4" task="1021" keywords="0x8000000020000000" message="Directiva efectiva asociada para el nombre de consulta %1: nombre de clave %2: DnsSecValidationRequired %3, DnsQueryOverIPSec %4, DnsEncryption %5 DirectAccessServerList %6, ProxyType %7 ProxyName %8">
+    </event>
+    <event value="1022" version="0" opcode="0" channel="16" level="4" task="1022" keywords="0x8000000020000000" message="La resolución del nombre %1 no retrocederá a LLMNR o NetBIOS">
+    </event>
+    <event value="1022" version="1" opcode="0" channel="16" level="4" task="1022" keywords="0x8000000020000000" message="La resolución de nombres para el nombre, %1, no revertirá a LLMNR o NetBIOS, cliente PID %2">
+    </event>
+    <event value="1022" version="2" opcode="0" channel="16" level="4" task="1022" keywords="0x8000000020000000" message="La resolución de nombres para el nombre, %1, no revertirá a LLMNR o NetBIOS, %2 PID de cliente, blob de consulta %3">
+    </event>
+    <event value="1023" version="0" opcode="0" channel="8" level="2" task="1023" keywords="0x4000000010000000" message="La tabla de directivas de resolución de nombres está dañada. Hasta que se corrija, no funcionará la resolución de DNS. Póngase en contacto con el administrador de red. Para obtener más información: error al leer la tabla de directivas para la regla %1 con el error %2">
+    </event>
+    <event value="1024" version="0" opcode="0" channel="16" level="4" task="1024" keywords="0x8000000000000000" message="El identificador de transacción de la respuesta a la consulta %1 del servidor %3 no coincidió">
+    </event>
+    <event value="1024" version="1" opcode="0" channel="16" level="4" task="1024" keywords="0x8000000000000000" message="El id. de transacción de la respuesta a la consulta %1 del servidor %3 no coincide, pid de cliente %4">
+    </event>
+    <event value="1024" version="2" opcode="0" channel="16" level="4" task="1024" keywords="0x8000000000000000" message="El id. de transacción de la respuesta a la consulta %1 del %3 del servidor no coincide, el PID del cliente %4, el %5 del blob de envío, el contexto %6">
+    </event>
+    <event value="1025" version="0" opcode="0" channel="16" level="4" task="1025" keywords="0x8000000000000000" message="La dirección IP del servidor DNS %3 de la respuesta a la consulta %1 no está configurada en el cliente">
+    </event>
+    <event value="1025" version="1" opcode="0" channel="16" level="4" task="1025" keywords="0x8000000000000000" message="La %3 IP del servidor DNS de la respuesta para la consulta %1 no está configurada en el cliente, cliente PID %4">
+    </event>
+    <event value="1025" version="2" opcode="0" channel="16" level="4" task="1025" keywords="0x8000000000000000" message="La %3 IP del servidor DNS de la respuesta para la %1 de consulta no está configurada en el cliente, cliente PID %4, %5 de blob de envío, contexto %6">
+    </event>
+    <event value="1026" version="0" opcode="0" channel="16" level="4" task="1026" keywords="0x8000000000000000" message="La pregunta (%2) de la respuesta del servidor %4 no coincide con la pregunta original %1">
+    </event>
+    <event value="1026" version="1" opcode="0" channel="16" level="4" task="1026" keywords="0x8000000000000000" message="La pregunta (%2) de la respuesta del servidor %4 no coincide con la %1 de pregunta original, pid de cliente %5">
+    </event>
+    <event value="1026" version="2" opcode="0" channel="16" level="4" task="1026" keywords="0x8000000000000000" message="La pregunta (%2) de la respuesta del servidor %4 no coincide con la %1 de pregunta original, %5 PID de cliente, %6 de blobs de envío, contexto %7">
+    </event>
+    <event value="1027" version="0" opcode="0" channel="16" level="4" task="0" keywords="0x8000000020000000" message="Error en la resolución de nombres DNS para el nombre %1 porque el cliente no pudo establecer contacto con los servidores DNS. Al menos una de las interfaces no se encuentra en una red privada y la resolución de nombres no se revertirá a LLMNR o NetBIOS.">
+    </event>
+    <event value="1027" version="1" opcode="0" channel="16" level="4" task="0" keywords="0x8000000020000000" message="Error en la resolución de nombres DNS para el nombre %1 porque el cliente no pudo establecer contacto con los servidores DNS. Al menos una de las interfaces no se encuentra en una red privada y la resolución de nombres no se revertirá a LLMNR o NetBIOS. Cliente PID %2.">
+    </event>
+    <event value="1027" version="2" opcode="0" channel="16" level="4" task="0" keywords="0x8000000020000000" message="Error en la resolución de nombres DNS para el nombre %1 porque el cliente no pudo establecer contacto con los servidores DNS. Al menos una de las interfaces no se encuentra en una red privada y la resolución de nombres no se revertirá a LLMNR o NetBIOS. Cliente PID %2. Blob de consulta %3">
+    </event>
+    <event value="1028" version="0" opcode="0" channel="16" level="4" task="1021" keywords="0x8000000020000000" message="Coincidió con la directiva vigente para el nombre de consulta %1: Nombre de clave %2: ValidaciónDeSeCDeDNSObligatoria %3, ConsultaDNSSobreIPSec %4, CifradoDNS %5 ListaDeServidoresDeAccesoDirecto %6, TipoDeProxy %7 NombreDeProxy %8 ListaDeservidoresGenéricos %9 ConfigDeIDN %10">
+    </event>
+    <event value="1028" version="1" opcode="0" channel="16" level="4" task="1021" keywords="0x8000000020000000" message="Directiva efectiva coincidente con el nombre de consulta %1: Nombre de clave %2: DnsSecValidationRequired %3, DnsQueryOverIPSec %4, DnsEncryption %5 DirectAccessServerList %6, ProxyType %7 ProxyName %8 GenericServerList %9 IdnConfig %10. PID de cliente %11.">
+    </event>
+    <event value="1028" version="2" opcode="0" channel="16" level="4" task="1021" keywords="0x8000000020000000" message="Directiva efectiva coincidente con el nombre de consulta %1: Nombre de clave %2: DnsSecValidationRequired %3, DnsQueryOverIPSec %4, DnsEncryption %5 DirectAccessServerList %6, ProxyType %7 ProxyName %8 GenericServerList %9 IdnConfig %10. PID de cliente %11. Blob de consulta %12.">
+    </event>
+    <event value="3000" version="0" opcode="0" channel="16" level="4" task="0" keywords="0x8000000040000000" message="Se inició la consulta DNS para el nombre %1 y para el tipo %2 con las opciones de consulta %3">
+    </event>
+    <event value="3001" version="0" opcode="0" channel="16" level="4" task="0" keywords="0x8000000040000000" message="Se completó la consulta DNS con el resultado %1">
+    </event>
+    <event value="3002" version="0" opcode="0" channel="16" level="4" task="0" keywords="0x8000000040000000" message="Se inició la búsqueda en caché DNS para el nombre %1 y para el tipo %2 con las opciones de consulta %3">
+    </event>
+    <event value="3003" version="0" opcode="0" channel="16" level="4" task="0" keywords="0x8000000040000000" message="Se completó la búsqueda en caché DNS para el nombre %1 y para el tipo %2 con el resultado %3">
+    </event>
+    <event value="3004" version="0" opcode="0" channel="16" level="4" task="0" keywords="0x8000000040000000" message="Se inició la consulta FQDN DNS para el nombre %1 y para el tipo %2 con las opciones de consulta %3">
+    </event>
+    <event value="3005" version="0" opcode="0" channel="16" level="4" task="0" keywords="0x8000000040000000" message="Se completó la consulta FQDN DNS para el nombre %1 y para el tipo %2 con el resultado %3">
+    </event>
+    <event value="3006" version="0" opcode="0" channel="16" level="4" task="0" keywords="0x8000000000000000" message="Se ha llamado a la consulta DNS para el nombre %1, el tipo %2, las opciones de consulta %3, la lista de servidores %4, la consulta isNetwork %5, el índice de red %6, el índice de interfaz %7, la consulta isasynchronous %8">
+    </event>
+    <event value="3007" version="0" opcode="0" channel="16" level="4" task="0" keywords="0x8000000000000000" message="Está pendiente DnsQueryEx para el nombre %1">
+    </event>
+    <event value="3008" version="0" opcode="0" channel="16" level="4" task="0" keywords="0x8000000000000000" message="Se completó la consulta DNS para el nombre %1, el tipo %2 y las opciones de consulta %3 con el estado %4 Resultados %5">
+    </event>
+    <event value="3009" version="0" opcode="0" channel="16" level="4" task="0" keywords="0x8000000000000000" message="Consulta de red iniciada para el nombre %1 (es consulta paralela %2) en el índice de red %3 con el recuento de interfaces %4 con el nombre de la primera interfaz %5, las direcciones locales %6 y los servidores DNS %7">
+    </event>
+    <event value="3009" version="1" opcode="0" channel="16" level="4" task="0" keywords="0x8000000000000000" message="Consulta de red iniciada para el nombre %1 (es una consulta paralela %2) en el índice de red %3 con recuento de interfaces %4 con %5 de nombre de primera interfaz, direcciones locales %6 y servidores DNS %7, pid de cliente %8">
+    </event>
+    <event value="3009" version="2" opcode="0" channel="16" level="4" task="0" keywords="0x8000000000000000" message="Consulta de red iniciada para el nombre %1 (es una consulta paralela %2) en el índice de red %3 con %4 de recuento de interfaces con %5 de nombre de primera interfaz, direcciones locales %6 y servidores DNS %7, %8 PID de cliente, %9 de blobs de consulta, blob primario %10">
+    </event>
+    <event value="3010" version="0" opcode="0" channel="16" level="4" task="0" keywords="0x8000000000000000" message="Consulta DNS enviada al servidor DNS %3 para el nombre %1 y el tipo %2">
+    </event>
+    <event value="3010" version="1" opcode="0" channel="16" level="4" task="0" keywords="0x8000000000000000" message="Consulta DNS enviada al servidor DNS %3 para %1 de nombre y tipo %2, pid de cliente %4">
+    </event>
+    <event value="3011" version="0" opcode="0" channel="16" level="4" task="0" keywords="0x8000000000000000" message="Respuesta recibida del servidor DNS %3 para el nombre %1 y el tipo %2 con el estado de respuesta %4">
+    </event>
+    <event value="3011" version="1" opcode="0" channel="16" level="4" task="0" keywords="0x8000000000000000" message="Se ha recibido respuesta del servidor DNS %3 para el nombre %1 y el tipo %2 con el estado de respuesta %4, PID de cliente %5">
+    </event>
+    <event value="3011" version="2" opcode="0" channel="16" level="4" task="0" keywords="0x8000000000000000" message="Se recibió una respuesta del servidor DNS %3 para el nombre %1 y el tipo %2 con el estado de respuesta %4, cliente PID %5, blob de envío %6, contexto %7">
+    </event>
+    <event value="3012" version="0" opcode="0" channel="16" level="4" task="0" keywords="0x8000000000000000" message="Consulta NETBIOS iniciada para el nombre %1 en el índice de red %2 con el recuento de interfaces %3 con el nombre de la primera interfaz %4 y las direcciones locales %5">
+    </event>
+    <event value="3012" version="1" opcode="0" channel="16" level="4" task="0" keywords="0x8000000000000000" message="Consulta NETBIOS iniciada para el nombre %1 en el índice de red %2 con el recuento de interfaces %3 con el nombre de la primera interfaz %4 y las direcciones locales %5, cliente PID %6">
+    </event>
+    <event value="3012" version="2" opcode="0" channel="16" level="4" task="0" keywords="0x8000000000000000" message="Consulta NETBIOS iniciada para el nombre %1 en el índice de red %2 con el recuento de interfaces %3 con el nombre de la primera interfaz %4 y las direcciones locales %5, cliente PID %6, blob de consulta %7">
+    </event>
+    <event value="3013" version="0" opcode="0" channel="16" level="4" task="0" keywords="0x8000000000000000" message="Consulta NETBIOS completada para el nombre %1 con el estado %2 y los resultados %3">
+    </event>
+    <event value="3013" version="1" opcode="0" channel="16" level="4" task="0" keywords="0x8000000000000000" message="Se completó la consulta NETBIOS para el %1 de nombre con estado %2 y resultados %3, pid de cliente %4">
+    </event>
+    <event value="3013" version="2" opcode="0" channel="16" level="4" task="0" keywords="0x8000000000000000" message="Se completó la consulta NETBIOS para el nombre %1 con estado %2 y resultados %3, %4 PID de cliente, blob de consulta %5">
+    </event>
+    <event value="3014" version="0" opcode="0" channel="16" level="4" task="0" keywords="0x8000000000000000" message="La consulta NETBIOS para el nombre %1 está pendiente">
+    </event>
+    <event value="3014" version="1" opcode="0" channel="16" level="4" task="0" keywords="0x8000000000000000" message="La consulta NETBIOS para el nombre %1 está pendiente, cliente PID %2">
+    </event>
+    <event value="3014" version="2" opcode="0" channel="16" level="4" task="0" keywords="0x8000000000000000" message="La consulta NETBIOS para el nombre %1 está pendiente, %2 PID de cliente, blob de consulta %3">
+    </event>
+    <event value="3015" version="0" opcode="0" channel="16" level="4" task="0" keywords="0x8000000000000000" message="DnsQueryEx cancelado para el nombre %1">
+    </event>
+    <event value="3016" version="0" opcode="0" channel="16" level="4" task="0" keywords="0x8000000000000000" message="Se llamó a la búsqueda en caché para el nombre %1, el tipo %2, las opciones %3 y el índice de interfaz %4">
+    </event>
+    <event value="3016" version="1" opcode="0" channel="16" level="4" task="0" keywords="0x8000000000000000" message="Se llamó a la búsqueda en caché para el nombre %1, el tipo %2, las opciones %3 y el índice de interfaz %4, PID de cliente %5">
+    </event>
+    <event value="3016" version="2" opcode="0" channel="16" level="4" task="0" keywords="0x8000000000000000" message="Búsqueda de caché llamada para el nombre %1, tipo %2, opciones %3 e índice de interfaz %4, cliente PID %5, blob de consulta %6">
+    </event>
+    <event value="3018" version="0" opcode="0" channel="16" level="4" task="0" keywords="0x8000000000000000" message="La búsqueda en caché para el nombre %1, el tipo %2 y la opción %3 devolvió %4 con los resultados %5">
+    </event>
+    <event value="3018" version="1" opcode="0" channel="16" level="4" task="0" keywords="0x8000000000000000" message="Búsqueda en caché para el nombre %1, el tipo %2 y la opción %3 ha devuelto %4 con los resultados %5, PID de cliente %6">
+    </event>
+    <event value="3018" version="2" opcode="0" channel="16" level="4" task="0" keywords="0x8000000000000000" message="La búsqueda en caché para el nombre %1, el tipo %2 y la opción %3 devolvió %4 con los resultados %5, cliente PID %6, blob de consulta %7">
+    </event>
+    <event value="3019" version="0" opcode="0" channel="16" level="4" task="0" keywords="0x8000000000000000" message="Se llamó a la transmisión de consulta para el nombre %1, el tipo %2, el índice de interfaz %3 y el índice de red %4">
+    </event>
+    <event value="3019" version="1" opcode="0" channel="16" level="4" task="0" keywords="0x8000000000000000" message="Se llamó a la transmisión de consulta para el nombre %1, el tipo %2, el índice de interfaz %3 y el índice de red %4, cliente PID %5">
+    </event>
+    <event value="3019" version="2" opcode="0" channel="16" level="4" task="0" keywords="0x8000000000000000" message="Se llamó a la transmisión de consulta para el nombre %1, el tipo %2, el índice de interfaz %3 y el índice de red %4, cliente PID %5, blob de consulta %6">
+    </event>
+    <event value="3020" version="0" opcode="0" channel="16" level="4" task="0" keywords="0x8000000000000000" message="La respuesta a la consulta para el nombre %1, el tipo %2, el índice de interfaz %3 y el índice de red %4 devolvió %5 con los resultados %6">
+    </event>
+    <event value="3020" version="1" opcode="0" channel="16" level="4" task="0" keywords="0x8000000000000000" message="La respuesta a la consulta para el nombre %1, el tipo %2, el índice de interfaz %3 y el índice de red %4 devolvió %5 con los resultados %6, cliente PID %7">
+    </event>
+    <event value="3020" version="2" opcode="0" channel="16" level="4" task="0" keywords="0x8000000000000000" message="La respuesta a la consulta para el nombre %1, el tipo %2, el índice de interfaz %3 y el índice de red %4 devolvió %5 con los resultados %6, cliente PID %7, blob de consulta %8">
+    </event>
+    <event value="3023" version="0" opcode="0" channel="16" level="4" task="0" keywords="0x8000000000000000" message="Iniciando la operación de resolución %1, nombre %2, marca %3, %4  PID de cliente">
+    </event>
+    <event value="3024" version="0" opcode="0" channel="8" level="3" task="0" keywords="0x4000000010000000" message="El servidor %1 no pudo validar el certificado DDR para la dirección original %2 con el estado %3">
+    </event>
+    <event value="8001" version="0" opcode="0" channel="8" level="2" task="1029" keywords="0x4000000010000000" message="No se puede iniciar el servicio Cliente DNS. No se puede iniciar la interfaz de llamada a procedimiento remoto (RPC) para este servicio. Para corregir el problema, puede reiniciar los servicios RPC y Cliente DNS. Para hacerlo, use los siguientes comandos en el símbolo del sistema: (1) escriba &quot;net start rpc&quot; para iniciar el servicio RPC y (2) escriba &quot;net start dnscache&quot; para iniciar el servicio Cliente DNS. Consulte los detalles del evento para obtener información del código de error específico.">
+    </event>
+    <event value="8002" version="0" opcode="0" channel="8" level="2" task="1029" keywords="0x4000000010000000" message="No se puede iniciar el servicio Cliente DNS porque hubo un error del sistema al asignar la memoria y puede estar sin memoria disponible. Intente cerrar todas las aplicaciones en uso o reinicie el equipo. Consulte los detalles del evento para obtener información del código de error específico.">
+    </event>
+    <event value="8003" version="0" opcode="0" channel="8" level="3" task="1028" keywords="0x4000000000000000" message="El sistema no pudo registrar el adaptador de red con la configuración:
+
+           Nombre de adaptador: %1
+           Nombre de host: %2
+           Sufijo de dominio específico del adaptador: %3
+           Lista de servidores DNS:
+             %4
+           Se envió actualización al servidor: %5
+           Direcciones IP:
+             %6
+
+La causa de este error de registro de DNS es que la solicitud de actualización de DNS agotó el tiempo de espera después de su envío al servidor DNS especificado. Esto se puede deber a que no se está ejecutando el servidor DNS autoritativo del nombre que se está actualizando.
+
+Puede intentar el registro manual del adaptador de red y su configuración si escribe &quot;ipconfig /registerdns&quot; en la línea de comandos. Si persisten los problemas, póngase en contacto con el administrador de la red para comprobar las condiciones de la red.">
+    </event>
+    <event value="8004" version="0" opcode="0" channel="8" level="3" task="1028" keywords="0x4000000000000000" message="El sistema no puede registrar el adaptador de red con la configuración:
+
+   Nombre de adaptador : %1
+   Nombre de host : %2
+   Sufijo de dominio específico del adaptador : %3
+   Lista de servidores DNS :
+     %4
+   Se envió actualización al servidor : %5
+   Direcciones IP :
+     %6
+
+ La causa de este error de registro de DNS es un error del servidor DNS. Esto se puede deber a una transferencia de zona que ha bloqueado el servidor DNS para la zona aplicable con la que necesita registrarse su equipo.
+
+ (La zona aplicable se debe corresponder comúnmente con el sufijo de dominio específico del adaptador que se indicó antes.) Puede reintentar manualmente el registro del adaptador de red y su configuración escribiendo &quot;ipconfig /registerdns&quot; en la línea de comandos. Si persisten los problemas, póngase en contacto con el administrador de la red para comprobar las condiciones de la red.">
+    </event>
+    <event value="8005" version="0" opcode="0" channel="8" level="3" task="1028" keywords="0x4000000000000000" message="El sistema no puede registrar el adaptador de red con la configuración:
+
+   Nombre de adaptador : %1
+   Nombre de host : %2
+   Sufijo de dominio específico del adaptador : %3
+   Lista de servidores DNS :
+     %4
+   Se envió actualización al servidor : %5
+   Direcciones IP :
+     %6
+
+ La razón por la que no se pudo registrar fue porque: (a) el servidor DNS no admite el protocolo de actualización dinámica DNS o (b) la zona primaria autoritaria para los nombres registrados no acepta de momento actualizaciones dinámicas.
+
+ Para agregar o registrar un registro de recurso (A o AAAA) de  host DNS usando el nombre DNS específico para este adaptador, póngase en  contacto con el administrador del servidor DNS o de la red.">
+    </event>
+    <event value="8006" version="0" opcode="0" channel="8" level="3" task="1028" keywords="0x4000000000000000" message="El sistema no puede registrar el adaptador de red con la configuración:
+
+   Nombre de adaptador : %1
+   Nombre de host : %2
+   Sufijo de dominio específico del adaptador : %3
+   Lista de servidores DNS :
+     %4
+   Se envió actualización al servidor : %5
+   Direcciones IP :
+     %6
+
+ No se pudo registrar porque el servidor DNS rechazó la solicitud de  actualización dinámica. Esto podría suceder por las siguientes causas: (a) las directivas de actualización actuales de DNS no permiten a este equipo  actualizar el nombre de dominio DNS configurado para este adaptador, o (b) el  servidor DNS autoritario no es compatible con el protocolo de actualización  dinámica de DNS.
+
+ Para registrar un registro de recurso (A o AAAA) del host DNS con el nombre de  dominio DNS específico para este adaptador, póngase en contacto con el  administrador del servidor DNS o de la red.">
+    </event>
+    <event value="8007" version="0" opcode="0" channel="8" level="3" task="1028" keywords="0x4000000000000000" message="El sistema no pudo registrar el adaptador de red con la configuración:
+
+           Nombre de adaptador: %1
+           Nombre de host: %2
+           Sufijo de dominio específico del adaptador: %3
+           Lista de servidores DNS:
+             %4
+           Se envió actualización al servidor: %5
+           Direcciones IP:
+             %6
+
+El sistema no pudo registrar la solicitud de actualización de DNS porque hubo un problema relacionado con la seguridad. Esto podría suceder por las siguientes causas: (a) el nombre de dominio DNS que su equipo está intentando registrar no se pudo actualizar porque su equipo no tiene los permisos necesarios, o (b) pudo haber un problema al negociar las credenciales válidas con el servidor DNS para actualizar.
+
+Puede intentar el registro DNS manual del adaptador de red y su configuración si escribe &quot;ipconfig /registerdns&quot; en la línea de comandos. Si persisten los problemas, póngase en contacto con el administrador del servidor DNS o de la red. Consulte los detalles del evento para obtener información del código de error específico.">
+    </event>
+    <event value="8008" version="0" opcode="0" channel="8" level="3" task="1028" keywords="0x4000000000000000" message="El sistema no puede registrar el adaptador de red con la configuración:
+
+   Nombre de adaptador : %1
+   Nombre de host : %2
+   Sufijo de dominio específico del adaptador : %3
+   Lista de servidores DNS :
+     %4
+   Se envió actualización al servidor : %5
+   Direcciones IP :
+     %6
+
+ La razón por la que no pudo completarse la solicitud de la actualización DNS fue  Por un problema del sistema. Puede reintentar manualmente el registro DNS del adaptador de red y su configuración escribiendo &quot;ipconfig /registerdns&quot; en el símbolo del sistema. Si persisten los problemas, póngase en contacto con  el administrador del servidor DNS o de la red. Consulte los detalles del evento  para obtener información del código de error específico.">
+    </event>
+    <event value="8009" version="0" opcode="0" channel="8" level="4" task="1028" keywords="0x4000000000000000" message="El sistema no pudo registrar los registros de recursos (RR) de punteros (PTR) del adaptador de red
+con la configuración:
+
+           Nombre de adaptador: %1
+           Nombre de host: %2
+           Sufijo de dominio específico del adaptador: %3
+           Lista de servidores DNS:
+             %4
+           Se envió actualización al servidor: %5
+           Dirección IP:
+             %6
+
+La razón por la que el sistema no pudo registrar estos RR fue que se agotó el tiempo de espera de la solicitud de actualización enviada al servidor DNS especificado. Esto se puede deber a que no se está ejecutando el servidor DNS autoritativo del nombre que se está actualizando.
+
+Puede intentar el registro DNS manual del adaptador de red y su configuración si escribe &quot;ipconfig /registerdns&quot; en la línea de comandos. Si persisten los problemas, póngase en contacto con el administrador del servidor DNS o de la red. Consulte los detalles del evento para obtener información del código de error específico.">
+    </event>
+    <event value="8010" version="0" opcode="0" channel="8" level="4" task="1028" keywords="0x4000000000000000" message="El sistema no puede registrar los registros de recursos (RR) de punteros (PTR)  del adaptador de red
+con la configuración:
+
+   Nombre de adaptador : %1
+   Nombre de host : %2
+   Sufijo de dominio específico del adaptador : %3
+   Lista de servidores DNS :
+     %4
+   Se envió actualización al servidor : %5
+   Direcciones IP :  
+ %6
+
+ La causa fue un error de DNS. Esto se puede deber a que la zona de búsqueda inversa está ocupada o no existe en el servidor DNS que este equipo necesita actualizar. En la mayoría de los casos, se trata de un problema menor porque no afecta la resolución normal (reenvío) de los nombres.
+
+ Si se requiere resolución inversa (de dirección a nombre) para el equipo, intente registrar el DNS del adaptador de red y de la configuración de forma manual escribiendo &quot;ipconfig /registerdns&quot; en el símbolo del sistema. Si el problema continúa, póngase en contacto con el administrador de los sistemas de servidores DNS o  de red. Consulte los detalles del evento para obtener información del código de error específico.">
+    </event>
+    <event value="8011" version="0" opcode="0" channel="8" level="4" task="1028" keywords="0x4000000000000000" message="Error del sistema al registrar los registros de recursos (RR) de punteros (PTR) del adaptador de red
+con la configuración:
+
+   Nombre de adaptador : %1
+   Nombre de host : %2
+   Sufijo de dominio específico del adaptador : %3
+   Lista de servidores DNS :
+     %4
+   Se envió actualización al servidor : %5
+   Direcciones IP :   
+ %6
+
+ La razón por la que el sistema no puede registrar estos registros de recursos fue porque (a) el servidor DNS no admite el protocolo de actualización dinámica DNS o porque (b) la zona autoritaria donde se registrarán estos registros no admite actualizaciones dinámicas.
+
+ Para registrar registros de recursos de apuntadores DNS (PTR) utilizando el nombre específico de dominio DNS y direcciones IP para este adaptador, póngase en contacto con el administrador del servidor DNS o de la red.">
+    </event>
+    <event value="8012" version="0" opcode="0" channel="8" level="4" task="1028" keywords="0x4000000000000000" message="Error del sistema al registrar los registros de recursos (RR) de punteros (PTR) del adaptador de red
+con la configuración:
+
+   Nombre de adaptador : %1
+   Nombre de host : %2
+   Sufijo de dominio específico del adaptador : %3
+   Lista de servidores DNS :
+     %4
+   Se envió actualización al servidor : %5
+   Direcciones IP :   
+ %6
+
+ La razón por la que el sistema no puede registrar estos registros de recursos fue porque el servidor DNS rechazó la solicitud de actualización. La causa de esto podría ser (a) su equipo no puede actualizar el nombre del dominio DNS especificado para el adaptador o (b) porque el servidor DNS autoritario no admite el protocolo de actualización dinámica DNS.
+
+ Para registrar los registros de recursos de apuntador DNS (PTR) utilizando el nombre específico del dominio DNS y las direcciones IP de este adaptador, póngase en contacto con el administrador del servidor DNS o de la red.">
+    </event>
+    <event value="8013" version="0" opcode="0" channel="8" level="4" task="1028" keywords="0x4000000000000000" message="El sistema no pudo registrar los registros de recursos (RR) de punteros (PTR) del adaptador de red
+con la configuración:
+
+           Nombre de adaptador: %1
+           Nombre de host: %2
+           Sufijo de dominio específico del adaptador: %3
+           Lista de servidores DNS:
+             %4
+           Se envió actualización al servidor: %5
+           Dirección IP:
+             %6
+
+La razón por la que el sistema no pudo registrar estos registros de recursos fue un problema relacionado con la seguridad. La causa de estro podría ser que (a) su equipo no tiene permisos para registrar y actualizar el conjunto de nombres de dominio DNS específico para este adaptador o (b) hay un problema en la negociación de credenciales válidas con el servidor DNS durante el procesamiento de la solicitud de actualización.
+
+Puede intentar el registro DNS manual del adaptador de red y su configuración si escribe &quot;ipconfig /registerdns&quot; en la línea de comandos. Si persisten los problemas, póngase en contacto con el administrador del servidor DNS o de la red. Consulte los detalles del evento para obtener información del código de error específico.">
+    </event>
+    <event value="8014" version="0" opcode="0" channel="8" level="4" task="1028" keywords="0x4000000000000000" message="Error del sistema al registrar los registros de recursos (RR) de punteros (PTR) del adaptador de red
+con la configuración:
+
+   Nombre de adaptador : %1
+   Nombre de host : %2
+   Sufijo de dominio específico del adaptador : %3
+   Lista de servidores DNS :
+     %4
+   Se envió actualización al servidor : %5
+   Direcciones IP :   
+ %6
+
+ La razón por la que el sistema no puede registrar estos registros de recursos durante la solicitud de actualización fue por un problema del sistema. Puede reintentar manualmente el registro DNS del adaptador de la red y su configuración escribiendo &quot;ipconfig /registerdns&quot; en el símbolo del sistema. Si persisten los problemas, póngase en contacto con el administrador del servidor DNS o de la red. Consulte los detalles del evento para obtener información del código de error específico.">
+    </event>
+    <event value="8015" version="0" opcode="0" channel="8" level="3" task="1028" keywords="0x4000000000000000" message="El sistema no pudo registrar los registros de recursos (RR) del host (A o AAAA) para el adaptador de red
+con la configuración:
+
+           Nombre de adaptador: %1
+           Nombre de host: %2
+           Sufijo de dominio principal: %3
+           Lista de servidores DNS:
+             %4
+           Se envió actualización al servidor: %5
+           Direcciones IP:
+             %6
+
+La razón por la que el sistema no pudo registrar estos RR fue que se agotó el tiempo de espera de la solicitud de actualización enviada al servidor DNS. La causa más probable de esto es que el servidor DNS autoritativo para el nombre que intenta registrar o actualizar no se estaba ejecutando en ese momento.
+
+Puede intentar el registro DNS manual del adaptador de red y su configuración si escribe &quot;ipconfig /registerdns&quot; en la línea de comandos. Si persisten los problemas, póngase en contacto con el administrador del servidor DNS o de la red.">
+    </event>
+    <event value="8016" version="0" opcode="0" channel="8" level="3" task="1028" keywords="0x4000000000000000" message="El sistema no pudo registrar los registros de recursos (RR) del host (A o AAAA) para el adaptador de red
+con la configuración:
+
+           Nombre de adaptador: %1
+           Nombre de host: %2
+           Sufijo de dominio principal: %3
+           Lista de servidores DNS:
+             %4
+           Se envió actualización al servidor: %5
+           Direcciones IP:
+             %6
+
+La razón por la que el sistema no pudo registrar estos RR fue que el servidor DNS no pudo realizar la solicitud de actualización. La causa más probable de esto es que el servidor DNS autoritativo necesario para procesar esta solicitud de actualización tiene un bloqueo en la zona, probablemente porque se está realizando una transferencia de zona.
+
+Puede intentar el registro DNS manual del adaptador de red y su configuración si escribe &quot;ipconfig /registerdns&quot; en la línea de comandos. Si persisten los problemas, póngase en contacto con el administrador del servidor DNS o de la red.">
+    </event>
+    <event value="8017" version="0" opcode="0" channel="8" level="3" task="1028" keywords="0x4000000000000000" message="El sistema no pudo registrar los registros de recursos (RR) del host (A o AAAA) para el adaptador de red
+con la configuración:
+
+           Nombre de adaptador: %1
+           Nombre de host: %2
+           Sufijo de dominio principal: %3
+           Lista de servidores DNS:
+             %4
+           Se envió actualización al servidor: %5
+           Direcciones IP:
+             %6
+
+O el servidor DNS no admite el protocolo de actualización dinámica de DNS o la zona autoritativa del nombre de dominio DNS especificado no acepta actualizaciones dinámicas.
+
+Para registrar los registros de recursos del host DNS (A o AAAA) con el nombre de dominio DNS y las direcciones IP de este adaptador, póngase en contacto con el administrador del servidor DNS o de la red.">
+    </event>
+    <event value="8018" version="0" opcode="0" channel="8" level="3" task="1028" keywords="0x4000000000000000" message="El sistema no puede registrar los registros de recursos (RR) del host (A o AAAA) para el adaptador de red
+con la configuración:
+
+   Nombre de adaptador : %1
+   Nombre de host : %2
+   Sufijo del dominio principal : %3
+   Lista del servidor DNS :
+     %4
+   Enviar actualización al servidor : %5
+   Direcciones IP :
+     %6
+
+El sistema no pudo registrar estos RRs porque el servidor DNS contactado rechazó la solicitud de actualización. Las posibles causas de esto son: (a) no tiene permiso para actualizar el nombre de dominio DNS especificado, o (b) el servidor DNS autoritario para este nombre no es compatible con  el protocolo de actualización dinámico DNS.
+
+Para registrar los registros del recurso del host (A o AAAA) DNS con el nombre de dominio específico DNS y direcciones IP para este adaptador, póngase en contacto con el administrador de sistemas de red o del servidor DNS.">
+    </event>
+    <event value="8019" version="0" opcode="0" channel="8" level="3" task="1028" keywords="0x4000000000000000" message="El sistema no pudo registrar los registros de recursos (RR) del host (A o AAAA) para el adaptador de red
+con la configuración:
+
+           Nombre de adaptador: %1
+           Nombre de host: %2
+           Sufijo de dominio principal: %3
+           Lista de servidores DNS:
+             %4
+           Se envió actualización al servidor: %5
+           Direcciones IP:
+             %6
+
+El sistema no pudo registrar estos RR por un problema de seguridad. La causa de estro podría ser que (a) su equipo no tiene permisos para registrar y actualizar el conjunto de nombres de dominio DNS específico para este adaptador o (b) hay un problema en la negociación de credenciales válidas con el servidor DNS durante el procesamiento de la solicitud de actualización.
+
+Puede intentar el registro DNS manual del adaptador de red y su configuración si escribe &quot;ipconfig /registerdns&quot; en la línea de comandos. Si persisten los problemas, póngase en contacto con el administrador del servidor DNS o de la red. Consulte los detalles del evento para obtener información del código de error específico.">
+    </event>
+    <event value="8020" version="0" opcode="0" channel="8" level="3" task="1028" keywords="0x4000000000000000" message="El sistema no puede registrar los registros de recursos (RR) del host (A o AAAA) para el adaptador de red
+con la configuración:
+
+   Nombre de adaptador : %1
+   Nombre de host : %2
+   Sufijo de dominio principal : %3
+   Lista del servidor DNS :
+     %4
+   Enviar actualización al servidor : %5
+   Direcciones IP :
+     %6
+
+ El sistema no pudo registrar estos RR durante la solicitud de actualización  debido a un problema en el sistema. Puede recuperar de forma manual el registro  DNS del adaptador de red y de la configuración escribiendo &quot;ipconfig  /registerdns&quot; en el símbolo del sistema. Si los problemas continúan, póngase en  contacto con el administrador de los sistemas de servidores DNS y de red DNS.  Consulte los detalles del evento para obtener información del código de  error específico.">
+    </event>
+    <event value="8021" version="0" opcode="0" channel="8" level="3" task="1028" keywords="0x4000000000000000" message="Error del sistema al actualizar y quitar el registro del adaptador de red con la configuración:
+
+   Nombre de adaptador : %1
+   Nombre de host : %2
+   Sufijo de dominio específico del adaptador : %3
+   Lista de servidores DNS :
+     %4
+   Se envió actualización al servidor : %5
+   Direcciones IP :
+     %6
+
+ La razón de este error es porque expiró el servidor DNS al que se envió la solicitud de actualización. La causa más probable de este error es que el servidor DNS autoritario de la zona donde se hizo originalmente el registro no está en operación o está fuera de alcance a través de la red en este momento.">
+    </event>
+    <event value="8022" version="0" opcode="0" channel="8" level="3" task="1028" keywords="0x4000000000000000" message="Error del sistema al actualizar y quitar el registro del adaptador de red con la configuración:
+
+   Nombre de adaptador : %1
+   Nombre de host : %2
+   Sufijo de dominio específico del adaptador : %3
+   Lista de servidores DNS :
+     %4
+   Se envió actualización al servidor : %5
+   Direcciones IP :
+     %6
+
+ La razón de este error es porque el servidor DNS al que envió la actualización tuvo un error en la solicitud de actualización. Una causa posible de este error es que el servidor DNS requerido para procesar esta solicitud de actualización tiene un bloqueo en la zona, debido quizá a que se está realizando una transferencia de zona.
+
+">
+    </event>
+    <event value="8023" version="0" opcode="0" channel="8" level="3" task="1028" keywords="0x4000000000000000" message="Error del sistema al actualizar y quitar el registro del adaptador de red con la configuración:
+
+   Nombre de adaptador : %1
+   Nombre de host : %2
+   Sufijo de dominio específico del adaptador : %3
+   Lista de servidores DNS :
+     %4
+   Se envió actualización al servidor : %5
+   Direcciones IP :
+     %6
+
+ La razón de este error es porque el servidor DNS a que se envió la actualización  (a) no admite el protocolo de actualización dinámica DNS o (b) la zona autoritaria del nombre de dominio DNS especificado no acepta de momento actualizaciones dinámicas DNS.">
+    </event>
+    <event value="8024" version="0" opcode="0" channel="8" level="3" task="1028" keywords="0x4000000000000000" message="Error del sistema al actualizar y quitar el registro del adaptador de red con la configuración:
+
+   Nombre de adaptador : %1
+   Nombre de host : %2
+   Sufijo de dominio específico del adaptador : %3
+   Lista de servidores DNS :
+     %4
+   Se envió actualización al servidor : %5
+   Direcciones IP :
+     %6
+
+ La razón por la que el sistema no pudo realizar la solicitud de  actualización fue que el servidor DNS con el que se comunicó rechazó la solicitud de actualización. La causa de esto es que (a) este equipo  no puede actualizar el nombre de dominio DNS especificado o (b) porque el servidor DNS autoritario de la zona que requiere actualización no admite el protocolo de actualización dinámica de DNS.">
+    </event>
+    <event value="8025" version="0" opcode="0" channel="8" level="3" task="1028" keywords="0x4000000000000000" message="El sistema no pudo actualizar y quitar el registro del adaptador de red con la configuración:
+
+           Nombre de adaptador: %1
+           Nombre de host: %2
+           Sufijo de dominio específico del adaptador: %3
+           Lista de servidores DNS:
+             %4
+           Se envió actualización al servidor: %5
+           Direcciones IP:
+             %6
+
+El sistema no pudo realizar la solicitud de actualización por un problema de seguridad. La causa de estro podría ser que (a) su equipo no tiene permisos para registrar y actualizar el conjunto de nombres de dominio DNS específico para este adaptador o (b) hay un problema en la negociación de credenciales válidas con el servidor DNS durante el procesamiento de la solicitud de actualización.
+
+Consulte los detalles del evento para obtener información del código de error específico.">
+    </event>
+    <event value="8026" version="0" opcode="0" channel="8" level="3" task="1028" keywords="0x4000000000000000" message="Error del sistema al actualizar y quitar el registro DNS del adaptador de red con la configuración:
+
+   Nombre de adaptador : %1
+   Nombre de host : %2
+   Sufijo de dominio específico del adaptador : %3
+   Lista de servidores DNS :
+     %4
+   Actualización enviada al servidor : %5
+   Direcciones IP :
+     %6
+
+ El sistema no puede actualizar o quitar este registro DNS por un problema del  sistema. Consulte los detalles del evento para obtener información del código de  error específico.">
+    </event>
+    <event value="8027" version="0" opcode="0" channel="8" level="4" task="1028" keywords="0x4000000000000000" message="Error del sistema al actualizar y quitar registros de recursos (RR) del host (A) para el adaptador de red
+con la configuración:
+
+   Nombre de adaptador : %1
+   Nombre de host : %2
+   Sufijo de dominio específico del adaptador : %3
+   Lista de servidores DNS :
+     %4
+   Se envió actualización al servidor : %5
+   Dirección IP :
+ %6
+
+ El sistema no pudo quitar estos registros de recursos PTR porque expiró la solicitud de actualización mientras se esperaba una respuesta del servidor DNS. Esto se debe quizá a que el servidor DNS autoritario de la zona que requiere actualización no está en operación.">
+    </event>
+    <event value="8028" version="0" opcode="0" channel="8" level="4" task="1028" keywords="0x4000000000000000" message="Error del sistema al actualizar y quitar registros de recursos (RR) del host (A) para el adaptador de red
+con la configuración:
+
+   Nombre de adaptador : %1
+   Nombre de host : %2
+   Sufijo de dominio específico del adaptador : %3
+   Lista de servidores DNS :
+     %4
+   Se envió actualización al servidor : %5
+   Dirección IP : %6
+
+ El sistema no pudo quitar estos registros de recursos PTR porque el servidor DNS tuvo un error en la solicitud de actualización. Una causa posible es que se está realizando una transferencia de zona, que ocasiona un bloqueo para la zona en el servidor DNS autorizado para realizar las actualizaciones a esos registros de recursos.">
+    </event>
+    <event value="8029" version="0" opcode="0" channel="8" level="4" task="1028" keywords="0x4000000000000000" message="Error del sistema al actualizar y quitar registros de recursos (RR) del host (A) para el adaptador de red
+con la configuración:
+
+   Nombre de adaptador : %1
+   Nombre de host : %2
+   Sufijo de dominio específico del adaptador : %3
+   Lista de servidores DNS :
+     %4
+   Se envió actualización al servidor : %5
+   Dirección IP :
+ %6
+
+ El sistema no pudo quitar estos registros de recursos PTR porque el servidor DNS no admite el protocolo de actualización dinámica DNS o la zona autoritaria que contiene estos registros de recursos no acepta actualizaciones dinámicas.">
+    </event>
+    <event value="8030" version="0" opcode="0" channel="8" level="4" task="1028" keywords="0x4000000000000000" message="Error del sistema al actualizar y quitar registros de recursos (RR) del host (A) para el adaptador de red
+con la configuración:
+
+   Nombre de adaptador : %1
+   Nombre de host : %2
+   Sufijo de dominio específico del adaptador : %3
+   Lista de servidores DNS :
+     %4
+   Se envió actualización al servidor : %5
+   Dirección IP :
+ %6
+
+ El sistema no pudo quitar estos registros de recursos PTR porque el servidor DNS rechazó la solicitud de actualización. La causa de esto podría ser que (a) este equipo no puede actualizar el nombre de dominio DNS especificado por esta configuración o (b) porque el servidor DNS autorizado para realizar actualizaciones para la zona que contiene estos registros de recursos no admite el protocolo de actualización dinámica de DNS.">
+    </event>
+    <event value="8031" version="0" opcode="0" channel="8" level="4" task="1028" keywords="0x4000000000000000" message="Error del sistema al actualizar y quitar registros de recursos (RR) del host (A) para el adaptador de red
+con la configuración:
+
+   Nombre de adaptador : %1
+   Nombre de host : %2
+   Sufijo de dominio específico del adaptador : %3
+   Lista de servidores DNS :
+     %4
+   Se envió actualización al servidor : %5
+   Dirección IP :
+ %6
+
+ El sistema no pudo quitar estos registros de recursos PTR por un problema  relacionado con la seguridad. La causa de esto podría ser que (a) su equipo no  tiene permisos para quitar y actualizar el nombre de dominio IP específico o las  direcciones IP configuradas para este adaptador o (b) podría haber un problema  en la negociación de credenciales válidas con el servidor DNS durante el  procesamiento de la solicitud de actualización. Consulte los detalles del evento  para obtener información del código de error específico.">
+    </event>
+    <event value="8032" version="0" opcode="0" channel="8" level="4" task="1028" keywords="0x4000000000000000" message="Error del sistema al actualizar y quitar registros de recursos (RR) del host (A) para el adaptador de red
+con la configuración:
+
+   Nombre de adaptador : %1
+   Nombre de host : %2
+   Sufijo del dominio principal : %3
+   Lista del servidor DNS :
+     %4
+   Enviar actualización al servidor : %5
+   Direcciones IP :
+ %6
+
+ El sistema no pudo quitar estos PTR RR porque hubo un problema en el sistema. Consulte los detalles del evento para obtener información del código de error específico.">
+    </event>
+    <event value="8033" version="0" opcode="0" channel="8" level="3" task="1028" keywords="0x4000000000000000" message="El sistema no pudo actualizar y quitar registros de recursos (RR) del host (A o AAAA) para el adaptador de red
+con la configuración:
+
+          Nombre de adaptador: %1
+           Nombre de host: %2
+           Sufijo de dominio específico del adaptador: %3
+           Lista de servidores DNS:
+             %4
+           Se envió actualización al servidor: %5
+           Direcciones IP:
+             %6
+
+         El sistema no pudo quitar estos RR del host (A o AAAA) porque se agotó el tiempo de espera de la solicitud de actualización mientras esperaba una respuesta del servidor DNS. Esto se debe probablemente a que el servidor DNS autoritativo de la zona donde necesitan actualizarse estos RR no se está ejecutando o está fuera del alcance de la red.">
+    </event>
+    <event value="8034" version="0" opcode="0" channel="8" level="3" task="1028" keywords="0x4000000000000000" message="El sistema no puede actualizar ni quitar registros de recursos (RR) del host  (A o AAAA) para el adaptador de red
+con la configuración:
+
+   Nombre de adaptador : %1
+   Nombre de host : %2
+   Sufijo del dominio principal : %3
+   Lista del servidor DNS :
+     %4
+   Enviar actualización al servidor : %5
+   Direcciones IP :
+     %6
+
+ El sistema no pudo quitar estos RRs del host (A o AAAA) por un error en el  servidor DNS durante la solicitud de actualización. Esto se puede deber a que zona de transferencia esté causando un bloqueo en la zona del servidor DNS  autorizado para efectuar las actualizaciones de estos RRs.">
+    </event>
+    <event value="8035" version="0" opcode="0" channel="8" level="3" task="1028" keywords="0x4000000000000000" message="El sistema no puede actualizar ni quitar registros de recursos (RR) del host (A o AAAA) para el adaptador de red
+con la configuración:
+
+           Nombre de adaptador : %1
+           Nombre de host : %2
+           Sufijo del dominio principal : %3
+           Lista del servidor DNS :
+             %4
+           Enviar actualización al servidor : %5
+           Direcciones IP :
+             %6
+
+Esto se puede deber a que el servidor DNS que envió la solicitud (a) no admite el protocolo de actualización dinámica de DNS, o (b) porque la zona autoritaria del nombre de dominio DNS especificada en estos RR del host (A o AAAA) no acepta actualmente las actualizaciones dinámicas de DNS.">
+    </event>
+    <event value="8036" version="0" opcode="0" channel="8" level="3" task="1028" keywords="0x4000000000000000" message="El sistema no puede actualizar ni quitar registros de recursos (RR) del host  (A o AAAA) para el adaptador de red
+con la configuración:
+
+   Nombre de adaptador : %1
+   Nombre de host : %2
+   Sufijo de dominio específico del adaptador : %3
+   Lista de servidores DNS :
+     %4
+   Se envió actualización al servidor : %5
+   Direcciones IP :
+     %6
+
+ No se puede realizar la solicitud para quitar los registros porque el servidor DNS la rechazó. Esto se puede deber a que (a) este equipo no tiene permisos para actualizar el nombre de dominio DNS especificado por esta configuración o (b) el servidor DNS autorizado para realizar actualizaciones en esta zona que contiene estos RRs no es compatible con el protocolo de actualización dinámica de DNS.">
+    </event>
+    <event value="8037" version="0" opcode="0" channel="8" level="3" task="1028" keywords="0x4000000000000000" message="El sistema no puede actualizar ni quitar registros de recursos (RR) del host (A o AAAA) para el adaptador de red
+con la configuración:
+
+   Nombre de adaptador : %1
+   Nombre de host : %2
+   Sufijo de dominio específico del adaptador : %3
+   Lista de servidores DNS :
+     %4
+   Se envió actualización al servidor : %5
+   Direcciones IP :
+     %6
+
+ La causa de este error fue por un problema relacionado con la seguridad. Esto se puede deber a que (a) el equipo no tiene permisos para quitar y actualizar el nombre de dominio DNS específico ni las direcciones IP configuradas para este adaptador o porque (b) podría haber un problema en la negociación de credenciales válidas con el servidor DNS durante el procesamiento de la solicitud de actualización. Consulte los detalles del evento para obtener información del código de error específico.">
+    </event>
+    <event value="8038" version="0" opcode="0" channel="8" level="3" task="1028" keywords="0x4000000000000000" message="El sistema no puede registrar los registros de recursos (RR) del host (A o AAAA)para el adaptador de red
+con la configuración:
+
+   Nombre de adaptador : %1
+   Nombre Host : %2
+   Sufijo del dominio principal : %3
+   Lista del servidor DNS :
+     %4
+   Enviar actualización al servidor : %5
+   Direcciones IP :
+     %6
+
+ No se pudo efectuar la solicitud de actualización por un problema en el sistema.  Consulte los detalles del evento para obtener información del código de error  específico.">
+    </event>
+    <event value="8040" version="0" opcode="0" channel="8" level="3" task="1030" keywords="0x4000000000000000" message="Se ha cargado un proveedor de interceptación DNS. Este proveedor puede sobrescribir cualquier resultado de resolución de DNS. Si esto es inesperado, póngase en contacto con el administrador del equipo o del dominio. 
+
+           DLL de interceptación: %1
+">
+    </event>
+    <event value="8042" version="0" opcode="0" channel="8" level="2" task="1030" keywords="0x4000000000000000" message="Un proveedor de interceptación del DNS realizó una operación ilegal. 
+
+           Intercepción Dll: %1
+">
+    </event>
+    <event value="8043" version="0" opcode="0" channel="16" level="4" task="0" keywords="0x8000000000000000" message="Consulta DNS a través de HTTPS iniciada en el servidor %1 para el nombre %2, en la interfaz %3, mediante %4 de plantilla, pid de cliente %5">
+    </event>
+    <event value="8044" version="0" opcode="0" channel="16" level="4" task="0" keywords="0x8000000000000000" message="Consulta DNS sobre TLS iniciada en el servidor %1 para el nombre %2, en la interfaz %3, con nombre de host %4, PID de cliente %5">
+    </event>
+    <event value="8045" version="0" opcode="0" channel="16" level="4" task="0" keywords="0x8000000000000000" message="La solicitud DNS a través de HTTPS al servidor %1 con plantilla %2 devolvió un estado HTTP de 3">
+    </event>
+    <event value="8046" version="0" opcode="0" channel="16" level="4" task="0" keywords="0x8000000000000000" message="Error en la solicitud DNS a través de HTTPS para el servidor %1 con %2 de plantilla con error %3">
+    </event>
+    <event value="8047" version="0" opcode="0" channel="16" level="4" task="0" keywords="0x8000000000000000" message="Error en la solicitud DE DNS sobre TLS para el servidor %1 con el nombre de host %2 con error %3">
+    </event>
+    <event value="8048" version="0" opcode="0" channel="8" level="2" task="0" keywords="0x4000000000000000" message="La solicitud DNS a través de HTTPS no pudo obtener un certificado SSL válido del servidor %1, con %2 de plantilla, debido a: %3. Marcas WinHTTP: %4">
+    </event>
+    <event value="8049" version="0" opcode="0" channel="8" level="2" task="0" keywords="0x4000000000000000" message="La solicitud dns sobre TLS no pudo obtener un certificado SSL válido del servidor %1, con el nombre de host %2, debido a: %3. Marcas WinHTTP: %4">
+    </event>
+    <event value="8051" version="0" opcode="0" channel="16" level="4" task="0" keywords="0x8000000000000000" message="Mitigaciones de procesos del cliente DNS de Windows: SystemCall: %1, ExtensionPoint: %2, DynamicCode: %3, CFG: %4, BinarySignature: %5, FontDisable: %6, ImageLoad: %7, ChildProcess: %8. Aplicar mitigaciones: %9">
+    </event>
+    <event value="8052" version="0" opcode="0" channel="8" level="2" task="1031" keywords="0x4000000010000000" message="No se pudo inicializar la resolución del cliente DNS. Punto de control: %1 InitState: %2 Estado: %3">
+    </event>
+    <event value="60004" version="0" opcode="0" channel="16" level="2" task="60004" keywords="0x8000000000000000" message="Error: %1, ubicación: %2, contexto: %3">
+    </event>
+    <event value="60005" version="0" opcode="0" channel="16" level="3" task="60005" keywords="0x8000000000000000" message="Advertencia: %1, ubicación: %2, contexto: %3">
+    </event>
+    <event value="60006" version="0" opcode="0" channel="16" level="4" task="60006" keywords="0x8000000000000000" message="Transición a estado: %1, contexto: %2">
+    </event>
+    <event value="60007" version="0" opcode="0" channel="16" level="4" task="60007" keywords="0x8000000000000000" message="Contexto actualizado: %1, motivo de actualización: %2">
+    </event>
+    <event value="60008" version="0" opcode="0" channel="16" level="2" task="60008" keywords="0x8000000000000000" message="La tabla de directivas de resolución de nombres está dañada. Hasta que se corrija, no funcionará la resolución de DNS. Póngase en contacto con el administrador de red. Para obtener más información: error al leer la tabla de directivas para la regla %1 con el error %2">
+    </event>
+    <event value="60101" version="0" opcode="0" channel="16" level="4" task="60101" keywords="0x8000000000000000" message="Dirección de origen: %1 Puerto de origen: %2 Dirección de destino: %3 Puerto de destino: %4 Protocolo: %5 Contexto de referencia: %6">
+    </event>
+    <event value="60102" version="0" opcode="0" channel="16" level="4" task="60102" keywords="0x8000000000000000" message="Dirección de origen: %1 Puerto de origen: %2 Dirección de destino: %3 Puerto de destino: %4 Protocolo: %5 Contexto de referencia: %6">
+    </event>
+    <event value="60103" version="0" opcode="0" channel="16" level="4" task="60103" keywords="0x8000000000000000" message="GUID de interfaz: %1 Índice IF: %2 LUID de interfaz: %3 Contexto de referencia: %4">
+    </event>
+  </events>
+</provider>

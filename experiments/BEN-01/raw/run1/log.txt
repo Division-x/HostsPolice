@@ -1,0 +1,39 @@
+BEN-01 run1 commit f36f41b101fe625c05c944dfae445c692d64dba8 2026-12-12T22:54:52+01:00
+msi HostsPolice-0.0.0-x64.msi from CI run 49030309278 (d878258bee73144e24782bca8ffce21d0525940c) sha256 1392093aef843a4f06db15892d0f0ff2da62f931e0226a2443be9d808523713a size 8060928
+windows Windows 10 Home 26H2 26300.10251 cores 8 power AC 
+== MSI install and uninstall time (3 cycles)
+cycle 1 install_ms 2088 exit 0 uninstall_ms 2038 exit 0
+cycle 2 install_ms 2019 exit 0 uninstall_ms 2022 exit 0
+cycle 3 install_ms 2029 exit 0 uninstall_ms 2032 exit 0
+PASS msi cycles: 3, every exit 0
+== installed, hostspd-user-a's agent
+PASS install with the fixture
+PASS console is hostspd-user-a
+PASS agent started
+== idle, 300 s (agent started 60 s before)
+idle svc: ws median 7,1 MB max 7,2 MB peak 7,5 MB private 2,1 MB handles 81 cpu 703 ms in 303 s = 0,232 % of one core, 0,029 % of 8 cores
+idle agent: ws median 12,6 MB max 15,5 MB peak 15,5 MB private 2,5 MB handles 195 cpu 63 ms in 303 s = 0,021 % of one core, 0,003 % of 8 cores
+== editor open time (5 opens)
+open 1 ms 84
+open 2 ms 30
+open 3 ms 31
+open 4 ms 47
+open 5 ms 32
+PASS editor opened 5 times
+== under load: 2 workers x 15000 lookups of a fixture name, sampled 120 s
+load started
+load svc: ws median 7,3 MB max 7,4 MB peak 7,5 MB private 2,2 MB handles 81 cpu 1.313 ms in 121 s = 1,084 % of one core, 0,136 % of 8 cores
+load agent: ws median 27,4 MB max 27,5 MB peak 27,5 MB private 6,2 MB handles 270 cpu 9.594 ms in 121 s = 7,924 % of one core, 0,990 % of 8 cores
+worker lab014-fx-a.hostspd.test ok 15000 failed 0 in  ms
+FAIL load: 2 workers, no lookup failed [1 ]
+== idle again, 120 s
+after svc: ws median 7,4 MB max 7,4 MB peak 7,5 MB private 2,2 MB handles 81 cpu 359 ms in 121 s = 0,296 % of one core, 0,037 % of 8 cores
+after agent: ws median 15,4 MB max 21,5 MB peak 27,5 MB private 6,3 MB handles 269 cpu 0 ms in 121 s = 0,000 % of one core, 0,000 % of 8 cores
+== writer during one save (hostspd-admin-t's credentials)
+PASS editor open
+PASS save done (banner)
+writer processes 1 peak working set 10,5 MB seen for 5155 ms
+PASS writer seen
+== teardown
+PASS restore
+RESULT: FAIL (1)

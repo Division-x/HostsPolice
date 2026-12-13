@@ -1,0 +1,58 @@
+15:54:28 AGT-03 commit 29207f69d19f0830e1fba4747a80185f48f9d927 windows Microsoft Windows 11 Home 26H2 26300.10248
+15:54:28 build
+15:58:04 switch to A: at console: True 
+15:58:19 console before console=True quns=5 toplevel=1 titles=[]
+15:58:22 console down+0s console=True quns=5 toplevel=1 titles=[]
+15:58:26 console down+5s console=True quns=5 toplevel=1 titles=[]
+15:58:31 console down+9s console=True quns=5 toplevel=2 titles=[hostspd — Not monitoring — the detector service is unavailable]
+15:58:36 console down+14s console=True quns=5 toplevel=2 titles=[hostspd — Not monitoring — the detector service is unavailable]
+15:58:40 console down+18s console=True quns=5 toplevel=2 titles=[hostspd — Not monitoring — the detector service is unavailable]
+15:58:45 console down+23s console=True quns=5 toplevel=2 titles=[hostspd — Not monitoring — the detector service is unavailable]
+15:58:50 console down+27s console=True quns=5 toplevel=2 titles=[hostspd — Not monitoring — the detector service is unavailable]
+15:58:54 console down+32s console=True quns=5 toplevel=2 titles=[hostspd — Not monitoring — the detector service is unavailable]
+15:58:59 console down+37s console=True quns=5 toplevel=2 titles=[hostspd — Not monitoring — the detector service is unavailable]
+15:59:16 console after-restart console=True quns=5 toplevel=1 titles=[]
+15:59:16 RESULT console: notice seen after 12 s
+15:59:19 switch to console user: at console: True 
+15:59:25 disc before console=False quns=1 toplevel=1 titles=[]
+15:59:28 disc down+0s console=False quns=1 toplevel=1 titles=[]
+15:59:32 disc down+4s console=False quns=1 toplevel=1 titles=[]
+15:59:37 disc down+9s console=False quns=1 toplevel=2 titles=[hostspd — Not monitoring — the detector service is unavailable]
+15:59:41 disc down+14s console=False quns=1 toplevel=2 titles=[hostspd — Not monitoring — the detector service is unavailable]
+15:59:46 disc down+18s console=False quns=1 toplevel=2 titles=[hostspd — Not monitoring — the detector service is unavailable]
+15:59:50 disc down+23s console=False quns=1 toplevel=2 titles=[hostspd — Not monitoring — the detector service is unavailable]
+15:59:55 disc down+27s console=False quns=1 toplevel=2 titles=[hostspd — Not monitoring — the detector service is unavailable]
+15:59:59 disc down+32s console=False quns=1 toplevel=2 titles=[hostspd — Not monitoring — the detector service is unavailable]
+16:00:04 disc down+36s console=False quns=1 toplevel=2 titles=[hostspd — Not monitoring — the detector service is unavailable]
+16:00:21 disc after-restart console=False quns=1 toplevel=1 titles=[]
+16:00:21 RESULT disc: notice seen after 12 s
+16:00:24 switch to A: at console: True 
+16:00:36 lock-con before console=True quns=1 toplevel=1 titles=[]
+16:00:38 lock-con down+0s console=True quns=1 toplevel=1 titles=[]
+16:00:43 lock-con down+5s console=True quns=1 toplevel=1 titles=[]
+16:00:48 lock-con down+9s console=True quns=1 toplevel=2 titles=[hostspd — Not monitoring — the detector service is unavailable]
+16:00:52 lock-con down+14s console=True quns=1 toplevel=2 titles=[hostspd — Not monitoring — the detector service is unavailable]
+16:00:57 lock-con down+18s console=True quns=1 toplevel=2 titles=[hostspd — Not monitoring — the detector service is unavailable]
+16:01:02 lock-con down+23s console=True quns=1 toplevel=2 titles=[hostspd — Not monitoring — the detector service is unavailable]
+16:01:06 lock-con down+28s console=True quns=1 toplevel=2 titles=[hostspd — Not monitoring — the detector service is unavailable]
+16:01:11 lock-con down+32s console=True quns=1 toplevel=2 titles=[hostspd — Not monitoring — the detector service is unavailable]
+16:01:15 lock-con down+37s console=True quns=1 toplevel=2 titles=[hostspd — Not monitoring — the detector service is unavailable]
+16:01:32 lock-con after-restart console=True quns=1 toplevel=1 titles=[]
+16:01:32 RESULT lock-con: notice seen after 12 s
+16:01:36 switch to console user: at console: True 
+16:01:42 lock-disc before console=False quns=1 toplevel=1 titles=[]
+16:01:45 lock-disc down+0s console=False quns=1 toplevel=1 titles=[]
+16:01:49 lock-disc down+5s console=False quns=1 toplevel=1 titles=[]
+16:01:54 lock-disc down+9s console=False quns=1 toplevel=2 titles=[hostspd — Not monitoring — the detector service is unavailable]
+16:01:58 lock-disc down+14s console=False quns=1 toplevel=2 titles=[hostspd — Not monitoring — the detector service is unavailable]
+16:02:03 lock-disc down+18s console=False quns=1 toplevel=2 titles=[hostspd — Not monitoring — the detector service is unavailable]
+16:02:07 lock-disc down+23s console=False quns=1 toplevel=2 titles=[hostspd — Not monitoring — the detector service is unavailable]
+16:02:12 lock-disc down+27s console=False quns=1 toplevel=2 titles=[hostspd — Not monitoring — the detector service is unavailable]
+16:02:16 lock-disc down+32s console=False quns=1 toplevel=2 titles=[hostspd — Not monitoring — the detector service is unavailable]
+16:02:21 lock-disc down+37s console=False quns=1 toplevel=2 titles=[hostspd — Not monitoring — the detector service is unavailable]
+16:02:38 lock-disc after-restart console=False quns=1 toplevel=1 titles=[]
+16:02:38 RESULT lock-disc: notice seen after 12 s
+16:02:38 restore
+16:02:40 logoff: logoff hostspd-user-a session 29: True
+16:02:41 logoff: signed out True
+16:02:50 restore: changed=[] ok=True

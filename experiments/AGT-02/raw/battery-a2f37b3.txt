@@ -1,0 +1,20 @@
+hostspd lab battery (ADR-0017 rule 10)
+battery   sha256 05971a0e88063178098fd0b4192136c3c1e6d6d7e9afcf7fd2276ff5cb1a1ece
+commit    a2f37b354644dc729034be8f0bb28227dbf317bf
+windows   Microsoft Windows 11 Home 26H2 26300.10248 64 bits
+operator  Division-x
+date      2026-12-09T20:06:14+01:00
+
+passed       preconditions -- desktop build 26300, elevated admin, 0 secret-like env vars removed
+passed       checkout -- a2f37b354644dc729034be8f0bb28227dbf317bf
+passed       build (cargo build --workspace --release --locked) -- rustc 1.99.1 (58cf8f9c3 2026-10-13) / 1.99.1-x86_64-pc-windows-msvc
+passed       tests (cargo test --workspace) -- exit 0, 139 passed, 0 failed, 11 ignored
+passed       needs:windows-lab tests (-- --ignored) -- 11 passed
+passed       poc loss probe (DEP-01): session starts, reports, stops -- 3 modes; QUERY ok; session gone after each
+passed       detector service (SVC-01): SCM start as LocalService, ETW session, SCM stop -- Running as LocalService with its session (listed after 0,3 s); Stopped with exit 0 and no session left
+passed       agent pipe (SVC-02): owner, no foreign instance, own detection, hosts notice -- owner = service SID; second instance refused; own detection received; hosts-changed received; 0 other resolutions; stopped with exit 0, pipe gone
+failed       agent GUI (AGT-01, AGT-02): card, mute, degraded notice, settings window, menu quit, OD-14 resources -- settings: Tab order [Start hostspd when I sign in > Close > hostspd - Settings > Show hostspd in > hostspd popup > Windows notification]
+passed       restore (state after == state before) -- unchanged: hosts, sessions, processes, services, dnscache, tasks, pipe, trayicons, agentkeys
+
+RESULT: FAIL (9 passed, 1 failed)
+winlab: lock released (restore passed)

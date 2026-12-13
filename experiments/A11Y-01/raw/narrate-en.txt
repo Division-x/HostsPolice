@@ -1,0 +1,19 @@
+audio muted before: False
+audio muted now: True
+narrator pids: 18736 started-here: True fg: ApplicationFrameHost
+NARRATOR WINDOW||HighlightCursorClass
+narrator home minimized
+POPUP shown: hostspd — Confirmed — answered from the hosts file: a11y01-a.hostspd.test
+RECAP popup window=Resumen de voz
+  >  Text Area, editando, DetectarNarrador ventana nivel de título 1, Este es el NarradorEsta es la página principal del Narrador, donde puedes obtener ayuda, acceder a la configuración y conocer detalles sobre las nuevas características. El Narrador es un lector de pantalla que describe en voz alta lo que aparece en la pantalla para que puedas usar esa información para navegar por el dispositivo. [another window of the user, redacted], Detección desactivada[redacted]hostspd — Confirmed — answered from the hosts file: a11y01-a.hostspd.test región, DetectarNo hay elemento anteriorNo hay elemento anteriorNo hay elemento anteriorNo hay elemento anteriorNo hay elemento anteriorNo hay elemento anteriorNo hay elemento anteriorNo hay elemento anteriorNo hay elemento anteriorNo hay elemento anteriorhostspd — Confirmed — answered from the hosts file: a11y01-a.hostspd.test región, hostspd Dismiss, botón, Confirmed — answered from the hosts file Confirmed: a11y01-a.hostspd.test 192.0.2.10 powershell.exe · PID 13824 Windows' own events show the answer came from hosts. Detección desactivada
+MENU fg: hostspd-agent
+RECAP menu window=Resumen de voz
+  > hostspd — Confirmed — answered from the hosts file: a11y01-a.hostspd.test región, Mute duration, Mute for 15 minutes, cuadro combinado, contraído, [another window of the user, redacted], hostspd menu región, Recent detections, botón, [another window of the user, redacted], hostspd menu región, Mute all: Off, botón, Settings…, botón, Quit, botón, Recent detections, botón, Mute all: Off, botón, Settings…, botón, 
+HISTORY shown: hostspd — Recent detections
+RECAP history window=Resumen de voz
+  > [another window of the user, redacted], hostspd — Recent detections región, hostspd — Recent detections región, Filter by name, editar, Clear, botón, hostspd — Recent detections región, hostspd — Recent detections región, Filter by name, editar, Clear, botón, DetectarKept in memory only · last 100 · cleared at sign-out 11:57 a11y01-a.hostspd.test 192.0.2.10 powershell.exe Confirmed, 1 de 1, Source Process Address Name Address Process Source 11:57 a11y01-a.hostspd.test 192.0.2.10 powershell.exe Confirmed, 1 de 1, Kept in memory only · last 100 · cleared at sign-out Clear, botón, Detección desactivada
+SETTINGS shown: hostspd — Settings
+RECAP settings-tab window=Resumen de voz
+  > hostspd — Recent detections región, Clear, botón, [another window of the user, redacted], hostspd — Settings región, Show hostspd in, English, cuadro combinado, contraído, hostspd popup, botón de opción, seleccionado, Stays until you close it. Quiet during a focus session, full screen or a presentation., Windows notification, botón de opción, no seleccionado, Shown and stored by Windows. Leaves the screen after a few seconds; you find it in the notification centre., Play a sound with each alert, botón, desactivado, Start hostspd when I sign in, botón, desactivado, For this Windows account only, Close, botón, hostspd — Settings región, hostspd — Settings región, Show hostspd in, English, cuadro combinado, contraído, 
+narrator left running: 0
+audio muted restored: False (was False)

@@ -1,0 +1,77 @@
+== a1 (session user <owner>, writer pf, mode normal, uac yes)
+-- agent:
+agent pid=860 user_admin_role=False mode=normal writer=C:\Program Files\hostspd\writer.exe
+protected_check=True reason=[protected]
+agent creates pipe: ok
+same-user limited process opens the pipe: refused: UnauthorizedAccessException MethodInvocationException
+runas: err=0 writer_pid=26060 after 2,3 s
+RESULT error Excepci¢n al llamar a "BeginWaitForConnection" con los argumentos "2": "La canalizaci¢n no est  abierta en modo asincr¢nico."
+-- uac:
+prompt after 3,6 s
+opened details [Ocultar detalles]
+prompt contents:
+  [Control de cuentas de usuario] Window id=[]
+  [Control de cuentas de usuario] Text id=[UACTrustBand]
+  [¨Quieres permitir que esta aplicaci¢n de un editor desconocido haga cambios en el dispositivo?] Text id=[UACTrustBand]
+  [writer.exe] Text id=[ProgramName]
+  [Editor: Desconocido] Text id=[PublisherNameLine]
+  [Origen del archivo: Unidad de disco duro en este equipo] Text id=[ProgramOriginLine]
+  [Ubicaci¢n del programa: "C:\Program Files\hostspd\writer.exe"] Text id=[ExpandedTextLine]
+  [S¡] Button id=[OkButton]
+  [No] Button id=[CancelButton]
+pressed Yes
+prompt still shown: False
+== a2 (session user <owner>, writer public, mode normal, uac no)
+-- agent:
+agent pid=3928 user_admin_role=False mode=normal writer=C:\Users\Public\hostspd-fx22\writer.exe
+protected_check=False reason=[S-1-5-4 has DeleteSubdirectoriesAndFiles, Modify, Synchronize on C:\Users\Public\hostspd-fx22\writer.exe]
+RESULT refused to elevate (writer not in a protected folder)
+-- uac:
+== a3 (session user <owner>, writer public, mode nocheck, uac no)
+-- agent:
+agent pid=1208 user_admin_role=False mode=nocheck writer=C:\Users\Public\hostspd-fx22\writer.exe
+protected_check=False reason=[S-1-5-4 has DeleteSubdirectoriesAndFiles, Modify, Synchronize on C:\Users\Public\hostspd-fx22\writer.exe]
+agent creates pipe: ok
+same-user limited process opens the pipe: refused: UnauthorizedAccessException MethodInvocationException
+runas: err=1223 writer_pid=0 after 2,2 s
+RESULT elevation not done (err 1223)
+-- uac:
+prompt after 3,6 s
+opened details [Ocultar detalles]
+prompt contents:
+  [Control de cuentas de usuario] Window id=[]
+  [Control de cuentas de usuario] Text id=[UACTrustBand]
+  [¨Quieres permitir que esta aplicaci¢n de un editor desconocido haga cambios en el dispositivo?] Text id=[UACTrustBand]
+  [writer.exe] Text id=[ProgramName]
+  [Editor: Desconocido] Text id=[PublisherNameLine]
+  [Origen del archivo: Unidad de disco duro en este equipo] Text id=[ProgramOriginLine]
+  [Ubicaci¢n del programa: "C:\Users\Public\hostspd-fx22\writer.exe"] Text id=[ExpandedTextLine]
+  [S¡] Button id=[OkButton]
+  [No] Button id=[CancelButton]
+pressed No
+prompt still shown: False
+== a4 (session user <owner>, writer pf, mode squat, uac yes)
+-- agent:
+agent pid=13420 user_admin_role=False mode=squat writer=C:\Program Files\hostspd\writer.exe
+protected_check=True reason=[protected]
+squatter pid=21924 serves hostspd-fx22-13420
+agent creates pipe: ok
+same-user limited process opens the pipe: refused: UnauthorizedAccessException MethodInvocationException
+runas: err=0 writer_pid=12224 after 2,1 s
+writer report: 
+RESULT squat case done
+-- uac:
+prompt after 6,5 s
+opened details [Ocultar detalles]
+prompt contents:
+  [Control de cuentas de usuario] Window id=[]
+  [Control de cuentas de usuario] Text id=[UACTrustBand]
+  [¨Quieres permitir que esta aplicaci¢n de un editor desconocido haga cambios en el dispositivo?] Text id=[UACTrustBand]
+  [writer.exe] Text id=[ProgramName]
+  [Editor: Desconocido] Text id=[PublisherNameLine]
+  [Origen del archivo: Unidad de disco duro en este equipo] Text id=[ProgramOriginLine]
+  [Ubicaci¢n del programa: "C:\Program Files\hostspd\writer.exe"] Text id=[ExpandedTextLine]
+  [S¡] Button id=[OkButton]
+  [No] Button id=[CancelButton]
+pressed Yes
+prompt still shown: False

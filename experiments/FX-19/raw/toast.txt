@@ -1,0 +1,13 @@
+# FX-19 toast.ps1 output, in order (Windows PowerShell 5.1, owner's session). Screenshot 1.5 s after each.
+# Do Not Disturb ON (manual):
+register=registry scenario=default setting=Enabled show_error=none history=1 time=13:24:43    -> shots/dnd-registry-default.png: no banner
+register=registry scenario=reminder setting=Enabled show_error=none history=2 time=13:24:49   -> shots/dnd-registry-reminder.png: banner; still on screen at 13:26 (dnd-reminder-after60s.png); dismissed by its Dismiss button
+# Do Not Disturb OFF:
+register=none scenario=default setting=Enabled show_error=none history=1 time=13:29:52        -> shots/none-default.png: no banner
+register=registry scenario=default setting=Enabled show_error=none history=2 time=13:29:58    -> shots/registry-default.png: banner; gone 10 s later (registry-default-after10s.png)
+register=registry scenario=reminder setting=Enabled show_error=none history=3 time=13:30:25   -> shots/registry-reminder.png: banner; still on screen 40 s later (registry-reminder-after40s.png); dismissed by its Dismiss button
+# Cleanup:
+cleanup keys_left=0
+settings entry: HostsPolice.FX19.registry   (removed: Windows had added it under Notifications\Settings)
+settings left: 0
+aumid keys:            (none: same as before the run)

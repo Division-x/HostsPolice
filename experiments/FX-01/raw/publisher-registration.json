@@ -1,0 +1,5 @@
+{
+    "Name":  "Microsoft-Windows-DNS-Client",
+    "MessageFileName":  "C:\\Windows\\system32\\dnsapi.dll",
+    "ResourceFileName":  "C:\\Windows\\system32\\dnsapi.dll"
+}

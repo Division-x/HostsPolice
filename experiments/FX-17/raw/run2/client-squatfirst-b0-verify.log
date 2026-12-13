@@ -1,0 +1,3 @@
+1796761591035 pid=15168 client start user=hostspd-user-b session=0 pipe=\\.\pipe\hostspd-fx17 sqos=ident verify=verify claim=USER-B_0
+1796761591036 pid=15168 open ok server_pid=12168 expected_pid=Err(1060) pid_match=false owner=not-service trusted=false
+1796761591036 pid=15168 refused: server end is not the service (squatter detected)

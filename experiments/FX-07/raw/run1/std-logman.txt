@@ -1,0 +1,8 @@
+
+Error:
+Acceso denegado.
+Intenta ejecutar este comando como administrador.
+start_exit=-2147024891 
+
+Error:
+No se encontró el Conjunto de recopiladores de datos.

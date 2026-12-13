@@ -1,0 +1,32 @@
+# UI Automation tree of poc-ui-slint (uia.ps1, System.Windows.Automation), all surfaces shown, 125 %.
+# After the fix, ComboBox reads 'Mute duration' and Edit reads 'Filter by name' (both were '' before).
+WINDOW 'hostspd: hosts answered api.example.com'
+  Text 'hostspd'
+  Button 'Dismiss' focusable=True
+  Text 'Confirmed — answered from the hosts file'
+  Text 'api.example.com'
+  Text '×3'
+  Text '192.168.1.50'
+  Text 'chrome.exe · PID 12480'
+  Text 'Windows' own events show the answer came from hosts.'
+  ComboBox 'Mute duration' focusable=True
+  Button 'Mute' focusable=True
+  Button 'Mute for this session' focusable=True
+WINDOW 'hostspd menu'
+  Text 'Monitoring'
+  Text '4 detections this session'
+  Button 'Recent detections' focusable=True
+  Button 'Mute all' focusable=True
+  Button 'Settings…' focusable=True
+  Button 'Quit' focusable=True
+WINDOW 'hostspd: recent detections'
+  Text 'Recent detections'
+  Edit 'Filter by name' focusable=True
+  Text 'Time' / 'Name' / 'Address' / 'Process' / 'Source'
+  ListItem '20:24 api.example.com 192.168.1.50 chrome.exe Confirmed' focusable=True
+  ListItem '20:19 ads.example.net 0.0.0.0 — Inferred' focusable=True
+  ListItem '20:07 local.test ::1 curl.exe Confirmed' focusable=True
+  ListItem '19:58 intranet.example 10.0.0.12 msedge.exe Confirmed' focusable=True
+  Text 'Kept in memory only · last 100 · cleared at sign-out'
+  Button 'Clear' focusable=True
+# Each button also exposes its label as a child Text element (duplicate, harmless).

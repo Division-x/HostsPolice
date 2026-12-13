@@ -1,0 +1,29 @@
+
+Nombre:               hostspd-poc
+Estado:               En ejecución
+Ruta de acceso raíz:  %systemdrive%\PerfLogs\Admin
+Segmento:             Desactivado
+Programaciones:       Activado
+
+Nombre:               hostspd-poc\hostspd-poc
+Tipo:                 Seguimiento
+Anexar:               Desactivado
+Circular:             Desactivado
+Sobrescribir:         Desactivado
+Tamaño del búfer:     32
+Búferes perdidos:     0
+Búferes escritos:     19006
+Temporizador de vaciado de búfer:50
+Tipo de reloj:        Rendimiento
+Modo de archivo:      Tiempo real
+
+Proveedor:
+Nombre:               Microsoft-Windows-DNS-Client
+GUID de proveedor:    {1C95126E-7EEA-49A9-A3FE-A378B03DDB4D}
+Level:                4 (win:Informational)
+KeywordsAll:          0x0
+KeywordsAny:          0x8000000000000000 (Microsoft-Windows-DNS-Client/Operational)
+Properties:           67
+Tipo de filtro:       0
+
+El comando se completó correctamente.

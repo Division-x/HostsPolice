@@ -1,0 +1,1 @@
+p1-s0-system pid=12080 session=0 user=18 elevated=True

@@ -1,0 +1,178 @@
+msi	Set up job	﻿2026-12-12T08:41:56.0367337Z Current runner version: '2.338.2'
+##[group]Runner Image Provisioner
+Hosted Compute Agent
+Version: 20261207.648
+Commit: 28fb6ac5947595b6550f32bd231881ac121b6eb5
+Build Date: 2026-12-07T12:11:09Z
+Worker ID: {562e50e3-eef3-4a5b-9876-30af404d6a9b}
+Region: centralus
+Cloud: Azure
+##[endgroup]
+##[group]Operating System
+Microsoft Windows Server 2025
+10.0.26100
+Datacenter
+##[endgroup]
+##[group]Runner Image
+Image: windows-2025-vs2026
+Version: 20261207.335.1
+Included Software: https://github.com/actions/runner-images/blob/win25-vs2026/20261207.335/images/windows/Windows2025-VS2026-Readme.md
+Image Release: https://github.com/actions/runner-images/releases/tag/win25-vs2026%2F20261207.335
+##[endgroup]
+##[group]GITHUB_TOKEN Permissions
+Contents: read
+Metadata: read
+##[endgroup]
+Secret source: Actions
+Cache mode: write
+Prepare workflow directory
+Prepare all required actions
+Getting action download info
+Download action repository 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+Complete job name: msi
+msi	Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	﻿2026-12-12T08:41:56.6298122Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+with:
+  repository: Division-x/HostsPolice
+  token: ***
+  ssh-strict: true
+  ssh-user: git
+  persist-credentials: true
+  clean: true
+  sparse-checkout-cone-mode: true
+  fetch-depth: 1
+  fetch-tags: false
+  show-progress: true
+  lfs: false
+  submodules: false
+  set-safe-directory: true
+  allow-unsafe-pr-checkout: false
+##[endgroup]
+Syncing repository: Division-x/HostsPolice
+##[group]Getting Git version info
+Working directory is 'D:\a\HostsPolice\HostsPolice'
+[command]"C:\Program Files\Git\bin\git.exe" version
+git version 2.56.1.windows.2
+##[endgroup]
+Temporarily overriding HOME='D:\a\_temp\0bbc9d96-e869-4535-bd7d-d92944377cca' before making global git config changes
+Adding repository directory to the temporary git global config as a safe directory
+[command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\HostsPolice\HostsPolice
+Deleting the contents of 'D:\a\HostsPolice\HostsPolice'
+##[group]Determining repository object format
+##[endgroup]
+##[group]Initializing the repository
+[command]"C:\Program Files\Git\bin\git.exe" init D:\a\HostsPolice\HostsPolice
+Initialized empty Git repository in D:/a/HostsPolice/HostsPolice/.git/
+[command]"C:\Program Files\Git\bin\git.exe" remote add origin https://github.com/Division-x/HostsPolice
+##[endgroup]
+##[group]Disabling automatic garbage collection
+[command]"C:\Program Files\Git\bin\git.exe" config --local gc.auto 0
+##[endgroup]
+##[group]Setting up auth
+Removing SSH command configuration
+[command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+[command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+Removing HTTP extra header
+[command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+[command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+Removing includeIf entries pointing to credentials config files
+[command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+[command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+[command]"C:\Program Files\Git\bin\git.exe" config --file D:\a\_temp\git-credentials-86ef99c2-2c94-4167-ab93-a763b198feec.config http.https://github.com/.extraheader "AUTHORIZATION: basic ***"
+[command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:D:/a/HostsPolice/HostsPolice/.git.path D:\a\_temp\git-credentials-86ef99c2-2c94-4167-ab93-a763b198feec.config
+[command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:D:/a/HostsPolice/HostsPolice/.git/worktrees/*.path D:\a\_temp\git-credentials-86ef99c2-2c94-4167-ab93-a763b198feec.config
+[command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-86ef99c2-2c94-4167-ab93-a763b198feec.config
+[command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-86ef99c2-2c94-4167-ab93-a763b198feec.config
+##[endgroup]
+##[group]Fetching the repository
+[command]"C:\Program Files\Git\bin\git.exe" -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +26a7dfa637b0846a88fd22ce1bebef0f0769c5ea:refs/remotes/origin/FX-25-msi-tooling
+From https://github.com/Division-x/HostsPolice
+ * [new ref]         26a7dfa637b0846a88fd22ce1bebef0f0769c5ea -> origin/FX-25-msi-tooling
+[command]"C:\Program Files\Git\bin\git.exe" branch --list --remote origin/FX-25-msi-tooling
+  origin/FX-25-msi-tooling
+[command]"C:\Program Files\Git\bin\git.exe" rev-parse refs/remotes/origin/FX-25-msi-tooling
+26a7dfa637b0846a88fd22ce1bebef0f0769c5ea
+##[endgroup]
+##[group]Determining the checkout info
+##[endgroup]
+[command]"C:\Program Files\Git\bin\git.exe" sparse-checkout disable
+[command]"C:\Program Files\Git\bin\git.exe" config --local --unset-all extensions.worktreeConfig
+##[group]Checking out the ref
+[command]"C:\Program Files\Git\bin\git.exe" checkout --progress --force -B FX-25-msi-tooling refs/remotes/origin/FX-25-msi-tooling
+Switched to a new branch 'FX-25-msi-tooling'
+branch 'FX-25-msi-tooling' set up to track 'origin/FX-25-msi-tooling'.
+##[endgroup]
+[command]"C:\Program Files\Git\bin\git.exe" log -1 --format=%H
+26a7dfa637b0846a88fd22ce1bebef0f0769c5ea
+msi	Run Set-Location experiments/FX-25/procedure	﻿2026-12-12T08:42:01.4118232Z ##[group]Run Set-Location experiments/FX-25/procedure
+^[[36;1mSet-Location experiments/FX-25/procedure^[[0m
+^[[36;1mCopy-Item "$env:SystemRoot\System32\whoami.exe" hostspd-service.exe  # payload stand-in^[[0m
+^[[36;1mdotnet tool install wix --version 6.0.2 --tool-path tools^[[0m
+^[[36;1m./tools/wix.exe extension add WixToolset.Util.wixext/6.0.2^[[0m
+^[[36;1mforeach ($n in 'a','b') { ./tools/wix.exe build -arch x64 -pdbtype none -ext WixToolset.Util.wixext wix.wxs -o "fx25-$n.msi"; if ($LASTEXITCODE) { exit 1 } }^[[0m
+^[[36;1mGet-FileHash fx25-*.msi | Format-Table -AutoSize | Out-String -Width 200^[[0m
+^[[36;1mforeach ($n in 'a','b') { ./tools/wix.exe msi decompile "fx25-$n.msi" -o "fx25-$n.wxs" }^[[0m
+^[[36;1m$d = Compare-Object (Get-Content fx25-a.wxs) (Get-Content fx25-b.wxs); "decompiled differ: $($d.Count)"^[[0m
+^[[36;1m(Get-Content fx25-a.wxs) -match 'ServiceInstall|ServiceConfig|PermissionEx|util:' | % { $_.Trim().Substring(0,[Math]::Min(160,$_.Trim().Length)) }^[[0m
+shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+##[endgroup]
+You can invoke the tool using the following command: wix
+Tool 'wix' (version '6.0.2') was successfully installed.
+D:\a\HostsPolice\HostsPolice\experiments\FX-25\procedure\wix.wxs(21) : warning WIX1149: ServiceConfig functionality is documented in the Windows Installer SDK to "not [work] as expected." Consider replacing ServiceConfig with the WixToolset.Util.wixext ServiceConfig element.
+D:\a\HostsPolice\HostsPolice\experiments\FX-25\procedure\wix.wxs(21) : warning WIX1149: ServiceConfig functionality is documented in the Windows Installer SDK to "not [work] as expected." Consider replacing ServiceConfig with the WixToolset.Util.wixext ServiceConfig element.
+
+Algorithm Hash                                                             Path
+--------- ----                                                             ----
+SHA256    4D6802FBE9AAF763617099D86DEE8054D7F1F724CDB21D91D9779AC827425166 D:\a\HostsPolice\HostsPolice\experiments\FX-25\procedure\fx25-a.msi
+SHA256    D590AFA52720E9B048E23713AC952E10AFBEFCBB4174C19A2742E102349F7686 D:\a\HostsPolice\HostsPolice\experiments\FX-25\procedure\fx25-b.msi
+
+
+fx25-a.msi : warning WIX1060: The MsiServiceConfig table is being decompiled as a custom table.
+fx25-a.msi : warning WIX1060: The Wix4ServiceConfig table is being decompiled as a custom table.
+fx25-a.msi : warning WIX1059: The MsiLockPermissionsEx table contains a row with primary key(s) 'pmeXNVsm9rCIGExHu9pW2WUXmHw2L4' whose LockObject column contains a value, 'pmeXNVsm9rCIGExHu9pW2WUXmHw2L4', which specifies a foreign key relationship with the INSTALLFOLDER table. However, since the expected foreign row specified by this value does not exist, this will result in some information being left out of the decompiled output.
+fx25-b.msi : warning WIX1060: The MsiServiceConfig table is being decompiled as a custom table.
+fx25-b.msi : warning WIX1060: The Wix4ServiceConfig table is being decompiled as a custom table.
+fx25-b.msi : warning WIX1059: The MsiLockPermissionsEx table contains a row with primary key(s) 'pmeXNVsm9rCIGExHu9pW2WUXmHw2L4' whose LockObject column contains a value, 'pmeXNVsm9rCIGExHu9pW2WUXmHw2L4', which specifies a foreign key relationship with the INSTALLFOLDER table. However, since the expected foreign row specified by this value does not exist, this will result in some information being left out of the decompiled output.
+decompiled differ: 0
+<ServiceInstall Id="hostspd_fx25" Name="hostspd-fx25" DisplayName="HostsPolice FX-25" Account="NT AUTHORITY\LocalService" Type="ownProcess" Start="demand" Error
+<CustomTable Id="MsiServiceConfig">
+<Column Id="MsiServiceConfig" Description="Primary key, non-localized token." PrimaryKey="yes" Width="72" Category="identifier" Modularize="Column" Type="string
+<Data Column="MsiServiceConfig" Value="hostspd_fx25.SS" />
+<Data Column="MsiServiceConfig" Value="hostspd_fx25.RP" />
+<CustomTable Id="Wix4ServiceConfig">
+<CustomAction Id="Wix4SchedServiceConfig_X64" BinaryRef="Wix4UtilCA_X64" DllEntry="SchedServiceConfig" />
+<CustomAction Id="Wix4ExecServiceConfig_X64" Impersonate="no" Execute="deferred" BinaryRef="Wix4UtilCA_X64" DllEntry="ExecServiceConfig" />
+<CustomAction Id="Wix4RollbackServiceConfig_X64" Impersonate="no" Execute="rollback" BinaryRef="Wix4UtilCA_X64" DllEntry="RollbackServiceConfig" />
+<Custom Action="Wix4SchedServiceConfig_X64" Condition="NOT REMOVE~=&quot;ALL&quot; AND VersionNT &gt; 400" After="InstallServices" />
+msi	Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	﻿2026-12-12T08:42:12.2895343Z Post job cleanup.
+[command]"C:\Program Files\Git\bin\git.exe" version
+git version 2.56.1.windows.2
+Temporarily overriding HOME='D:\a\_temp\b4382023-e69f-4b75-80e6-70fb5d6ee0a1' before making global git config changes
+Adding repository directory to the temporary git global config as a safe directory
+[command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\HostsPolice\HostsPolice
+Removing SSH command configuration
+[command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+[command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+Removing HTTP extra header
+[command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+[command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+Removing includeIf entries pointing to credentials config files
+[command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+includeif.gitdir:D:/a/HostsPolice/HostsPolice/.git.path
+includeif.gitdir:D:/a/HostsPolice/HostsPolice/.git/worktrees/*.path
+includeif.gitdir:/github/workspace/.git.path
+includeif.gitdir:/github/workspace/.git/worktrees/*.path
+[command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:D:/a/HostsPolice/HostsPolice/.git.path
+D:\a\_temp\git-credentials-86ef99c2-2c94-4167-ab93-a763b198feec.config
+[command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:D:/a/HostsPolice/HostsPolice/.git.path D\:\\a\\_temp\\git\-credentials\-86ef99c2\-2c94\-4167\-ab93\-a763b198feec\.config
+[command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:D:/a/HostsPolice/HostsPolice/.git/worktrees/*.path
+D:\a\_temp\git-credentials-86ef99c2-2c94-4167-ab93-a763b198feec.config
+[command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:D:/a/HostsPolice/HostsPolice/.git/worktrees/*.path D\:\\a\\_temp\\git\-credentials\-86ef99c2\-2c94\-4167\-ab93\-a763b198feec\.config
+[command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:/github/workspace/.git.path
+/github/runner_temp/git-credentials-86ef99c2-2c94-4167-ab93-a763b198feec.config
+[command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-86ef99c2\-2c94\-4167\-ab93\-a763b198feec\.config
+[command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+/github/runner_temp/git-credentials-86ef99c2-2c94-4167-ab93-a763b198feec.config
+[command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-86ef99c2\-2c94\-4167\-ab93\-a763b198feec\.config
+[command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+Removing credentials config 'D:\a\_temp\git-credentials-86ef99c2-2c94-4167-ab93-a763b198feec.config'
+msi	Complete job	﻿2026-12-12T08:42:13.8917244Z Cleaning up orphan processes
