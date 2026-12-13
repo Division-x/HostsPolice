@@ -144,6 +144,8 @@ Add-Type -AssemblyName System.Windows.Forms, System.Drawing
     Get-Content $uOut -ErrorAction SilentlyContinue | Where-Object { $_ -notmatch '^\s+\[' }
   }
   'admin-create' {
+    # Never reuse a leftover account: its password is not the one in secrets\ (run2, case B).
+    if (Get-LocalUser hostspd-admin-t -ErrorAction SilentlyContinue) { 'admin exists: run teardown first'; exit 1 }
     New-Item -ItemType Directory -Force "$W\secrets" | Out-Null
     icacls "$W\secrets" /inheritance:r /grant:r '*S-1-5-18:(OI)(CI)F' '*S-1-5-32-544:(OI)(CI)F' | Out-Null
     $pw = -join ((48..57) + (65..90) + (97..122) | Get-Random -Count 20 | ForEach-Object { [char]$_ }) + '!7a'

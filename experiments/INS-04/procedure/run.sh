@@ -21,7 +21,8 @@ scp -q -o LogLevel=ERROR "$OLD" "winlab:C:/AgentLab/Workspace/hostspd/INS-04/old
 echo "commit $(git rev-parse --short HEAD); msi $(basename "$MSI") sha256 $(sha256sum "$MSI" | cut -c1-64)"
 echo "app.ico sha256 $(sha256sum assets/icons/app.ico | cut -c1-64 | tr a-f A-F)"
 labps "'windows ' + (Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion').DisplayVersion + ' build ' + [Environment]::OSVersion.Version.Build + '.' + (Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion').UBR"
-ed before; ed uninstall; ed admin-create
+ed before; ed uninstall
+ed admin-create | tee /dev/stderr | grep -q 'admin created' || { echo 'not executed: leftover test admin'; labps "Remove-Item '$LOCK'"; exit 1; }
 echo "== A: administrator, double-click install, consent prompt"
 ed switch hostspd-admin-t; ed esc
 ed install-ui "'$W\new.msi'"; ed uac yes; ed wait-install; ed icon; ed shot
