@@ -159,7 +159,9 @@ No compiling needed. On Windows 11 26H2 x64:
 2. Optional, recommended: check the file against the `.sha256` published next to it. In
    PowerShell, `Get-FileHash .\HostsPolice-<version>-x64.msi` must print the same hash.
 3. Run the MSI. It is not signed yet, so Windows SmartScreen may warn you: **More info → Run
-   anyway**. Windows asks for an administrator's approval to install.
+   anyway**. Tick **Start HostsPolice at sign-in, for every user** if you want it always running
+   ([ADR-0031](docs/adr/0031-opt-in-start-at-sign-in.md)), then **Install**. Windows asks for an
+   administrator's approval to install.
 4. HostsPolice starts by itself when the install ends, and lives in the tray. Later, open it
    from the Start menu; its settings can start it at sign-in.
 

@@ -21,14 +21,36 @@ AdminUISequence	Sequence	Y	-4	32767					Number that determines the sort order in
 AdvtExecuteSequence	Action	N					Identifier		Name of action to invoke, either in the engine or the handler DLL.
 AdvtExecuteSequence	Condition	Y					Condition		Optional expression which skips the action if evaluates to expFalse.If the expression syntax is invalid, the engine will terminate, returning iesBadActionData.
 AdvtExecuteSequence	Sequence	Y	-4	32767					Number that determines the sort order in which the actions are to be executed.  Leave blank to suppress action.
+AppSearch	Property	N					Identifier		The property associated with a Signature
+AppSearch	Signature_	N			Signature;RegLocator;IniLocator;DrLocator;CompLocator	1	Identifier		The Signature_ represents a unique file signature and is also the foreign key in the Signature,  RegLocator, IniLocator, CompLocator and the DrLocator tables.
 Binary	Data	N					Binary		The unformatted binary data.
 Binary	Name	N					Identifier		Unique key identifying the binary data.
+CheckBox	Property	N					Identifier		A named property to be tied to the item.
+CheckBox	Value	Y					Formatted		The value string associated with the item.
 Component	Attributes	N							Remote execution option, one of irsEnum
 Component	Component	N					Identifier		Primary key used to identify a particular component record.
 Component	ComponentId	Y					Guid		A string GUID unique to this component, version, and language.
 Component	Condition	Y					Condition		A conditional statement that will disable this component if the specified condition evaluates to the 'True' state. If a component is disabled, it will not be installed, regardless of the 'Action' state associated with the component.
 Component	Directory_	N			Directory	1	Identifier		Required key of a Directory table record. This is actually a property name whose value contains the actual path, set either by the AppSearch action or with the default setting obtained from the Directory table.
 Component	KeyPath	Y			File;Registry;ODBCDataSource	1	Identifier		Either the primary key into the File table, Registry table, or ODBCDataSource table. This extract path is stored when the component is installed, and is used to detect the presence of the component and to return the path to it.
+Control	Attributes	Y	0	2147483647					A 32-bit word that specifies the attribute flags to be applied to this control.
+Control	Control	N					Identifier		Name of the control. This name must be unique within a dialog, but can repeat on different dialogs.
+Control	Control_Next	Y			Control	2	Identifier		The name of an other control on the same dialog. This link defines the tab order of the controls. The links have to form one or more cycles!
+Control	Dialog_	N			Dialog	1	Identifier		External key to the Dialog table, name of the dialog.
+Control	Height	N	0	32767					Height of the bounding rectangle of the control.
+Control	Help	Y					Text		The help strings used with the button. The text is optional. 
+Control	Property	Y					Identifier		The name of a defined property to be linked to this control. 
+Control	Text	Y					Formatted		A string used to set the initial text contained within a control (if appropriate).
+Control	Type	N					Identifier		The type of the control.
+Control	Width	N	0	32767					Width of the bounding rectangle of the control.
+Control	X	N	0	32767					Horizontal coordinate of the upper left corner of the bounding rectangle of the control.
+Control	Y	N	0	32767					Vertical coordinate of the upper left corner of the bounding rectangle of the control.
+ControlEvent	Argument	N					Formatted		A value to be used as a modifier when triggering a particular event.
+ControlEvent	Condition	Y					Condition		A standard conditional statement that specifies under which conditions an event should be triggered.
+ControlEvent	Control_	N			Control	2	Identifier		A foreign key to the Control table, name of the control
+ControlEvent	Dialog_	N			Dialog	1	Identifier		A foreign key to the Dialog table, name of the dialog.
+ControlEvent	Event	N					Formatted		An identifier that specifies the type of the event that should take place when the user interacts with control specified by the first two entries.
+ControlEvent	Ordering	Y	0	2147483647					An integer used to order several events tied to the same control. Can be left blank.
 CreateFolder	Component_	N			Component	1	Identifier		Foreign key into the Component table.
 CreateFolder	Directory_	N			Directory	1	Identifier		Primary key, could be foreign key into the Directory table.
 CustomAction	Action	N					Identifier		Primary key, name of action, normally appears in sequence table unless private use.
@@ -36,6 +58,16 @@ CustomAction	ExtendedType	Y	0	2147483647					A numeric custom action type that e
 CustomAction	Source	Y					CustomSource		The table reference of the source of the code.
 CustomAction	Target	Y					Formatted		Excecution parameter, depends on the type of custom action
 CustomAction	Type	N	1	32767					The numeric custom action type, consisting of source location, code type, entry, option flags.
+Dialog	Attributes	Y	0	2147483647					A 32-bit word that specifies the attribute flags to be applied to this dialog.
+Dialog	Control_Cancel	Y			Control	2	Identifier		Defines the cancel control. Hitting escape or clicking on the close icon on the dialog is equivalent to pushing this button.
+Dialog	Control_Default	Y			Control	2	Identifier		Defines the default control. Hitting return is equivalent to pushing this button.
+Dialog	Control_First	N			Control	2	Identifier		Defines the control that has the focus when the dialog is created.
+Dialog	Dialog	N					Identifier		Name of the dialog.
+Dialog	HCentering	N	0	100					Horizontal position of the dialog on a 0-100 scale. 0 means left end, 100 means right end of the screen, 50 center.
+Dialog	Height	N	0	32767					Height of the bounding rectangle of the dialog.
+Dialog	Title	Y					Formatted		A text string specifying the title to be displayed in the title bar of the dialog's window.
+Dialog	VCentering	N	0	100					Vertical position of the dialog on a 0-100 scale. 0 means top end, 100 means bottom end of the screen, 50 center.
+Dialog	Width	N	0	32767					Width of the bounding rectangle of the dialog.
 Directory	DefaultDir	N					DefaultDir		The default sub-path under parent's path.
 Directory	Directory	N					Identifier		Unique identifier for directory entry, primary key. If a property by this name is defined, it contains the full path to the directory.
 Directory	Directory_Parent	Y			Directory	1	Identifier		Reference to the entry in this table specifying the default parent directory. A record parented to itself or with a Null parent represents a root of the install tree.
@@ -57,6 +89,8 @@ File	FileSize	N	0	2147483647					Size of file in bytes (long integer).
 File	Language	Y					Language		List of decimal language Ids, comma-separated if more than one.
 File	Sequence	N	1	2147483647					Sequence with respect to the media images; order must track cabinet order.
 File	Version	Y			File	1	Version		Version string for versioned files;  Blank for unversioned files.
+Icon	Data	N					Binary		Binary stream. The binary icon data in PE (.DLL or .EXE) or icon (.ICO) format.
+Icon	Name	N					Identifier		Primary key. Name of the icon file.
 InstallExecuteSequence	Action	N					Identifier		Name of action to invoke, either in the engine or the handler DLL.
 InstallExecuteSequence	Condition	Y					Condition		Optional expression which skips the action if evaluates to expFalse. If the expression syntax is invalid, the engine will terminate, returning iesBadActionData.
 InstallExecuteSequence	Sequence	Y	-4	32767					Number that determines the sort order in which the actions are to be executed. Leave blank to suppress action.
@@ -65,6 +99,10 @@ InstallUISequence	Condition	Y					Condition		Optional expression which skips the
 InstallUISequence	Sequence	Y	-4	32767					Number that determines the sort order in which the actions are to be executed. Leave blank to suppress action.
 LaunchCondition	Condition	N					Condition		Expression which must evaluate to TRUE in order for install to commence.
 LaunchCondition	Description	N					Formatted		Localizable text to display when condition fails and install must abort.
+ListBox	Order	N	1	32767					A positive integer used to determine the ordering of the items within one list..The integers do not have to be consecutive.
+ListBox	Property	N					Identifier		A named property to be tied to this item. All the items tied to the same property become part of the same listbox.
+ListBox	Text	Y					Text		The visible text to be assigned to the item. Optional. If this entry or the entire column is missing, the text is the same as the value.
+ListBox	Value	N					Formatted		The value string associated with this item. Selecting the line will set the associated property to this value.
 Media	Cabinet	Y					Cabinet		If some or all of the files stored on the media are compressed in a cabinet, the name of that cabinet.
 Media	DiskId	N	1	32767					Primary key, integer to determine sort order for table.
 Media	DiskPrompt	Y					Text		Disk name: the visible text actually printed on the disk.  This will be used to prompt the user when this disk needs to be inserted.
@@ -90,6 +128,17 @@ MsiServiceConfig	MsiServiceConfig	N					Identifier		Primary key, non-localized t
 MsiServiceConfig	Name	N					Formatted		Name of a service. /, \, comma and space are invalid
 Property	Property	N					Identifier		Name of property, uppercase if settable by launcher or loader.
 Property	Value	N					Text		String value for property.  Never null or empty.
+Registry	Component_	N			Component	1	Identifier		Foreign key into the Component table referencing component that controls the installing of the registry value.
+Registry	Key	N					RegPath		The key for the registry value.
+Registry	Name	Y					Formatted		The registry value name.
+Registry	Registry	N					Identifier		Primary key, non-localized token.
+Registry	Root	N	-1	3					The predefined root key for the registry value, one of rrkEnum.
+Registry	Value	Y					Formatted		The registry value.
+RegLocator	Key	N					RegPath		The key for the registry value.
+RegLocator	Name	Y					Formatted		The registry value name.
+RegLocator	Root	N	0	3					The predefined root key for the registry value, one of rrkEnum.
+RegLocator	Signature_	N					Identifier		The table key. The Signature_ represents a unique file signature and is also the foreign key in the Signature table. If the type is 0, the registry values refers a directory, and _Signature is not a foreign key.
+RegLocator	Type	Y	0	18					An integer value that determines if the registry value is a filename or a directory location or to be used as is w/o interpretation.
 ServiceControl	Arguments	Y					Formatted		Arguments for the service.  Separate by [~].
 ServiceControl	Component_	N			Component	1	Identifier		Required foreign key into the Component Table that controls the startup of the service
 ServiceControl	Event	N	0	187					Bit field:  Install:  0x1 = Start, 0x2 = Stop, 0x8 = Delete, Uninstall: 0x10 = Start, 0x20 = Stop, 0x80 = Delete
@@ -125,6 +174,15 @@ Shortcut	Shortcut	N					Identifier		Primary key, non-localized token.
 Shortcut	ShowCmd	Y						1;3;7	The show command for the application window.The following values may be used.
 Shortcut	Target	N					Shortcut		The shortcut target. This is usually a property that is expanded to a file or a folder that the shortcut points to.
 Shortcut	WkDir	Y					Identifier		Name of property defining location of working directory.
+Signature	FileName	N					Text		The name of the file. This may contain a "short name|long name" pair.
+Signature	Languages	Y					Language		The languages supported by the file.
+Signature	MaxDate	Y	0	2147483647					The maximum creation date of the file.
+Signature	MaxSize	Y	0	2147483647					The maximum size of the file. 
+Signature	MaxVersion	Y					Text		The maximum version of the file.
+Signature	MinDate	Y	0	2147483647					The minimum creation date of the file.
+Signature	MinSize	Y	0	2147483647					The minimum size of the file.
+Signature	MinVersion	Y					Text		The minimum version of the file.
+Signature	Signature	N					Identifier		The table key. The Signature represents a unique file signature.
 Upgrade	ActionProperty	N					UpperCase		The property to set when a product in this set is found.
 Upgrade	Attributes	N	0	2147483647					The attributes of this product set.
 Upgrade	Language	Y					Language		A comma-separated list of languages for either products in this set or products not in this set.
@@ -168,16 +226,33 @@ InstallInitialize		1500
 InstallValidate		1400
 PublishFeatures		6300
 PublishProduct		6400
+## AppSearch
+Property	Signature_
+AUTOSTART	AutostartFound
 ## Binary
 Name	Data
 Wix4UtilCA_X64	<stream>
+## CheckBox
+Property	Value
+AUTOSTART	1
 ## Component
 Component	ComponentId	Directory_	Attributes	Condition	KeyPath
 Agent	{1D9F5A8E-1C55-4F0E-9A71-0B8B0E3C0D03}	INSTALLFOLDER	256		AgentExe
+AutoStart	{1D9F5A8E-1C55-4F0E-9A71-0B8B0E3C0D06}	INSTALLFOLDER	260	AUTOSTART	reglULoFFT1A_NYD9QGYdudQ_DZeME
 Folder	{1D9F5A8E-1C55-4F0E-9A71-0B8B0E3C0D01}	INSTALLFOLDER	256		
 License	{1D9F5A8E-1C55-4F0E-9A71-0B8B0E3C0D05}	INSTALLFOLDER	256		License
 Service	{1D9F5A8E-1C55-4F0E-9A71-0B8B0E3C0D02}	INSTALLFOLDER	256		ServiceExe
 Writer	{1D9F5A8E-1C55-4F0E-9A71-0B8B0E3C0D04}	INSTALLFOLDER	256		WriterExe
+## Control
+Dialog_	Control	Type	X	Y	Width	Height	Attributes	Property	Text	Control_Next	Help
+AutostartDlg	Autostart	CheckBox	15	55	290	17	3	AUTOSTART	Start HostsPolice at sign-in, for every user	Install	
+AutostartDlg	Cancel	PushButton	242	100	66	17	3		Cancel	Autostart	
+AutostartDlg	Install	PushButton	170	100	66	17	3		Install	Cancel	
+AutostartDlg	Text	Text	15	15	290	30	3		HostsPolice will be installed for every user of this computer, and opens when setup ends.		
+## ControlEvent
+Dialog_	Control_	Event	Argument	Condition	Ordering
+AutostartDlg	Cancel	EndDialog	Exit	1	1
+AutostartDlg	Install	EndDialog	Return	1	1
 ## CreateFolder
 Directory_	Component_
 INSTALLFOLDER	Folder
@@ -187,6 +262,9 @@ LaunchAgent	226	INSTALLFOLDER	"[WindowsFolder]explorer.exe" "[#AgentExe]"
 Wix4ExecServiceConfig_X64	3073	Wix4UtilCA_X64	ExecServiceConfig	
 Wix4RollbackServiceConfig_X64	3329	Wix4UtilCA_X64	RollbackServiceConfig	
 Wix4SchedServiceConfig_X64	1	Wix4UtilCA_X64	SchedServiceConfig	
+## Dialog
+Dialog	HCentering	VCentering	Width	Height	Attributes	Title	Control_First	Control_Default	Control_Cancel
+AutostartDlg	50	50	320	130	7	HostsPolice Setup	Autostart	Install	Cancel
 ## Directory
 Directory	Directory_Parent	DefaultDir
 INSTALLFOLDER	ProgramFiles64Folder	hostspd
@@ -199,21 +277,23 @@ Main				2	1		0
 ## FeatureComponents
 Feature_	Component_
 Main	Agent
+Main	AutoStart
 Main	Folder
 Main	License
 Main	Service
 Main	Writer
 ## File
 File	Component_	FileName	FileSize	Version	Language	Attributes	Sequence
-AgentExe	Agent	kive5sul.exe|hostspd-agent.exe	22963200			512	2
+AgentExe	Agent	kive5sul.exe|hostspd-agent.exe	23355392			512	2
 License	License	LICENSE.txt	35149			512	1
-ServiceExe	Service	iwrbn55k.exe|hostspd-service.exe	503296			512	3
+ServiceExe	Service	iwrbn55k.exe|hostspd-service.exe	504320			512	3
 WriterExe	Writer	0d-ahou9.exe|hostspd-writer.exe	434688			512	4
 ## Icon
 Name	Data
 app.ico	<stream>
 ## InstallExecuteSequence
 Action	Condition	Sequence
+AppSearch		50
 CostFinalize		1000
 CostInitialize		800
 CreateFolders		3700
@@ -237,14 +317,18 @@ RegisterUser		6000
 RemoveExistingProducts		1401
 RemoveFiles		3500
 RemoveFolders		3600
+RemoveRegistryValues		2600
 RemoveShortcuts		3200
 StartServices	VersionNT	5900
 StopServices	VersionNT	1900
 UnpublishFeatures		1800
 ValidateProductID		700
 Wix4SchedServiceConfig_X64	NOT REMOVE~="ALL" AND VersionNT > 400	5801
+WriteRegistryValues		5000
 ## InstallUISequence
 Action	Condition	Sequence
+AppSearch		50
+AutostartDlg	NOT Installed AND NOT WIX_UPGRADE_DETECTED	1299
 CostFinalize		1000
 CostInitialize		800
 ExecuteAction		1300
@@ -257,15 +341,17 @@ ValidateProductID		700
 ## LaunchCondition
 Condition	Description
 NOT WIX_DOWNGRADE_DETECTED	A newer version of HostsPolice is already installed.
+## ListBox
+Property	Order	Value	Text
 ## Media
 DiskId	LastSequence	DiskPrompt	Cabinet	VolumeLabel	Source
 1	4		#cab1.cab		
 ## MsiFileHash
 File_	Options	HashPart1	HashPart2	HashPart3	HashPart4
-AgentExe	0	1806839107	405685372	-1328496673	1454168888
+AgentExe	0	-1734945254	-14226770	1710122923	1628531160
 License	0	-472663266	649017154	-1967104550	1678001230
-ServiceExe	0	-799809288	861791648	-677999242	2019486397
-WriterExe	0	-911116716	276408795	-732312746	-1961900323
+ServiceExe	0	-1536371352	-622873950	-1925162768	-1960968983
+WriterExe	0	-1054553195	1692818591	1396746600	464272678
 ## MsiLockPermissionsEx
 MsiLockPermissionsEx	LockObject	Table	SDDLText	Condition
 pmeXNVsm9rCIGExHu9pW2WUXmHw2L4	INSTALLFOLDER	CreateFolder	O:BAG:SYD:PAI(A;OICI;FA;;;SY)(A;OICI;FA;;;BA)(A;OICI;0x1200a9;;;BU)	
@@ -278,12 +364,20 @@ Property	Value
 ALLUSERS	1
 ARPPRODUCTICON	app.ico
 Manufacturer	HostsPolice
-ProductCode	{C48EF475-44D7-4178-8B32-BF14F2DB86BB}
+ProductCode	{0DEA4B5A-AD21-4301-8F1B-5C1BFA60B33F}
 ProductLanguage	1033
 ProductName	HostsPolice
-ProductVersion	0.0.0
-SecureCustomProperties	WIX_DOWNGRADE_DETECTED;WIX_UPGRADE_DETECTED
+ProductVersion	0.1.0
+SecureCustomProperties	AUTOSTART;WIX_DOWNGRADE_DETECTED;WIX_UPGRADE_DETECTED
 UpgradeCode	{92CA71F8-653F-4F74-BEB2-26DCFA9031DC}
+## Registry
+Registry	Root	Key	Name	Value	Component_
+reg5K2RFo3j4gjbMpT55qU4BU1IHdw	2	SOFTWARE\Microsoft\Active Setup\Installed Components\{9D0A9865-5DAD-40FC-823D-5D215FE50F87}	Version	1	AutoStart
+reglULoFFT1A_NYD9QGYdudQ_DZeME	2	SOFTWARE\Microsoft\Active Setup\Installed Components\{9D0A9865-5DAD-40FC-823D-5D215FE50F87}	StubPath	"[System64Folder]reg.exe" add HKCU\Software\Microsoft\Windows\CurrentVersion\Run /v hostspd-agent /t REG_SZ /d "\"[#AgentExe]\"" /f	AutoStart
+regNQ18HhcDyrlRFk9plnJij0oQwps	2	SOFTWARE\Microsoft\Active Setup\Installed Components\{9D0A9865-5DAD-40FC-823D-5D215FE50F87}		HostsPolice	AutoStart
+## RegLocator
+Signature_	Root	Key	Name	Type
+AutostartFound	2	SOFTWARE\Microsoft\Active Setup\Installed Components\{9D0A9865-5DAD-40FC-823D-5D215FE50F87}	StubPath	18
 ## ServiceControl
 ServiceControl	Name	Event	Arguments	Wait	Component_
 Service	hostspd-detector	163		1	Service
@@ -293,10 +387,12 @@ Service	hostspd-detector	HostsPolice detector	16	2	32769			NT AUTHORITY\LocalSer
 ## Shortcut
 Shortcut	Directory_	Name	Component_	Target	Arguments	Description	Hotkey	Icon_	IconIndex	ShowCmd	WkDir	DisplayResourceDLL	DisplayResourceId	DescriptionResourceDLL	DescriptionResourceId
 StartMenu	ProgramMenuFolder	rfvi_ew-|HostsPolice	Agent	[#AgentExe]				app.ico			INSTALLFOLDER				
+## Signature
+Signature	FileName	MinVersion	MaxVersion	MinSize	MaxSize	MinDate	MaxDate	Languages
 ## Upgrade
 UpgradeCode	VersionMin	VersionMax	Language	Attributes	Remove	ActionProperty
-{92CA71F8-653F-4F74-BEB2-26DCFA9031DC}		0.0.0	1033	1		WIX_UPGRADE_DETECTED
-{92CA71F8-653F-4F74-BEB2-26DCFA9031DC}	0.0.0		1033	2		WIX_DOWNGRADE_DETECTED
+{92CA71F8-653F-4F74-BEB2-26DCFA9031DC}		0.1.0	1033	1		WIX_UPGRADE_DETECTED
+{92CA71F8-653F-4F74-BEB2-26DCFA9031DC}	0.1.0		1033	2		WIX_DOWNGRADE_DETECTED
 ## Wix4ServiceConfig
 ServiceName	Component_	NewService	FirstFailureActionType	SecondFailureActionType	ThirdFailureActionType	ResetPeriodInDays	RestartServiceDelayInSeconds	ProgramCommandLine	RebootMessage
 hostspd-detector	Service	1	restart	restart	none	1	5		

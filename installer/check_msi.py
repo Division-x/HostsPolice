@@ -14,6 +14,10 @@ ALLOWED_CA = {"Wix4SchedServiceConfig_X64", "Wix4ExecServiceConfig_X64", "Wix4Ro
 # ADR-0030: the one launch, through the user's shell (type 34, exe in a directory, + 192 async no wait).
 LAUNCH = {"Type": "226", "Source": "INSTALLFOLDER", "Target": '"[WindowsFolder]explorer.exe" "[#AgentExe]"'}
 LAUNCH_WHEN = "NOT Installed AND NOT WIX_UPGRADE_DETECTED"
+# ADR-0031: the opt-in start at sign-in, through Active Setup into each user's own Run value.
+ACTIVE_SETUP = "SOFTWARE\\Microsoft\\Active Setup\\Installed Components\\{9D0A9865-5DAD-40FC-823D-5D215FE50F87}"
+STUB = ('"[System64Folder]reg.exe" add HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run '
+        '/v hostspd-agent /t REG_SZ /d "\\"[#AgentExe]\\"" /f')
 
 
 def parse(text):
@@ -86,6 +90,12 @@ def check(tables):
     run = [r for r in t("Registry") if "\\run" in r.get("Key", "").lower()]
     need(not run, "§6 a sign-in (Run) entry is registered")
     need(not t("Environment") and not t("IniFile"), "§2 environment or INI changes")
+    reg = t("Registry")
+    need(all(r["Root"] == "2" and r["Key"] == ACTIVE_SETUP and r["Component_"] == "AutoStart" for r in reg)
+         and {r["Name"]: r["Value"] for r in reg}.get("StubPath") == STUB,
+         "ADR-0031 registry writes other than the Active Setup entry, or its StubPath changed")
+    need(comps.get("AutoStart", {}).get("Condition") == "AUTOSTART",
+         "ADR-0031 the start at sign-in is not opt-in (AutoStart component not conditioned on AUTOSTART)")
     sc = t("Shortcut")
     need(len(sc) == 1 and sc[0]["Directory_"] == "ProgramMenuFolder" and sc[0]["Name"].split("|")[-1] == "HostsPolice"
          and sc[0]["Target"] == "[#AgentExe]", "§6 not exactly one Start menu shortcut HostsPolice to the agent")
@@ -105,7 +115,7 @@ def check(tables):
 
 
 def self_test():
-    good = (Path(__file__).parent / "testdata" / "tables-0.0.0.txt").read_text(encoding="utf-8")
+    good = (Path(__file__).parent / "testdata" / "tables-good.txt").read_text(encoding="utf-8")
     assert check(parse(good)) == [], check(parse(good))
     bad = {
         "SDDL inherited": ("D:PAI(", "D:AI("),
@@ -124,7 +134,9 @@ def self_test():
         "no downgrade guard": ("\t1033\t2\t\tWIX_DOWNGRADE_DETECTED", "\t1033\t0\t\tWIX_DOWNGRADE_DETECTED"),
         "agent launched directly, maybe elevated": ('\t"[WindowsFolder]explorer.exe" "[#AgentExe]"', '\t"[#AgentExe]"'),
         "launch from the elevated sequence": ("InstallServices\tVersionNT\t5800", "InstallServices\tVersionNT\t5800\nLaunchAgent\tNOT Installed AND NOT WIX_UPGRADE_DETECTED\t6601"),
-        "launch on upgrades": (" AND NOT WIX_UPGRADE_DETECTED\t", "\t"),
+        "launch on upgrades": ("LaunchAgent\tNOT Installed AND NOT WIX_UPGRADE_DETECTED\t", "LaunchAgent\tNOT Installed\t"),
+        "start at sign-in for everyone": ("\t260\tAUTOSTART\t", "\t260\t\t"),
+        "stub writes HKLM": ("add HKCU\\Software", "add HKLM\\Software"),
         "shortcut without icon": ("\t[#AgentExe]\t\t\t\tapp.ico\t", "\t[#AgentExe]\t\t\t\t\t"),
     }
     for name, (a, b) in bad.items():

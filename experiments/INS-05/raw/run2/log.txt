@@ -1,0 +1,127 @@
+commit 07cd0fa; msi HostsPolice-0.1.0-x64.msi sha256 bf345c85dfd8c73dc5a8820d8617d11887e3c1cdf525ec84e76c1cfbd3db5ef4
+windows 26H2 build 26300.10251
+> before
+installed: HostsPolice 0.1.1
+console: <owner>
+agent user=<owner> session=3 elevated=0 integrity=0x2000 path=C:\Program Files\hostspd\hostspd-agent.exe parent=svchost.exe/<owner> session=0
+> uninstall
+uninstall exit 0
+agent user=<owner> session=3 elevated=0 integrity=0x2000 path=C:\Program Files\hostspd\hostspd-agent.exe parent=svchost.exe/<owner> session=0
+> admin-create
+admin created
+== D: administrator ticks the box
+> switch hostspd-admin-t
+at console: True (session 16, console 16)
+console user: hostspd-admin-t
+> esc
+escaped
+> install-ui 'C:\AgentLab\Workspace\hostspd\INS-04\new.msi'
+started as hostspd-admin-t, through the shell
+> ed5 dialog tick
+dialog: [Start HostsPolice at sign-in, for every user|Pane|] [Install|Pane|] [Cancel|Pane|] [HostsPolice will be installed for every user of this computer, and opens when setup ends.|Pane|]
+clicked [Start HostsPolice at sign-in, for every user]
+clicked [Install]
+> uac yes
+error no prompt on the secure desktop
+> wait-install
+install did not finish in 180 s: cancelled
+console user: hostspd-admin-t session=16
+agents: none
+> ed5 entry
+active setup entry: none
+-- new sign-in
+> switch hostspd-user-a
+at console: True (session 1, console 1)
+console user: hostspd-user-a
+> logoff hostspd-admin-t
+signed out True
+> switch hostspd-admin-t
+at console: True (session 17, console 17)
+console user: hostspd-admin-t
+> ed5 user hostspd-admin-t
+hostspd-admin-t run value: none
+hostspd-admin-t active setup version: 
+> agents
+agents: none
+== E: the user turns it off; next sign-in
+> ed5 run-off hostspd-admin-t
+run value removed: True
+> switch hostspd-user-a
+at console: True (session 1, console 1)
+console user: hostspd-user-a
+> logoff hostspd-admin-t
+signed out True
+> switch hostspd-admin-t
+at console: True (session 18, console 18)
+console user: hostspd-admin-t
+> ed5 user hostspd-admin-t
+hostspd-admin-t run value: none
+hostspd-admin-t active setup version: 
+> agents
+agents: none
+> uninstall
+not installed
+> ed5 entry
+active setup entry: none
+== F: standard user, box unticked
+> switch hostspd-user-a
+at console: True (session 1, console 1)
+console user: hostspd-user-a
+> esc
+escaped
+> install-ui 'C:\AgentLab\Workspace\hostspd\INS-04\new.msi'
+started as hostspd-user-a, through the shell
+> ed5 dialog notick
+dialog: [Start HostsPolice at sign-in, for every user|Pane|] [Install|Pane|] [Cancel|Pane|] [HostsPolice will be installed for every user of this computer, and opens when setup ends.|Pane|]
+clicked [Install]
+> uac credentials
+prompt after 0,1 s
+opened details [Ocultar detalles]
+prompt contents:
+opened more choices
+admin item selected
+accounts shown: 4; first is the test admin: True
+password typed
+pressed Yes
+prompt still shown: False
+> wait-install
+Action start 17:07:58: ExecuteAction.
+Property(S): CLIENTUILEVEL = 0
+Property(S): UILevel = 5
+Action start 17:08:10: LaunchAgent.
+Action ended 17:08:10: LaunchAgent. Return value 0.
+Property(C): CLIENTUILEVEL = 0
+Property(C): UILevel = 5
+Windows Installer installed the product. Product Name: HostsPolice. Product Version: 0.1.0. Product Language: 1033. Manufacturer: HostsPolice. Installation success or error status: 0.
+console user: hostspd-user-a session=1
+agent user=hostspd-user-a session=1 elevated=0 integrity=0x2000 path=C:\Program Files\hostspd\hostspd-agent.exe parent=explorer.exe/hostspd-user-a session=1
+> ed5 entry
+active setup entry: none
+> uninstall
+uninstall exit 0
+agent user=hostspd-user-a session=1 elevated=0 integrity=0x2000 path=C:\Program Files\hostspd\hostspd-agent.exe parent=explorer.exe/hostspd-user-a session=1
+== G: silent install, AUTOSTART=1
+> ed5 install-qn 'C:\AgentLab\Workspace\hostspd\INS-04\new.msi'
+msiexec exit 0
+active setup entry: yes, Version=1
+stub: "C:\Windows\system32\reg.exe" add HKCU\Software\Microsoft\Windows\CurrentVersion\Run /v hostspd-agent /t REG_SZ /d "\"C:\Program Files\hostspd\hostspd-agent.exe\"" /f
+> uninstall
+uninstall exit 0
+agent user=hostspd-user-a session=1 elevated=0 integrity=0x2000 path=C:\Program Files\hostspd\hostspd-agent.exe parent=explorer.exe/hostspd-user-a session=1
+> ed5 entry
+active setup entry: none
+== restore
+> switch before
+at console: True (session 3, console 3)
+console user: <owner>
+> logoff hostspd-admin-t
+signed out True
+> restore 'C:\AgentLab\Workspace\hostspd\INS-04\old.msi'
+reinstall exit 0
+installed: HostsPolice 0.1.1
+console: <owner>
+agent user=hostspd-user-a session=1 elevated=0 integrity=0x2000 path=C:\Program Files\hostspd\hostspd-agent.exe parent=gone
+agent user=<owner> session=3 elevated=0 integrity=0x2000 path=C:\Program Files\hostspd\hostspd-agent.exe parent=svchost.exe/<owner> session=0
+> teardown
+left: admin=False tasks=0
+done
