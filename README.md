@@ -20,8 +20,8 @@
 
 > [!NOTE]
 > **Work in progress.** Detection, the tray app and the `hosts` editor are built and validated in
-> the lab (Phases 1–3). Phase 4 is under way: the first preview, 0.1.0, is prepared and waits for its
-> exit run (LAB-015) and the owner's publication. Until then there is nothing to download. The product is **HostsPolice**; `hostspd`
+> the lab (Phases 1–3). Phase 4 is under way: the first preview, 0.1.0, passed its exit run
+> ([LAB-015](experiments/LAB-015/README.md)) and waits for the owner's publication. Until then there is nothing to download. The product is **HostsPolice**; `hostspd`
 > stays as the internal name of its binaries, service and folders.
 
 ## Why
