@@ -145,8 +145,8 @@ Default Chrome, Edge and Firefox use the Windows resolver and are covered.
 | ✅ | **1 · Detection core** | Classifier, ETW reader and service, validated against the budget |
 | ✅ | **2 · Desktop** | Tray icon, popup, mutes, history, settings, English and Spanish |
 | ✅ | **3 · Hosts management** | Editor in the tray app, elevated writer, backups and restore |
-| 🚧 | **4 · Preview** | MSI installer ([ADR-0025](docs/adr/0025-installer.md)), install tests, update notice, benchmarks, preview release |
-| ⏳ | 5 · v1.0 | Signed updates, security review |
+| 🚧 | **4 · Preview** | MSI installer ([ADR-0025](docs/adr/0025-installer.md)), install tests, update notice, signed update from the menu ([ADR-0032](docs/adr/0032-signed-update.md)), benchmarks, preview release |
+| ⏳ | 5 · v1.0 | Authenticode-signed installer, security review |
 
 Details: [docs/roadmap.md](docs/roadmap.md) and the [backlog](backlog/README.md).
 
@@ -171,10 +171,16 @@ What it installs: the service, the tray app and the writer in `C:\Program Files\
 ([ADR-0025](docs/adr/0025-installer.md)). Nothing starts at sign-in unless you switch it on
 ([ADR-0030](docs/adr/0030-launch-after-install-and-app-icon.md)).
 Installing a newer MSI upgrades in place, and a running tray app restarts itself into the new
-version within seconds ([ADR-0027](docs/adr/0027-agent-restart-on-upgrade.md)). Once a day it
-asks GitHub whether a newer release exists and, if so, says so in its menu with a link: it never
-downloads anything, and a switch in the settings turns it off
-([ADR-0028](docs/adr/0028-update-notice.md)). Release notes: [docs/releases](docs/releases/).
+version within seconds ([ADR-0027](docs/adr/0027-agent-restart-on-upgrade.md)).
+
+**Updates.** Once a day the tray app asks GitHub whether a newer release exists and, if so, its
+menu says so, with a link to the release notes and an **Update** button; a switch in the
+settings turns the check off ([ADR-0028](docs/adr/0028-update-notice.md)). Nothing is downloaded
+until you click **Update**. Then it downloads the new MSI and its signature, checks the signature
+against the project's key built into the app, asks an administrator's approval, and the elevated
+writer checks it again before it installs ([ADR-0032](docs/adr/0032-signed-update.md)). A package
+that is not signed with that key is never installed. Versions up to 0.1.2 have no button yet:
+install the next release by hand once. Release notes: [docs/releases](docs/releases/).
 Every merge into `main` publishes a release by itself
 ([ADR-0029](docs/adr/0029-automatic-release-on-main.md)).
 
