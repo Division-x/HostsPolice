@@ -7,6 +7,7 @@
 //! writer-drive list                                   ListBackups, then close
 //! writer-drive restore-newest                         ListBackups, then Restore of the newest
 //! writer-drive restore <id>                           one Restore
+//! writer-drive update <msi> <sig> <X.Y.Z>             one InstallUpdate (ADR-0032)
 //! writer-drive bad-version | oversize | wrong-kind    malformed first frame
 //! writer-drive check <path>                           the protected-path check only
 //! writer-drive pipe-taken                             a second instance of a pipe name fails
@@ -145,6 +146,29 @@ mod win {
                 s.send(&Request::Restore {
                     backup: id,
                     expected,
+                })
+            }
+            "update" => {
+                let (msi, sig, version) = match (
+                    args.get(1).map(std::fs::read),
+                    args.get(2).map(std::fs::read),
+                    args.get(3)
+                        .and_then(|v| hostspd_core::update::parse_version(v)),
+                ) {
+                    (Some(Ok(m)), Some(Ok(s)), Some(v)) => (m, s, v),
+                    _ => {
+                        println!("failure=update arguments");
+                        return 1;
+                    }
+                };
+                let Ok(signature) = <[u8; 64]>::try_from(sig.as_slice()) else {
+                    println!("failure=signature is not 64 bytes");
+                    return 1;
+                };
+                s.send(&Request::InstallUpdate {
+                    version,
+                    signature,
+                    msi,
                 })
             }
             "bad-version" => s.send_raw(&[2, 0x81, 0, 0, 0, 0]),

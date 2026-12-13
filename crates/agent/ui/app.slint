@@ -63,6 +63,14 @@ export struct Strings {
     set-update: string,
     set-update-sub: string,
     menu-update: string,
+    upd-now: string,
+    upd-downloading: string,
+    upd-approving: string,
+    upd-installing: string,
+    upd-fail-download: string,
+    upd-fail-signature: string,
+    upd-fail-start: string,
+    upd-fail-unfinished: string,
     set-footer: string,
     close: string,
     set-unreadable-title: string,
@@ -801,8 +809,13 @@ export component TrayMenu inherits Window {
     in property <bool> global-mute;
     // ADR-0028: the newer version, empty when there is none.
     in property <string> update-version;
+    // ADR-0032: the Update button; its step while it runs, its failure after.
+    in property <bool> update-installable;
+    in property <string> update-step;
+    in property <string> update-error;
     callback history();
     callback open-releases();
+    callback install-update();
     callback editor();
     callback settings();
     callback toggle-mute();
@@ -850,6 +863,12 @@ export component TrayMenu inherits Window {
                     state: root.update-version;
                     state-on: true;
                     activated => { root.open-releases(); }
+                }
+                if root.update-installable: Item {
+                    text: root.update-step != "" ? root.update-step : root.t.upd-now;
+                    enabled: root.update-step == "";
+                    state: root.update-error;
+                    activated => { root.install-update(); }
                 }
                 Rectangle {
                     height: 1px;

@@ -15,12 +15,14 @@ MSI, installer tests, the manual update notice and benchmarks (`docs/roadmap.md`
 
 - Allowed: experiments and PoC harnesses, test infrastructure, documentation, governance, CI,
   fixes to the Phase 1–3 crates, and the Phase 4 items: FX-25, INS-00, INS-01, LAB-014, CI-03,
-  UPD-00, BEN-01, REL-01, LAB-015.
+  UPD-00, BEN-01, REL-01, LAB-015, and the items added since with the owner's decisions
+  (`backlog/README.md`, Phase 4 table), UPD-01 (OD-26) among them.
 - A product crate or binary is written only when its item is eligible: the ADRs it depends on
   are **Accepted** (not Proposed or Conditional). The installer is written only after INS-00 is
   Accepted.
-- **Forbidden in Phase 4:** an updater that downloads or runs anything, telemetry, any network
-  access beyond UPD-00's (OD-21), any write to `hosts` except through the writer after an
+- **Forbidden in Phase 4:** any updater other than ADR-0032's (signed, from the user's Update
+  click, verified by the elevated writer; OD-26), telemetry, any network access beyond UPD-00's
+  and ADR-0032's download (OD-21, OD-26), any write to `hosts` except through the writer after an
   explicit user save, any setting that relaxes a security barrier (T11), and any settings beyond
   AGT-02's, OD-15..OD-20's and UPD-00's off switch. Do not bypass the phase gate.
 - PoC code stays under `poc/` in `poc-*` crates, and product crates never depend on it. Product

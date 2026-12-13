@@ -14,6 +14,8 @@ license = "GPL-3.0-only"  # OD-03 (docs/requirements.md). "-only" vs "-or-later"
 [workspace.lints.rust]
 unsafe_code = "forbid"   # A future FFI crate opts out only through an accepted ADR.
 missing_debug_implementations = "warn"
+# ADR-0032: lab builds only, with the test release key (hostspd_core::update::PUBLIC_KEY).
+unexpected_cfgs = { level = "warn", check-cfg = ["cfg(hostspd_update_test_key)"] }
 
 [workspace.lints.clippy]
 unwrap_used = "deny"

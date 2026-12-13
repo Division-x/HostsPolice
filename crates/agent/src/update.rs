@@ -49,6 +49,13 @@ impl Version {
     }
 }
 
+impl Version {
+    /// `[major, minor, patch]` of a release; `None` for a preview, which has no signed package.
+    pub fn release(self) -> Option<hostspd_core::update::Version> {
+        (self.pre == u32::MAX).then_some([self.major, self.minor, self.patch])
+    }
+}
+
 impl std::fmt::Display for Version {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         write!(f, "{}.{}.{}", self.major, self.minor, self.patch)?;
@@ -156,6 +163,8 @@ mod tests {
         assert!(v("v0.9.0") < v("v0.10.0"));
         assert_eq!(v("0.0.0"), v("v0.0.0"));
         assert_eq!(v("v1.2.3-preview.4").to_string(), "1.2.3-preview.4");
+        assert_eq!(v("v1.2.3").release(), Some([1, 2, 3]));
+        assert_eq!(v("v1.2.3-preview.4").release(), None);
         for bad in [
             "",
             "v",
