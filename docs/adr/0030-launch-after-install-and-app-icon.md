@@ -1,6 +1,6 @@
 # ADR-0030: The MSI starts the tray app after an interactive install, and shows the app icon
 
-- **Status:** Proposed
+- **Status:** Accepted (owner, 2026-12-13)
 - **Date:** 2026-12-13
 - **Decision owner:** project owner (Accepted needs the project owner)
 - **Related requirements:** OD-02, OD-22, invariant 5

@@ -55,4 +55,4 @@ Rules:
 | [0027](0027-agent-restart-on-upgrade.md) | The agent restarts itself when its executable is replaced (upgrade), and exits when it is gone (uninstall) | Accepted (2026-12-12) |
 | [0028](0028-update-notice.md) | Update notice: the agent asks GitHub's releases API at most once a day, shows a link, downloads nothing; off switch | Accepted (2026-12-12) |
 | [0029](0029-automatic-release-on-main.md) | Automatic release on every push to `main`: CI sets the version, tags and publishes; no manual steps (supersedes one sentence each of ADR-0025 §1 and §2) | **Accepted** (owner, 2026-12-13) |
-| [0030](0030-launch-after-install-and-app-icon.md) | The MSI starts the tray app after an interactive first install, through the user's shell, never elevated; app icon on the shortcut and in Installed apps (supersedes ADR-0025 §6 first bullet) | Proposed |
+| [0030](0030-launch-after-install-and-app-icon.md) | The MSI starts the tray app after an interactive first install, through the user's shell, never elevated; app icon on the shortcut and in Installed apps (supersedes ADR-0025 §6 first bullet) | **Accepted** (owner, 2026-12-13) |
